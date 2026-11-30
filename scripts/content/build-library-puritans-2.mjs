@@ -1184,7 +1184,7 @@ function gurnallParas(file) {
     .replace(/<span[^>]*WP Greek[^>]*>[^<]*<\/span>/g, '');
   const out = [];
   for (const m of s.matchAll(/<(p|h\d)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
-    const center = /align="?center|text-align:\s*center/i.test(m[2]);
+    const center = /align="?center|text-align:\s*center|tab-stops:\s*center/i.test(m[2]);
     const text = decodeEntities(m[3].replace(/<br[^>]*>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' '))
       .replace(/[\u0080-\u009f­�]/g, '').replace(/\s+/g, ' ').trim();
     out.push({ center, text });
@@ -1206,7 +1206,8 @@ function gurnallBook(files) {
     for (const p of ps) {
       if (!p.text) { items.push(null); continue; }
       const prev = items[items.length - 1];
-      if (p.center && prev && prev.center) prev.text += ' ' + p.text;
+      const startsNew = /^[\[{'‘"“]/.test(p.text) || /\]$/.test(prev?.text || '') || G_MARK.test(p.text) || (prev && G_MARK.test(prev.text) && !/—\s*$/.test(prev.text));
+      if (p.center && prev && prev.center && !startsNew) prev.text += ' ' + p.text;
       else items.push({ ...p });
     }
     for (const it of items) {
@@ -1246,7 +1247,7 @@ function gurnallBook(files) {
   }
   for (const c of chapters) {
     if (c.sub) c.title += `: ${c.sub.charAt(0).toUpperCase()}${c.sub.slice(1)}`;
-    c.title = c.title.replace(/\s+/g, ' ').replace(/[.:,]$/, '');
+    c.title = smartQuotes(c.title.replace(/\s+/g, ' ').replace(/[.:,]$/, ''));
     if (c.title.length > 110) c.title = c.title.slice(0, 105).replace(/\s+\S*$/, '') + '…';
     c.blocks = c.blocks.map((b) => (typeof b === 'string' ? smartQuotes(b) : { ...b, text: smartQuotes(b.text) }));
   }

@@ -277,7 +277,7 @@ def skippable_lines(lines):
 def find_regions(stoks, K, heads=(), skip=()):
     """Group chains that lie together in the scan (a two-column passage is often read out of
     order) into regions; each region gets the verses it covers."""
-    sw = [t[0] for t in stoks]
+    sw = [('#' if li in skip else w) for w, li in stoks]   # no matches inside footnotes
     eff, n = [], 0
     for _, li in stoks:
         eff.append(n)

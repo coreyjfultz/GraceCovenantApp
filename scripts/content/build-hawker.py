@@ -125,13 +125,26 @@ def segment_primary(lines, report):
             if mon and day and (mon, day) in POS:
                 events.append((i, "D", POS[(mon, day)], None))
                 continue
+            if re.match(r"^\W*[A-Z]{3,9}\s+\d{1,2}\.\W*$", ln):
+                events.append((i, "D", None, None))      # a date heading too garbled to read
+                continue
         m = MARK.match(ln)
         if m:
             k = marker_kind(m.group(1))
             if k and re.match(r"^\W*[\"'*(A-Z]", m.group(2) or '"'):
                 events.append((i, k, None, m.group(2)))
     # date anchors: the longest chain of date headings in calendar order
-    dates = [e for e in events if e[1] == "D"]
+    # the same date printed twice ("JUNE 6." for June 5 and June 6): the first is the day before
+    seen_d = [e for e in events if e[1] == "D" and e[2] is not None]
+    for q in range(1, len(seen_d)):
+        a, b = seen_d[q - 1], seen_d[q]
+        if a[2] == b[2] and (q < 2 or seen_d[q - 2][2] == a[2] - 2):
+            k = events.index(a)
+            events[k] = (a[0], "D", a[2] - 1, None)
+            report.append("primary: date heading %d/%d printed twice; the first is %d/%d (line %d)"
+                          % (EXPECTED[a[2]] + EXPECTED[a[2] - 1] + (a[0],)))
+    unknown = [e for e in events if e[1] == "D" and e[2] is None]
+    dates = [e for e in events if e[1] == "D" and e[2] is not None]
     best, prev = [1] * len(dates), [-1] * len(dates)
     for x in range(len(dates)):
         for y in range(max(0, x - 40), x):
@@ -158,7 +171,7 @@ def segment_primary(lines, report):
         if len(days) > 1:
             report.append("primary: date heading illegible for %s" % ", ".join("%d/%d" % EXPECTED[d] for d in days[1:]))
         # a misprinted date heading ("MAY 3." for May 5, "JUNE 6." twice) still divides the days
-        odd = [e[0] for e in dates if la < e[0] < lb and e not in chain]
+        odd = sorted(e[0] for e in dates + unknown if la < e[0] < lb and e not in chain)
         if len(days) > 1 and len(odd) == len(days) - 1:
             bounds = [la] + odd + [lb]
             parts_ = [[e for e in marks if bounds[q] < e[0] < bounds[q + 1]] for q in range(len(days))]
