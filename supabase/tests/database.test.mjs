@@ -99,6 +99,7 @@ const join = (await as('alice', `select * from joinable_groups()`)).rows.map((r)
 ok('alice can join Men, not Deacons', join.includes('Men') && !join.includes('Deacons'));
 await expectFail('joining invite-only group', () => as('alice', `select join_group($1)`, [deacons]));
 await as('alice', `select join_group($1)`, [men]);
+await q(`select pg_sleep(0.02)`); // PGlite's clock is coarse; keep "joined" strictly before the message
 await as('bob', `insert into messages (conversation_id, body) values ($1, 'Breakfast Saturday')`, [men]);
 const convs = (await as('alice', `select * from my_conversations()`)).rows;
 ok('my_conversations lists DM + group with unread', convs.length === 2 && convs.find((c) => c.name === 'Men').unread === 1 && convs.find((c) => c.kind === 'direct').name === 'bob');

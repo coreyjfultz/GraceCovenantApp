@@ -8,7 +8,7 @@ import { ReaderSettings } from '@/components/reader/ReaderSettings';
 import { Chip, Empty, Icon, IconButton, Loading, Row, Txt } from '@/components/ui';
 import { BOOKS, getBook } from '@/lib/bible/books';
 import { getChapter } from '@/lib/bible/source';
-import { chapterEntries, chaptersWithComment, commentariesFor, getCommentary, useCommentaryBook, type CommentaryEntry } from '@/lib/commentaries';
+import { bestEntryFor, chapterEntries, chaptersWithComment, commentariesFor, getCommentary, useCommentaryBook, type CommentaryEntry } from '@/lib/commentaries';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
@@ -92,7 +92,11 @@ function ChapterView({ id, book, chapterParam, verseParam }: { id: string; book:
   const scrollRef = useRef<ScrollViewInstance>(null);
   const entryY = useRef<Record<number, number>>({});
   const listY = useRef(0);
-  const target = verse != null ? entries.findIndex((e) => covers(e, chapter, verse)) : -1;
+  const target = useMemo(() => {
+    if (verse == null || !cb) return -1;
+    const best = bestEntryFor(cb, chapter, verse);
+    return best ? entries.indexOf(best) : entries.findIndex((e) => covers(e, chapter, verse));
+  }, [cb, chapter, verse, entries]);
   const others = commentariesFor(book).filter((c) => c.id !== id);
   const b = getBook(book);
   const name = `${b?.name === 'Psalms' ? 'Psalm' : b?.name} ${chapter}`;

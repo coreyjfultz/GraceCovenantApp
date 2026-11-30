@@ -4,7 +4,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } fro
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { formatReference } from '@/lib/bible/books';
-import { commentariesFor, devotionalsFor, entriesFor, loadCommentaryBook, type CommentaryEntry, type DevotionalRef } from '@/lib/commentaries';
+import { bestEntryFor, commentariesFor, devotionalsFor, loadCommentaryBook, type CommentaryEntry, type DevotionalRef } from '@/lib/commentaries';
 import { getDevotionalMeta } from '@/lib/devotionals';
 import { MONTHS } from '@/lib/format';
 import type { VerseNote } from '@/lib/notes';
@@ -15,6 +15,12 @@ import { Icon, IconButton, Txt } from './ui';
 
 type Passage = { book: string; chapter: number; verse: number; endVerse?: number };
 type Found = { id: string; name: string; entry: CommentaryEntry | null };
+
+/** The commentator's own words: skip quoted Scripture at the top of a section. */
+const preview = (e: CommentaryEntry) => {
+  const own = e.blocks.filter((b) => typeof b === 'string' || (b.t !== 'q' && b.t !== 'sig' && b.t !== 'h'));
+  return (own.length ? own : e.blocks).map(blockText).join(' ');
+};
 
 const rangeLabel = (book: string, e: CommentaryEntry) =>
   formatReference({ book, chapter: e.chapter, verse: e.verse, endVerse: e.endChapter ? undefined : e.endVerse, endChapter: e.endChapter });
@@ -38,7 +44,7 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
     Promise.all(
       commentariesFor(book).map(async (c) => {
         const cb = await loadCommentaryBook(c.id, book).catch(() => null);
-        return { id: c.id, name: c.shortTitle || c.author, entry: cb ? entriesFor(cb, chapter, verse, endVerse)[0] ?? null : null };
+        return { id: c.id, name: c.shortTitle || c.author, entry: cb ? bestEntryFor(cb, chapter, verse, endVerse) : null };
       }),
     ).then((r) => alive && setFound(r));
     devotionalsFor(book, chapter, verse, endVerse).then((r) => alive && setDevos(r), () => alive && setDevos([]));
@@ -81,7 +87,7 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
                   <Txt variant="small">{rangeLabel(passage.book, f.entry)}</Txt>
                   <Icon name="chevron-forward" size={16} color={colors.textMuted} />
                 </View>
-                <Txt variant="muted" numberOfLines={3} style={{ fontFamily: fonts.serif }}>{f.entry.blocks.map(blockText).join(' ')}</Txt>
+                <Txt variant="muted" numberOfLines={3} style={{ fontFamily: fonts.serif }}>{preview(f.entry)}</Txt>
               </Pressable>
             ) : (
               <View key={f.id} style={[styles.card, { borderColor: colors.border, opacity: 0.6 }]}>

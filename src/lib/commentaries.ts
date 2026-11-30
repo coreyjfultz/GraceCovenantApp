@@ -43,6 +43,12 @@ export function entriesFor(cb: CommentaryBook, chapter: number, verse: number, e
   return cb.entries.filter((e) => e.verse > 0 && le([e.chapter, e.verse], [chapter, endVerse]) && le([chapter, verse], end(e)));
 }
 
+/** The most specific comment on a verse: the narrowest passage covering it (a verse note before a section intro). */
+export function bestEntryFor(cb: CommentaryBook, chapter: number, verse: number, endVerse = verse) {
+  const span = (e: CommentaryEntry) => ((e.endChapter ?? e.chapter) - e.chapter) * 1000 + ((e.endVerse ?? e.verse) - e.verse);
+  return entriesFor(cb, chapter, verse, endVerse).sort((a, b) => span(a) - span(b) || b.verse - a.verse)[0] ?? null;
+}
+
 /** Everything on one chapter: its introduction (verse 0) and the verse comments. */
 export function chapterEntries(cb: CommentaryBook, chapter: number) {
   return cb.entries.filter((e) => e.chapter === chapter || (e.chapter < chapter && (e.endChapter ?? e.chapter) >= chapter));

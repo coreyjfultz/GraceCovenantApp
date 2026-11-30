@@ -7,8 +7,7 @@ reading (Jay or Spurgeon) written on that verse.
 | Commentary | Covers |
 |---|---|
 | Matthew Henry, *Commentary on the Whole Bible* (1706–1721) | Whole Bible |
-| John Calvin, *Commentaries* (Calvin Translation Society) | Most books (Calvin didn't write on every book) |
-| John Gill, *Exposition of the Entire Bible* (1746–1763) | Whole Bible |
+| John Calvin, *Commentaries* (Calvin Translation Society) | The 48 books Calvin wrote on (none on Judges–Job, Proverbs–Song of Songs, 2–3 John, Revelation; Ezekiel ends at 20:44) |
 | C. H. Spurgeon, *The Treasury of David* (1869–1885) | Psalms |
 
 ## Where to find them in the app
@@ -27,13 +26,29 @@ Because commentaries are large (tens of megabytes), the book files are shipped a
 app reads one Bible book at a time, not compiled into the app's code. On the website, a book's
 commentary downloads only when someone opens it.
 
+## Sources
+
+- **Matthew Henry**: CrossWire SWORD module `MHC` (prepared from CCEL's text), with a few of the
+  module's errors corrected. Romans–Revelation were completed from Henry's notes by other
+  ministers after his death, as in every edition.
+- **Calvin**: CCEL's 45 volumes of the Calvin Translation Society edition. Calvin's own
+  prefaces, arguments and prayers are kept; the translators' footnotes and dissertations are
+  not. Gospel passages Calvin expounds in his *Harmony* under another Gospel point you there.
+- **Treasury of David**: transcribed from Blue Letter Bible's online copy (Psalm 82 from the
+  Spurgeon Archive): Spurgeon's exposition, the "Explanatory Notes and Quaint Sayings" and the
+  "Hints to the Village Preacher".
+
+**John Gill** isn't included yet. His 1746–63 text is public domain, but the only verse-keyed
+digital copy is a modernized edition marked "All Rights Reserved" with a modern editor's notes
+added. Adding Gill properly means converting scans of the original edition.
+
 ## Adding another commentary
 
 Most public-domain commentaries are available as CrossWire **SWORD** modules
 (https://www.crosswire.org/sword/modules/ModDisp.jsp?modType=Commentaries), e.g. Jamieson-
 Fausset-Brown (`JFB`), Matthew Poole, Barnes' Notes, Adam Clarke, Wesley's Notes, Keil &
-Delitzsch. The converter scripts in `scripts/content/` read SWORD modules (see the header
-comments in those files for usage). Check the module's licence (`DistributionLicense` in its
+Delitzsch. `scripts/content/build-commentaries.mjs` (with `sword-reader.mjs`) converts SWORD
+modules; see its header comment for usage. Check the module's licence (`DistributionLicense` in its
 .conf) is public domain. Then:
 
 ```bash
