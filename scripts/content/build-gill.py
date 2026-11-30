@@ -156,11 +156,20 @@ def page_lines(pg):
         m = min(cov[lo:hi]); mid = sorted(cov[lo:hi])[(hi - lo) // 2]
         if mid > 0 and m <= 0.5 * mid:
             run = [i for i in range(lo, hi) if cov[i] == m]
-            pts.append((y - sh / 2, (run[len(run) // 2] + 0.5) * W / nb))
-    twocol = nstrip > 0 and len(pts) >= max(1, nstrip * 0.5)
+            pts.append((y - sh / 2, (run[len(run) // 2] + 0.5) * W / nb, m <= 0.3 * mid))
+    # two columns: a clear gutter in most strips, or a fainter one (words the OCR ran across the
+    # rule) that sits in the same place down the page -- a single column has only stray rivers
+    strict = [p for p in pts if p[2]]
+    twocol = False
+    if nstrip and len(strict) >= max(1, nstrip * 0.5):
+        twocol = True; pts = strict
+    elif nstrip and len(pts) >= max(1, nstrip * 0.5):
+        gxs = sorted(p[1] for p in pts); g0 = gxs[len(gxs) // 2]
+        if sum(1 for p in pts if abs(p[1] - g0) < 0.04 * W) >= max(1, nstrip * 0.5):
+            twocol = True
     if twocol:
         gxs = sorted(p[1] for p in pts); gmed = gxs[len(gxs) // 2]
-        pts = [p for p in pts if abs(p[1] - gmed) < 0.04 * W] or [(0, gmed)]
+        pts = [p[:2] for p in pts if abs(p[1] - gmed) < 0.04 * W] or [(0, gmed)]
         if len(pts) >= 3:
             n = len(pts); my = sum(p[0] for p in pts) / n; mx = sum(p[1] for p in pts) / n
             vy = sum((p[0] - my) ** 2 for p in pts)
@@ -733,11 +742,11 @@ def find_headings(items, books):
         cnt = collections.Counter()
         content = [x for x in lk[:6] if x not in STOP and x in vidx]
         need = 2 if len(content) >= 2 else 1
-        content = sorted(set(content), key=lambda w: len(vidx[w]))
+        content = sorted(set(content), key=lambda w: (len(vidx[w]), w))
         rare = [w for w in content if len(vidx[w]) <= 600] or content[:2]
         if len(rare) < need: need = len(rare)
         for w in rare:
-            for loc in vidx.get(w, ()):
+            for loc in sorted(vidx.get(w, ())):     # sorted: the same result on every run
                 cnt[loc] += 1
         cands = []
         cap = ver_cap(m)
@@ -840,7 +849,7 @@ def lemma_search(items, heads, locs, ordinal, bpos):
         if k + 1 >= len(heads): break
         b = heads[k + 1]
         oa = ordinal[(a['book'], a['ch'], a['endv'] or a['v'])]; ob = ordinal[(b['book'], b['ch'], b['v'])]
-        if ob - oa <= 1 or ob - oa > 40: continue
+        if ob - oa <= 1 or ob - oa > 80: continue
         start = (a['lemma_end'] or a['body']) + 3
         K = [key(x[0]) for x in items[start:b['pos']]]
         last = 0
@@ -860,7 +869,8 @@ def lemma_search(items, heads, locs, ordinal, bpos):
                 if not mb or mb[0].b > 2: continue
                 content = sum(1 for x in mb for j in range(x.size) if ks[x.b + j] not in STOP)
                 sc = hit / min(len(ks), 8)
-                if content >= 2 and (sc >= 0.85 or (sc >= 0.6 and any(']' in x[0] or '&' in x[0] for x in items[start + p:start + p + 20]))):
+                etc = any(']' in x[0] or '&' in x[0] or re.fullmatch(r'[&8BKSE]c[.,]?\]?', x[0]) for x in items[start + p:start + p + 20])
+                if content >= 2 and (sc >= 0.85 or (sc >= 0.6 and etc) or (sc >= 0.5 and etc and mb[0].b >= 1 and hit >= 4)):
                     found = p - mb[0].b if p - mb[0].b >= last else p
                     break
             if found is not None:
@@ -1241,7 +1251,7 @@ def fix_dropcap(p):
     p = re.sub(r'^(?:\W*(?:C\W?H\W?A\W?P?|HAP)\b\W*(?:P\W*)?(?:[IVXLC1]+[.,]?\s*)?)+(?=[A-Za-z])', '', p)
     p = re.sub(r'^(?:psalm|PSALM)\s+(?=\S)', '', p)
     if re.match(r'chapter\b|psalm\b', p): p = 'This ' + p
-    p = re.sub(r'^(?:\S{1,4}\s+)?(?:HIS|IS|Is|Hs|TIS|HIS,|THIS|His|Py)\s+(?=(?:chapter|book|Book|psalm|prophecy|epistle)\b)', 'This ', p)
+    p = re.sub(r'^(?:\S{1,4}\s+)?(?:HIS|IS|Is|Hs|TIS|HIS,|THIS|His|Py|[A-Z]{1,4}[,.]?)\s+(?=(?:chapter|book|Book|psalm|prophecy|epistle)\b)', 'This ', p)
     p = re.sub(r'^\S{1,3}\s+(?=Book\s+(?:is|has|in|was|contains|begins)\b)', 'This ', p)
     p = re.sub(r'^(?=Book\s+(?:is|has|in|was|contains|begins)\b)', 'This ', p)
     if re.match(r'this\b', p): p = 'T' + p[1:]
@@ -1305,7 +1315,9 @@ ISRAEL = re.compile(r'^(?:[A-Z1/][a-z]?|[a-z]{1,2})?[ſs]?rael(ites?|itish|itess
 EXPLICIT = {'ihe': 'the', 'rhe': 'the', 'tbe': 'the', 'jarcbi': 'Jarchi', 'kimcbi': 'Kimchi', 'bur': 'but', 'ews': 'Jews', 'yews': 'Jews',
             'foall': 'shall', 'foalt': 'shalt', 'yordan': 'Jordan', 'jf': 'if', 'vou': 'you', 'tothe': 'to the', 'thethe': 'the',
             'iwill': 'I will', 'itis': 'it is', 'philifines': 'Philistines', 'afyria': 'Assyria', 'afyrian': 'Assyrian',
-            'yonathan': 'Jonathan', 'zargum': 'Targum', 'turgum': 'Targum', 'nebuchadnexzar': 'Nebuchadnezzar', 'abjalom': 'Absalom'}
+            'yonathan': 'Jonathan', 'zargum': 'Targum', 'turgum': 'Targum', 'nebuchadnexzar': 'Nebuchadnezzar', 'abjalom': 'Absalom',
+            'jsa': 'Isa', 'fsal': 'Psal', 'exra': 'Ezra', 'sepiuagint': 'Septuagint', 'ahd': 'and', 'jsaac': 'Isaac', 'jaac': 'Isaac',
+            'feru': 'Jeru', 'perfic': 'Persic', 'erhiopic': 'Ethiopic', 'ethiopick': 'Ethiopic'}
 _pol = {}
 def polish_word(w):
     """fix a frequent OCR misreading that the token-level cleanup let through: italic J read as F
@@ -1346,6 +1358,7 @@ def polish_word(w):
 
 POL_RE = re.compile(r"(?<![A-Za-z&])([A-Za-z]+(?:&t?[a-z]*)?)(?![A-Za-z])")
 def polish(text):
+    text = re.sub(r'(?<=[A-Za-z])/(?=[a-z])', 's', text)      # italic long s read as '/' (Mo/es, J/rael)
     return POL_RE.sub(lambda m: polish_word(m.group(1)), text)
 
 def trim_tail(t):
@@ -1366,8 +1379,10 @@ def polish_doc(doc):
         if isinstance(b, str): return trim_tail(polish(b))
         b = dict(b); b['text'] = polish(b['text']); return b
     doc['intro'] = [pb(b) for b in doc.get('intro', [])]
+    if doc['intro']: doc['intro'][0] = fix_dropcap(doc['intro'][0])
     for e in doc['entries']:
         e['blocks'] = [pb(b) for b in e['blocks']]
+        if e['verse'] == 0 and isinstance(e['blocks'][0], str): e['blocks'][0] = fix_dropcap(e['blocks'][0])
     return doc
 
 # ----------------------------------------------------------------------------- validate & write

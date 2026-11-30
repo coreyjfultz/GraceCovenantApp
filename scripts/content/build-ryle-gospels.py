@@ -367,9 +367,9 @@ def find_regions(stoks, K, heads=(), skip=()):
                 break
         a, b, per = sp
         ka, kb = K.vfirst[a], K.vlast[b]
-        inside = [i for c in chs for i, k in c if ka <= k <= kb] or [i for c in chs for i, k in c]
+        inside = [i + d for c in chs for i, k in c for d in (0, 1, 2) if ka <= k + d <= kb] or [i for c in chs for i, k in c]
         i0 = min(inside)
-        i1 = max(inside) + 2
+        i1 = max(inside)
         span = []
         cv = a
         while True:
@@ -410,10 +410,21 @@ def select_passages(regions, K):
     return out[::-1]
 
 
+ROMAN_RE = re.compile(r'M*(C[MD]|D?C{0,3})(X[CL]|L?X{0,3})(I[XV]|V?I{0,3})')
+def roman_value(s):
+    v = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}
+    n = 0
+    for i, ch in enumerate(s):
+        a, b = v[ch], v.get(s[i + 1], 0) if i + 1 < len(s) else 0
+        n += -a if a < b else a
+    return n
+
+
 # ───────────────────────────── one scan ─────────────────────────────
 class Scan:
     def __init__(self, ident, K, chapters=None):
         self.id = ident
+        self.chapters = chapters
         with open(ia_path(ident), encoding='utf-8', errors='replace') as f:
             self.lines = f.read().replace('\r', '').split('\n')
         self.heads = heading_lines(self.lines)
@@ -428,7 +439,7 @@ class Scan:
         end = len(self.lines)
         if self.passages:
             for li in range(self.passages[-1]['l1'], len(self.lines)):
-                if re.match(r'^\s*THE\s+E\s*N\s*D\b', self.lines[li]) or re.search(r'Date\s+Due|Princeton Theological|THEOLOGY LIBRARY|In leaving the Gospel|CATALOGUE|PUBLISHED\s+BY|STEAM\s+PRESS|TAVERN|IPSWICH|\bPRICE\b', self.lines[li]):
+                if re.match(r'^\s*THE\s+E\s*N\s*D\b', self.lines[li]) or re.search(r'Date\s+Due|Princeton Theological|THEOLOGY LIBRARY|In leaving the Gospel|ALPHABETICAL|BROADWAY|CARTER\s*&|NEW\s+BOOKS|CATALOGUE|PUBLISHED\s+BY|STEAM\s+PRESS|TAVERN|IPSWICH|\bPRICE\b', self.lines[li]):
                     end = li
                     break
         self.end = end
@@ -446,6 +457,21 @@ class Scan:
                 if m and len(t) <= 45:
                     return int(m.group(2)), int(m.group(2))
         return None
+
+    def printed_headings(self, K):
+        """(chapter, first, last) of the section headings that read cleanly."""
+        out = []
+        for li in sorted(self.heads):
+            t = self.lines[li].strip().replace('Y', 'V')
+            m = re.search(r'\b([IVXLC]{1,7})[.,]\s*(\d{1,2})\s*[—–-]+\s*(\d{1,2})\.?\s*$', t)
+            if not m or not ROMAN_RE.fullmatch(m.group(1)):
+                continue
+            c, a, b = roman_value(m.group(1)), int(m.group(2)), int(m.group(3))
+            if self.chapters and not (self.chapters[0] <= c <= self.chapters[1]):
+                continue
+            if 1 <= c <= len(K.counts) and 1 <= a < b <= K.counts[c - 1] and b - a <= 40:
+                out.append((c, a, b))
+        return out
 
     def absorb_by_headings(self, K):
         """A passage broken by a footnote or a page is found as two; its heading joins them."""
@@ -476,12 +502,17 @@ def consensus(scans, K):
         for p in sc.passages:
             starts[p['start']] += 1
             ends[p['start']][p['end']] += 1
+    # the printed headings, where they can be read, also vote: "V. 30—39" is against a section
+    # starting at v. 36
+    heads = [sc.printed_headings(K) for sc in scans]
     accepted = []
     for st in sorted(starts, key=K.g):
         against = 0
-        for sc in scans:
+        for sc, hs in zip(scans, heads):
             if any(p['start'] != st and K.g(p['start']) < K.g(st) <= K.g(p['end']) for p in sc.passages) \
                     and not any(p['start'] == st for p in sc.passages):
+                against += 1
+            if any(c == st[0] and a < st[1] <= b for c, a, b in hs) and not any(c == st[0] and a == st[1] for c, a, b in hs):
                 against += 1
         if starts[st] > against or (starts[st] == against and any(p['start'] == st for p in scans[0].passages)):
             accepted.append(st)
@@ -511,6 +542,8 @@ class _NotesHead:
         if len(t) > 70 or (len(t) > 45 and not is_furniture(t[:len(t) // 2])):
             return False
         toks = re.findall(r'[A-Za-z0-9*]+', t)
+        if len(toks) > 2 and len(toks[0]) == 1 and toks[0][0] in 'NKI':
+            toks = [toks[0] + toks[1]] + toks[2:]     # "N ores. Luxe"
         for n in range(len(toks) - 1):
             a, b = toks[n], toks[n + 1]
             if not (4 <= len(a) <= 7 and a[0] in 'NKIi' and 3 <= len(b) <= 6 and b[0] in 'LJMl'):
@@ -533,8 +566,14 @@ def is_furniture(t):
     letters = re.sub(r'[^A-Za-z]', '', t)
     if len(t) <= 70 and letters:
         up = sum(1 for c in letters if c.isupper())
-        if up / len(letters) >= 0.55 and re.search(r'EXP|THOU|OUGHT|[COG0Q]\s*H\s*A\s*P|\bVER\b|\bV[EB]R\.', t.upper()):
+        if up / len(letters) >= 0.55 and re.search(r'EXP|THOU|OUGHT|[COG0Q]\s*(?:H|II|I\s*I)\s*A\s*P|\bVER\b|\bV[EB]R\.', t.upper()):
             return True
+    if len(t) <= 45 and re.match(r'^\d{1,3}\s+E\s*X\s*P|^E\s*X\s*P\w*\s+T\s*H\w*\W{0,3}\d{0,3}$', t, re.I):
+        return True     # "170 EXPOSITORY THOUGHTS." however read
+    m = re.match(r'^\W{0,2}([A-Za-z]{3,5})\s*[,.]', t)
+    if m and len(t) <= 45 and m.group(1)[:1].isupper() and any(_fuzzy(m.group(1), b, 1) for b in ('LUKE', 'JOHN', 'MARK')) \
+            and (re.search(r'\d', t) or re.search(r'C\s*H\s*A', t.upper())):
+        return True     # running head "JOHN, CHAP. VII. 17"
     if len(t) <= 4 and re.search(r'\d', t) and re.fullmatch(r'[\dIlOoSGBZ]{2,4}\.?', t):
         return True
     if re.fullmatch(r'(?:Vol|VOL)\.?\s*[IVXl1]+\.?\s*\w{0,3}', t):
@@ -733,10 +772,31 @@ def tokens(paras):
             kind = 'w' if re.match(r'[A-Za-zæœÆ]', m.group()) else 'p'
             out.append((kind, m.group(), sp))
             prev_end = m.end()
+    return rejoin(out)
+
+
+def rejoin(toks):
+    """Join a word the OCR broke in two ("th-e", "saT, e", "w s") when only the joined form is a word."""
+    out = []
+    i = 0
+    while i < len(toks):
+        t = toks[i]
+        if t[0] == 'w':
+            j = i + 1
+            if j < len(toks) and toks[j][0] == 'p' and toks[j][1] in "-,:’'.;" and j + 1 < len(toks) and toks[j + 1][0] == 'w':
+                j += 1
+            if j < len(toks) and toks[j][0] == 'w' and (j == i + 1 or True):
+                a, b = t[1], toks[j][1]
+                if (not is_known(a) or not is_known(b)) and is_known(a + b) and len(b) <= 4 and not b[:1].isupper():
+                    out.append(('w', a + b, t[2]))
+                    i = j + 1
+                    continue
+        out.append(t)
+        i += 1
     return out
 
 
-def section_text(sc, span):
+def section_text(sc, span, notes=True):
     """(exposition tokens, notes tokens) of one section in one scan."""
     cut = None
     for n, li in enumerate(span['lines']):
@@ -745,6 +805,15 @@ def section_text(sc, span):
             cut = n
             break
     lines = span['lines']
+    if cut is None and notes:
+        # a heading read too badly to know: the notes begin with "1.—[…]"
+        for n, li in enumerate(lines):
+            if re.match(r'^\W{0,2}\d{1,2}\s*[.,]\s*[—–-]+\s*[\[{(|]', sc.lines[li].strip()):
+                k = n - 1
+                while k >= 0 and not sc.lines[lines[k]].strip():
+                    k -= 1
+                cut = k if k >= 0 and len(sc.lines[lines[k]].strip()) <= 45 else n - 1
+                break
     expo = paragraphs(clean_lines(sc, lines[:cut] if cut is not None else lines))
     notes = paragraphs(clean_lines(sc, lines[cut + 1:], footnotes=False)) if cut is not None else []
     return tokens(expo), tokens(notes)
@@ -785,7 +854,8 @@ def edit1(a, b):
 
 STATS = Counter()
 FIXES = Counter()
-SECTION_TRI = set()   # KJV word trigrams of the passage of the section being merged
+SECTION_TRI = set()
+SEEN5 = set()   # KJV word trigrams of the passage of the section being merged
 
 def merge(streams, base_dropped=None):
     """Merge one section's text from several scans (best first) into one token list. Text the
@@ -828,6 +898,9 @@ def merge(streams, base_dropped=None):
                     lacks[d] += 1
     out = []
     pos = {b: n for n, b in enumerate(bidx)}
+    SEEN5.clear()
+    bw = [wkey(base[i]) for i in bidx if base[i][0] == 'w']
+    SEEN5.update(tuple(bw[x:x + 5]) for x in range(len(bw) - 4))
     skip_until = -1
     def emit_insert(n):
         offers = ins.get(n)
@@ -847,8 +920,19 @@ def merge(streams, base_dropped=None):
         ws_ = [norm_word(t[1]) for t in words]
         if big and len(ws_) > 3 and sum((ws_[x], ws_[x + 1], ws_[x + 2]) in SECTION_TRI for x in range(len(ws_) - 2)) > 0.5 * (len(ws_) - 2):
             return    # the printed passage, read out of place in another scan
-        if (big and support * 2 >= nw and not was_note and sum(is_known(t[1]) for t in words) >= 0.85 * len(words)) or \
+        lead = n == 0 and len(words) <= 12 and bidx and base[bidx[0]][1][:1].islower()   # the base lost its first words
+        if lead:
+            # the reading with most real words, not running into the passage (a paragraph break)
+            cand = [o for o in offers if not any(t[0] == '¶' for t in o)] or offers
+            ws = max(cand, key=lambda o: sum(is_known(t[1]) for t in o if t[0] == 'w'))
+            words = [t for t in ws if t[0] == 'w']
+        if lead or (big and support * 2 >= nw and not was_note and sum(is_known(t[1]) for t in words) >= 0.85 * len(words)) or \
                 (allknown and len(words) <= 4 and support * 2 >= nw) :
+            if big:
+                sh = {tuple(wkey(t) for t in words[x:x + 5]) for x in range(len(words) - 4)}
+                if len(sh & SEEN5) > 0.4 * max(1, len(sh)):
+                    return    # already in the text (offered by two scans at different places)
+                SEEN5.update(sh)
             if big and os.environ.get('SHOW_INSERTS'):
                 print('    insert:', ' '.join(t[1] for t in ws[:30]), '…' if len(ws) > 30 else '')
             out.extend(ws)
@@ -880,7 +964,7 @@ def merge(streams, base_dropped=None):
         w = t[1]
         # a span the other scans read as a different number of words
         sp = next(((k, v) for k, v in spans.items() if k[0] == n), None)
-        if sp and not is_known(w):
+        if sp:
             (b0, b1), offers = sp
             mine = [base[bidx[x]][1] for x in range(b0, b1)]
             good = [o for o in offers if all(is_known(x) for x in o)]
@@ -931,7 +1015,7 @@ OCR_SUBS = [('tv', 'w'), ('iv', 'w'), ('vv', 'w'), ('li', 'h'), ('ii', 'u'), ('i
 SHORT = {'hy': 'by', 'aud': 'and', 'iu': 'in', 'tbe': 'the', 'tlie': 'the', 'thai': 'that', 'lor': 'for', 'bv': 'by', 'ihey': 'they',
          'tne': 'the', 'tjie': 'the', 'thej': 'they', 'foi': 'for', 'ot': 'of', 'oi': 'of', 'ol': 'of', 'bnt': 'but', 'tbat': 'that',
          'bim': 'him', 'bis': 'his', 'liis': 'his', 'liim': 'him', 'aiid': 'and', 'anil': 'and', 'thau': 'than', 'tho': 'the', 'aa': 'as',
-         'ia': 'is', 'mj': 'my', 'thej': 'they', 'tlie': 'the', 'ana': 'and', 'nnd': 'and', 'bo': 'be', 'yon': 'you', 'lie': None}
+         'ia': 'is', 'mj': 'my', 'grod': 'god', 'ood': 'god', 'tbe': 'the', 'ftom': 'from', 'fiom': 'from', 'thej': 'they', 'tlie': 'the', 'ana': 'and', 'nnd': 'and', 'bo': 'be', 'yon': 'you', 'lie': None}
 
 def repair(w):
     """One confusable-letter substitution that turns an unknown word into a common one."""
@@ -997,13 +1081,44 @@ def tidy(s):
     s = re.sub(r'(^|[\s(\[—])["“]\s*', lambda m: m.group(1) + '“', s)
     s = re.sub(r'\s*["”](?=[\s,.;:!?)\]—]|$)', '”', s)
     s = s.replace('"', '”')
+    s = balance_quotes(s)
     s = re.sub(r"(^|[\s(\[—“])['‘]\s*(?=\w)", lambda m: m.group(1) + '‘', s)
     s = s.replace("'", '’')
     s = re.sub(r'([,;:])(?=[A-Za-z“])', r'\1 ', s)
     s = re.sub(r'\s{2,}', ' ', s).strip()
+    s = re.sub(r'^[-–—,.;:]+\s*(?=[A-Z“])', '', s)
     if re.fullmatch(r'[\W\d]*', s):
         return ''
     return s
+
+
+def balance_quotes(s):
+    """Double quotation marks alternate: an opening mark where one is already open, set just
+    after a word ("the word “is”), is a closing mark misplaced by the OCR."""
+    out = []
+    is_open = False
+    last_open = -999
+    i = 0
+    while i < len(s):
+        ch = s[i]
+        if ch in '“”':
+            prev = s[i - 1] if i else ' '
+            nxt = s[i + 1] if i + 1 < len(s) else ' '
+            if ch == '“' and is_open and prev == ' ' and nxt.isalpha() and 0 < len(out) - last_open < 400:
+                # “word “is → “word” is
+                while out and out[-1] == ' ':
+                    out.pop()
+                out.append('” ')
+                is_open = False
+                i += 1
+                continue
+            if ch == '“':
+                is_open, last_open = True, len(out)
+            else:
+                is_open = False
+        out.append(ch)
+        i += 1
+    return ''.join(out)
 
 
 # ───────────────────────────── notes ─────────────────────────────
@@ -1044,7 +1159,8 @@ def split_notes(paras, st, en, K):
                 target = note_verse(num, lemma, verses, cur, K)
                 if target:
                     cur = target
-                p = '[' + lemma + ('' if re.search(r'[.?!]$', lemma) else '.') + '] ' + after
+                if target or m:
+                    p = '[' + lemma + ('' if re.search(r'[.?!]$', lemma) else '.') + '] ' + after
         out[cur].append(tidy(p))
     return out
 
@@ -1104,7 +1220,7 @@ def build_book(book):
             base_dropped = None
             for sc, sp in zip(scans, spans):
                 DROPPED.clear()
-                texts.append(section_text(sc, sp[n]) if sp[n] else None)
+                texts.append(section_text(sc, sp[n], book != 'MRK') if sp[n] else None)
                 if texts[-1] and base_dropped is None:
                     base_dropped = Counter(DROPPED)
             have = [sc.id for sc, t in zip(scans, texts) if t]
@@ -1176,7 +1292,7 @@ def quality(entries):
             txt = re.sub(r'&c\b', '', txt)
             for w in re.findall(r"[A-Za-zæœÆ]+(?:['’][A-Za-z]+)*", txt):
                 words += 1
-                if re.fullmatch(r'[ivxlc]+', w) or w in ('v', 'vv', 'ver', 'ch', 'chap', 'p', 'pp', 'ff', 'vol', 'Matt', 'Jer'):
+                if re.fullmatch(r'[ivxlc]+|[A-Z]', w) or w in ('v', 'vv', 'ver', 'ch', 'chap', 'p', 'pp', 'ff', 'vol', 'Matt', 'Jer'):
                     continue    # references: "v. 5", "Matt. xii. 3"
                 if not is_known(w):
                     unknown += 1
@@ -1228,8 +1344,9 @@ def update_meta():
 
 
 META_DESCRIPTION = ('Ryle’s plain, practical expositions "for family and private use", passage by passage, drawing out a few searching '
-                    'lessons from each portion of the Gospels, with his explanatory notes on Luke and John verse by verse. Matthew (1856) '
-                    'from the 1860 Carter edition; Mark (1857), Luke (1858–59) and John (1865–73) from scans of 19th-century printings.')
+                    'lessons from each portion of the Gospels, with his verse-by-verse explanatory notes on Luke and John. Matthew (1856) '
+                    'from the 1860 Carter edition; Mark (1857), Luke (1858–59) and John (1865–73) transcribed from scans of 19th-century '
+                    'printings, each checked against other scans. Mark’s footnotes are omitted; expect occasional OCR misreadings.')
 
 if __name__ == '__main__':
     main()

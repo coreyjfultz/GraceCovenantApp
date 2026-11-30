@@ -42,7 +42,8 @@
  * or Never, A Treatise of Self-Denial, Making Light of Christ (EEBO-TCP), the 1925 abridged
  * Autobiography (scan); Perkins — The Foundation of Christian Religion, A Golden Chain, A Case
  * of Conscience, the Lord's Prayer, The Art of Prophesying, A Grain of Mustard Seed (EEBO-TCP).
- * Commentary: Ryle on Matthew (CCEL, checked against a scan).
+ * Commentary: Ryle on Matthew (CCEL, checked against a scan); Mark, Luke and John come from
+ * build-ryle-gospels.py.
  * Illegible words in TCP texts that cannot be restored are shown as "[…]".
  */
 import { execFileSync } from 'node:child_process';
@@ -1315,8 +1316,8 @@ BOOKS.push({
 // ═════════════════════════════ Ryle's Expository Thoughts (commentary) ═════════════════════════════
 // Matthew comes from CCEL's transcription of the 1860 Carter edition (one division per passage,
 // titled "Matthew 5:1-12"), checked word by word against a scan of the 1857 Carter printing.
-// Mark, Luke and John exist only as scans whose passage headings are too badly read to key
-// reliably, so they are not built here.
+// Mark, Luke and John exist only as scans; they are built by build-ryle-gospels.py, which keys
+// each section by aligning its printed passage with the KJV. The meta written here keeps them.
 function buildRyleCommentary() {
   const outDir = OUT_DIR === LIB ? join(ROOT, 'content', 'commentaries', 'ryle') : join(OUT_DIR, 'commentaries', 'ryle');
   mkdirSync(outDir, { recursive: true });
@@ -1336,10 +1337,12 @@ function buildRyleCommentary() {
     entries.push({ chapter: ch, verse: v1, endVerse: v2, title: `Verses ${v1}–${v2}`, blocks: c.blocks.map((x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : x)).filter((x) => textOf(x)) });
   }
   entries.sort((a, b) => a.chapter - b.chapter || a.verse - b.verse);
+  const others = ['MRK', 'LUK', 'JHN'].filter((b) => existsSync(join(outDir, `${b}.cmt`)));
+  const old = existsSync(join(outDir, 'meta.json')) ? readJson(join(outDir, 'meta.json')) : {};
   const meta = {
     id: 'ryle', title: 'Expository Thoughts on the Gospels', shortTitle: 'J. C. Ryle', author: 'J. C. Ryle', year: 1856,
-    description: 'Ryle’s plain, practical expositions "for family and private use", passage by passage, drawing out a few searching lessons from each portion of the Gospel. Matthew (1856); text of the 1860 Carter edition.',
-    source: 'https://www.ccel.org/ccel/ryle/matthew.html', license: 'public-domain', books: ['MAT'],
+    description: others.length && old.description ? old.description : 'Ryle’s plain, practical expositions "for family and private use", passage by passage, drawing out a few searching lessons from each portion of the Gospel. Matthew (1856); text of the 1860 Carter edition.',
+    source: 'https://www.ccel.org/ccel/ryle/matthew.html', license: 'public-domain', books: ['MAT', ...others],
   };
   writeFileSync(join(outDir, 'meta.json'), JSON.stringify(meta, null, 2) + '\n');
   const cmt = { book: 'MAT', intro: [], entries };
