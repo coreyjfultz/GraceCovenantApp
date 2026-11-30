@@ -151,3 +151,9 @@ export const hymnAudio: Record<string, any> = {
 };
 
 export const dailyVerses: any[] = require('./daily-verses.json');
+
+export const devotionalsByVerse: Loader | null = () => import('./devotionals/by-verse.json');
+
+// Commentary books are data files (assets), read on demand — see src/lib/commentaries.ts.
+export const commentarySources: Record<string, { meta: any; books: Record<string, number> }> = {
+};

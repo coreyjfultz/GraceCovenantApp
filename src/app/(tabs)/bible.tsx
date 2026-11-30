@@ -5,12 +5,14 @@ import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type Sc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
+import { StudySheet } from '@/components/StudySheet';
 import { ChapterBanner, NotesSheet, verseSheetItems } from '@/components/VerseNotes';
 import { Icon, IconButton, Loading, Note } from '@/components/ui';
 import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
 import { getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
 import { HIGHLIGHT_COLORS, registerBibleNavigator, useBiblePosition, useBookmarks, useHighlights, type HighlightColor } from '@/lib/bible/state';
 import { touchesChapter, findReferences } from '@/lib/bible/refs';
+import { commentariesFor } from '@/lib/commentaries';
 import { api } from '@/lib/data';
 import { chapterNotes, uniqueNotes, useNotes, type VerseNote } from '@/lib/notes';
 import { usePrefs } from '@/lib/prefs';
@@ -29,6 +31,7 @@ export default function BibleScreen() {
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
+  const [study, setStudy] = useState<{ book: string; chapter: number; verse: number; endVerse?: number } | null>(null);
   const [sheet, setSheet] = useState<{ title: string; items: VerseNote[]; verse?: number } | null>(null);
   const { notes } = useNotes();
   const sermons = useAsync(() => api.listSermons(), [], ['sermons']);
@@ -125,6 +128,11 @@ export default function BibleScreen() {
     () => (sermons.data ?? []).filter((s) => findReferences(s.scripture ?? '').some((r) => touchesChapter(r, pos.book, pos.chapter))),
     [sermons.data, pos.book, pos.chapter],
   );
+  const studyNotes = (p: { verse: number; endVerse?: number }) => {
+    const out: VerseNote[] = [];
+    for (let v = p.verse; v <= (p.endVerse ?? p.verse); v++) for (const it of attached.byVerse.get(v) ?? []) if (!out.includes(it)) out.push(it);
+    return out;
+  };
   const chapterTitle = `${book?.name === 'Psalms' ? 'Psalm' : book?.name} ${pos.chapter}`;
   const newNote = (ref: { book: string; chapter: number; verse?: number; endVerse?: number }) =>
     router.push({ pathname: '/notes/[id]', params: { id: 'new', ref: JSON.stringify(ref) } });
@@ -191,6 +199,8 @@ export default function BibleScreen() {
 
           {chapter ? (
             <ChapterBanner
+              commentaries={commentariesFor(pos.book).map((c) => ({ id: c.id, name: c.shortTitle || c.author }))}
+              onOpenCommentary={(id) => router.push({ pathname: '/commentary/[id]', params: { id, book: pos.book, chapter: String(pos.chapter) } })}
               notes={attached.whole}
               sermons={sermonsHere}
               onShowNotes={() => setSheet({ title: chapterTitle, items: attached.whole })}
@@ -242,32 +252,49 @@ export default function BibleScreen() {
       {/* Selection actions */}
       {selected.length ? (
         <View style={[styles.actionBar, { backgroundColor: app.card, borderColor: app.border, bottom: space.md }]}>
-          <Text style={{ color: app.text, fontWeight: '700', marginRight: 4 }}>
-            {formatReference({ book: pos.book, chapter: pos.chapter, verse: selected[0], endVerse: selected[selected.length - 1] })}
-          </Text>
-          <View style={{ flex: 1 }} />
-          {(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]).map((c) => (
-            <Pressable key={c} onPress={() => highlight(c)} accessibilityLabel={`Highlight ${c}`} style={[styles.swatch, { backgroundColor: HIGHLIGHT_COLORS[c][isDark ? 'dark' : 'light'] }]} />
-          ))}
-          <IconButton name="close-circle-outline" label="Remove highlight" onPress={() => highlight(null)} />
-          <IconButton
-            name="create-outline"
-            label="Write a note"
-            onPress={() => {
-              newNote({ book: pos.book, chapter: pos.chapter, verse: selected[0], endVerse: selected.length > 1 ? selected[selected.length - 1] : undefined });
-              setSelected([]);
-            }}
-          />
-          <IconButton name="bookmark-outline" label="Bookmark" onPress={bookmark} />
-          <IconButton name="copy-outline" label="Copy" onPress={async () => { await Clipboard.setStringAsync(selectionText); setSelected([]); }} />
-          <IconButton
-            name={Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline'}
-            label="Share"
-            onPress={() => Share.share({ message: selectionText }).catch(() => {})}
-          />
+          <View style={styles.actionRow}>
+            <Text style={{ color: app.text, fontWeight: '700', flex: 1 }} numberOfLines={1}>
+              {formatReference({ book: pos.book, chapter: pos.chapter, verse: selected[0], endVerse: selected[selected.length - 1] })}
+            </Text>
+            <Pressable
+              onPress={() => {
+                setStudy({ book: pos.book, chapter: pos.chapter, verse: selected[0], endVerse: selected.length > 1 ? selected[selected.length - 1] : undefined });
+                setSelected([]);
+              }}
+              style={[styles.studyBtn, { backgroundColor: app.primary }]}
+              accessibilityLabel="Study this verse: commentaries and devotionals">
+              <Icon name="school-outline" size={16} color={app.primaryText} />
+              <Text style={{ color: app.primaryText, fontWeight: '700' }}>Study</Text>
+            </Pressable>
+            <IconButton
+              name="create-outline"
+              label="Write a note"
+              onPress={() => {
+                newNote({ book: pos.book, chapter: pos.chapter, verse: selected[0], endVerse: selected.length > 1 ? selected[selected.length - 1] : undefined });
+                setSelected([]);
+              }}
+            />
+            <IconButton name="bookmark-outline" label="Bookmark" onPress={bookmark} />
+            <IconButton name="copy-outline" label="Copy" onPress={async () => { await Clipboard.setStringAsync(selectionText); setSelected([]); }} />
+            <IconButton
+              name={Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline'}
+              label="Share"
+              onPress={() => Share.share({ message: selectionText }).catch(() => {})}
+            />
+          </View>
+          <View style={[styles.actionRow, { marginTop: 6 }]}>
+            <Text style={{ color: app.textMuted, fontSize: 12, marginRight: 4 }}>Highlight</Text>
+            {(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]).map((c) => (
+              <Pressable key={c} onPress={() => highlight(c)} accessibilityLabel={`Highlight ${c}`} style={[styles.swatch, { backgroundColor: HIGHLIGHT_COLORS[c][isDark ? 'dark' : 'light'] }]} />
+            ))}
+            <IconButton name="close-circle-outline" label="Remove highlight" size={20} onPress={() => highlight(null)} />
+            <View style={{ flex: 1 }} />
+            <IconButton name="close" label="Cancel selection" size={20} onPress={() => setSelected([])} />
+          </View>
         </View>
       ) : null}
 
+      <StudySheet passage={study} notes={study ? studyNotes(study) : []} onClose={() => setStudy(null)} />
       <NotesSheet
         visible={!!sheet}
         title={sheet?.title ?? ''}
@@ -296,6 +323,8 @@ const styles = StyleSheet.create({
   copyright: { fontSize: 11, marginTop: space.xl, lineHeight: 15 },
   chapterNav: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xxl },
   navBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: radius.pill, paddingVertical: 10, paddingHorizontal: 16 },
-  actionBar: { position: 'absolute', left: space.md, right: space.md, flexDirection: 'row', alignItems: 'center', gap: 2, padding: space.sm, paddingLeft: space.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6, maxWidth: 680, alignSelf: 'center' },
+  actionRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
+  studyBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 7, paddingHorizontal: 12, borderRadius: radius.pill, marginRight: 4 },
+  actionBar: { position: 'absolute', left: space.md, right: space.md, padding: space.sm, paddingLeft: space.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6, maxWidth: 680, alignSelf: 'center' },
   swatch: { width: 22, height: 22, borderRadius: 11, marginHorizontal: 3, borderWidth: 1, borderColor: 'rgba(0,0,0,0.1)' },
 });

@@ -73,11 +73,27 @@ export const paragraphSheetItems = (notes: Note[]): SheetItem[] =>
   notes.map((n) => ({ key: n.id, note: n, label: n.title || 'My note', text: n.body.trim().replace(/\s+/g, ' ').slice(0, 280) }));
 
 /** Top-of-chapter links: notes on the whole chapter and sermons preached from it. */
-export function ChapterBanner({ notes, sermons, onShowNotes }: { notes: VerseNote[]; sermons: Sermon[]; onShowNotes: () => void }) {
+export function ChapterBanner({
+  notes, sermons, onShowNotes, commentaries = [], onOpenCommentary,
+}: {
+  notes: VerseNote[]; sermons: Sermon[]; onShowNotes: () => void;
+  commentaries?: { id: string; name: string }[]; onOpenCommentary?: (id: string) => void;
+}) {
   const { colors } = useTheme();
-  if (!notes.length && !sermons.length) return null;
+  if (!notes.length && !sermons.length && !commentaries.length) return null;
   return (
     <View style={{ gap: 6, marginBottom: space.lg }}>
+      {commentaries.length ? (
+        <View style={styles.commentaryRow}>
+          <Icon name="library-outline" size={14} color={colors.accent} />
+          <Txt variant="small">Commentary:</Txt>
+          {commentaries.map((c) => (
+            <Pressable key={c.id} onPress={() => onOpenCommentary?.(c.id)} hitSlop={6} style={[styles.cmtChip, { borderColor: colors.border }]}>
+              <Txt variant="small" color={colors.primary} style={{ fontWeight: '600' }}>{c.name}</Txt>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       {sermons.map((s) => (
         <Pressable key={s.id} onPress={() => router.push({ pathname: '/sermons/[id]', params: { id: s.id } })} style={[styles.banner, { borderColor: colors.border, backgroundColor: colors.accent + '14' }]}>
           <Icon name="headset-outline" size={16} color={colors.accent} />
@@ -104,5 +120,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.md },
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, padding: space.md },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  commentaryRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+  cmtChip: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, paddingVertical: 3, paddingHorizontal: 10 },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, paddingVertical: 10, paddingHorizontal: 12 },
 });

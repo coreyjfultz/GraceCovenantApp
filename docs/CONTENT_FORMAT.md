@@ -148,3 +148,50 @@ first block as `{ "t": "sig", "text": "“For God so loved…” — John 3:16" 
 ## Hymnal — `content/hymnal/`
 
 See `docs/HYMNAL.md`.
+
+## Commentaries — `content/commentaries/<commentaryId>/`
+
+Verse-keyed Bible commentaries. One folder per commentary; one file per Bible book.
+
+```
+content/commentaries/mhc/meta.json
+content/commentaries/mhc/GEN.cmt … REV.cmt     (JSON, but with the .cmt extension)
+```
+
+The `.cmt` extension matters: these are large, so the app ships them as separate data files
+loaded one book at a time, not inside the app's code (see `metro.config.js`). Only include
+books the commentary actually covers.
+
+`meta.json`
+```json
+{
+  "id": "mhc",
+  "title": "Commentary on the Whole Bible",
+  "shortTitle": "Matthew Henry",
+  "author": "Matthew Henry",
+  "year": 1706,
+  "description": "One or two sentences for the commentary card.",
+  "source": "https://…", "license": "public-domain",
+  "books": ["GEN", "EXO", "…"]
+}
+```
+
+`JHN.cmt`
+```json
+{
+  "book": "JHN",
+  "intro": [ "Optional introduction to the whole book…" ],
+  "entries": [
+    { "chapter": 3, "verse": 0, "title": "Chapter introduction", "blocks": ["…"] },
+    { "chapter": 3, "verse": 1, "endVerse": 8, "title": "Verses 1–8", "blocks": ["…", { "t": "q", "text": "…" }] },
+    { "chapter": 3, "verse": 16, "blocks": ["…"] }
+  ]
+}
+```
+
+- `chapter` + `verse` is where the comment begins; `endVerse` (and `endChapter` if it runs
+  past the chapter) is where it ends. Omit both for a comment on a single verse.
+- `verse: 0` is a chapter introduction/summary (shown before the verse comments).
+- `blocks` uses the shared block format (paragraph strings, `{t:"h"|"q"|"v"|"sig"}`).
+- Entries are sorted by chapter, then verse. KJV versification (chapter/verse numbers as in
+  `content/bible/kjv`). Psalm titles (verse "0" in some sources) go in the chapter introduction.

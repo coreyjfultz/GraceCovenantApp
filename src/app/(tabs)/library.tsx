@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Chip, Empty, Field, Group, Icon, ListItem, Row, Screen, Section, Txt } from '@/components/ui';
 import { hymnal } from '../../../content/registry';
+import { commentaries } from '@/lib/commentaries';
 import { availableDevotionals } from '@/lib/devotionals';
 import { CATEGORY_LABELS, catalog, readingMinutes, useBookProgress } from '@/lib/library';
 import { availablePlans } from '@/lib/plans';
@@ -74,6 +75,25 @@ export default function LibraryScreen() {
           ) : null}
         </View>
       </Section>
+
+      {commentaries.length ? (
+        <Section title="Commentaries">
+          <Group>
+            {commentaries.map((c, i) => (
+              <ListItem
+                key={c.id}
+                icon="library-outline"
+                iconColor={colors.accent}
+                title={c.shortTitle && c.shortTitle !== c.author ? `${c.shortTitle} — ${c.title}` : `${c.author} — ${c.title}`}
+                subtitle={`${c.year ? `${c.year} · ` : ''}${c.books.length === 66 ? 'Whole Bible' : c.books.length === 1 ? 'Psalms' : `${c.books.length} books`}`}
+                onPress={() => router.push({ pathname: '/commentary/[id]', params: { id: c.id } })}
+                last={i === commentaries.length - 1}
+              />
+            ))}
+          </Group>
+          <Txt variant="small" style={{ marginTop: space.sm, paddingHorizontal: 4 }}>In the Bible, tap any verse and choose “Study” to see what each commentary says.</Txt>
+        </Section>
+      ) : null}
 
       <Section title={`Books (${catalog.length})`}>
         <Field value={q} onChangeText={setQ} placeholder="Search titles and authors" autoCorrect={false} />

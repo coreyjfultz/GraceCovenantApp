@@ -102,6 +102,53 @@ if (exists(refsFile) && bibles.find((b) => b.id === 'kjv')) {
 }
 const hasDaily = exists(path.join(C, 'daily-verses.json'));
 
+// ---- Commentaries -----------------------------------------------------------
+const commentaries = [];
+for (const id of ls(path.join(C, 'commentaries'))) {
+  const dir = path.join(C, 'commentaries', id);
+  if (!exists(path.join(dir, 'meta.json'))) continue;
+  const meta = readJSON(path.join(dir, 'meta.json'));
+  const books = ls(dir).filter((f) => f.endsWith('.cmt')).map((f) => f.replace('.cmt', ''));
+  let bytes = 0;
+  for (const b of books) bytes += fs.statSync(path.join(dir, `${b}.cmt`)).size;
+  commentaries.push({ id, meta: { ...meta, id, books }, books, mb: (bytes / 1e6).toFixed(1) });
+}
+
+// ---- Devotionals indexed by their Scripture text ---------------------------------
+// So the Bible can offer "Spurgeon wrote on this verse — Morning, Jan 3".
+const bookNames = {};
+{
+  const src = fs.readFileSync(path.join(root, 'src/lib/bible/books.ts'), 'utf8');
+  for (const m of src.matchAll(/\['([1-3A-Z]{3})', '([^']+)', '([^']+)', \d+\]/g)) {
+    bookNames[m[2].toLowerCase()] = m[1];
+    bookNames[m[3].toLowerCase()] = m[1];
+  }
+  Object.assign(bookNames, { psalm: 'PSA', 'song of songs': 'SNG', canticles: 'SNG', revelations: 'REV' });
+}
+const byVerse = {};
+let unparsed = 0;
+for (const d of devotionals) {
+  for (const month of d.months) {
+    const file = readJSON(path.join(C, 'devotionals', d.id, `${String(month).padStart(2, '0')}.json`));
+    for (const e of file.entries ?? []) {
+      const m = String(e.reference ?? '').replace(/[–—]/g, '-').match(/^(.+?)\s+(\d+)(?::(\d+)(?:-(\d+))?)?/);
+      const book = m && bookNames[m[1].toLowerCase().replace(/\.$/, '')];
+      if (!book) {
+        if (e.reference) unparsed++;
+        continue;
+      }
+      (byVerse[book] ??= []).push({
+        d: d.id, m: e.month, day: e.day, p: e.period, c: Number(m[2]), v: m[3] ? Number(m[3]) : 0, e: m[4] ? Number(m[4]) : undefined,
+        s: String(e.scripture ?? '').slice(0, 160),
+      });
+    }
+  }
+}
+if (devotionals.length) {
+  fs.writeFileSync(path.join(C, 'devotionals', 'by-verse.json'), JSON.stringify(byVerse));
+  if (unparsed) warn.push(`devotionals: ${unparsed} references could not be read for the verse index`);
+}
+
 // ---- Write registry ---------------------------------------------------------
 // Large files are loaded on demand with import(), so the web app only downloads
 // the book a person opens. Small metadata is embedded directly.
@@ -129,6 +176,15 @@ for (const b of catalog) ts += `  ${q(b.id)}: ${imp(`./library/${b.id}.json`)},\
 ts += `};\n\nexport const hymnal: any = ${hasHymnal ? `require('./hymnal/hymnal.json')` : 'null'};\n\nexport const hymnAudio: Record<string, any> = {\n`;
 for (const a of audio) ts += `  ${q(a)}: require(${q(`./hymnal/audio/${a}`)}),\n`;
 ts += `};\n\nexport const dailyVerses: any[] = ${hasDaily ? `require('./daily-verses.json')` : '[]'};\n`;
+ts += `\nexport const devotionalsByVerse: Loader | null = ${devotionals.length ? `() => import('./devotionals/by-verse.json')` : 'null'};\n`;
+ts += `\n// Commentary books are data files (assets), read on demand — see src/lib/commentaries.ts.\n`;
+ts += `export const commentarySources: Record<string, { meta: any; books: Record<string, number> }> = {\n`;
+for (const c of commentaries) {
+  ts += `  ${q(c.id)}: {\n    meta: ${JSON.stringify(c.meta)},\n    books: {\n`;
+  for (const b of c.books) ts += `      ${q(b)}: require(${q(`./commentaries/${c.id}/${b}.cmt`)}),\n`;
+  ts += `    },\n  },\n`;
+}
+ts += `};\n`;
 fs.writeFileSync(path.join(C, 'registry.ts'), ts);
 
 console.log(`bibles: ${bibles.map((b) => `${b.id}(${b.books.length} books)`).join(', ') || 'none'}`);
@@ -136,4 +192,6 @@ console.log(`plans: ${plans.map((p) => p.id).join(', ') || 'none'}`);
 console.log(`devotionals: ${devotionals.map((d) => `${d.id}(${d.months.length} months)`).join(', ') || 'none'}`);
 console.log(`library: ${catalog.length} books`);
 console.log(`hymnal: ${hasHymnal ? 'yes' : 'no'}, audio files: ${audio.length}`);
+console.log(`commentaries: ${commentaries.map((c) => `${c.id}(${c.books.length} books, ${c.mb} MB)`).join(', ') || 'none'}`);
+console.log(`devotional verse index: ${Object.values(byVerse).reduce((n, l) => n + l.length, 0)} readings`);
 if (warn.length) console.warn('\nWarnings:\n  ' + warn.join('\n  '));
