@@ -19,7 +19,7 @@ const ls = (p) => (exists(p) ? fs.readdirSync(p).sort() : []);
 const q = (s) => JSON.stringify(s);
 const warn = [];
 // Leave out content still being prepared — library books by file name, commentaries and
-// devotionals by id, the Topical Bible as "topical":
+// devotionals by id, one book of a commentary as "<id>/<BOOK>", the Topical Bible as "topical":
 //   CONTENT_INDEX_EXCLUDE='^(perkins|ryle)-|^(gill|hawker|topical)$'
 // content/.pending lists the same kind of patterns, one per line, for content still under review.
 const pendingFile = path.join(C, '.pending');
@@ -155,7 +155,8 @@ for (const id of ls(path.join(C, 'commentaries'))) {
   const dir = path.join(C, 'commentaries', id);
   if (!exists(path.join(dir, 'meta.json')) || (exclude && exclude.test(id))) continue;
   const meta = readJSON(path.join(dir, 'meta.json'));
-  const books = ls(dir).filter((f) => f.endsWith('.cmt')).map((f) => f.replace('.cmt', ''));
+  // a single book of a commentary can be held back as "<id>/<BOOK>", e.g. "^ryle/MRK$"
+  const books = ls(dir).filter((f) => f.endsWith('.cmt')).map((f) => f.replace('.cmt', '')).filter((b) => !(exclude && exclude.test(`${id}/${b}`)));
   let bytes = 0;
   for (const b of books) bytes += fs.statSync(path.join(dir, `${b}.cmt`)).size;
   commentaries.push({ id, meta: { ...meta, id, books }, books, mb: (bytes / 1e6).toFixed(1) });

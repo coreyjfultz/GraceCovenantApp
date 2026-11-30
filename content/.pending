@@ -2,3 +2,4 @@
 # One pattern per line: commentary/devotional ids, "topical", or library file names (regex).
 # Remove a line once that content has been checked.
 ^gill$
+^ryle/(MRK|LUK|JHN)$

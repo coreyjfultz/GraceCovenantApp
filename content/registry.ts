@@ -698,12 +698,9 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
     },
   },
   "ryle": {
-    meta: {"id":"ryle","title":"Expository Thoughts on the Gospels","shortTitle":"J. C. Ryle","author":"J. C. Ryle","year":1856,"description":"Ryle’s plain, practical expositions \"for family and private use\", passage by passage, drawing out a few searching lessons from each portion of the Gospels, with his verse-by-verse explanatory notes on Luke and John. Matthew (1856) from the 1860 Carter edition; Mark (1857), Luke (1858–59) and John (1865–73) transcribed from scans of 19th-century printings, each checked against other scans. Mark’s footnotes are omitted; expect occasional OCR misreadings.","source":"https://www.ccel.org/ccel/ryle/matthew.html","license":"public-domain","books":["JHN","LUK","MAT","MRK"]},
+    meta: {"id":"ryle","title":"Expository Thoughts on the Gospels","shortTitle":"J. C. Ryle","author":"J. C. Ryle","year":1856,"description":"Ryle’s plain, practical expositions \"for family and private use\", passage by passage, drawing out a few searching lessons from each portion of the Gospels, with his verse-by-verse explanatory notes on Luke and John. Matthew (1856) from the 1860 Carter edition; Mark (1857), Luke (1858–59) and John (1865–73) transcribed from scans of 19th-century printings, each checked against other scans. Mark’s footnotes are omitted; expect occasional OCR misreadings.","source":"https://www.ccel.org/ccel/ryle/matthew.html","license":"public-domain","books":["MAT"]},
     books: {
-      "JHN": require("./commentaries/ryle/JHN.cmt"),
-      "LUK": require("./commentaries/ryle/LUK.cmt"),
       "MAT": require("./commentaries/ryle/MAT.cmt"),
-      "MRK": require("./commentaries/ryle/MRK.cmt"),
     },
   },
   "spurgeon-treasury": {
