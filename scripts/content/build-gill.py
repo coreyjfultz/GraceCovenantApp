@@ -120,7 +120,19 @@ def med(xs, d=0):
 def page_lines(pg):
     """Reflow a page's words into lines in reading order. Returns items [(col, line)]."""
     W = pg['w']
-    words = [w for w in pg['words'] if w[5].strip()]
+    words = []
+    for w in pg['words']:
+        if not w[5].strip(): continue
+        parts = [x for x in w[5].split('|')]
+        if len(parts) > 1 and w[0] < 0.62 * W and w[2] > 0.38 * W and sum(1 for x in parts if x.strip()) >= 2:
+            # a word box the OCR ran across the column rule ('the|looking'): split it at the rule
+            tot = sum(len(x) for x in parts) + len(parts) - 1; x0 = w[0]; span = w[2] - w[0]
+            for x in parts:
+                x1 = x0 + span * len(x) / max(1, tot)
+                if x.strip(): words.append([int(x0), w[1], int(x1), w[3], w[4], x])
+                x0 = x1 + span / max(1, tot)
+        else:
+            words.append(w)
     good = [w for w in words if ALPHA.search(w[5]) and w[4] >= 50 and len(w[5]) >= 3]
     if len(good) < 20:
         return None
@@ -142,7 +154,7 @@ def page_lines(pg):
                 cov[i] += 1
         lo, hi = int(nb * 0.33), int(nb * 0.67)
         m = min(cov[lo:hi]); mid = sorted(cov[lo:hi])[(hi - lo) // 2]
-        if mid > 0 and m <= 0.3 * mid:
+        if mid > 0 and m <= 0.5 * mid:
             run = [i for i in range(lo, hi) if cov[i] == m]
             pts.append((y - sh / 2, (run[len(run) // 2] + 0.5) * W / nb))
     twocol = nstrip > 0 and len(pts) >= max(1, nstrip * 0.5)

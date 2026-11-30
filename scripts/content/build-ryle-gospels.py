@@ -1007,12 +1007,11 @@ def tidy(s):
 
 
 # ───────────────────────────── notes ─────────────────────────────
-NOTE_START = re.compile(r'^\s*([\dIlSOoBi.,]{1,4})?\s*[.,]?\s*[—–-]*\s*[\[{(|]')
-
 def split_notes(paras, st, en, K):
     """Notes paragraphs → {(chapter, verse): [paragraph, …]}. A note starts with its verse number
-    and the words it explains in brackets ("5.—[In the days of Herod.] …"); a note without a
-    number belongs to the verse of the note before it."""
+    and the words it explains in brackets ("5.—[In the days of Herod.] …"); the verse is taken
+    from the number (often misread: "38.—" for 3, "%—" for 2) and the quoted words together. A
+    paragraph without a number or bracket continues the note before it."""
     verses = []
     cv = st
     while True:
@@ -1023,24 +1022,29 @@ def split_notes(paras, st, en, K):
     out = defaultdict(list)
     cur = st
     for p in paras:
-        m = re.match(r'^\s*([\dIlSOoBi]{1,3})\s*[.,]?\s*[—–-]+\s*[\[{(|]?\s*(.*)$', p) or None
+        p = re.sub(r'^[^\w\[“‘]{1,3}\s*(?=[A-Z][^\]]{2,60}\])', '[', p)      # a lost opening bracket
+        p = re.sub(r',\s*d[oc]\.?\s*\]', ', &c.]', p)
+        m = re.match(r'^\W{0,2}([0-9IlSOo%]{1,3}(?:\s*[,&]\s*[0-9IlSOo]{1,3})?)\s*[.,]?\s*[—–-]+\s*', p) \
+            or re.match(r'^\W{0,2}(\d{1,3})\s*\.\s*(?=[\[{(“‘])', p)
+        num = m.group(1) if m else None
+        rest = p[m.end():] if m else p
+        opened = re.match(r'^\s*[\[{(|“‘"\\]\s*', rest)
         lemma = None
-        num = None
-        rest = p
-        if m:
-            num = m.group(1)
-            rest = m.group(2)
-        lm = re.match(r'^\s*[\[{(|]\s*([^\]}|)]{1,120})[\]}|)]\s*(.*)$', rest)
-        if lm:
-            lemma = lm.group(1)
-        if m or lm:
-            target = note_verse(num, lemma, verses, cur, K)
-            if target:
-                cur = target
-            if m:
-                p = ('[' + lm.group(1).strip() + '] ' + lm.group(2)) if lm else rest
-            elif lm:
-                p = '[' + lm.group(1).strip() + '] ' + lm.group(2)
+        if m or opened:
+            body = rest[opened.end():] if opened else rest
+            close = re.search(r'[\]}|]', body[:140])
+            if close and len(body[:close.start()].split()) <= 16:
+                lemma, after = body[:close.start()].strip(), body[close.end():].strip()
+            else:
+                dot = re.search(r'[.?!]\s|\.\)\s?|[.!?,]?[’”]\)?\s|\)\s', body[:120])
+                if dot and len(body[:dot.start()].split()) <= 12:
+                    lemma, after = body[:dot.start() + 1].strip(), body[dot.end():].strip()
+            if lemma is not None:
+                lemma = lemma.strip(' .,;:’”\'"')
+                target = note_verse(num, lemma, verses, cur, K)
+                if target:
+                    cur = target
+                p = '[' + lemma + ('' if re.search(r'[.?!]$', lemma) else '.') + '] ' + after
         out[cur].append(tidy(p))
     return out
 
@@ -1048,31 +1052,34 @@ def split_notes(paras, st, en, K):
 def note_verse(num, lemma, verses, cur, K):
     """The verse a note belongs to, from its (OCR'd) number and the words it quotes."""
     later = [v for v in verses if K.g(v) >= K.g(cur)]
-    def numval(s):
-        if not s:
-            return None
-        s = s.translate(str.maketrans({'I': '1', 'l': '1', 'i': '1', 'S': '8', 'O': '0', 'o': '0', 'B': '8', '.': '', ',': ''}))
-        return int(s) if s.isdigit() else None
-    n = numval(num)
-    by_num = [v for v in later if v[1] == n]
-    lemma_ws = [norm_word(w) for w in re.findall(r'[A-Za-z]+', lemma or '')]
+    exact, near = set(), set()
+    if num:
+        first = re.split(r'[,&]', num)[0].strip()
+        d = first.translate(str.maketrans({'I': '1', 'l': '1', 'S': '8', 'O': '0', 'o': '0', '%': '2'}))
+        if d.isdigit():
+            exact.add(int(d))
+            for i in range(len(d)):                       # a digit too many ("38" for 3)
+                if len(d) > 1 and d[:i] + d[i + 1:]:
+                    near.add(int(d[:i] + d[i + 1:]))
+            for a, b in (('8', '3'), ('3', '8'), ('6', '5'), ('5', '6'), ('1', '7'), ('7', '1'), ('0', '9'), ('9', '0'), ('4', '1')):
+                for i, ch in enumerate(d):
+                    if ch == a:
+                        near.add(int(d[:i] + b + d[i + 1:]))
+    lw = [norm_word(w) for w in re.findall(r'[A-Za-zæ]+', lemma or '')]
     def lscore(v):
-        if not lemma_ws:
+        if not lw:
             return 0
         vw = K.words[K.vfirst[v]:K.vlast[v] + 1]
-        hit = sum(w in vw for w in lemma_ws) / len(lemma_ws)
-        # the lemma as a phrase
+        hit = sum(w in vw for w in lw) / len(lw)
         s = ' ' + ' '.join(vw) + ' '
-        return hit + (0.5 if ' ' + ' '.join(lemma_ws) + ' ' in s else 0)
-    if by_num and (not lemma_ws or lscore(by_num[0]) >= 0.5):
-        return by_num[0]
-    if lemma_ws:
-        best = max(later, key=lambda v: (round(lscore(v), 3), -K.g(v)))
-        if lscore(best) >= 0.75:
-            return best
-    if by_num:
-        return by_num[0]
-    return None
+        pairs = sum(1 for x in range(len(lw) - 1) if f' {lw[x]} {lw[x + 1]} ' in s)
+        return hit + (0.3 if len(lw) > 1 and pairs >= len(lw) - 1 else 0)
+    best, bs = None, 0
+    for v in later:
+        sc = lscore(v) + (1.0 if v[1] in exact else 0.5 if v[1] in near else 0) - 0.01 * (K.g(v) - K.g(cur))
+        if sc > bs:
+            best, bs = v, sc
+    return best if bs >= 0.6 else None
 
 
 # ───────────────────────────── main ─────────────────────────────

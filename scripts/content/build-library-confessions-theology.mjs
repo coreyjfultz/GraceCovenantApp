@@ -1030,6 +1030,7 @@ function buildOcr(meta, o) {
   if (o.titles) args.push('--titles', o.titles.join('|'));
   execFileSync(process.execPath, args, { encoding: 'utf8' });
   const book = JSON.parse(readFileSync(out, 'utf8'));
+  if (o.dropFootnotes) for (const c of book.chapters) c.blocks = c.blocks.filter((b) => !isFootnoteLine(txt(b).replace(/[•*†‡]/g, ' '))).map((b) => (typeof b === 'string' ? b.replace(/^[•*†‡]\s*/, '').replace(/\s[•*†‡](?=\s)/g, '') : b));
   if (o.titles && book.chapters.length !== o.titles.length) throw new Error(`${meta.id}: ${book.chapters.length} chapters, expected ${o.titles.length}: ${book.chapters.map((c) => c.title.slice(0, 30)).join(' / ')}`);
   return o.fix ? o.fix(book) || book : book;
 }
@@ -1045,6 +1046,49 @@ const DAGG_TITLES = [
   'Book VII, Introduction. Duty of Gratitude for Divine Grace', 'Book VII, Chapter 1. The Trinity', 'Book VII, Chapter 2. Covenant of Grace', 'Book VII, Chapter 3. Blessings of Grace', 'Book VII, Chapter 4. Sovereignty of Grace',
   'Book VIII, Introduction. Duty of Preparing for the Future World', 'Book VIII, Chapter 1. Immortality and Separate State of the Soul', 'Book VIII, Chapter 2. Resurrection', 'Book VIII, Chapter 3. Last Judgment', 'Book VIII, Chapter 4. Heaven', 'Book VIII, Chapter 5. Hell',
 ];
+function daggFix(book) {
+  const tc = (t) => t.replace(/\.$/, '').toLowerCase().replace(/(^|[\s—:(])([a-z])/g, (m, p, c) => p + c.toUpperCase())
+    .replace(/ (Of|The|And|In|To|Concerning|A)\b/g, (m) => m.toLowerCase()).replace(/\bgod\b/gi, 'God');
+  for (const c of book.chapters) {
+    const out = [];
+    for (const b of c.blocks) {
+      if (typeof b !== 'string') {
+        if (/^Preface$/.test(b.text)) continue;
+        const prev = out[out.length - 1];
+        if (prev && typeof prev !== 'string' && /^Book \w+$/.test(prev.text) && /^Doctrine/i.test(b.text)) { prev.text = `${prev.text}: ${tc(b.text)}`; continue; }
+        const bm = b.text.match(/^(Book \w+)[.,]\s*(.*)$/i);
+        if (bm) { out.push({ t: 'h', text: tc(bm[1]) + (bm[2] ? `: ${tc(bm[2])}` : '') }); continue; }
+        out.push(b);
+        continue;
+      }
+      const t = b.replace(/\s*•$/, '');
+      const sm = t.match(/^Sec(?:tion|\.)\s*([IVXL\d]+)\.?\s*[—–-]+\s*(.{2,60}?)\.?$/);
+      if (sm) { out.push({ t: 'h', text: `Section ${sm[1].replace(/^1$/, 'I')}. ${tc(unspace(sm[2].split('.')[0]))}${sm[2].includes('.') ? '.' + sm[2].split('.').slice(1).join('.') : ''}` }); continue; }
+      out.push(t);
+    }
+    c.blocks = out.filter((b) => typeof b === 'string' || !/^(Men|Blessings of grace)\.$/.test(b.text))
+      .map((b) => (typeof b === 'string' ? b : { ...b, text: b.text.replace('Go Vernment', 'Government').replace('S Anc T I Sic At Ion', 'Sanctification').replace(/\. ALL MEN ARE BY NATURE TOTALLY DEPRAVED$/, '') }));
+  }
+  // "Book Fourth: …" was read at the end of the previous book's last chapter: move it to the next chapter
+  book.chapters.forEach((c, i) => {
+    const last = c.blocks[c.blocks.length - 1];
+    if (last && typeof last !== 'string' && /^Book \w+:/.test(last.text) && book.chapters[i + 1]) { c.blocks.pop(); book.chapters[i + 1].blocks.unshift(last); }
+  });
+  return book;
+}
+/** "IMME N SI T Y, OMNIPRESENCE" (letter-spaced small capitals) → "IMMENSITY, OMNIPRESENCE" */
+function unspace(t) {
+  return t.split(/(,\s*|\s+and\s+)/i).map((seg) => {
+    if (/^(,\s*|\s+and\s+)$/i.test(seg)) return seg;
+    const joined = seg.replace(/\s+/g, '').replace(/10/g, 'IO').replace(/1/g, 'I').replace(/0/g, 'O');
+    return seg.includes(' ') && known(joined.toLowerCase()) ? joined : seg;
+  }).join('');
+}
+const WCF_TITLES = ['Of the Holy Scripture', 'Of God, and of the Holy Trinity', 'Of God’s Eternal Decree', 'Of Creation', 'Of Providence', 'Of the Fall of Man, of Sin, and of the Punishment Thereof',
+  'Of God’s Covenant with Man', 'Of Christ the Mediator', 'Of Free Will', 'Of Effectual Calling', 'Of Justification', 'Of Adoption', 'Of Sanctification', 'Of Saving Faith',
+  'Of Repentance unto Life', 'Of Good Works', 'Of the Perseverance of the Saints', 'Of the Assurance of Grace and Salvation', 'Of the Law of God', 'Of Christian Liberty, and Liberty of Conscience',
+  'Of Religious Worship, and the Sabbath Day', 'Of Lawful Oaths and Vows', 'Of the Civil Magistrate', 'Of Marriage and Divorce', 'Of the Church', 'Of the Communion of Saints',
+  'Of the Sacraments', 'Of Baptism', 'Of the Lord’s Supper', 'Of Church Censures', 'Of Synods and Councils', 'Of the State of Men after Death, and of the Resurrection of the Dead', 'Of the Last Judgment'];
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
   // ───────────── Calvin ─────────────
@@ -1062,9 +1106,15 @@ const BOOKS = [
   { build: (m) => buildOcr(m, {
       scans: ['manualoftheology00dagg', 'manualoftheology12dagg'], dropFootnotes: true, start: '^BOOK\\s+FIRST', end: '^THE\\s+END', 'min-chars': 200,
       chapter: '^(CHAPTER\\s+[IVXLTY]+\\.?|INTRODUCTION\\.?|APPENDIX\\.?)\\s*$',
-      titles: DAGG_TITLES }),
+      titles: DAGG_TITLES, fix: daggFix }),
     id: 'dagg-manual-of-theology', title: 'Manual of Theology', author: 'John L. Dagg', year: 1857, category: 'theology', source: 'https://archive.org/details/manualoftheology00dagg',
     description: 'The first systematic theology written by a Southern Baptist: Dagg treats each doctrine — God, his will and works, man’s fall, Christ, the Holy Spirit, grace and the world to come — together with the duty it lays on the heart. From a scan of the 1871 printing.' },
+  { build: (m) => buildOcr(m, {
+      scans: ['acommentaryonthe00hodguoft', 'commentaryonconf00hodg'], dropFootnotes: true, start: '^INTRODU[CO]TIO', end: '^INDEX', 'min-chars': 200,
+      chapter: '^CHAPTER\\s+[IVXLTYl]+[.,]?\\s*$',
+      titles: ['Introduction, Chapter 1. A Short History of Creeds and Confessions', 'Introduction, Chapter 2. A Brief Outline of the Main Points of Doctrine', ...WCF_TITLES.map((t, i) => `Chapter ${i + 1}. ${t}`)] }),
+    id: 'hodge-commentary-on-the-confession', title: 'A Commentary on the Confession of Faith', author: 'A. A. Hodge', year: 1869, category: 'theology', source: 'https://archive.org/details/acommentaryonthe00hodguoft',
+    description: 'Archibald Alexander Hodge takes the Westminster Confession section by section — the text, the propositions it teaches, their proof and their errors opposed — with questions for students and Bible classes, after a short history of the creeds. From a scan of the 1869 Philadelphia edition.' },
   // ───────────── Three Forms of Unity ─────────────
   // ───────────── Westminster Standards ─────────────
   { build: (m) => wordFixes(applyFixes(dropStrayLetters(buildWcf(m)), WCF_FIXES), WESTMINSTER_WORDS), id: 'westminster-confession', title: 'The Westminster Confession of Faith', author: 'Westminster Assembly', year: 1646, category: 'confession', source: 'https://github.com/textcreationpartnership/A80320',

@@ -531,6 +531,18 @@ const capFirst = (s) => s.replace(/^([“"‘(]*)([a-z])/, (m, q, c) => q + c.to
 const unshout = (s) => s.replace(/^([“"‘]*)([A-Z])([A-Z]+)\b/, (m, q, a, b) => (b.length >= 1 && !/^(I|II|III|IV|V|VI|VII|VIII|IX|X|O|A)$/.test(a + b) ? q + a + b.toLowerCase() : m));
 const OCR_DIGIT_L = (s) => s.replace(/(?<=[A-Za-z])1(?=[a-z])|(?<=[a-z]{2})1\b/g, 'l');
 
+/** "— Ezek. xix. 12" at the end of a sig → "— Ezekiel 19:12" (the quotation itself is left alone) */
+function arabicSigRef(c) {
+  const f = c.blocks[0];
+  if (!f || f.t !== 'sig') return;
+  const m = /—\s*([^—“”]+?)\.?$/.exec(f.text);
+  if (!m) return;
+  let ref = m[1].replace(/^(\d\s*)?(deuteronomy|genesis|exodus|leviticus|numbers|joshua|judges|samuel|kings|chronicles|nehemiah|esther|proverbs|ecclesiastes|isaiah|jeremiah|lamentations|ezekiel|daniel|hosea|micah|habakkuk|zephaniah|haggai|zechariah|malachi|romans|corinthians|galatians|ephesians|philippians|colossians|thessalonians|timothy|hebrews|peter|revelation)\b/i, (q, n, w) => (n || '') + ({ deuteronomy: 'deut', genesis: 'gen', exodus: 'exod', leviticus: 'lev', numbers: 'num', joshua: 'josh', judges: 'judg', samuel: 'sam', kings: 'kings', chronicles: 'chron', nehemiah: 'neh', esther: 'esth', proverbs: 'prov', ecclesiastes: 'eccl', isaiah: 'isa', jeremiah: 'jer', lamentations: 'lam', ezekiel: 'ezek', daniel: 'dan', hosea: 'hos', micah: 'mic', habakkuk: 'hab', zephaniah: 'zeph', haggai: 'hag', zechariah: 'zech', malachi: 'mal', romans: 'rom', corinthians: 'cor', galatians: 'gal', ephesians: 'eph', philippians: 'phil', colossians: 'col', thessalonians: 'thess', timothy: 'tim', hebrews: 'heb', peter: 'pet', revelation: 'rev' })[w.toLowerCase()]);
+  const r = parseRef(ref);
+  if (!r) return;
+  f.text = f.text.slice(0, m.index) + `— ${kjvName(r.book)} ${r.chapter}:${r.verse}${r.endVerse ? '–' + r.endVerse : ''}`;
+}
+
 // ═════════════════════════════ the books ═════════════════════════════
 const BOOKS = [];
 
@@ -650,9 +662,11 @@ BOOKS.push(
     fix: (b) => {
       for (const c of b.chapters) {
         while (c.blocks[0] && (c.blocks[0].t === 'h' || (typeof c.blocks[0] === 'string' && isCaps(c.blocks[0])))) c.blocks.shift();
+        if (typeof c.blocks[0] === 'string') c.blocks[0] = c.blocks[0].replace(/^MATT\. xvi\.—/, 'MATT. xvi. 17.—');
         refDashSig(c);
+        arabicSigRef(c);
       }
-      mapBlocks(b, (x) => { const t = textOf(x).replace(/\[Illustration[^\]]*\]/g, '').trim(); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
+      mapBlocks(b, (x) => { const t = textOf(x).replace(/\[Illustration[^\]]*\]/g, '').replace(/\[\d+\]/g, '').trim(); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
     },
   },
   {
@@ -663,7 +677,7 @@ BOOKS.push(
     // the American publisher's preface and the contents
     prep: (t) => t.replace(/\nPREFACE TO THE AMERICAN EDITION\.[\s\S]*?\n(?=AWAKENING\.\n)/, '\n').replace(/\[Illustration\]/g, ''),
     chapters: chaps([['PREFACE', 'Preface'], ['AWAKENING', 'Awakening'], ['JESUS ONLY', 'Jesus Only'], ['FAITH IN THE PERSON OF THE LORD JESUS', 'Faith in the Person of the Lord Jesus'], ['FAITH VERY SIMPLE', 'Faith Very Simple'], ['FEARING TO BELIEVE', 'Fearing to Believe'], ['DIFFICULTY IN THE WAY OF BELIEVING', 'Difficulty in the Way of Believing'], ['A HELPFUL SURVEY', 'A Helpful Survey'], ['A REAL HINDRANCE', 'A Real Hindrance'], ['ON RAISING QUESTIONS', 'On Raising Questions'], ['WITHOUT FAITH NO SALVATION', 'Without Faith No Salvation'], ['TO THOSE WHO HAVE BELIEVED', 'To Those Who Have Believed']]),
-    fix: (b) => { mapBlocks(b, (x) => (/^AMEN\.?$|^THE END\.?$/i.test(textOf(x).trim()) ? null : x)); },
+    fix: (b) => { mapBlocks(b, (x) => (/^THE END\.?$|^\[Illustration[^\]]*\]$/i.test(textOf(x).trim()) ? null : x)); },
   },
   {
     id: 'richmond-annals-of-the-poor', kind: 'text', title: 'The Annals of the Poor', author: 'Legh Richmond', year: 1814, category: 'biography',
@@ -680,6 +694,7 @@ BOOKS.push(
     fix: (b) => {
       for (const c of b.chapters) while (c.blocks.length && /^(THE (NEGRO SERVANT|YOUNG COTTAGER)\.|THE END\.?)$/.test(textOf(c.blocks[c.blocks.length - 1]))) c.blocks.pop();
       for (const c of b.chapters) for (const x of c.blocks) if (x.t === 'h' && /^EPITAPH/.test(x.text)) x.text = titleCase(x.text);
+      mapBlocks(b, (x) => (/^\{[^}]*\.jpg\}$/.test(textOf(x).trim()) ? null : x)); // picture captions
     },
   },
   {
@@ -696,13 +711,48 @@ BOOKS.push(
       return [
         { find: '', re: '^THE PREFACE$', title: "The Author's Preface" },
         { find: '', re: '^THE INTRODUCTION\\.$', title: 'Introduction: The Church in Scotland before the Reformation' },
-        ...lives.map((h) => ({ find: '', mixed: true, re: `^_${h.slice(0, 22).replace(/[.^()]/g, '.')}`, title: name(h) })),
+        ...lives.map((h) => ({ find: '', mixed: true, re: `^_${h.slice(0, 18).replace(/[.^()]/g, '.')}`, title: name(h) })),
       ];
     },
     fix: (b) => {
       for (const c of b.chapters) while (c.blocks[0] && /^(_?The Li(fe|ves) of|THE\s*LIVES AND CHARACTERS|LIVES AND CHARACTERS|OF THE|SCOTS WORTHIES)/.test(textOf(c.blocks[0])) && textOf(c.blocks[0]).length < 120) c.blocks.shift();
-      mapBlocks(b, (x) => { const t = textOf(x).replace(/\s*\[…\]\s*/g, ' […] ').replace(/\s+([,.;:])/g, '$1').trim(); return typeof x === 'string' ? t : { ...x, text: t }; });
+      mapBlocks(b, (x) => {
+        const t = textOf(x).replace(/\s*\[…\]\s*/g, ' […] ').replace(/\s+([,.;:])/g, '$1').replace(/&c;/g, '&c.').trim();
+        if (/^(\*\s*)+$|^Finis\.?$/.test(t)) return null;
+        return typeof x === 'string' ? t : { ...x, text: t };
+      });
+      for (const c of b.chapters) c.title = c.title.replace(/^Sir Robt\.? /, 'Sir Robert ').replace(/^Robert Trails$/, 'Robert Trail, Father and Son');
     },
+  },
+);
+
+// ───────────── archive.org scans ─────────────
+const SCAN = 'From a scan of';
+/** A chapter that opens with an epigraph in capitals and its reference ("OH THAT I KNEW …" / "Job 23 : 3."). */
+function capsEpigraph(c) {
+  const [a, r] = c.blocks;
+  const ta = textOf(a || ''), tr = textOf(r || '');
+  const refRe = /^[—–-]?\s*((?:\d\s*)?[A-Z][a-z]+\.?\s*\d+\s*:\s*\d+(?:\s*[,-]\s*\d+)*)\.?$/;
+  let text = null, ref = null;
+  const inl = /^(.*?)\s*[—–-]+\s*((?:\d\s*)?[A-Z][a-z]+\.?\s*\d+\s*:\s*\d+(?:\s*[,-]\s*\d+)*)\.?$/.exec(ta);
+  if (a && /[A-Z]{3}/.test(ta) && !/[a-z]{3}/.test(ta.replace(/[—–-].*$/, '')) && inl) { text = inl[1]; ref = inl[2]; c.blocks.splice(0, 1); }
+  else if (a && isCaps(ta) && refRe.test(tr)) { text = ta; ref = refRe.exec(tr)[1]; c.blocks.splice(0, 2); }
+  if (!text) return;
+  const sentence = text.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g, (m, p1, ch) => p1 + ch.toUpperCase()).replace(/\b(god|lord|i|israel|christ|jesus|thou)\b/g, (w) => (w === 'thou' ? w : w[0].toUpperCase() + w.slice(1)));
+  c.blocks.unshift({ t: 'sig', text: `“${sentence.replace(/[.,;:]$/, '')}${/[?!]$/.test(sentence) ? '' : '.'}” — ${ref.replace(/\s*:\s*/, ':').replace(/\s+/g, ' ')}` });
+}
+BOOKS.push(
+  {
+    id: 'phelps-still-hour', kind: 'ocr', title: 'The Still Hour', author: 'Austin Phelps', year: 1859, category: 'devotional',
+    description: `"Or, Communion with God": the Andover professor's short, searching meditations on why prayer is so often joyless and how the secret hour with God may be recovered — the absence of God in prayer, unhallowed prayer, faith, intensity, the aid of the Holy Spirit and the reality of Christ in prayer. ${SCAN} the 1860 Boston edition, checked against an 1861 printing.`,
+    source: 'https://archive.org/details/stillhourorcommu00phel', ia: 'stillhourorcommu00phel', witness: ['thestillhourorco00pheluoft'],
+    from: '^PREFATORY\\s+NOTE', to: '^\\^?\\s*THE\\s+END', drop: '^[IVXLm]+\\.?$|^[A-Z][A-Z]+\\.\\s+\\d+$',
+    chapters: [
+      { find: 'PREFATORY NOTE', title: 'Prefatory Note' },
+      ...[['I', 'Absence of God in Prayer'], ['II', 'Unhallowed Prayer'], ['III', 'Romance in Prayer'], ['IV', 'Distrust in Prayer'], ['V', 'Faith in Prayer', '^AS\\s+A\\s+PRINCE'], ['VI', 'Specific and Intense Prayer', '^VI\\.?$'], ['VII', 'Temperament of Prayer'], ['VIII', 'Indolence in Prayer'], ['IX', 'Idolatry in Prayer'], ['X', 'Continuance in Prayer'], ['XI', 'Fragmentary Prayer'], ['XII', 'Aid of the Holy Spirit in Prayer'], ['XIII', 'Reality of Christ in Prayer'], ['XIV', 'Modern Habits of Prayer']]
+        .map(([n, t, re]) => ({ find: '', re: re || `^${n}\\.$`, lower: /PRINCE/.test(re || ''), title: `${n}. ${t}`, after: n === 'I' ? '^THE\\s+STILL\\s+HOUR$' : undefined })),
+    ],
+    fix: (b) => { for (const c of b.chapters) capsEpigraph(c); },
   },
 );
 
