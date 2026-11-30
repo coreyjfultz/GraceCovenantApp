@@ -18,6 +18,8 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const ls = (p) => (exists(p) ? fs.readdirSync(p).sort() : []);
 const q = (s) => JSON.stringify(s);
 const warn = [];
+// Leave out library books still being prepared: CONTENT_INDEX_EXCLUDE='^(perkins|ryle)-'
+const exclude = process.env.CONTENT_INDEX_EXCLUDE ? new RegExp(process.env.CONTENT_INDEX_EXCLUDE) : null;
 
 // ---- Bibles ---------------------------------------------------------------
 const bibles = [];
@@ -45,7 +47,7 @@ for (const id of ls(path.join(C, 'devotionals'))) {
 
 // ---- Library --------------------------------------------------------------
 const catalog = [];
-for (const f of ls(path.join(C, 'library')).filter((f) => f.endsWith('.book'))) {
+for (const f of ls(path.join(C, 'library')).filter((f) => f.endsWith('.book') && !(exclude && exclude.test(f)))) {
   try {
     const b = readJSON(path.join(C, 'library', f));
     const id = f.replace('.book', '');

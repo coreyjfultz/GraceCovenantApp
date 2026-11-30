@@ -58,6 +58,9 @@ Object.assign(ALIASES, {
   psalm: 'PSA', psa: 'PSA', pss: 'PSA', 'song of songs': 'SNG', canticles: 'SNG', ezk: 'EZK', eze: 'EZK',
   jn: 'JHN', jhn: 'JHN', mk: 'MRK', mrk: 'MRK', lk: 'LUK', mt: 'MAT', phil: 'PHP', philem: 'PHM',
   jude: 'JUD', revelations: 'REV', 'the revelation': 'REV', qoh: 'ECC', ecc: 'ECC', prv: 'PRO', pr: 'PRO',
+  // 17th-century spellings (I for J, Latin forms) used by the Puritans' first editions
+  act: 'ACT', ier: 'JER', esa: 'ISA', ioh: 'JHN', iohn: 'JHN', '1 ioh': '1JN', '1 iohn': '1JN', iam: 'JAS', iob: 'JOB', ios: 'JOS', ioel: 'JOL',
+  psal: 'PSA', matth: 'MAT', apoc: 'REV', cant: 'SNG', ephes: 'EPH', heb: 'HEB', esay: 'ISA', ezek: 'EZK', ierem: 'JER',
   gn: 'GEN', ex: 'EXO', exo: 'EXO', dt: 'DEU', jos: 'JOS', jdg: 'JDG', rth: 'RUT', ezr: 'EZR', est: 'EST',
 });
 

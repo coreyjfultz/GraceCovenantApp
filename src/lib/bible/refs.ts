@@ -7,7 +7,9 @@ const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const NAMES = Array.from(
   new Set([
     ...BOOKS.flatMap((b) => [b.name, b.short]),
-    'Psalm', 'Song of Songs', 'Revelations', 'Philem', 'Mt', 'Ezek', 'Eccles', 'Matt', 'Mk', 'Lk', 'Jn', 'Rom', 'Heb', 'Phil', 'Col', 'Gal', 'Eph', 'Prov', 'Deut', 'Isa', 'Jer', 'Hab', 'Zech', 'Zeph', 'Mal',
+    'Psalm', 'Song of Songs', 'Revelations', 'Philem', 'Mt',
+    // 17th-century forms: "Act. 2. 37", "Ier. 23. 29", "Esa. 53. 5", "1 Ioh. 1. 7"
+    'Act', 'Ier', 'Ierem', 'Esa', 'Esay', 'Ioh', 'Iohn', '1 Ioh', '1 Iohn', 'Iam', 'Iob', 'Ioel', 'Psal', 'Matth', 'Apoc', 'Cant', 'Ephes', 'Ezek', 'Eccles', 'Matt', 'Mk', 'Lk', 'Jn', 'Rom', 'Heb', 'Phil', 'Col', 'Gal', 'Eph', 'Prov', 'Deut', 'Isa', 'Jer', 'Hab', 'Zech', 'Zeph', 'Mal',
   ]),
 )
   .filter((n) => n.length >= 3 || ['Ps', 'Jn', 'Mt', 'Mk', 'Lk'].includes(n))
