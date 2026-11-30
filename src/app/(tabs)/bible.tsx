@@ -5,11 +5,16 @@ import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type Sc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
+import { ChapterBanner, VerseNotesSheet } from '@/components/VerseNotes';
 import { Icon, IconButton, Loading, Note } from '@/components/ui';
 import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
 import { getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
 import { HIGHLIGHT_COLORS, registerBibleNavigator, useBiblePosition, useBookmarks, useHighlights, type HighlightColor } from '@/lib/bible/state';
+import { touchesChapter, findReferences } from '@/lib/bible/refs';
+import { api } from '@/lib/data';
+import { chapterNotes, uniqueNotes, useNotes, type VerseNote } from '@/lib/notes';
 import { usePrefs } from '@/lib/prefs';
+import { useAsync } from '@/lib/useAsync';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
 
 export default function BibleScreen() {
@@ -24,6 +29,9 @@ export default function BibleScreen() {
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<number[]>([]);
+  const [sheet, setSheet] = useState<{ title: string; items: VerseNote[]; verse?: number } | null>(null);
+  const { notes } = useNotes();
+  const sermons = useAsync(() => api.listSermons(), [], ['sermons']);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const verseY = useRef<Record<number, number>>({});
@@ -108,6 +116,34 @@ export default function BibleScreen() {
     setSelected([]);
   };
 
+  // Notes and sermons attached to this chapter.
+  const attached = useMemo(
+    () => chapterNotes(notes, pos.book, pos.chapter, chapter?.verses.length ?? 0),
+    [notes, pos.book, pos.chapter, chapter],
+  );
+  const sermonsHere = useMemo(
+    () => (sermons.data ?? []).filter((s) => findReferences(s.scripture ?? '').some((r) => touchesChapter(r, pos.book, pos.chapter))),
+    [sermons.data, pos.book, pos.chapter],
+  );
+  const chapterTitle = `${book?.name === 'Psalms' ? 'Psalm' : book?.name} ${pos.chapter}`;
+  const newNote = (ref: { book: string; chapter: number; verse?: number; endVerse?: number }) =>
+    router.push({ pathname: '/notes/[id]', params: { id: 'new', ref: JSON.stringify(ref) } });
+  const noteMark = (v: number) => {
+    const items = attached.byVerse.get(v);
+    if (!items?.length) return null;
+    const count = uniqueNotes(items);
+    return (
+      <Text
+        onPress={() => setSheet({ title: `${chapterTitle}:${v}`, items, verse: v })}
+        accessibilityLabel={`${count} note${count > 1 ? 's' : ''} on verse ${v}`}
+        style={{ color: colors.verseNum }}>
+        {'  '}
+        <Icon name="create" size={Math.round(fontSize * 0.8)} color={colors.verseNum} />
+        {count > 1 ? <Text style={{ fontSize: fontSize * 0.6, fontWeight: '700' }}>{count}</Text> : null}
+      </Text>
+    );
+  };
+
   const verseNum = (v: number) =>
     prefs.showVerseNumbers ? (
       <Text style={{ fontSize: fontSize * 0.62, color: colors.verseNum, fontWeight: '700', fontFamily: fonts.sans }}>{v}{' '}</Text>
@@ -153,6 +189,13 @@ export default function BibleScreen() {
           <Text style={[styles.bookName, { color: colors.muted }]}>{book?.name}</Text>
           <Text style={[styles.chapterNum, { color: colors.text }]}>{pos.chapter}</Text>
 
+          {chapter ? (
+            <ChapterBanner
+              notes={attached.whole}
+              sermons={sermonsHere}
+              onShowNotes={() => setSheet({ title: chapterTitle, items: attached.whole })}
+            />
+          ) : null}
           {error ? <Note icon="alert-circle-outline">{error}</Note> : null}
           {!chapter && !error ? <Loading /> : null}
 
@@ -161,7 +204,8 @@ export default function BibleScreen() {
               {chapter.verses.map((t, i) => (
                 <Text key={i} onPress={() => toggle(i + 1)} style={verseStyle(i + 1)}>
                   {verseNum(i + 1)}
-                  {t}{' '}
+                  {t}
+                  {noteMark(i + 1)}{' '}
                 </Text>
               ))}
             </Text>
@@ -173,6 +217,7 @@ export default function BibleScreen() {
                   <Text style={[{ fontFamily: fonts.serif, fontSize, lineHeight, color: colors.text, marginBottom: fontSize * 0.35, borderRadius: 4 }, verseStyle(i + 1)]}>
                     {verseNum(i + 1)}
                     {t}
+                    {noteMark(i + 1)}
                   </Text>
                 </Pressable>
               ))
@@ -205,6 +250,14 @@ export default function BibleScreen() {
             <Pressable key={c} onPress={() => highlight(c)} accessibilityLabel={`Highlight ${c}`} style={[styles.swatch, { backgroundColor: HIGHLIGHT_COLORS[c][isDark ? 'dark' : 'light'] }]} />
           ))}
           <IconButton name="close-circle-outline" label="Remove highlight" onPress={() => highlight(null)} />
+          <IconButton
+            name="create-outline"
+            label="Write a note"
+            onPress={() => {
+              newNote({ book: pos.book, chapter: pos.chapter, verse: selected[0], endVerse: selected.length > 1 ? selected[selected.length - 1] : undefined });
+              setSelected([]);
+            }}
+          />
           <IconButton name="bookmark-outline" label="Bookmark" onPress={bookmark} />
           <IconButton name="copy-outline" label="Copy" onPress={async () => { await Clipboard.setStringAsync(selectionText); setSelected([]); }} />
           <IconButton
@@ -215,6 +268,17 @@ export default function BibleScreen() {
         </View>
       ) : null}
 
+      <VerseNotesSheet
+        visible={!!sheet}
+        title={sheet?.title ?? ''}
+        items={sheet?.items ?? []}
+        onClose={() => setSheet(null)}
+        onAdd={() => {
+          const v = sheet?.verse;
+          setSheet(null);
+          newNote({ book: pos.book, chapter: pos.chapter, verse: v });
+        }}
+      />
       <ReaderSettings visible={settingsOpen} onClose={() => setSettingsOpen(false)} bible />
     </View>
   );

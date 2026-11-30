@@ -23,7 +23,9 @@ grant usage on schema public to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant all on functions to anon, authenticated;
 `);
-await db.exec(fs.readFileSync(new URL('../migrations/20261130000000_init.sql', import.meta.url), 'utf8'));
+for (const f of fs.readdirSync(new URL('../migrations/', import.meta.url)).filter((f) => f.endsWith('.sql')).sort()) {
+  await db.exec(fs.readFileSync(new URL(`../migrations/${f}`, import.meta.url), 'utf8'));
+}
 console.log('schema applied');
 
 const U = { pastor: '00000000-0000-0000-0000-000000000001', admin: '00000000-0000-0000-0000-000000000002', alice: '00000000-0000-0000-0000-000000000003', bob: '00000000-0000-0000-0000-000000000004', eve: '00000000-0000-0000-0000-000000000005' };
@@ -104,5 +106,23 @@ await as('alice', `select mark_conversation_read($1)`, [men]);
 ok('mark read clears unread', (await as('alice', `select * from my_conversations()`)).rows.find((c) => c.name === 'Men').unread === 0);
 await expectFail('member adding others to group', () => as('alice', `insert into conversation_members (conversation_id, user_id) values ($1, $2)`, [men, U.eve]));
 ok('eve (unapproved) sees no conversations', (await as('eve', `select * from conversations`)).rows.length === 0);
+// notes
+const sermonId = (await q(`select id from sermons limit 1`)).rows[0].id;
+await as('admin', `update sermons set outline = 'I. Point one — v. 1' where id = $1`, [sermonId]);
+ok('sermon outline readable by anyone', (await as(null, `select outline from sermons`)).rows[0].outline.startsWith('I.'));
+const noteId = '11111111-1111-4111-8111-111111111111';
+await as('alice', `insert into notes (id, title, body, sermon_id, point_notes) values ($1, 'Grace', 'My private thoughts', $2, '{"0":"note on point one"}')`, [noteId, sermonId]);
+ok('alice reads her note', (await as('alice', `select * from notes`)).rows.length === 1);
+ok('bob cannot read alice note', (await as('bob', `select * from notes`)).rows.length === 0);
+ok('pastor cannot read alice note', (await as('pastor', `select * from notes`)).rows.length === 0);
+await expectFail('bob writing a note as alice', () => as('bob', `insert into notes (id, user_id, title) values ('22222222-2222-4222-8222-222222222222', $1, 'x')`, [U.alice]));
+await expectFail('bob overwriting alice note via upsert', () => as('bob', `insert into notes (id, title) values ($1, 'hijack') on conflict (id) do update set title = excluded.title`, [noteId]));
+await as('bob', `update notes set title = 'hijack' where id = $1`, [noteId]);
+ok('bob update has no effect', (await q(`select title from notes where id = $1`, [noteId])).rows[0].title === 'Grace');
+await as('alice', `update notes set deleted = true, updated_at = now() where id = $1`, [noteId]);
+ok('alice can mark her note deleted', (await as('alice', `select deleted from notes`)).rows[0].deleted === true);
+await as('admin', `delete from sermons where id = $1`, [sermonId]);
+ok('deleting a sermon keeps member notes', (await q(`select sermon_id from notes where id = $1`, [noteId])).rows[0].sermon_id === null);
+
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

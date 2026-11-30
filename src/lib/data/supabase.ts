@@ -240,6 +240,18 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       check(await sb.from('resources').delete().eq('id', id));
     },
 
+    async pullNotes(since) {
+      const me = await uid();
+      if (!me) return [];
+      let q = sb.from('notes').select('*').order('updated_at').limit(1000);
+      if (since) q = q.gt('updated_at', since);
+      return check(await q);
+    },
+    async pushNotes(notes) {
+      if (!notes.length) return;
+      check(await sb.from('notes').upsert(notes, { onConflict: 'id' }));
+    },
+
     async registerPushToken(token, platform) {
       const me = await uid();
       if (!me) return;

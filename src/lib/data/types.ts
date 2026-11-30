@@ -22,6 +22,8 @@ export type Sermon = {
   audio_url?: string | null;
   video_url?: string | null;
   notes?: string | null;
+  /** The pastor's outline as plain text (see src/lib/outline.ts for the format). */
+  outline?: string | null;
 };
 
 export type ChurchEvent = {
@@ -82,6 +84,20 @@ export type Conversation = {
 };
 
 export type Message = { id: string; conversation_id: string; sender_id: string; sender_name?: string; body: string; created_at: string };
+
+/** A personal note as stored on the server (only its author can read it). */
+export type NoteRecord = {
+  id: string;
+  title: string;
+  body: string;
+  sermon_id: string | null;
+  refs: unknown[];
+  point_notes: Record<string, string>;
+  links: unknown[];
+  deleted: boolean;
+  created_at: string;
+  updated_at: string;
+};
 
 export type Resource = { id: string; title: string; description?: string | null; url: string; category: string; sort?: number };
 
@@ -153,6 +169,10 @@ export interface Backend {
   listResources(): Promise<Resource[]>;
   saveResource(r: Omit<Resource, 'id'> & { id?: string }): Promise<void>;
   deleteResource(id: string): Promise<void>;
+
+  // personal notes (synced; the app keeps its own copy on the device)
+  pullNotes(sinceISO: string | null): Promise<NoteRecord[]>;
+  pushNotes(notes: NoteRecord[]): Promise<void>;
 
   // push notifications
   registerPushToken(token: string, platform: string): Promise<void>;

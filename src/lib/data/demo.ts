@@ -54,9 +54,9 @@ function seed(): DB {
     return ymd(d.toISOString());
   };
   const sermons: Sermon[] = [
-    { id: 's1', title: 'The Lord Is My Shepherd', preacher: 'Pastor Daniel Hughes', preached_on: lastSunday(0), series: 'Psalms of Comfort', scripture: 'Psalm 23', description: 'The tender care of the Good Shepherd for His flock.', notes: 'I. The Shepherd’s provision (vv. 1–3)\n\nII. The Shepherd’s presence (v. 4)\n\nIII. The Shepherd’s promise (vv. 5–6)' },
+    { id: 's1', title: 'The Lord Is My Shepherd', preacher: 'Pastor Daniel Hughes', preached_on: lastSunday(0), series: 'Psalms of Comfort', scripture: 'Psalm 23', description: 'The tender care of the Good Shepherd for His flock.', outline: 'David, the shepherd king, sings of the Shepherd who keeps him.\nI. The Shepherd’s Provision — vv. 1–3\n   A. He supplies: “I shall not want” — v. 1\n   B. He gives rest — v. 2\n   C. He restores and leads — v. 3; compare John 10:11\nII. The Shepherd’s Presence — v. 4\n   Not “around” the valley, but through it — Isaiah 43:2\nIII. The Shepherd’s Promise — vv. 5–6\n   A. A table prepared — v. 5\n   B. Goodness and mercy, all my days — v. 6\nApplication: Is the Lord your shepherd? (John 10:14)' },
     { id: 's0', title: 'Spurgeon Sermon No. 192 (sample recording)', preacher: 'C. H. Spurgeon', preached_on: '1858-05-09', series: 'Classic Sermons', description: 'A public-domain LibriVox recording of one of Spurgeon’s May 1858 sermons, included so you can try the sermon player. Your own sermons will appear here once uploaded.', audio_url: 'https://archive.org/download/spurgeons_sermons_librivox/sermon_0192_spurgeon_64kb.mp3' },
-    { id: 's2', title: 'Justified by Faith', preacher: 'Pastor Daniel Hughes', preached_on: lastSunday(1), series: 'Romans', scripture: 'Romans 5:1–11', description: 'Peace with God through our Lord Jesus Christ.' },
+    { id: 's2', title: 'Justified by Faith', preacher: 'Pastor Daniel Hughes', preached_on: lastSunday(1), series: 'Romans', scripture: 'Romans 5:1–11', description: 'Peace with God through our Lord Jesus Christ.', outline: 'I. Peace with God — v. 1\nII. Access into grace — v. 2\nIII. Joy in tribulation — vv. 3–5\nIV. Love proved at the cross — vv. 6–8\nV. Saved from wrath — vv. 9–11' },
     { id: 's3', title: 'A Mighty Fortress', preacher: 'Elder Thomas Reed', preached_on: lastSunday(2), series: 'Psalms of Comfort', scripture: 'Psalm 46', description: 'God our refuge and strength.' },
     { id: 's4', title: 'No Condemnation', preacher: 'Pastor Daniel Hughes', preached_on: lastSunday(3), series: 'Romans', scripture: 'Romans 8:1–4' },
   ];
@@ -104,7 +104,7 @@ function seed(): DB {
   return { role: 'pastor', profiles, sermons, events, opportunities, prayers, conversations, messages, reads: {}, resources };
 }
 
-const KEY = 'demo-db-v2';
+const KEY = 'demo-db-v3';
 
 export function createDemoBackend(): Backend {
   let db: DB | null = null;
@@ -447,6 +447,12 @@ export function createDemoBackend(): Backend {
       db!.resources = db!.resources.filter((r) => r.id !== id);
       save();
     },
+
+    // In the demo, notes live only on this device (src/lib/notes.ts), so there is nothing to sync.
+    async pullNotes() {
+      return [];
+    },
+    async pushNotes() {},
 
     async registerPushToken() {},
   };

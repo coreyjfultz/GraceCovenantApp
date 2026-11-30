@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { NotesSync } from '@/lib/notes';
 import { setupNotifications } from '@/lib/notifications';
 import { SessionProvider } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
@@ -25,6 +26,7 @@ export default function RootLayout() {
         value={{ ...nav, colors: { ...nav.colors, background: colors.background, card: colors.card, text: colors.text, border: colors.border, primary: colors.primary } }}>
         <SessionProvider>
           <StatusBar style={isDark ? 'light' : 'dark'} />
+          <NotesSync />
           <Stack
             screenOptions={{
               headerStyle: { backgroundColor: colors.card },
@@ -37,6 +39,8 @@ export default function RootLayout() {
             <Stack.Screen name="sign-in" options={{ title: 'Sign In', presentation: 'modal' }} />
             <Stack.Screen name="bible" options={{ headerShown: false }} />
             <Stack.Screen name="hymnal" options={{ headerShown: false }} />
+            <Stack.Screen name="notes/index" options={{ title: 'My Notes' }} />
+            <Stack.Screen name="notes/[id]" options={{ title: 'Note' }} />
           </Stack>
         </SessionProvider>
       </ThemeProvider>

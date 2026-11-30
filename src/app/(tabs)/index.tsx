@@ -24,7 +24,7 @@ const QUICK: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Events', icon: 'calendar-outline', href: '/events' },
   { label: 'Volunteer', icon: 'people-outline', href: '/volunteer' },
   { label: 'Hymnal', icon: 'musical-notes-outline', href: '/hymnal' },
-  { label: 'Library', icon: 'library-outline', href: '/library' },
+  { label: 'My Notes', icon: 'create-outline', href: '/notes' },
   { label: 'Resources', icon: 'link-outline', href: '/resources' },
 ];
 

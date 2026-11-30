@@ -20,6 +20,10 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 - **Hymnal**: words with accompaniment, where the current line highlights and scrolls as the
   music plays. Practice speeds, and a tap-to-sync tool for the hymnal editor.
 - **Verse of the day**: on the Home screen, by optional daily reminder, and by server push.
+- **Notes**: the pastor posts the sermon outline, and members take notes under each point.
+  General and Bible notes too. Every note shows beside the verses it's about when you read
+  the Bible ("II. His Presence — v. 4" notes appear at Psalm 23:4). Notes are private, work
+  offline, and sync across devices. See `docs/SERMON_NOTES.md`.
 
 **Church life**
 - **Sermons**: audio player (background and lock-screen), video links, notes, series and search.
@@ -53,7 +57,7 @@ src/lib/                 Bible, plans, devotionals, hymnal, data layer (demo + S
 content/                 Bible text, reading plan, devotionals, library books, hymnal
 scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
-docs/                    Guides: adding books, the hymnal, the NASB, content format
+docs/                    Guides: sermon outlines & notes, adding books, the hymnal, the NASB, content format
 ```
 
 ## Useful commands

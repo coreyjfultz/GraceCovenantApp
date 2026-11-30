@@ -39,7 +39,11 @@ export function useStoredState<T>(key: string, initial: T) {
     const l: Listener = (v) => alive && setValue(v as T);
     set.add(l);
     listeners.set(key, set);
-    if (!memory.has(key)) {
+    if (memory.has(key)) {
+      setValue(memory.get(key) as T);
+      setLoaded(true);
+    } else {
+      setLoaded(false);
       getJSON<T>(key, initialRef.current).then((v) => {
         if (!alive) return;
         if (!memory.has(key)) memory.set(key, v);
@@ -65,4 +69,19 @@ export function useStoredState<T>(key: string, initial: T) {
   );
 
   return [value, update, loaded] as const;
+}
+
+/** Read a stored value outside React (loads it from the device the first time). */
+export async function readStored<T>(key: string, initial: T): Promise<T> {
+  if (memory.has(key)) return memory.get(key) as T;
+  const v = await getJSON<T>(key, initial);
+  if (!memory.has(key)) memory.set(key, v);
+  return memory.get(key) as T;
+}
+
+/** Write a stored value outside React; every screen using the key updates. */
+export function writeStored<T>(key: string, value: T) {
+  memory.set(key, value);
+  listeners.get(key)?.forEach((l) => l(value));
+  setJSON(key, value);
 }

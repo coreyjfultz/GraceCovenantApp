@@ -29,7 +29,7 @@ and scheduled jobs. The free plan is enough for most churches.
    ```bash
    npx supabase login
    npx supabase link --project-ref YOUR-PROJECT-REF
-   npx supabase db push          # creates all tables and security rules
+   npx supabase db push          # creates all tables and security rules (runs every file in supabase/migrations)
    ```
    (Or paste `supabase/migrations/20261130000000_init.sql` into the Dashboard's SQL Editor.)
 3. Copy `.env.example` to `.env` and fill in the **Project URL** and **anon public key**
@@ -55,7 +55,8 @@ The security rules are tested: `npm run test:db`.
 
 ## 3. Sermons
 
-Admins add sermons in the app (Sermons → Add sermon). For audio, upload the MP3 to the
+Admins add sermons in the app (Sermons → Add sermon), including the **outline** members take
+notes on (format in `docs/SERMON_NOTES.md`). For audio, upload the MP3 to the
 **sermons** storage bucket (Dashboard → Storage → sermons → Upload), click the file →
 "Get URL", and paste it into the sermon's audio link. YouTube links work for video.
 

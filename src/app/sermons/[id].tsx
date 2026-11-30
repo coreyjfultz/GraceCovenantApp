@@ -1,10 +1,11 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Share, View } from 'react-native';
 
 import { AudioControls } from '@/components/AudioControls';
+import { OutlineView } from '@/components/Outline';
 import { Blocks } from '@/components/reader/Blocks';
 import { Button, Card, Empty, Loading, Row, Screen, Section, Txt } from '@/components/ui';
 import { parseReference } from '@/lib/bible/books';
@@ -12,6 +13,8 @@ import { openBible } from '@/lib/bible/state';
 import { api, type Sermon } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
 import { formatLongDate, parseLocalDate } from '@/lib/format';
+import { sermonPassage, useNotes } from '@/lib/notes';
+import { parseOutline } from '@/lib/outline';
 import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
@@ -29,6 +32,10 @@ function SermonView({ sermon: s }: { sermon: Sermon }) {
   const player = useAudioPlayer(s.audio_url ?? null, { updateInterval: 500 });
   const status = useAudioPlayerStatus(player);
   const ref = s.scripture ? parseReference(s.scripture.replace(/–/g, '-')) : null;
+  const { notes } = useNotes();
+  const myNote = notes.find((n) => n.sermon_id === s.id);
+  const outline = useMemo(() => parseOutline(s.outline, sermonPassage(s)), [s]);
+  const openNotes = () => router.push({ pathname: '/notes/[id]', params: myNote ? { id: myNote.id } : { id: 'new', sermon: s.id } });
 
   useEffect(() => {
     setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
@@ -65,13 +72,26 @@ function SermonView({ sermon: s }: { sermon: Sermon }) {
       ) : null}
       {!s.audio_url && !s.video_url ? <Card style={{ marginTop: space.lg }}><Txt variant="muted">Recording coming soon.</Txt></Card> : null}
 
+      <Button
+        title={myNote ? 'Open my sermon notes' : outline.sections.length ? 'Take notes with the outline' : 'Take notes'}
+        icon="create-outline"
+        variant={myNote ? 'secondary' : 'primary'}
+        style={{ marginTop: space.md }}
+        onPress={openNotes}
+      />
+
       {s.description ? (
         <Section title="Summary">
           <Txt variant="serif">{s.description}</Txt>
         </Section>
       ) : null}
+      {outline.sections.length ? (
+        <Section title="Sermon outline">
+          <OutlineView outline={outline} />
+        </Section>
+      ) : null}
       {s.notes ? (
-        <Section title="Sermon notes">
+        <Section title="From the pastor">
           <Blocks blocks={s.notes.split(/\n\s*\n/)} />
         </Section>
       ) : null}
