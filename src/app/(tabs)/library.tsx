@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card, Chip, Empty, Field, Group, Icon, ListItem, Row, Screen, Section, Txt } from '@/components/ui';
 import { hymnal } from '../../../content/registry';
 import { commentaries } from '@/lib/commentaries';
+import { hasTopical } from '@/lib/topical';
 import { availableDevotionals } from '@/lib/devotionals';
 import { CATEGORY_LABELS, catalog, readingMinutes, useBookProgress } from '@/lib/library';
 import { availablePlans } from '@/lib/plans';
@@ -66,6 +67,13 @@ export default function LibraryScreen() {
               <Txt variant="small">Reading plan</Txt>
             </Card>
           ))}
+          {hasTopical() ? (
+            <Card style={styles.devCard} onPress={() => router.push('/topics')}>
+              <Icon name="pricetags-outline" size={22} color={colors.accent} />
+              <Txt variant="h3" style={{ marginTop: space.sm, fontFamily: fonts.serif }} numberOfLines={2}>Topical Bible</Txt>
+              <Txt variant="small">Nave’s · every passage by subject</Txt>
+            </Card>
+          ) : null}
           {hymnal ? (
             <Card style={styles.devCard} onPress={() => router.push('/hymnal')}>
               <Icon name="musical-notes-outline" size={22} color={colors.accent} />

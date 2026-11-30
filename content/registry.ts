@@ -345,6 +345,11 @@ export const strongsKJV: Record<string, number> = {
 export const strongsLexicon: { H: number | null; G: number | null } = { H: require("./strongs/hebrew.dat"), G: require("./strongs/greek.dat") };
 export const strongsIndex: { H: number | null; G: number | null } = { H: require("./strongs/index/H.dat"), G: require("./strongs/index/G.dat") };
 
+// Nave's Topical Bible: the whole index, and verse → topic lookups per Bible book.
+export const topicalSource: number | null = null;
+export const topicsByBook: Record<string, number> = {
+};
+
 // Commentary books are data files (assets), read on demand — see src/lib/commentaries.ts.
 export const commentarySources: Record<string, { meta: any; books: Record<string, number> }> = {
   "calvin": {

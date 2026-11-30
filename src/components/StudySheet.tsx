@@ -12,6 +12,7 @@ import { MONTHS } from '@/lib/format';
 import type { VerseNote } from '@/lib/notes';
 import { citationsFor, crossRefs, hasCrossRefs, hasStrongs, studyNumbers, taggedVerse, type Citation, type Segment } from '@/lib/study';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
+import { topicsForVerse, topicTitle } from '@/lib/topical';
 
 import { blockText } from './reader/Blocks';
 import { Icon, IconButton, Segmented, Txt, type IconName } from './ui';
@@ -81,6 +82,7 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
   const [showAllX, setShowAllX] = useState(false);
   const [words, setWords] = useState<{ verse: number; segs: Segment[] }[] | null>(null);
   const [cites, setCites] = useState<Citation[] | null>(null);
+  const [topics, setTopics] = useState<string[]>([]);
 
   useEffect(() => {
     if (!passage) return;
@@ -92,7 +94,9 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
     setShowAllX(false);
     setWords(null);
     setCites(null);
+    setTopics([]);
     const { book, chapter, verse, endVerse } = passage;
+    topicsForVerse(book, chapter, verse, endVerse).then((r) => alive && setTopics(r), () => {});
     const last = Math.min(endVerse ?? verse, verse + 4);
     Promise.all(
       commentariesFor(book).map(async (c) => {
@@ -116,7 +120,7 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
     onClose();
     setTimeout(fn, 50);
   };
-  const moreCount = (cites?.length ?? 0) + (devos?.length ?? 0) + notes.length;
+  const moreCount = (cites?.length ?? 0) + (devos?.length ?? 0) + notes.length + (topics.length ? 1 : 0);
   const tabs: { value: Tab; label: string }[] = [
     { value: 'commentary', label: 'Comments' },
     ...(hasCrossRefs() ? [{ value: 'xref' as Tab, label: `Refs${xrefs?.length ? ` ${xrefs.length}` : ''}` }] : []),
@@ -206,6 +210,21 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
           {tab === 'more' ? (
             <>
               {!cites || !devos ? loading : null}
+              {topics.length ? (
+                <>
+                  <Txt variant="label" style={styles.section}>Topics (Nave’s Topical Bible)</Txt>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {topics.slice(0, 24).map((t) => (
+                      <Pressable
+                        key={t}
+                        onPress={() => go(() => router.push({ pathname: '/topics/[name]', params: { name: t } }))}
+                        style={[styles.topic, { borderColor: colors.border, backgroundColor: colors.card }]}>
+                        <Txt variant="small" color={colors.primary} style={{ fontWeight: '600' }}>{topicTitle(t)}</Txt>
+                      </Pressable>
+                    ))}
+                  </View>
+                </>
+              ) : null}
               {cites?.length ? (
                 <>
                   <Txt variant="label" style={styles.section}>Confessions & catechisms</Txt>
@@ -268,4 +287,5 @@ const styles = StyleSheet.create({
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.md, padding: space.md, gap: 4 },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   xref: { paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth },
+  topic: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 10 },
 });

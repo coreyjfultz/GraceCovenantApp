@@ -193,6 +193,37 @@ const xrefBooks = ls(path.join(C, 'crossrefs')).filter((f) => f.endsWith('.dat')
 const strongsBooks = ls(path.join(C, 'strongs', 'kjv')).filter((f) => f.endsWith('.dat')).map((f) => f.replace('.dat', ''));
 const strongsFile = (f) => (exists(path.join(C, 'strongs', f)) ? `require(${q(`./strongs/${f}`)})` : 'null');
 
+// ---- Nave's Topical Bible: verse → topics index, one file per Bible book -------------------
+let topicCount = 0;
+const naveFile = path.join(C, 'topical', 'nave.dat');
+if (exists(naveFile)) {
+  const nave = readJSON(naveFile);
+  const byBook = {};
+  for (const [topic, t] of Object.entries(nave.topics ?? {})) {
+    topicCount++;
+    for (const sub of t.subs ?? []) {
+      for (const r of sub.refs ?? []) {
+        const m = String(r).match(/^([1-3A-Z]{3})\.(\d+)(?:\.(\d+)(?:-(\d+))?)?$/);
+        if (!m) continue;
+        const [, b, c, v1, v2] = m;
+        const first = Number(v1 ?? 0);
+        const last = Number(v2 ?? v1 ?? 0);
+        const book = (byBook[b] ??= {});
+        for (let v = first; v <= last; v++) {
+          const k = `${c}:${v}`;
+          const list = (book[k] ??= []);
+          if (!list.includes(topic)) list.push(topic);
+        }
+      }
+    }
+  }
+  const out = path.join(C, 'topical', 'by-book');
+  fs.rmSync(out, { recursive: true, force: true });
+  fs.mkdirSync(out, { recursive: true });
+  for (const [b, map] of Object.entries(byBook)) fs.writeFileSync(path.join(out, `${b}.dat`), JSON.stringify(map));
+}
+const topicalBooks = ls(path.join(C, 'topical', 'by-book')).filter((f) => f.endsWith('.dat')).map((f) => f.replace('.dat', ''));
+
 // ---- Write registry ---------------------------------------------------------
 // Large files are loaded on demand with import(), so the web app only downloads
 // the book a person opens. Small metadata is embedded directly.
@@ -228,6 +259,9 @@ ts += `\n// Strong's: KJV tagged with Strong's numbers, the dictionaries, and th
 ts += `export const strongsKJV: Record<string, number> = {\n${strongsBooks.map((b) => `  ${q(b)}: require(${q(`./strongs/kjv/${b}.dat`)}),\n`).join('')}};\n`;
 ts += `export const strongsLexicon: { H: number | null; G: number | null } = { H: ${strongsFile('hebrew.dat')}, G: ${strongsFile('greek.dat')} };\n`;
 ts += `export const strongsIndex: { H: number | null; G: number | null } = { H: ${strongsFile('index/H.dat')}, G: ${strongsFile('index/G.dat')} };\n`;
+ts += `\n// Nave's Topical Bible: the whole index, and verse → topic lookups per Bible book.\n`;
+ts += `export const topicalSource: number | null = ${exists(naveFile) ? `require('./topical/nave.dat')` : 'null'};\n`;
+ts += `export const topicsByBook: Record<string, number> = {\n${topicalBooks.map((b) => `  ${q(b)}: require(${q(`./topical/by-book/${b}.dat`)}),\n`).join('')}};\n`;
 ts += `\n// Commentary books are data files (assets), read on demand — see src/lib/commentaries.ts.\n`;
 ts += `export const commentarySources: Record<string, { meta: any; books: Record<string, number> }> = {\n`;
 for (const c of commentaries) {
@@ -245,6 +279,7 @@ console.log(`library: ${catalog.length} books`);
 console.log(`hymnal: ${hasHymnal ? 'yes' : 'no'}, audio files: ${audio.length}`);
 console.log(`commentaries: ${commentaries.map((c) => `${c.id}(${c.books.length} books, ${c.mb} MB)`).join(', ') || 'none'}`);
 console.log(`cross-references: ${xrefBooks.length} books; Strong's tagged KJV: ${strongsBooks.length} books, lexicons: ${['hebrew.dat', 'greek.dat'].filter((f) => exists(path.join(C, 'strongs', f))).length}/2`);
+console.log(`topical bible: ${topicCount} topics`);
 console.log(`confession & catechism proof texts: ${citations}`);
 console.log(`devotional verse index: ${Object.values(byVerse).reduce((n, l) => n + l.length, 0)} readings`);
 if (warn.length) console.warn('\nWarnings:\n  ' + warn.join('\n  '));
