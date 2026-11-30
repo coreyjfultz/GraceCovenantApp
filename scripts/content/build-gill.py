@@ -538,7 +538,8 @@ def merge(P, S, st, max_ins=70):
             elif op == 'delete':
                 out.extend(P[i1:i2]); st['del'] += 1
             elif op == 'insert':
-                if i1 < len(P) and '<GAP>' in P[i1][2] and (j2 - j1) <= max_ins and segscore(S[j1:j2]) > 0 and novel(j1, j2, i1):
+                n = j2 - j1; q = segscore(S[j1:j2])
+                if i1 < len(P) and '<GAP>' in P[i1][2] and (n <= max_ins and q > 0 or q >= 0.75 * n) and novel(j1, j2, i1):
                     out.extend([[t[0], t[1], set()] for t in S[j1:j2]]); st['ins'] += 1
     return out
 
@@ -1208,10 +1209,16 @@ def main():
             r = report[b]
             ok = r['verses_covered'] >= args.min_coverage * r['verses'] and not r['missing_chapters']
             r['written'] = ok
+            words = [w for e in doc['entries'] for x in e['blocks'] for w in x.split() if re.search('[A-Za-z]', w)]
+            r['unknown_word_rate'] = round(sum(1 for w in words if not valid(w)) / max(1, len(words)), 4)
+            fn = os.path.join(OUT, b + '.cmt')
             if ok:
-                with open(os.path.join(OUT, b + '.cmt'), 'w') as f:
+                with open(fn, 'w') as f:
                     json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
                 written.append(b)
+                r['bytes'] = os.path.getsize(fn)
+            elif os.path.exists(fn):
+                os.remove(fn)
     present = [b for b in OT_BOOKS + NT_BOOKS if os.path.exists(os.path.join(OUT, b + '.cmt'))]
     meta = {
         'id': 'gill', 'title': 'Exposition of the Old and New Testaments', 'shortTitle': 'John Gill',
@@ -1225,7 +1232,10 @@ def main():
     }
     with open(os.path.join(OUT, 'meta.json'), 'w') as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
-    json.dump(report, open(os.path.join(raw, 'report.json'), 'w'), indent=1)
+    rp = os.path.join(raw, 'report.json')
+    old = json.load(open(rp)) if os.path.exists(rp) else {}
+    old.update(report)
+    json.dump(old, open(rp, 'w'), indent=1)
     for b, r in report.items():
         print(b, r)
 
