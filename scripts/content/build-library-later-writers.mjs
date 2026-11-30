@@ -628,6 +628,84 @@ BOOKS.push({
   },
 });
 
+// ───────────── Project Gutenberg texts ─────────────
+const chaps = (list) => list.map(([find, title, after]) => ({ find, title, after }));
+/** First paragraph "REF.--text" (Gutenberg) → {t:'sig'} */
+function refDashSig(c) {
+  const f = c.blocks[0];
+  if (typeof f !== 'string') return;
+  const m = /^((?:\d\s*)?[A-Za-z]+\.?\s+[ivxlc]+\.\s*[\d\-–, ]+)\.?\s*—\s*(.+)$/i.exec(f);
+  if (m && m[2].length < 600) c.blocks[0] = { t: 'sig', text: `“${m[2].replace(/[.,;:]$/, '')}.” — ${tidyRef(m[1])}`.replace(/([?!])\.”/, '$1”') };
+}
+BOOKS.push(
+  {
+    id: 'edwards-sermons', kind: 'text', title: 'Selected Sermons', author: 'Jonathan Edwards', year: 1741, category: 'sermons',
+    description: 'Seven of Edwards\'s best-known sermons, from "God Glorified in Man\'s Dependence" (1731) and "A Divine and Supernatural Light" to "Sinners in the Hands of an Angry God" (1741) and his Farewell Sermon to Northampton (1750). Text of H. Norman Gardiner\'s 1904 edition (without the editor\'s introduction and notes).',
+    source: 'https://www.gutenberg.org/ebooks/34632', gut: 34632,
+    from: '^I$', to: '^NOTES$', prep: (t) => t.replace(/ deg\.(?=\s)/g, ''),
+    chapters: [
+      ['I', "God Glorified in Man's Dependence (1731)"], ['II', 'A Divine and Supernatural Light (1733)'], ['III', "Ruth's Resolution (1735)"], ['IV', 'The Many Mansions (1737)'],
+      ['V', 'Sinners in the Hands of an Angry God (1741)'], ['VI', "A Strong Rod Broken and Withered (1748)"], ['VII', 'A Farewell Sermon (1750)'],
+    ].map(([n, title]) => ({ find: '', re: `^${n}$`, title })),
+    fix: (b) => {
+      for (const c of b.chapters) {
+        while (c.blocks[0] && (c.blocks[0].t === 'h' || (typeof c.blocks[0] === 'string' && isCaps(c.blocks[0])))) c.blocks.shift();
+        refDashSig(c);
+      }
+      mapBlocks(b, (x) => { const t = textOf(x).replace(/\[Illustration[^\]]*\]/g, '').trim(); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
+    },
+  },
+  {
+    id: 'spurgeon-around-the-wicket-gate', kind: 'text', title: 'Around the Wicket Gate', author: 'C. H. Spurgeon', year: 1890, category: 'devotional',
+    description: '"A friendly talk with seekers concerning faith in the Lord Jesus Christ": Spurgeon\'s short, urgent book for those who have come up to the gate of life but hesitate to enter, answering their fears and difficulties and pressing them to trust Christ at once.',
+    source: 'https://www.gutenberg.org/ebooks/60669', gut: 60669,
+    from: '^PREFACE\\.$', to: '^RELIGIOUS AND DEVOTIONAL BOOKS$',
+    // the American publisher's preface and the contents
+    prep: (t) => t.replace(/\nPREFACE TO THE AMERICAN EDITION\.[\s\S]*?\n(?=AWAKENING\.\n)/, '\n').replace(/\[Illustration\]/g, ''),
+    chapters: chaps([['PREFACE', 'Preface'], ['AWAKENING', 'Awakening'], ['JESUS ONLY', 'Jesus Only'], ['FAITH IN THE PERSON OF THE LORD JESUS', 'Faith in the Person of the Lord Jesus'], ['FAITH VERY SIMPLE', 'Faith Very Simple'], ['FEARING TO BELIEVE', 'Fearing to Believe'], ['DIFFICULTY IN THE WAY OF BELIEVING', 'Difficulty in the Way of Believing'], ['A HELPFUL SURVEY', 'A Helpful Survey'], ['A REAL HINDRANCE', 'A Real Hindrance'], ['ON RAISING QUESTIONS', 'On Raising Questions'], ['WITHOUT FAITH NO SALVATION', 'Without Faith No Salvation'], ['TO THOSE WHO HAVE BELIEVED', 'To Those Who Have Believed']]),
+    fix: (b) => { mapBlocks(b, (x) => (/^AMEN\.?$|^THE END\.?$/i.test(textOf(x).trim()) ? null : x)); },
+  },
+  {
+    id: 'richmond-annals-of-the-poor', kind: 'text', title: 'The Annals of the Poor', author: 'Legh Richmond', year: 1814, category: 'biography',
+    description: 'Richmond\'s true stories of grace among the poor of the Isle of Wight, told by their pastor: "The Dairyman\'s Daughter," "The Negro Servant" and "The Young Cottager," with "The Cottage Conversation" and "A Visit to the Infirmary." Text of the 1900 Nelson edition.',
+    source: 'https://www.gutenberg.org/ebooks/19671', gut: 19671,
+    from: "^THE DAIRYMAN'S DAUGHTER\\.$", to: '^\\*\\*\\* END OF',
+    chapters: [
+      ...['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'].map((n) => ({ find: '', re: `^PART ${n}\\.$`, title: `The Dairyman's Daughter, Part ${n}` })),
+      ...['I', 'II', 'III'].map((n) => ({ find: '', re: `^PART ${n}\\.$`, title: `The Negro Servant, Part ${n}`, dropAbove: '^THE NEGRO SERVANT\\.$' })),
+      ...['I', 'II', 'III', 'IV', 'V', 'VI'].map((n) => ({ find: '', re: `^PART ${n}\\.$`, title: `The Young Cottager, Part ${n}`, dropAbove: '^THE YOUNG COTTAGER\\.$' })),
+      { find: '', re: '^THE COTTAGE CONVERSATION$', title: 'The Cottage Conversation' },
+      { find: '', re: '^A VISIT TO THE INFIRMARY\\.$', title: 'A Visit to the Infirmary' },
+    ],
+    fix: (b) => {
+      for (const c of b.chapters) while (c.blocks.length && /^(THE (NEGRO SERVANT|YOUNG COTTAGER)\.|THE END\.?)$/.test(textOf(c.blocks[c.blocks.length - 1]))) c.blocks.pop();
+      for (const c of b.chapters) for (const x of c.blocks) if (x.t === 'h' && /^EPITAPH/.test(x.text)) x.text = titleCase(x.text);
+    },
+  },
+  {
+    id: 'howie-scots-worthies', kind: 'text', title: 'The Scots Worthies', author: 'John Howie', year: 1775, category: 'biography',
+    description: 'Howie of Lochgoin\'s lives of the Scottish reformers, ministers and Covenanter martyrs, from Patrick Hamilton (burned 1528) through Knox, Melville, Rutherford, Guthrie, Cameron, Cargill and Peden to James Renwick (executed 1688). Text of the second edition (Glasgow, 1781), without its appendix on the persecutors.',
+    source: 'https://www.gutenberg.org/ebooks/28272', gut: 28272,
+    from: '^THE PREFACE$', to: '^CONTENTS\\.$',
+    prep: (t) => t.replace(/\[\d+\]/g, '').replace(/\{illegible\}/g, '[…]').replace(/\{([^}]*)\}/g, '$1').replace(/\^/g, '')
+      .replace(/\nThe following BOOKS to be had[\s\S]*?\n(?=\s*THE\s*\n\s*LIVES AND CHARACTERS)/, '\n'),
+    get chapters() {
+      const lines = readFileSync(gutSrc(28272), 'utf8').replace(/\r/g, '').split('\n');
+      const lives = lines.filter((l) => /^_The Li(fe|ves) of .*_/.test(l)).map((l) => l.replace(/\[\d+\]/g, '').replace(/^_|_\.?$|\._$/g, '').replace(/\^/g, '').replace(/\.$/, '').trim());
+      const name = (h) => h.replace(/^The Li(fe|ves) of (the honourable )?/, '').replace(/^(Mr|Messrs)\. /, '').replace(/[A-Z][A-Z'.]+(?:\s+[A-Z][A-Z'.]+)*/g, (m) => m.split(/\s+/).map((w) => (/^[IVX]+\.?$/.test(w) ? w : w[0] + w.slice(1).toLowerCase().replace(/^'([a-z])/, (q, c) => `'${c.toUpperCase()}`).replace(/^(m'|mac)([a-z])/, (q, a, c) => a + c.toUpperCase()))).join(' ')).replace(/M'([a-z])/g, (q, c) => `M'${c.toUpperCase()}`).replace(/Rob\b\.?t?\.?/, 'Robert').replace(/\s+/g, ' ');
+      return [
+        { find: '', re: '^THE PREFACE$', title: "The Author's Preface" },
+        { find: '', re: '^THE INTRODUCTION\\.$', title: 'Introduction: The Church in Scotland before the Reformation' },
+        ...lives.map((h) => ({ find: '', mixed: true, re: `^_${h.slice(0, 22).replace(/[.^()]/g, '.')}`, title: name(h) })),
+      ];
+    },
+    fix: (b) => {
+      for (const c of b.chapters) while (c.blocks[0] && /^(_?The Li(fe|ves) of|THE\s*LIVES AND CHARACTERS|LIVES AND CHARACTERS|OF THE|SCOTS WORTHIES)/.test(textOf(c.blocks[0])) && textOf(c.blocks[0]).length < 120) c.blocks.shift();
+      mapBlocks(b, (x) => { const t = textOf(x).replace(/\s*\[…\]\s*/g, ' […] ').replace(/\s+([,.;:])/g, '$1').trim(); return typeof x === 'string' ? t : { ...x, text: t }; });
+    },
+  },
+);
+
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);

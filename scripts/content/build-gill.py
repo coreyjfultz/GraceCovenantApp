@@ -1290,7 +1290,10 @@ def systematic(lw):
     return out
 
 ISRAEL = re.compile(r'^(?:[A-Z1/][a-z]?|[a-z]{1,2})?[ſs]?rael(ites?|itish|itess)?$')
-EXPLICIT = {'ihe': 'the', 'rhe': 'the', 'tbe': 'the', 'jarcbi': 'jarchi', 'kimcbi': 'kimchi', 'bur': 'but'}
+EXPLICIT = {'ihe': 'the', 'rhe': 'the', 'tbe': 'the', 'jarcbi': 'Jarchi', 'kimcbi': 'Kimchi', 'bur': 'but', 'ews': 'Jews', 'yews': 'Jews',
+            'foall': 'shall', 'foalt': 'shalt', 'yordan': 'Jordan', 'jf': 'if', 'vou': 'you', 'tothe': 'to the', 'thethe': 'the',
+            'iwill': 'I will', 'itis': 'it is', 'philifines': 'Philistines', 'afyria': 'Assyria', 'afyrian': 'Assyrian',
+            'yonathan': 'Jonathan', 'zargum': 'Targum', 'turgum': 'Targum', 'nebuchadnexzar': 'Nebuchadnezzar', 'abjalom': 'Absalom'}
 _pol = {}
 def polish_word(w):
     """fix a frequent OCR misreading that the token-level cleanup let through: italic J read as F
@@ -1309,7 +1312,7 @@ def polish_word(w):
         r = 'Israel' + (ISRAEL.match(w).group(1) or '')
     elif w.lower() in EXPLICIT:
         nb = EXPLICIT[w.lower()]
-        r = nb[0].upper() + nb[1:] if w[:1].isupper() else nb
+        r = nb[0].upper() + nb[1:] if w[:1].isupper() and not nb[0] == 'I' else nb
     else:
         lw = w.lower()
         sysbest = max((CLEAN.get(v, 0) for v in systematic(lw)), default=0) if len(lw) >= 3 else 0

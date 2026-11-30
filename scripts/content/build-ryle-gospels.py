@@ -1122,6 +1122,9 @@ def build_book(book):
             e['blocks'] = expo
             entries.append((K.g(st), 0, e))
             if notes_toks:
+                if os.environ.get('DUMP_NOTES'):
+                    with open(os.environ['DUMP_NOTES'], 'a', encoding='utf-8') as f:
+                        f.write(f'## {st} {en}\n' + '\n'.join(render(notes_toks)) + '\n')
                 for cv, ps in split_notes(render(notes_toks), st, en, K).items():
                     ps = [x for x in ps if x]
                     if ps:

@@ -23,6 +23,7 @@ export async function topicsForVerse(book: string, chapter: number, verse: numbe
 
 /** "ABIDING IN CHRIST" → "Abiding in Christ" */
 export function topicTitle(t: string) {
+  t = t.replace(/'\s+S\b/gi, "'s"); // the source has "DAY' S JOURNEY"
   const small = new Set(['a', 'an', 'and', 'as', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with']);
   return t
     .toLowerCase()

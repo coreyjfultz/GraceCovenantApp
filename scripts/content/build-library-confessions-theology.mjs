@@ -35,6 +35,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
 const LIB = process.env.LIB_OUT ? resolve(process.env.LIB_OUT) : join(ROOT, 'content', 'library');
 const CCEL = join(HERE, 'ccel-to-library.mjs');
+const TEXT = join(HERE, 'text-to-library.mjs');
 const args = process.argv.slice(2);
 const onlyIdx = args.indexOf('--only');
 const only = onlyIdx >= 0 ? args.splice(onlyIdx, 2)[1].split(',') : null;
@@ -966,7 +967,84 @@ function smartTitle(t) {
   }).join(' ');
 }
 
+// ════════════════════════════════ archive.org scans ════════════════════════════════
+function editDistance(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+/**
+ * Compare a scan's OCR with an independent scan of the same book: wherever this scan's word is
+ * not a real word, and the other scan has a real word within two letters of it between the same
+ * two neighbours, take the other scan's reading.
+ */
+function crossCheck(primary, secondary) {
+  const sec = [...secondary.matchAll(/[A-Za-z']+/g)].map((m) => m[0].toLowerCase());
+  const ctx = new Map();
+  for (let i = 1; i < sec.length - 1; i++) {
+    const k = `${sec[i - 1]}|${sec[i + 1]}`;
+    if (!ctx.has(k)) ctx.set(k, new Map());
+    const m = ctx.get(k); m.set(sec[i], (m.get(sec[i]) || 0) + 1);
+  }
+  const toks = [...primary.matchAll(/[A-Za-z']+/g)];
+  const edits = [];
+  for (let i = 1; i < toks.length - 1; i++) {
+    const w = toks[i][0];
+    if (known(w) || w.length < 3) continue;
+    const m = ctx.get(`${toks[i - 1][0].toLowerCase()}|${toks[i + 1][0].toLowerCase()}`);
+    if (!m) continue;
+    const best = [...m.entries()].filter(([c]) => c !== w.toLowerCase() && known(c) && editDistance(c, w.toLowerCase()) <= 2).sort((a, b) => b[1] - a[1])[0];
+    if (!best) continue;
+    let c = best[0];
+    if (/^[A-Z]+$/.test(w) && w.length > 1) c = c.toUpperCase(); else if (/^[A-Z]/.test(w)) c = c[0].toUpperCase() + c.slice(1);
+    edits.push([toks[i].index, w.length, c]);
+  }
+  let out = primary;
+  for (const [at, len, c] of edits.reverse()) out = out.slice(0, at) + c + out.slice(at + len);
+  return { text: out, fixed: edits.length };
+}
+/** A page-foot line of Scripture references ("1 Lam. iii. 39. 2 2 Cor. iv. 17. 8 Luke x. 42."). */
+function isFootnoteLine(l) {
+  const t = l.trim();
+  if (!t || t.length > 160) return false;
+  if (!/\b[ivxlc]+\.\s*\d/i.test(t) && !/^[•*†‡]/.test(t)) return false;
+  const toks = t.split(/\s+/);
+  const refish = toks.filter((w) => /^([•*†‡]?\d{1,3}[.,;:]?|[ivxlcIVXLC]+[.,;:]?|[•*†‡]?[1-3]?[A-Z][a-z]{0,6}\.?|[,;:.\-–]|ver\.?|vs?\.?|and|&|Comp\.?|See|Ib\.?|Ibid\.?)$/.test(w)).length;
+  return refish / toks.length >= 0.8;
+}
+function buildOcr(meta, o) {
+  const [main, other] = o.scans.map((id) => readFileSync(download(`https://archive.org/download/${id}/${id}_djvu.txt`, `ia/${id}.txt`), 'utf8'));
+  let text = main;
+  if (o.dropFootnotes) text = text.split('\n').filter((l) => !isFootnoteLine(l)).join('\n');
+  if (other) { const r = crossCheck(text, other); text = r.text; console.log(`  cross-check with ${o.scans[1]}: ${r.fixed} words corrected`); }
+  if (o.dropFootnotes) text = text.replace(/([a-z.,;:!?"”’')])[1-9•*†‡](?=[\s,.;:]|$)/gm, '$1'); // footnote markers in the text
+  const work = join(RAW, 'work', `${meta.id}.txt`);
+  mkdirSync(dirname(work), { recursive: true });
+  writeFileSync(work, text);
+  const out = join(RAW, 'tmp', `${meta.id}.json`);
+  mkdirSync(dirname(out), { recursive: true });
+  const args = [TEXT, work, '--id', meta.id, '--title', meta.title, '--author', meta.author, '--year', String(meta.year), '--category', meta.category,
+    '--description', meta.description, '--source', meta.source, '--ocr', '--out', out, '--chapter', o.chapter];
+  for (const k of ['start', 'end', 'drop', 'min-chars']) if (o[k]) args.push(`--${k}`, String(o[k]));
+  if (o.titles) args.push('--titles', o.titles.join('|'));
+  execFileSync(process.execPath, args, { encoding: 'utf8' });
+  const book = JSON.parse(readFileSync(out, 'utf8'));
+  if (o.titles && book.chapters.length !== o.titles.length) throw new Error(`${meta.id}: ${book.chapters.length} chapters, expected ${o.titles.length}: ${book.chapters.map((c) => c.title.slice(0, 30)).join(' / ')}`);
+  return o.fix ? o.fix(book) || book : book;
+}
+
 // ════════════════════════════════ the books ════════════════════════════════
+const DAGG_TITLES = [
+  'Book I, Chapter 1. The Obligation', 'Book I, Chapter 2. Sources of Knowledge', 'Book I, Appendix. Origin and Authority of the Bible',
+  'Book II, Introduction. Duty of Love to God', 'Book II, Chapter 1. Existence of God', 'Book II, Chapter 2. Attributes of God',
+  'Book III, Introduction. Duty of Delighting in the Will and Works of God', 'Book III, Chapter 1. Will of God', 'Book III, Chapter 2. Creation', 'Book III, Chapter 3. Providence',
+  'Book IV, Introduction. Duty of Repentance', 'Book IV, Chapter 1. Original State of Man', 'Book IV, Chapter 2. The Fall', 'Book IV, Chapter 3. Man’s Present State',
+  'Book V, Introduction. Duty of Believing in Jesus Christ', 'Book V, Chapter 1. Person of Christ', 'Book V, Chapter 2. States of Christ', 'Book V, Chapter 3. Offices of Christ',
+  'Book VI, Introduction. Duty of Living and Walking in the Holy Spirit', 'Book VI, Chapter 1. Personality of the Holy Spirit', 'Book VI, Chapter 2. Divinity of the Holy Spirit', 'Book VI, Chapter 3. Office of the Holy Spirit',
+  'Book VII, Introduction. Duty of Gratitude for Divine Grace', 'Book VII, Chapter 1. The Trinity', 'Book VII, Chapter 2. Covenant of Grace', 'Book VII, Chapter 3. Blessings of Grace', 'Book VII, Chapter 4. Sovereignty of Grace',
+  'Book VIII, Introduction. Duty of Preparing for the Future World', 'Book VIII, Chapter 1. Immortality and Separate State of the Soul', 'Book VIII, Chapter 2. Resurrection', 'Book VIII, Chapter 3. Last Judgment', 'Book VIII, Chapter 4. Heaven', 'Book VIII, Chapter 5. Hell',
+];
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
   // ───────────── Calvin ─────────────
@@ -981,6 +1059,12 @@ const BOOKS = [
   // ───────────── Baptist theology ─────────────
   { build: (m) => fixBoyceGreek(convertCcel(ccelXml('boyce/theology'), m, ['--level', '1'])), id: 'boyce-abstract', title: 'Abstract of Systematic Theology', author: 'James Petigru Boyce', year: 1887, category: 'theology', source: 'https://www.ccel.org/ccel/boyce/theology.html',
     description: 'The founding president of the Southern Baptist Theological Seminary sets out the doctrines of grace for students and pastors — God and his attributes, the Trinity, the decrees, the fall, the person and atonement of Christ, election, justification, sanctification, perseverance and the last things.' },
+  { build: (m) => buildOcr(m, {
+      scans: ['manualoftheology00dagg', 'manualoftheology12dagg'], dropFootnotes: true, start: '^BOOK\\s+FIRST', end: '^THE\\s+END', 'min-chars': 200,
+      chapter: '^(CHAPTER\\s+[IVXLTY]+\\.?|INTRODUCTION\\.?|APPENDIX\\.?)\\s*$',
+      titles: DAGG_TITLES }),
+    id: 'dagg-manual-of-theology', title: 'Manual of Theology', author: 'John L. Dagg', year: 1857, category: 'theology', source: 'https://archive.org/details/manualoftheology00dagg',
+    description: 'The first systematic theology written by a Southern Baptist: Dagg treats each doctrine — God, his will and works, man’s fall, Christ, the Holy Spirit, grace and the world to come — together with the duty it lays on the heart. From a scan of the 1871 printing.' },
   // ───────────── Three Forms of Unity ─────────────
   // ───────────── Westminster Standards ─────────────
   { build: (m) => wordFixes(applyFixes(dropStrayLetters(buildWcf(m)), WCF_FIXES), WESTMINSTER_WORDS), id: 'westminster-confession', title: 'The Westminster Confession of Faith', author: 'Westminster Assembly', year: 1646, category: 'confession', source: 'https://github.com/textcreationpartnership/A80320',
