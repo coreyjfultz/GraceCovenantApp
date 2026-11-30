@@ -359,6 +359,9 @@ def find_regions(stoks, K, heads=(), skip=()):
                     gap = eff[i_next] - eff[i_end]
                     headed = barrier[i_next] != barrier[i_end]     # a section heading between them
                 before = idx == 0 and max(mine) < min(rest) and (headed or (small and gap >= 3))
+                if idx == len(chs) - 1 and idx > 0:
+                    gap2 = eff[chs[idx][0][0]] - eff[min(max(i for c in chs[:-1] for i, _ in c) + 2, len(eff) - 1)]
+                    before = before or (small and gap2 >= 3 and max(mine) < min(rest))   # a quotation after the passage
                 if len(inside) < 0.5 * len(mine) or len(inside - rest) <= 0.2 * len(inside) or before:
                     chs.pop(idx)
                     sp = span_of(chs) or sp
@@ -474,15 +477,27 @@ class Scan:
         return out
 
     def absorb_by_headings(self, K):
-        """A passage broken by a footnote or a page is found as two; its heading joins them."""
+        """A passage broken by a footnote or a page is found as two; its heading joins them. So
+        does a verse split between two pieces (the second piece starting in mid-verse)."""
         ps = self.passages
         i = 0
         while i < len(ps) - 1:
             p, q = ps[i], ps[i + 1]
+            if q['start'] == p['end'] and q['l0'] - p['l1'] < 80 and q.get('chains'):
+                k0 = min(k for c in q['chains'] for _, k in c)
+                if k0 > K.vfirst[q['start']] + 3:
+                    p['pieces'] = (p.get('pieces') or [dict(p)]) + [q]
+                    p['end'] = q['end']
+                    p['l1'] = max(p['l1'], q['l1'])
+                    p['i1'] = max(p['i1'], q['i1'])
+                    p['covered'] += q['covered']
+                    ps.pop(i + 1)
+                    continue
             h = self.heading_of(p)
             c = p['start'][0]
             if h and h[0] == p['start'][1] and q['start'][0] == c and q['end'][0] == c and h[1] <= K.counts[c - 1] \
                     and q['start'][1] <= h[1] and q['end'][1] <= h[1] and h[1] >= p['end'][1] and not self.heading_of(q):
+                p['pieces'] = (p.get('pieces') or [dict(p)]) + [q]
                 p['end'] = (c, max(h[1], q['end'][1]))
                 p['l1'] = max(p['l1'], q['l1'])
                 p['i1'] = max(p['i1'], q['i1'])
@@ -599,7 +614,12 @@ def section_spans(sc, secs, K):
         if not mine or mine[0]['start'] != st:
             out.append(None)
             continue
-        last = max(r['l1'] for r in mine)
+        mine = sorted((x for r in mine for x in (r.get('pieces') or [r])), key=lambda r: r['l0'])
+        last = mine[0]['l1']
+        for r in mine[1:]:
+            if r['l0'] <= last + 3:
+                last = max(last, r['l1'])
+        later = [r for r in mine if r['l0'] > last]     # pieces after part of the exposition
         stop = sc.end
         if n + 1 < len(secs):
             nm = pieces[n + 1][0]
@@ -625,6 +645,12 @@ def section_spans(sc, secs, K):
                         drop.add(li)
             else:
                 last = max(last, r['l1'])
+        for r in later:
+            drop.update(range(r['l0'], r['l1'] + 1))
+            x = r['l1'] + 1
+            while x < stop and (not sc.lines[x].strip() or _passage_tail(sc, x, st, en, K)):
+                drop.add(x)
+                x += 1
         li = last + 1
         # verse words left on the last line(s) of the passage block
         while li < stop and (not sc.lines[li].strip() or _passage_tail(sc, li, st, en, K)):

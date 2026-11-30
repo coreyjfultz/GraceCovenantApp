@@ -1317,7 +1317,7 @@ EXPLICIT = {'ihe': 'the', 'rhe': 'the', 'tbe': 'the', 'jarcbi': 'Jarchi', 'kimcb
             'iwill': 'I will', 'itis': 'it is', 'philifines': 'Philistines', 'afyria': 'Assyria', 'afyrian': 'Assyrian',
             'yonathan': 'Jonathan', 'zargum': 'Targum', 'turgum': 'Targum', 'nebuchadnexzar': 'Nebuchadnezzar', 'abjalom': 'Absalom',
             'jsa': 'Isa', 'fsal': 'Psal', 'exra': 'Ezra', 'sepiuagint': 'Septuagint', 'ahd': 'and', 'jsaac': 'Isaac', 'jaac': 'Isaac',
-            'feru': 'Jeru', 'perfic': 'Persic', 'erhiopic': 'Ethiopic', 'ethiopick': 'Ethiopic'}
+            'feru': 'Jeru', 'febovah': 'Jehovah', 'febpvah': 'Jehovah', 'jebovah': 'Jehovah', 'fehovah': 'Jehovah', 'perfic': 'Persic', 'erhiopic': 'Ethiopic', 'ethiopick': 'Ethiopic'}
 _pol = {}
 def polish_word(w):
     """fix a frequent OCR misreading that the token-level cleanup let through: italic J read as F
@@ -1358,6 +1358,7 @@ def polish_word(w):
 
 POL_RE = re.compile(r"(?<![A-Za-z&])([A-Za-z]+(?:&t?[a-z]*)?)(?![A-Za-z])")
 def polish(text):
+    text = re.sub(r'\b[JI1][sſf/]rae[/l]\b', 'Israel', text)        # italic 'Iſrael' read as 'Jsrae/'
     text = re.sub(r'(?<=[A-Za-z])/(?=[a-z])', 's', text)      # italic long s read as '/' (Mo/es, J/rael)
     return POL_RE.sub(lambda m: polish_word(m.group(1)), text)
 
