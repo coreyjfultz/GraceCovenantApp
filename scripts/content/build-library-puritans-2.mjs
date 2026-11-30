@@ -201,6 +201,7 @@ function cleanTcp(s, ctx) {
   let t = s.normalize('NFD')
     .replace(/\s*\u0000\s*/g, '')
     .replace(/ſ/g, 's').replace(/Ʋ/g, 'U').replace(/ʋ/g, 'u').replace(/ꝰ/g, 'us').replace(/[†‖☞☜¶]/g, ' ')
+    .replace(/([a-z])J(?=[a-z])/g, '$1i')
     .replace(/yͤ/g, 'the').replace(/Yͤ/g, 'The').replace(/yͭ/g, 'that').replace(/wͭ/g, 'with')
     .replace(/([aeiouAEIOU])̄(?=[bpm])/g, '$1m')
     .replace(/([aeiouAEIOU])̄/g, '$1n')
@@ -459,7 +460,8 @@ function tcpBook(file, spec, rep) {
         else if (!subs.length && !(typeof k === 'object' && k.name === 'head')) pre.children.push(k);
       }
       const preBlocks = tcpBlocks(pre, rep);
-      if (preBlocks.length) chapters.push({ title: ch.introTitle || ch.title || divTitle(div), blocks: preBlocks });
+      if (preBlocks.length) chapters.push(...splitAnchors({ title: ch.introTitle || ch.title || divTitle(div), blocks: preBlocks }, ch.anchors));
+      if (ch.introOnly) continue;
       subs.forEach((s, i) => {
         if (DIV_SKIP.test(s.attrs.type || '')) return;
         const own = kids(s, 'head')[0];
@@ -663,7 +665,10 @@ function buildTcp(spec) {
     if (spec.sigFirst && c.blocks[0]?.t === 'q') c.blocks[0] = { t: 'sig', text: c.blocks[0].text };
   }
   if (spec.fix) spec.fix(book, rep);
-  if (spec.witness) witnessFill(book, spec.witness.map(iaSrc), rep);
+  if (spec.witness) {
+    const files = spec.witness.flatMap((id) => { try { return [iaSrc(id)]; } catch { console.warn(`  ! witness ${id} not available`); return []; } });
+    if (files.length) witnessFill(book, files, rep);
+  }
   const st = tcpStats(book);
   finishGaps(book);
   console.log(`  repair: ${rep.stats.filled} illegible words restored, ${rep.stats.unfilled} not; ${rep.stats.regular} u/v·i/j regularised; ${st.unread} gaps left as […]`);
@@ -1095,7 +1100,7 @@ BOOKS.push(
   },
   {
     id: 'sibbes-souls-conflict', kind: 'tcp', title: "The Soul's Conflict with Itself", author: 'Richard Sibbes', year: 1635, category: 'puritan',
-    description: `Sibbes's treatise on Psalm 42:11, "Why art thou cast down, O my soul?" — on the inward disquiets of distressed spirits, with comfortable remedies, and the soul's victory over itself by faith. ${TCP_REG}`,
+    description: `Sibbes's treatise on Psalm 42:11, "Why art thou cast down, O my soul?" — on the inward disquiets of distressed spirits, with comfortable remedies, and the soul's victory over itself by faith. ${TCP_REG} Words illegible in the surviving copy are shown as […].`,
     source: tcpSource('A12198'), tcp: ['A12198'], regularise: true, sigFirst: true, dropArgument: true, chunk: 45000,
     witness: ['bim_early-english-books-1475-1640_the-soules-conflict-with_sibbes-richard_1635', 'bim_early-english-books-1475-1640_the-soules-conflict-with_sibbes-richard_1638', 'completeworksofr01sibbuoft', 'completeworksofr01sibb'],
     parts: [{ tcp: 'A12198', chapters: [
@@ -1130,7 +1135,7 @@ BOOKS.push(
   {
     id: 'guthrie-christians-great-interest', kind: 'tcp', title: "The Christian's Great Interest", author: 'William Guthrie', year: 1658, category: 'puritan',
     description: `Guthrie's beloved Scottish treatise in two parts: the trial of a saving interest in Christ, and how to attain it — with the whole resumed in questions and answers. Text of the 1681 London edition (EEBO-TCP), spelling as printed.`,
-    source: tcpSource('A42363'), tcp: ['A42363'],
+    source: tcpSource('A42363'), tcp: ['A42363'], witness: ['bim_eighteenth-century_the-christians-great-in_guthrie-william_1751'],
     parts: [{ tcp: 'A42363', chapters: [
       { path: '1.2', title: 'The Stationer to the Reader, and an Epistle Commendatory' }, { path: '1.3', title: 'To the Reader' },
       { path: '2.1', title: 'Part I, Chapter I. Things Premised about the Trial of a Saving Interest in Christ', anchors: [
@@ -1179,14 +1184,23 @@ const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seve
 function gurnallParas(file) {
   let s = new TextDecoder('windows-1252').decode(readFileSync(file));
   s = s.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!\[(?:if|endif)[^\]]*\]>/g, '')
-    .replace(/<div[^>]*mso-element:\s*footnote-list[\s\S]*$/i, '')
-    .replace(/<a[^>]*href="#_ftn\d+"[^>]*>[\s\S]*?<\/a>/g, '')
+    .replace(/<div[^>]*mso-element:\s*(foot|end)note-list[\s\S]*$/i, '')
+    .replace(/<a[^>]*href="#_(ftn|edn)\d+"[^>]*>[\s\S]*?<\/a>/g, '')
     .replace(/<span[^>]*WP Greek[^>]*>[^<]*<\/span>/g, '');
   const out = [];
   for (const m of s.matchAll(/<(p|h\d)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
     const center = /align="?center|text-align:\s*center|tab-stops:\s*center/i.test(m[2]);
     const text = decodeEntities(m[3].replace(/<br[^>]*>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' '))
-      .replace(/[\u0080-\u009f­�]/g, '').replace(/\s+/g, ' ').trim();
+      .replace(/[\u0080-\u009f­�µ]/g, '').replace(/\s+/g, ' ')
+      // a few notes by the modern transcribers stand in the running text
+      .replace(/\s*Niclaes gained many followers[\s\S]*?—\s*From Encyclop\S* Britannica\.\s*/, ' ')
+      .replace(/Quoted from the Funk and Wagnalls online Encyclopedia\s*—\s*L\. B\. W\./, '')
+      .replace(/From Webster.s\.\s*—\s*SDB/, '').replace(/Tallness; highth of stature\.\s*—\s*From Webster.s/, '')
+      .replace(/^\[\d+\][\s\S]*$/, '') // a note paragraph
+      .replace(/(?<=\S)\s?\[\d+\]/g, '').replace(/\[(The Greek word|the nominative case|with a choice)\]/g, '$1')
+      // words the modern transcribers supplied in {braces} are not in the 1864 text — drop them
+      .replace(/\s*\{[^{}]*\}/g, '')
+      .replace(/\s+/g, ' ').trim();
     out.push({ center, text });
   }
   return out;
@@ -1247,7 +1261,7 @@ function gurnallBook(files) {
   }
   for (const c of chapters) {
     if (c.sub) c.title += `: ${c.sub.charAt(0).toUpperCase()}${c.sub.slice(1)}`;
-    c.title = smartQuotes(c.title.replace(/\s+/g, ' ').replace(/[.:,]$/, ''));
+    c.title = smartQuotes(c.title.replace(/[\[\]{}]/g, '').replace(/,: (\w)/, (m, x) => ` ${x.toLowerCase()}`).replace(/\s+/g, ' ').replace(/[.:,]$/, ''));
     if (c.title.length > 110) c.title = c.title.slice(0, 105).replace(/\s+\S*$/, '') + '…';
     c.blocks = c.blocks.map((b) => (typeof b === 'string' ? smartQuotes(b) : { ...b, text: smartQuotes(b.text) }));
   }
@@ -1273,6 +1287,247 @@ BOOKS.push(
   },
 );
 
+// ───────────── helpers for titles taken from the text ─────────────
+/** "Case 3. How a Christian may …?" → "Case III. How a Christian may …" (cut at the first sentence, ≤ 100 chars). */
+function sentenceTitle(prefix, strip) {
+  return (t) => {
+    let s = t.replace(strip, '').trim();
+    const end = s.search(/[?.!;:](\s|$)/);
+    if (end > 20) s = s.slice(0, end);
+    if (s.length > 95) s = s.slice(0, 92).replace(/[\s,;:]+\S*$/, '') + '…';
+    return `${prefix}${s.charAt(0).toUpperCase()}${s.slice(1)}`;
+  };
+}
+const nth = (n) => ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth', 'Eleventh', 'Twelfth'][n - 1];
+
+// ───────────── John Flavel, Joseph Alleine, Jeremiah Burroughs ─────────────
+const CASE_RE = (n) => `^(${n}\\. Ca[sf]e\\.?|Case ${n}\\.)`;
+BOOKS.push(
+  {
+    id: 'flavel-keeping-the-heart', kind: 'tcp', title: 'A Saint Indeed, or Keeping the Heart', author: 'John Flavel', year: 1668, category: 'puritan',
+    description: `Flavel's treatise on Proverbs 4:23, "Keep thy heart with all diligence": what keeping the heart is, why it is the great work of a Christian, and how to keep it in twelve special seasons of life, with the uses of the doctrine. ${TCP_NOTE}`,
+    source: tcpSource('A39682'), tcp: ['A39682'], sigFirst: true,
+    witness: ['saintindeedandto00flav', 'bim_eighteenth-century_a-saint-indeed-or-the-_flavel-john_1701'],
+    parts: [{ tcp: 'A39682', chapters: [
+      { path: '1.2', title: 'The Epistle Dedicatory' },
+      { path: '2.1', split: true, introTitle: 'The Text Opened', titles: ['The First Use: Information', 'The Second Use: Exhortation', 'The Third Use: Direction', 'The Fourth Use: Consolation'], anchors: [
+        ['^Doct\\. That the keeping', 'The Doctrine: What the Keeping of the Heart Is, and Why It Is the Great Work of a Christian'],
+        ['^3\\. Next, according to the method', 'The Special Seasons Calling for Diligence in Keeping the Heart'],
+        ...Array.from({ length: 12 }, (_, i) => [CASE_RE(i + 1), sentenceTitle(`Case ${roman(i + 1)}. `, /^(\d+\.\s*Ca[sf]e\.?|Case \d+\.)\s*(The third Case that comes next to be spoken to is this,\s*)?/)]),
+      ] },
+    ] }],
+  },
+  {
+    id: 'flavel-mystery-of-providence', kind: 'tcp', title: 'The Mystery of Providence', author: 'John Flavel', year: 1678, category: 'puritan',
+    description: `Flavel's "Divine Conduct" on Psalm 57:2, "God that performeth all things for me": the being and care of special providence proved, its performances for the saints from birth to death traced, and directions and motives for meditating on the providences of God. ${TCP_NOTE}`,
+    source: tcpSource('A39659'), tcp: ['A39659'], sigFirst: true, chunk: 45000,
+    fix: (b) => { for (const c of b.chapters) c.title = c.title.replace(/^(The )?(First|Second|Third|Fourth|Fifth) Case$/, (m, x, n) => `The Fifth Head: The ${n} Case of Conscience about Providence`); },
+    witness: ['divineconductorm00flavuoft', 'bim_eighteenth-century_divine-conduct-or-the-_flavel-john_1791'],
+    parts: [{ tcp: 'A39659', chapters: [
+      { path: '1.2', title: 'Dedication to William, Earl of Bedford' }, { path: '1.3', title: 'To the Ingenuous Readers' },
+      { path: '2.1', split: true, introOnly: true, introTitle: 'The Text Opened' },
+      { path: '2.1.1', title: 'The First General Head: The Affairs of the Saints Are Conducted by Special Providence' },
+      { path: '2.1.2', split: true, introTitle: 'The Second General Head: The Performances of Providence for the Saints', titles: ['The First Performance of Providence: Our Formation and Protection in the Womb', 'The Second Performance: The Time and Place of Our Birth', 'The Third Performance: The Stock and Family from Which We Descend', 'The Fourth Performance: The Means and Instruments of Our Conversion', 'The Fifth Performance', 'The Sixth Performance', 'The Seventh Performance', 'The Eighth Performance', 'The Ninth Performance', 'The Tenth Performance'] },
+      { path: '2.1.3', title: 'The Third General Head: It Is the Duty of the Saints to Meditate on the Performances of Providence' },
+      { path: '2.1.4', title: 'The Fourth General Head: How We Are to Reflect upon the Performances of Providence' },
+      { path: '2.1.5', split: true, introTitle: 'The Fifth Head: Motives to the Duty', titles: Array.from({ length: 10 }, (_, i) => `The ${nth(i + 1)} Motive`) },
+      { path: '2.2', title: 'Postscript' },
+    ] }],
+  },
+  {
+    id: 'alleine-alarm-to-the-unconverted', kind: 'tcp', title: 'An Alarm to the Unconverted', author: 'Joseph Alleine', year: 1672, category: 'puritan',
+    description: `Alleine's earnest call to sinners to turn to God: what conversion is not and what it is, its necessity, the marks of the unconverted, the miseries of the unconverted, directions and motives to conversion. ${TCP_NOTE}`,
+    source: tcpSource('A26682'), tcp: ['A26682'], subtitles: 300, regularise: true, chunk: 45000,
+    witness: ['alarmtounconvert00allerich', 'bim_eighteenth-century_an-alarm-to-unconverted-_alleine-joseph_1703'],
+    parts: [{ tcp: 'A26682', chapters: [
+      { path: '1.2', title: 'To All the Ignorant, Carnal and Ungodly' }, { path: '1.3', title: 'To the Unconverted Reader' },
+      { path: '2.1', title: 'The Introduction' },
+      ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({ path: `2.${n}` })),
+      { path: '2.9', title: 'The Conclusion of the Whole' },
+    ] }],
+  },
+);
+
+// ───────────── Burroughs, Brooks, Swinnock, Steele, Thomas Gouge, Scudder, Case, Dent, Bayly ─────────────
+BOOKS.push(
+  {
+    id: 'burroughs-rare-jewel-of-contentment', kind: 'tcp', title: 'The Rare Jewel of Christian Contentment', author: 'Jeremiah Burroughs', year: 1648, category: 'puritan',
+    description: `Burroughs's sermons on Philippians 4:11, "I have learned, in whatsoever state I am, therewith to be content": what contentment is, the mystery of it, the lessons by which Christ teaches it, its excellence, the evils of murmuring and its excuses, and how to attain it. Text of the 1649 edition (EEBO-TCP), spelling as printed.`,
+    source: tcpSource('A30598'), tcp: ['A30598'], sigFirst: true, chunk: 45000,
+    witness: ['bim_early-english-books-1641-1700_the-rare-jewel-of-christ_burroughes-jeremiah_1655', 'rarejewelchrist00burrgoog'],
+    parts: [{ tcp: 'A30598', chapters: [
+      { path: '1.3', title: 'To the Reader' },
+      { path: '2.1', split: true, introTitle: 'Sermon I', titles: Array.from({ length: 12 }, (_, i) => `Sermon ${roman(i + 2)}`) },
+    ] }],
+  },
+  {
+    id: 'brooks-privy-key-of-heaven', kind: 'tcp', title: 'The Privy Key of Heaven', author: 'Thomas Brooks', year: 1665, category: 'puritan',
+    description: `Brooks on closet prayer, from Matthew 6:6: twenty arguments for secret prayer, with the resolution of questions and cases about it, written in the year of the Great Plague; with his long epistle on afflictions. ${TCP_NOTE}`,
+    source: tcpSource('A29703'), tcp: ['A29703'], sigFirst: true, chunk: 45000,
+    parts: [{ tcp: 'A29703', chapters: [
+      { path: '1.2', title: 'The Epistle Dedicatory' }, { path: '1.3', title: 'To the Reader' },
+      { path: '2.1', split: true, introTitle: 'The Text Opened: Closet Prayer a Duty', titles: Array.from({ length: 20 }, (_, i) => `Argument ${roman(i + 1)} for Closet Prayer`) },
+    ] }],
+  },
+  {
+    id: 'brooks-heaven-on-earth', kind: 'tcp', title: 'Heaven on Earth', author: 'Thomas Brooks', year: 1654, category: 'puritan',
+    description: `Brooks's "serious discourse touching a well-grounded assurance": that believers may attain assurance, propositions about it, the hindrances to it, motives to seek it, the means of gaining it, the difference between true and false assurance, and how to keep or recover it. ${TCP_NOTE}`,
+    source: tcpSource('A77608'), tcp: ['A77608'], chunk: 45000,
+    parts: [{ tcp: 'A77608', chapters: [
+      { path: '1.3', title: 'Dedication to the Generals of the Fleets' }, { path: '1.4', title: 'To All Saints' }, { path: '1.5', title: 'The Preface: Touching the Nature of Assurance' },
+      { path: '2.1', split: true, titles: [
+        'Chapter I. That Believers May in This Life Attain unto a Well-Grounded Assurance', 'Chapter II. Propositions concerning Assurance', 'Chapter III. Hindrances That Keep Souls from Assurance', 'Chapter IV. Motives to Be Restless till Assurance Is Obtained', 'Chapter V. The Ways and Means of Gaining a Well-Grounded Assurance', 'Chapter VI. The Difference between True and Counterfeit Assurance', 'Chapter VII. Answers to Special Questions about Assurance'] },
+    ] }],
+  },
+  {
+    id: 'brooks-cabinet-of-jewels', kind: 'tcp', title: 'A Cabinet of Choice Jewels', author: 'Thomas Brooks', year: 1669, category: 'puritan',
+    description: `Brooks's "box of precious ointment" on what men are worth for eternity: eighteen maxims for clearing up one's interest in Christ, the evidences of saving grace, sound repentance, how far a hypocrite cannot go, and cases of conscience. ${TCP_NOTE}`,
+    source: tcpSource('A29686'), tcp: ['A29686'], chunk: 45000,
+    parts: [{ tcp: 'A29686', chapters: [
+      { path: '1.2', title: 'Dedication to Sir John and Lady Mary Frederick' },
+      { path: '2.1', split: true, titles: ["Chapter I. Eighteen Maxims for Clearing Up a Man's Interest in Christ", 'Chapter II. Evidences of True Saving Grace', 'Chapter III. Sound, Saving Repentance', 'Chapter IV. How Far an Hypocrite Cannot Go', 'Chapter V. Propositions for Owning and Improving the Least Measure of Grace'] },
+    ] }],
+  },
+  {
+    id: 'swinnock-fading-of-the-flesh', kind: 'tcp', title: 'The Fading of the Flesh and Flourishing of Faith', author: 'George Swinnock', year: 1662, category: 'puritan',
+    description: `Swinnock's sermons on Psalm 73:26, "My flesh and my heart faileth: but God is the strength of my heart, and my portion for ever": man's mortality and preparation for death, and God as the comfort and portion of a Christian. ${TCP_NOTE}`,
+    source: tcpSource('A62047'), tcp: ['A62047'], chunk: 45000,
+    parts: [{ tcp: 'A62047', chapters: [
+      { path: '1.3', title: 'Dedication to Mrs. Jane Swinnock' }, { path: '1.4', title: 'To the Mayor and People of Maidstone' },
+      { path: '2.1', split: true },
+    ] }],
+  },
+  {
+    id: 'steele-religious-tradesman', kind: 'tcp', title: "The Tradesman's Calling", author: 'Richard Steele', year: 1684, category: 'puritan',
+    description: `Steele's guide for Christians in business (later reprinted as The Religious Tradesman): the nature, necessity, choice and right entrance into a calling, and the prudence, diligence, justice, truth, contentedness and religiousness that should govern a trade. ${TCP_NOTE}`,
+    source: tcpSource('A61398'), tcp: ['A61398'], chunk: 45000,
+    parts: [{ tcp: 'A61398', chapters: [
+      { path: '1.2', title: 'The Epistle to the Reader' },
+      { path: '2.1.1' }, { path: '2.1.2' }, { path: '2.1.3' }, { path: '2.1.4' },
+      { path: '2.1.5', split: true, introTitle: 'Chapter V. Of the Due Managing of a Trade or Calling', titles: ['Chapter V, Section 1. Of Prudence in a Trade', 'Chapter V, Section 2. Of Diligence in a Trade', 'Chapter V, Section 3. Of Justice in a Trade', 'Chapter V, Section 4. Of Truth or Veracity in a Trade', 'Chapter V, Section 5. Of Contentedness in a Trade', 'Chapter V, Section 6. Of Religiousness in a Trade'] },
+      { path: '2.1.6' },
+    ] }],
+  },
+  {
+    id: 'steele-remedy-for-wandering-thoughts', kind: 'tcp', title: 'An Antidote against Distractions', author: 'Richard Steele', year: 1667, category: 'puritan',
+    description: `Steele's treatise on 1 Corinthians 7:35, "that ye may attend upon the Lord without distraction" (later reprinted as A Remedy for Wandering Thoughts in the Worship of God): the kinds, causes, evil and cure of distractions in worship, with encouragements. ${TCP_NOTE}`,
+    source: tcpSource('A61386'), tcp: ['A61386'], chunk: 45000, sigFirst: true,
+    parts: [{ tcp: 'A61386', chapters: [
+      { path: '1.2', title: 'To the Most Holy Trinity' }, { path: '1.3', title: 'To the Serious Reader' },
+      ...Array.from({ length: 10 }, (_, i) => ({ path: `2.${i + 1}` })),
+    ] }],
+  },
+  {
+    id: 'gouge-riches-increased-by-giving', kind: 'tcp', title: 'The Surest and Safest Way of Thriving', author: 'Thomas Gouge', year: 1673, category: 'puritan',
+    description: `Thomas Gouge's plea for generous giving to the poor (later reprinted as Riches Increased by Giving): that what is given to the poor is no loss to the giver, proved from Scripture, with the measure and manner of giving and a word of application. ${TCP_NOTE}`,
+    source: tcpSource('A41657'), tcp: ['A41657'], chunk: 30000, sigFirst: true,
+    parts: [{ tcp: 'A41657', chapters: [
+      { path: '2.1', split: true, introTitle: 'The Surest and Safest Way of Thriving', titles: ['A Word of Application'] },
+    ] }],
+  },
+  {
+    id: 'scudder-christians-daily-walk', kind: 'tcp', title: "The Christian's Daily Walk", author: 'Henry Scudder', year: 1627, category: 'puritan',
+    description: `Scudder's much-loved guide to walking with God "in holy security and peace": beginning, continuing and ending the day with God, fasting, the Sabbath, company, prosperity and adversity, uprightness, care, and the peace of God against presumption and false fears. Text of the 1631 edition (EEBO-TCP), with u/v and i/j regularised.`,
+    source: tcpSource('A11818'), tcp: ['A11818'], regularise: true, chunk: 45000,
+    witness: ['christiansdailyw00scud', 'christiansdaily00unkngoog', 'bim_early-english-books-1475-1640_the-christians-daily-wal_scudder-henry_1637'],
+    parts: [{ tcp: 'A11818', chapters: [
+      { path: '1.2', title: 'The Epistle to the Reader' },
+      { path: '2.1', split: true },
+    ] }],
+  },
+);
+
+// ───────────── Case, Dent, Bayly, William Gouge, Preston, Manton, the Morning Exercises ─────────────
+BOOKS.push(
+  {
+    id: 'case-treatise-of-afflictions', kind: 'tcp', title: 'Correction, Instruction: A Treatise of Afflictions', author: 'Thomas Case', year: 1652, category: 'puritan',
+    description: `Written by Case while imprisoned in the Tower, on Psalm 94:12, "Blessed is the man whom thou chastenest, O Lord, and teachest him out of thy law": the rod and the word, the properties of divine teaching under affliction, and its blessedness. ${TCP_NOTE}`,
+    source: tcpSource('A81235'), tcp: ['A81235'], sigFirst: true, chunk: 40000,
+    parts: [{ tcp: 'A81235', chapters: [
+      { path: '1.2', title: 'To My Reverend Friend, Mr. Thomas Case' }, { path: '1.3', title: 'To the Reader' },
+      { path: '2.1', split: true, introTitle: 'The Rod and the Word: The Text Opened', titles: ['The Nature or Properties of Divine Teaching', 'The Sixfold Property of Divine Teaching', 'A Twofold Caution from This Doctrine', 'Considerations for the Afflicted', 'Glorify God: The Application'] },
+    ] }],
+  },
+  {
+    id: 'case-mount-pisgah', kind: 'tcp', title: 'Mount Pisgah, or A Prospect of Heaven', author: 'Thomas Case', year: 1670, category: 'puritan',
+    description: `Case's "words of comfort over the death of our gracious relations", an exposition of 1 Thessalonians 4:13–18 in three parts: the sleep of the saints in Jesus, the resurrection and the coming of Christ, and the saints' being ever with the Lord. ${TCP_NOTE}`,
+    source: tcpSource('A35583'), tcp: ['A35583'], chunk: 45000,
+    parts: [{ tcp: 'A35583', chapters: [
+      { path: '1.2', title: 'Dedication to Sir Robert Booth' }, { path: '1.3', title: 'To William and Elizabeth Hawes' }, { path: '1.4', title: 'To the Reverend Author' }, { path: '1.5', title: 'To the Reader' },
+      { path: '2.1', title: 'Part I. Words of Comfort over the Death of Our Gracious Relations' },
+      { path: '2.2', title: 'Part II. Consolatory Arguments: The Resurrection and the Coming of Christ' },
+      { path: '2.3', title: 'Part III. Ever with the Lord' },
+    ] }],
+  },
+  {
+    id: 'dent-plain-mans-pathway', kind: 'tcp', title: "The Plain Man's Pathway to Heaven", author: 'Arthur Dent', year: 1601, category: 'puritan',
+    description: `Dent's hugely popular dialogue between Theologus the divine, Philagathus the honest man, Asunetus the ignorant man and Antilegon the caviller — on man's misery, the marks of the children of God and of the reprobate, and the way to salvation — with prayers for families. Text of the 1607 edition (EEBO-TCP), with u/v and i/j regularised.`,
+    source: tcpSource('A20202'), tcp: ['A20202'], regularise: true, chunk: 40000,
+    parts: [{ tcp: 'A20202', chapters: [
+      { path: '1.3', title: 'Dedication to Sir Julius Caesar' }, { path: '1.4', title: 'The Epistle to the Reader' }, { path: '1.2', title: 'The Contents of This Dialogue' },
+      { path: '2.1', title: "The Plain Man's Pathway to Heaven" },
+      { path: '3.2', title: 'A Morning Prayer for Private Families' }, { path: '3.3', title: 'An Evening Prayer for Private Families' }, { path: '3.4', title: 'A Prayer to Be Used at Any Time, by One Alone Privately' },
+    ] }],
+  },
+  {
+    id: 'bayly-practice-of-piety', kind: 'tcp', title: 'The Practice of Piety', author: 'Lewis Bayly', year: 1613, category: 'devotional',
+    description: `Bayly's devotional manual, the most widely read in the 17th century: the knowledge of God, man's misery and the Christian's blessedness, hindrances to piety, private and family devotion morning and evening, the Lord's Day, the Lord's Supper, sickness and dying — with many prayers. Text of the 1613 edition (EEBO-TCP), with u/v and i/j regularised.`,
+    source: tcpSource('A05817'), tcp: ['A05817'], regularise: true, chunk: 45000, minChars: 1500,
+    fix: (b) => { for (const c of b.chapters) c.title = c.title.replace(/^The Practise of Pietie$/, 'The Sum of the Practice of Piety').replace(' rhe ', ' the '); },
+    parts: [{ tcp: 'A05817', chapters: [
+      { path: '1.1', title: 'Dedication to Charles, Prince of Wales' }, { path: '1.3', title: 'To the Devout Reader' },
+      { path: '2.1', split: true, titles: Object.assign([], { 0: 'A Plain Description of the Essence and Attributes of God', 6: 'Prayer in the Morning', 25: 'Meditations in Sickness' }) },
+    ] }],
+  },
+  {
+    id: 'gouge-domestical-duties', kind: 'tcp', title: 'Of Domestical Duties', author: 'William Gouge', year: 1622, category: 'puritan',
+    description: `Gouge's eight treatises on the Christian household, from Ephesians 5:21–6:9: the duties of husbands and wives, children and parents, servants and masters, preached at Blackfriars. Text of the first edition (EEBO-TCP), with u/v and i/j regularised.`,
+    source: tcpSource('A68107'), tcp: ['A68107'], regularise: true, chunk: 40000,
+    parts: [{ tcp: 'A68107', chapters: [
+      { path: '1.2', title: 'To My Beloved Parishioners of Blackfriars' },
+      { path: '2.1', title: 'Treatise I. An Exposition of Ephesians 5:21–6:9' },
+      { path: '2.2', title: 'Treatise II, Part I. Of Husband and Wife' },
+      { path: '2.3', title: 'Treatise II, Part II. Of Common-Mutual Duties betwixt Man and Wife' },
+      { path: '2.4', title: "Treatise III. Of Wives' Particular Duties" },
+      { path: '2.5', title: "Treatise IV. Husbands' Particular Duties" },
+      { path: '2.6', title: 'Treatise V. Duties of Children' },
+      { path: '2.7', title: 'Treatise VI. The Duties of Parents' },
+      { path: '2.8', title: 'Treatise VII. Duties of Servants' },
+      { path: '2.9', title: 'Treatise VIII. Duties of Masters' },
+    ] }],
+  },
+  {
+    id: 'manton-jude', kind: 'tcp', title: 'An Exposition of the Epistle of Jude', author: 'Thomas Manton', year: 1658, category: 'puritan',
+    description: `Manton's practical commentary on Jude, verse by verse, delivered for the most part in weekly lectures at Stoke Newington: on contending for the faith, apostasy and false teachers, and keeping ourselves in the love of God. ${TCP_NOTE}`,
+    source: tcpSource('A89503'), tcp: ['A89503'], chunk: 45000,
+    parts: [{ tcp: 'A89503', chapters: [
+      { path: '1.2', title: 'Dedication to Lady Letitia Popham' }, { path: '1.3', title: 'The Epistle to the Reader' },
+      { path: '2.1', split: true, titles: [...Array.from({ length: 21 }, (_, i) => `Verse ${i + 1}`), 'Verses 22–23', 'Verse 24', 'Verse 25'] },
+    ] }],
+  },
+  {
+    id: 'watson-reading-the-scriptures', kind: 'tcp', title: 'How We May Read the Scriptures with Most Spiritual Profit', author: 'Thomas Watson', year: 1676, category: 'puritan',
+    description: `Watson's sermon from the Morning Exercise at Cripplegate on Deuteronomy 17:19, "he shall read therein all the days of his life", with directions for reading the Bible profitably and marks of profiting by it. From A Supplement to the Morning-Exercise at Cripplegate (1676), EEBO-TCP transcription, spelling as printed.`,
+    source: tcpSource('A25478'), tcp: ['A25478'], minChars: 1000,
+    parts: [{ tcp: 'A25478', chapters: [{ path: '2.8', title: 'How We May Read the Scriptures with Most Spiritual Profit' }] }],
+  },
+  {
+    id: 'lee-secret-prayer', kind: 'tcp', title: 'Secret Prayer Successfully Managed', author: 'Samuel Lee', year: 1676, category: 'puritan',
+    description: `Samuel Lee's Morning Exercise sermon on Matthew 6:6, "How to manage secret prayer, that it may be prevalent with God to the comfort and satisfaction of the soul". From A Supplement to the Morning-Exercise at Cripplegate (1676), EEBO-TCP transcription, spelling as printed.`,
+    source: tcpSource('A25478'), tcp: ['A25478'], chunk: 30000,
+    parts: [{ tcp: 'A25478', chapters: [{ path: '2.14', title: 'Secret Prayer Successfully Managed' }] }],
+  },
+  {
+    id: 'preston-golden-sceptre', kind: 'tcp', title: 'The Golden Sceptre Held Forth to the Humble', author: 'John Preston', year: 1638, category: 'puritan',
+    description: `Preston's sermons on 2 Chronicles 7:14, "If my people … shall humble themselves, and pray": God's mercy to his afflicted people, humiliation, prayer, seeking God's face and turning from sin, with a digression on fasting. Text of the 1638 edition (EEBO-TCP), with u/v and i/j regularised.`,
+    source: tcpSource('A09970'), tcp: ['A09970'], regularise: true, chunk: 45000, sigFirst: true,
+    parts: [{ tcp: 'A09970', chapters: [
+      { path: '1.3', title: 'Dedication to Richard Knightley' },
+      { path: '2.1', split: true, titles: ['Doctrine I. God Will Hear in Heaven: The Text Opened', "Doctrine II. In Sharpest Afflictions God's Compassions to His People Are Great", "Doctrine III. The Lord's Name Is Called upon His People", 'Doctrine IV. Without Humiliation No Interest in the Promises', 'Doctrine V. The Lord Will Be Merciful unto the Humble', "Doctrine VI. Except a Man Seek God's Face, All His Labour Is Lost", 'Doctrine VII. Except a Man Turn from His Evil Ways, He Has No Interest in the Promises', 'Doctrine VIII. It Is a Very Difficult Thing to Turn from a Man\'s Evil Ways', 'Doctrine IX. Whatever a Man\'s Sins Are, If He Be Humbled and Forsake Them, They Shall Be Forgiven', 'Doctrine X. All Calamities Proceed from Sin', 'Doctrine XI. If the Calamity Be Removed and the Sin Not Healed, It Is in Judgment', 'Doctrine XII. Take Away the Sin, and the Cross Will Be Taken Away'] },
+    ] }],
+  },
+);
+
 // ═════════════════════════════ main ═════════════════════════════
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);
@@ -1282,6 +1537,8 @@ function buildOne(spec) {
   else if (spec.kind === 'gurnall') book = buildGurnall(spec);
   else throw new Error(`unknown kind ${spec.kind}`);
   if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
+  // stray marks of marginal notes ("*") left in the running text
+  mapBlocks(book, (x) => { const t = textOf(x).replace(/(^|\s)\*+(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim(); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
   checkBook(book);
   writeBook(book);
 }

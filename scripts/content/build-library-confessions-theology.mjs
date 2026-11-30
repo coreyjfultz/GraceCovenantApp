@@ -158,53 +158,65 @@ function fmtRef(r) {
  * Parse a marginal proof note as printed in the 1640s–1670s ("Rom. 2 14. 15. Rom. 1. 19, 20.
  * Pſal. 19. 1, 2▪ 3. with chap. 2, 1.") into references. After a book name the first number is
  * the chapter and the following ones are verses, until "chap.", "&" or "and" starts a new
- * chapter of the same book. Returns { refs, unsure } — unsure when an unreadable digit (•)
- * or something unparseable or impossible (a verse the chapter doesn't have) was met.
+ * chapter of the same book ("Jude v. 6": one-chapter books take verses directly). Each ref is
+ * { id, ch, vs, bad } — bad when it had an unreadable digit (•) or a chapter/verse the KJV
+ * doesn't have (those are dropped from it). Text that is not a reference ends the current one.
  */
+const ONE_CHAPTER = new Set(['OBA', 'PHM', '2JN', '3JN', 'JUD']);
 function parseProofNote(raw) {
-  let s = ' ' + raw.replace(/ſ/g, 's').replace(/[▪·]/g, '.').replace(/〈◊〉/g, ' • ').replace(/\b([Ii])(?=(oh|ohn|er|erem|am|ames|ob|ud|udg|ude|os|osh|oel|onah|on)\b)/g, (m, c) => (c === 'I' ? 'J' : 'j'))
-    .replace(/\b([1-3])\s*\.?\s*(?=[A-Za-z])/g, '$1 ')
+  const s = ' ' + raw.replace(/ſ/g, 's').replace(/[▪·]/g, '.').replace(/〈◊〉/g, ' • ').replace(/\b([Ii])(?=(oh|ohn|er|erem|am|ames|ob|ud|udg|ude|os|osh|oel|onah|on)\b)/g, (m, c) => (c === 'I' ? 'J' : 'j'))
+    .replace(/(?<![0-9])([1-3])\s*\.?\s*(?=[A-Za-z])/g, '$1 ')
     .replace(/\bI\s+(?=(Sam|King|Kin|Chron|Cor|Thes|Tim|Pet|Joh|John)\b)/g, '1 ').replace(/\bII\s+(?=(Sam|King|Kin|Chron|Cor|Thes|Tim|Pet|Joh|John)\b)/g, '2 ') + ' ';
-  const refs = [];
-  let unsure = false;
-  let cur = null; // {id, ch, vs}
-  let expect = 'none'; // 'ch' | 'v'
-  const tokens = [];
-  // tokenise: book names, numbers (possibly with •), keywords
-  let i = 0;
   const lower = s.toLowerCase();
-  NAME_RE.lastIndex = 0;
   const books = [];
-  for (const m of s.matchAll(NAME_RE)) books.push({ at: m.index, end: m.index + m[0].length, id: NAMES[m[1].toLowerCase().replace(/\s+/g, ' ')] });
-  let bi = 0;
+  for (const m of s.matchAll(NAME_RE)) {
+    // "11 Iohn" is "… 11. John", not "1 John"
+    if (/^[1-3]/.test(m[0]) && /[0-9]/.test(s[m.index - 1] || '')) continue;
+    // "… 2 Ioh. 17. 20": a one-chapter epistle is cited by verse ("2 Ioh. v. 9"), so a number before
+    // "John" followed by chapter and verse is the previous reference's verse
+    if (/^[23]\s*j/i.test(m[0]) && !/^\s*(v|ver|vers|verse)\b/i.test(s.slice(m.index + m[0].length))) {
+      const at = m.index + m[0].search(/j/i);
+      books.push({ at, end: m.index + m[0].length, id: 'JHN' });
+      continue;
+    }
+    books.push({ at: m.index, end: m.index + m[0].length, id: NAMES[m[1].toLowerCase().replace(/\s+/g, ' ')] });
+  }
+  const tokens = [];
+  let i = 0, bi = 0;
   while (i < s.length) {
+    while (bi < books.length && books[bi].at < i) bi++;
     if (bi < books.length && books[bi].at === i) { tokens.push({ t: 'book', id: books[bi].id }); i = books[bi].end; bi++; continue; }
-    const rest = s.slice(i);
+    const rest = s.slice(i), low = lower.slice(i);
     let m;
     if ((m = rest.match(/^[0-9•]+/))) { tokens.push({ t: 'num', v: m[0] }); i += m[0].length; continue; }
-    if ((m = lower.slice(i).match(/^(chap|ch|cap|c)\.?(?![a-z])/))) { tokens.push({ t: 'chap' }); i += m[0].length; continue; }
-    if ((m = lower.slice(i).match(/^(ver|vers|v|vs|verse)\.?(?![a-z])/))) { tokens.push({ t: 'ver' }); i += m[0].length; continue; }
-    if ((m = lower.slice(i).match(/^(&|and|with|compared with|compared|cum|item)(?![a-z])/))) { tokens.push({ t: 'and' }); i += m[0].length; continue; }
-    if ((m = lower.slice(i).match(/^to the end( of the chap(ter)?)?\.?/))) { tokens.push({ t: 'end' }); i += m[0].length; continue; }
-    if ((m = lower.slice(i).match(/^(to|-|–)(?![a-z])/))) { tokens.push({ t: 'to' }); i += m[0].length; continue; }
-    if ((m = lower.slice(i).match(/^(throughout|per totum|the whole chapter|whole chap(ter)?|at large|see|also|ibid|throughout the chapter|in the margin|etc|&c)\.?/))) { i += m[0].length; continue; }
-    if ((m = rest.match(/^[\s.,;:()\[\]]+/))) { tokens.push({ t: 'sep', v: m[0] }); i += m[0].length; continue; }
+    if ((m = low.match(/^chapters?\.?|^chap\.?\s*(?=[a-z])/)) && /^chapters?/.test(low)) { tokens.push({ t: 'chapters' }); i += m[0].length; continue; }
+    if ((m = low.match(/^(chap|ch|cap)\.?(?![a-z])/))) { tokens.push({ t: 'chap' }); i += m[0].length; continue; }
+    if ((m = low.match(/^(verses|verse|vers|ver|vs|v)\.?(?![a-z])/))) { tokens.push({ t: 'ver' }); i += m[0].length; continue; }
+    if ((m = low.match(/^(&|and|with|compared with|compared|cum|item)(?![a-z])/))) { tokens.push({ t: 'and' }); i += m[0].length; continue; }
+    if ((m = low.match(/^to the end( of the chap(ter)?)?\.?/))) { tokens.push({ t: 'end' }); i += m[0].length; continue; }
+    if ((m = low.match(/^(to|-|–)(?![a-z])/))) { tokens.push({ t: 'to' }); i += m[0].length; continue; }
+    if ((m = low.match(/^(throughout|thoughout|per totum|the whole chapter|whole chap(ter)?|at large|title|see|also|ibid|in the margin|etc|&c)\.?/))) { i += m[0].length; continue; }
+    if ((m = rest.match(/^[\s.,;:()\[\]'’]+/))) { i += m[0].length; continue; }
     if ((m = rest.match(/^[A-Za-z]+/))) { tokens.push({ t: 'word', v: m[0] }); i += m[0].length; continue; }
     i++;
   }
-  const flush = () => { if (cur && cur.ch) refs.push(cur); cur = null; };
-  let pendingRange = false;
-  for (let k = 0; k < tokens.length; k++) {
-    const tk = tokens[k];
-    if (tk.t === 'book') { flush(); cur = { id: tk.id, ch: 0, vs: [] }; expect = 'ch'; continue; }
-    if (tk.t === 'word') { unsure = true; continue; }
-    if (!cur) { if (tk.t === 'num') unsure = true; continue; }
-    if (tk.t === 'chap' || tk.t === 'and') { const id = cur.id; if (cur.ch) { flush(); cur = { id, ch: 0, vs: [] }; } expect = 'ch'; continue; }
+  const refs = [];
+  let cur = null, expect = 'none', pendingRange = false, stray = false;
+  const flush = () => { if (cur && (cur.ch || cur.bad)) refs.push(cur); cur = null; };
+  for (const tk of tokens) {
+    if (tk.t === 'book') { flush(); cur = { id: tk.id, ch: 0, vs: [], bad: false }; expect = 'ch'; if (ONE_CHAPTER.has(tk.id)) { cur.ch = 1; expect = 'v'; } continue; }
+    if (tk.t === 'word') { if (cur) { cur.bad = cur.bad || !cur.ch; flush(); } stray = true; continue; }
+    if (!cur) { if (tk.t === 'num') stray = true; continue; }
+    if (tk.t === 'chap' || tk.t === 'and') { const id = cur.id; if (cur.ch) { flush(); cur = { id, ch: 0, vs: [], bad: false }; } expect = 'ch'; continue; }
+    if (tk.t === 'chapters') { // "Job 38, 39, 40, 41. chapters"
+      if (cur.ch && cur.vs.length) { const chs = [cur.ch, ...cur.vs]; const id = cur.id; cur = null; for (const c of chs) refs.push({ id, ch: c, vs: [], bad: false }); }
+      continue;
+    }
     if (tk.t === 'ver') { if (cur.ch) expect = 'v'; continue; }
     if (tk.t === 'end') { cur.toEnd = true; continue; }
     if (tk.t === 'to') { pendingRange = true; continue; }
     if (tk.t === 'num') {
-      if (tk.v.includes('•')) { unsure = true; if (expect === 'ch') { cur.ch = -1; expect = 'v'; } continue; }
+      if (tk.v.includes('•')) { cur.bad = true; if (expect === 'ch') { cur.ch = -1; expect = 'v'; } continue; }
       const n = Number(tk.v);
       if (expect === 'ch') { cur.ch = n; expect = 'v'; pendingRange = false; continue; }
       if (cur.ch < 0) continue;
@@ -215,17 +227,15 @@ function parseProofNote(raw) {
   flush();
   const out = [];
   for (const r of refs) {
-    if (r.ch < 0) { unsure = true; continue; }
-    if (!validRef(r.id, r.ch)) { unsure = true; continue; }
+    if (r.ch < 0 || !validRef(r.id, r.ch)) { out.push({ ...r, ch: 0, vs: [], bad: true }); continue; }
     const ok = r.vs.filter((v) => validRef(r.id, r.ch, v));
-    if (ok.length !== r.vs.length) unsure = true;
+    if (ok.length !== r.vs.length) r.bad = true;
     r.vs = ok;
     out.push(r);
   }
-  if (!out.length) unsure = true;
-  return { refs: out, unsure };
+  return { refs: out, unsure: stray || !out.length || out.some((r) => r.bad) };
 }
-const fmtRefs = (refs) => refs.map(fmtRef).join('; ');
+const fmtRefs = (refs) => refs.filter((r) => r.ch > 0).map(fmtRef).join('; ');
 
 /** CCEL scripRef parsed="|Rom|14|7|0|0" → {id, ch, vs} */
 const OSIS = { Gen: 'GEN', Exod: 'EXO', Lev: 'LEV', Num: 'NUM', Deut: 'DEU', Josh: 'JOS', Judg: 'JDG', Ruth: 'RUT', '1Sam': '1SA', '2Sam': '2SA', '1Kgs': '1KI', '2Kgs': '2KI', '1Chr': '1CH', '2Chr': '2CH', Ezra: 'EZR', Neh: 'NEH', Esth: 'EST', Job: 'JOB', Ps: 'PSA', Prov: 'PRO', Eccl: 'ECC', Song: 'SNG', Isa: 'ISA', Jer: 'JER', Lam: 'LAM', Ezek: 'EZK', Dan: 'DAN', Hos: 'HOS', Joel: 'JOL', Amos: 'AMO', Obad: 'OBA', Jonah: 'JON', Mic: 'MIC', Nah: 'NAM', Hab: 'HAB', Zeph: 'ZEP', Hag: 'HAG', Zech: 'ZEC', Mal: 'MAL', Matt: 'MAT', Mark: 'MRK', Luke: 'LUK', John: 'JHN', Acts: 'ACT', Rom: 'ROM', '1Cor': '1CO', '2Cor': '2CO', Gal: 'GAL', Eph: 'EPH', Phil: 'PHP', Col: 'COL', '1Thess': '1TH', '2Thess': '2TH', '1Tim': '1TI', '2Tim': '2TI', Titus: 'TIT', Phlm: 'PHM', Heb: 'HEB', Jas: 'JAS', '1Pet': '1PE', '2Pet': '2PE', '1John': '1JN', '2John': '2JN', '3John': '3JN', Jude: 'JUD', Rev: 'REV' };
@@ -271,7 +281,7 @@ function vocab() {
     if (!f.endsWith('.book') || mine.has(f)) continue;
     try {
       const b = JSON.parse(readFileSync(join(lib, f), 'utf8'));
-      if (/archive\.org/.test(b.source || '')) continue;
+      if (/archive\.org|textcreationpartnership/.test(b.source || '')) continue; // modern-spelled transcriptions only
       for (const c of b.chapters || []) for (const x of c.blocks) addText(txt(x));
     } catch { /* a book another script is writing right now */ }
   }
@@ -291,6 +301,7 @@ function regularise(s) {
     const cands = new Set();
     if (/^[IJ][a-z]/.test(w)) cands.add('J' + w.slice(1));
     if (/^[ij][a-z]/.test(w)) cands.add('j' + w.slice(1));
+    if (/^V[bcdfghklmnprstvwxz]/.test(w)) return 'U' + w.slice(1); // "Vnto", "Vniversall", "Vse" (V before a consonant is always U)
     if (/^[VU]/.test(w)) cands.add('U' + w.slice(1));
     if (/^v/.test(w)) cands.add('u' + w.slice(1));
     const swapped = w.replace(/(?<=.)v/g, 'u').replace(/^([A-Za-z])/, '$1');
@@ -313,6 +324,8 @@ function tcpPrep(xml) {
     .replace(/<g ref="char:V">[^<]*<\/g>/g, 'U')
     .replace(/([a-zA-Z])<g ref="char:cmbAbbrStroke">[^<]*<\/g>(?=([a-z]?))/g, (m, v, nx) => v + (/[bpm]/.test(nx) ? 'm' : 'n'))
     .replace(/<g ref="char:[^"]*">([^<]*)<\/g>/g, '$1')
+    .replace(/<gap\b[^>]*reason="foreign"[^>]*>[\s\S]*?<\/gap>/g, '[Greek]')
+    .replace(/<gap\b[^>]*reason="missing"[^>]*>[\s\S]*?<\/gap>/g, ' ⟦MISSING⟧ ')
     .replace(/<gap\b[^>]*extent="(\d+) letters?"[^>]*>[\s\S]*?<\/gap>/g, (m, n) => '•'.repeat(Number(n)))
     .replace(/<gap\b[^>]*extent="1 letter"[^>]*\/>/g, '•')
     .replace(/<gap\b[^>]*>[\s\S]*?<\/gap>|<gap\b[^>]*\/>/g, ' 〈◊〉 ')
@@ -441,12 +454,13 @@ function calvinTitles(book, bookNo) {
         const m = txt(c.blocks[k]).match(/^(\d+)\.\s/);
         if (!m) { if (typeof c.blocks[k] === 'string' && last) { c.blocks[k] = { t: 'q', text: c.blocks[k] }; continue; } break; }
         const n = Number(m[1]);
-        if (n <= last && n === 1) { c.blocks.splice(k, 0, { t: 'h', text: 'The Chapter' }); break; }
+        if (n <= last && n === 1) break;
         last = n;
         c.blocks[k] = { t: 'q', text: txt(c.blocks[k]) };
       }
     }
-    for (const [k, b] of c.blocks.entries()) if (typeof b === 'string') c.blocks[k] = b.replace(/\[From an epitome of the institutions, by gaspar olevian\.\]/i, '[From an Epitome of the Institutions, by Gaspar Olevian.]');
+    for (const [k, b] of c.blocks.entries()) if (typeof b === 'string') c.blocks[k] = b.replace(/\[From an epitome of the institutions, by gaspar olevian\.\]/i, '[From an Epitome of the Institutions, by Gaspar Olevian.]')
+      .replace(/^\[prefixed to/, '[Prefixed to').replace(/\b(strasburg|geneva|french)\b/g, (w) => w[0].toUpperCase() + w.slice(1));
   }
 }
 function buildCalvin(meta) {
@@ -533,7 +547,7 @@ function buildBelgic(meta) {
   }
   finish();
   const TYPO = [[/\bOp\b/g, 'of'], [/\bProm\b/g, 'from'], [/\btheii\b/g, 'their'], [/Christ' Intercession/g, 'Christ’s Intercession'], [/\bnpon\b/g, 'upon'], [/\btbeir\b/g, 'their'], [/\bsonls\b/g, 'souls'], [/\bJesns\b/g, 'Jesus'], [/\bby Mm\b/g, 'by him'], [/\bassumer\b/g, 'assume']];
-  for (const c of chapters) { for (const [a, b] of TYPO) c.title = c.title.replace(a, b); c.blocks = c.blocks.map((b) => TYPO.reduce((x, [r, w]) => x.replace(r, w), b)); }
+  for (const c of chapters) { for (const [a, b] of TYPO) c.title = c.title.replace(a, b); c.title = c.title.replace(/^(Article \d+\. )([a-z])/, (m, p, x) => p + x.toUpperCase()); c.blocks = c.blocks.map((b) => TYPO.reduce((x, [r, w]) => x.replace(r, w), b)); }
   return { ...meta, chapters };
 }
 
@@ -575,7 +589,7 @@ function fixBoyceGreek(book) {
 
 // ════════════════════════════════ EEBO-TCP builders ════════════════════════════════
 /** "ALthough" / "GOd" / "THere" / "IT pleased" (a decorated initial) → "Although" … */
-const fixInitial = (t) => t.replace(/^([A-Z])([A-Z]+)(?=[a-z])/, (m, a, b) => a + b.toLowerCase()).replace(/^([A-Z])([A-Z]{1,2})\b(?= [a-z])/, (m, a, b) => a + b.toLowerCase());
+const fixInitial = (t) => t.replace(/^OVr\b/, 'Our').replace(/^([A-Z])([A-Z]+)(?=[a-z])/, (m, a, b) => a + b.toLowerCase()).replace(/^([A-Z])([A-Z]{1,2})\b(?= [a-z])/, (m, a, b) => a + b.toLowerCase());
 /** Block items (head / p / list) of a TEI element in reading order: { kind, text (note markers \u0001k\u0001), notes } */
 function teiItems(el, out = []) {
   for (const c of kids(el)) {
@@ -604,21 +618,31 @@ const stripMarkers = (t) => t.replace(/\s*\u0001\d+\u0001\s*/g, ' ');
  * reference, use the same note in another printing when that one reads cleanly.
  */
 const proofLog = [];
+/**
+ * Resolve a proof note. Each reference the base printing gives cleanly is kept; one with an
+ * unreadable or impossible number is replaced by the same reference (same book, same place in
+ * the list) in another printing when that one is clean, else cut back to what is certain.
+ */
 function resolveProof(raw, alts, where) {
   const a = parseProofNote(raw);
   if (!a.unsure) return a.refs;
-  for (const alt of alts) {
-    if (!alt) continue;
-    const b = parseProofNote(alt);
-    if (!b.unsure) return b.refs;
-  }
-  // nothing clean: keep what could be read from the fullest one
-  const all = [a, ...alts.filter(Boolean).map(parseProofNote)].sort((x, y) => y.refs.length - x.refs.length);
-  proofLog.push(`${where}: "${flat(raw)}"${alts.filter(Boolean).map((x) => ` | "${flat(x)}"`).join('')} → ${fmtRefs(all[0].refs) || '(none)'}`);
-  return all[0].refs;
+  const others = alts.filter(Boolean).map(parseProofNote);
+  const out = a.refs.map((r, k) => {
+    if (!r.bad) return r;
+    for (const o of others) {
+      // the same book at the same position, or the only ref to that book
+      const cands = o.refs.filter((x) => x.id === r.id && !x.bad && x.ch > 0);
+      const same = o.refs[k] && o.refs[k].id === r.id && !o.refs[k].bad && o.refs[k].ch > 0 ? o.refs[k] : (cands.length === 1 ? cands[0] : null);
+      if (same) return { ...same, fixed: true };
+    }
+    return r;
+  });
+  const left = out.filter((r) => r.bad && !r.fixed);
+  if (left.length) proofLog.push(`${where}: "${flat(raw)}"${alts.filter(Boolean).map((x) => ` | "${flat(x)}"`).join('')} → ${fmtRefs(out) || '(none)'}`);
+  return out;
 }
 function proofLine(notes) {
-  const parts = notes.map((x) => x.refs.length ? `${sup(x.n)} ${fmtRefs(x.refs)}` : null).filter(Boolean);
+  const parts = notes.map((x) => (fmtRefs(x.refs) ? `${sup(x.n)} ${fmtRefs(x.refs)}` : null)).filter(Boolean);
   return parts.length ? `Scripture proofs: ${parts.join(' · ')}` : null;
 }
 /** Fill gaps in `text` from the alternatives in turn, then single letters from the vocabulary. */
@@ -628,7 +652,14 @@ function restore(text, alts) {
   return fillByVocab(t);
 }
 const gapLog = [];
+/** Letters no printing let us restore automatically, read from the context (keys keep the TCP's gap marks). */
+const GAP_FIXES = [
+  ['th• Powers', 'the Powers'], ['our ••ith', 'our Faith'], ['greater ••••tude', 'greater latitude'], ['nor ••tisfie', 'nor satisfie'], ['more humbl• and', 'more humble and'],
+  ['Bel•evers', 'Believers'], ['particular Church•,', 'particular Churches,'], ['themselv•s', 'themselves'], ['cohab••ation', 'cohabitation'], ['plan•ed', 'planted'],
+  ['cases o• difficulties', 'cases of difficulties'], ['Reasons, 〈◊〉 well', 'Reasons, as well'], ['is to ••r up', 'is to stir up'], ['hastened •nto the', 'hastened into the'], ['so non• are', 'so none are'], ['among •hem', 'among them'], ['o• •n Administrations', 'or in Administrations'], ['in •he Censures', 'in the Censures'], ['joyn h•mself', 'joyn himself'], ['in general ••e concerned', 'in general are concerned'], ['Union an• Edification', 'Union and Edification'], ['any Church 〈◊〉 injured', 'any Church are injured'],
+];
 function finalText(t, where) {
+  for (const [a, b] of GAP_FIXES) if (t.includes(a)) t = t.split(a).join(b);
   t = tidy(t);
   if (/[•◊]/.test(t)) {
     gapLog.push(`${where}: ${t.match(/.{0,40}[•◊〈〉]+.{0,40}/)?.[0]}`);
@@ -636,6 +667,60 @@ function finalText(t, where) {
   }
   return t;
 }
+
+/**
+ * Misprints and keying slips in the base printing, found by collating it word by word with the
+ * other printing(s) (see the header). Each pair is applied to the finished text and must match.
+ */
+function applyFixes(book, fixes) {
+  const used = new Set();
+  const fix = (t) => { for (const [a, b] of fixes) if (t.includes(a)) { t = t.split(a).join(b); used.add(a); } return t; };
+  for (const c of book.chapters) { c.title = fix(c.title); c.blocks = c.blocks.map((b) => (typeof b === 'string' ? fix(b) : { ...b, text: fix(b.text) })); }
+  for (const [a] of fixes) if (!used.has(a)) console.warn(`  ! ${book.id}: correction not applied: "${a}"`);
+  return book;
+}
+/** Margin-note letters the keyers left in the text ("care ſ, that", "Election t. So"). */
+function dropStrayLetters(book) {
+  const f = (t) => t.replace(/([a-z])\s+[b-hj-np-zſ](?=[,.;:\]])/g, '$1').replace(/^W Hat\b/, 'What')
+    .replace(/\b([A-Z]) ([A-Z][a-z]+)/g, (m, a, w) => (known((a + w).toLowerCase()) && !known(w.toLowerCase()) ? a + w.toLowerCase() : m));
+  for (const c of book.chapters) c.blocks = c.blocks.map((b) => (typeof b === 'string' ? f(b) : { ...b, text: f(b.text) }));
+  return book;
+}
+/** Keying slips and misprints of single words (each checked against the other printing). */
+const WESTMINSTER_WORDS = {
+  furure: 'future', ocasions: 'occasions', estectually: 'effectually', tanslates: 'translates', domininion: 'dominion', whatsover: 'whatsoever',
+  hypoctites: 'hypocrites', approbarion: 'approbation', whethe: 'whether', carelessy: 'carelessly', mostrighteous: 'most righteous', saltion: 'salvation',
+  crated: 'created', admistred: 'administred', conceiyed: 'conceived', Iutification: 'Justification', commnuion: 'communion', Commandemnets: 'Commandements',
+  Relgion: 'Religion', unwife: 'unwise', guiltiesse: 'guiltlesse', thanskgiving: 'thanksgiving', drunkennessee: 'drunkennesse', Wbat: 'What',
+  Iewes: 'Jewes', fot: 'for', maitaining: 'maintaining', Congations: 'Congregations', Assemby: 'Assembly', Athough: 'Although', Caufe: 'Cause', Hicrarchie: 'Hierarchie', unhapy: 'unhappy', Iudiciall: 'Judiciall', notwithstandding: 'notwithstanding', Asscention: 'Ascension', refurrection: 'resurrection',
+};
+function wordFixes(book, map) {
+  const re = new RegExp(`\\b(${Object.keys(map).join('|')})\\b`, 'g');
+  const f = (t) => t.replace(re, (w) => map[w]);
+  for (const c of book.chapters) c.blocks = c.blocks.map((b) => (typeof b === 'string' ? f(b) : { ...b, text: f(b.text) }));
+  return book;
+}
+const WCF_FIXES = [
+  ['yet are they sufficient to give', 'yet are they not sufficient to give'], ['receive, d because', 'received because'],
+  ['it is to made voluntarily', 'it is to be made voluntarily'], ['Sun of Perdition', 'Son of Perdition'], ['in fringe the title', 'infringe the title'],
+  ['might in fect the', 'might infect the'], ['carrying he about', 'carrying them about'], ['Supertitions, ye,', 'Superstitions; yea,'],
+  ['Directions for better ordering', 'Directions for the better ordering'], ['regenerate partdoth', 'regenerate part doth'],
+  ['to fall our, according', 'to fall out, according'], ['Henry …, Scriba', 'Henry Roborough, Scriba'], ['each man hath in goods', 'each man hath in his goods'],
+];
+const WLC_FIXES = [
+  ['& … no. thing', '& requiring nothing'], ['… disposednesse', 'indisposednesse'], ['Sanctication', 'Sanctification'], ['perversenesse o-heart', 'perversenesse of heart'],
+  ['What are the Decrees of?', 'What are the Decrees of God?'], ['forbidding to eat the Tree', 'forbidding to eat of the Tree'],
+  ['execute the Office a King', 'execute the Office of a King'], ['advanced to highest favour', 'advanced to the highest favour'],
+  ['Sacrament of Lords Supper', 'Sacrament of the Lords Supper'], ['acknowledging by nature', 'acknowledging that by nature'],
+  ['to be get the Son', 'to beget the Son'], ['in comprehensible', 'incomprehensible'], ['in tha the who', 'in that he who'],
+  ['Sanctificati-be', 'Sanctification be'], ['all may wacth and', 'all may watch and'], ['by the Spirit² and work of God', 'by the Spirit² and word of God'],
+  ['he was creared', 'he was created'], ['as Godman he', 'as God-man he'], ['other Wise', 'otherwise'], ['resissing', 'resisting'],
+  ['grace,¹ where by,', 'grace,¹ whereby,'], ['are for given', 'are forgiven'], ['vexations, law suits', 'vexatious law-suits'],
+  ['in cur nature', 'in our nature'], ['they he again united', 'they be again united'], ['the nor having', 'the not having'], ['worke, thon,', 'worke, thou,'],
+  ['nor his or nor', 'nor his ox, nor'], ['rule bath God', 'rule hath God'], ['the Law, be requireth', 'the Law, he requireth'], ['resurrectionn', 'resurrection'],
+  ['more to enfore', 'more to enforce'],
+];
+const DIRECTORY_FIXES = [['Let him befor his obstinacy, insuch an offenc, e suspended', 'Let him be for his obstinacy, in such an offence, suspended']];
 
 // ── Westminster Confession and Larger Catechism (London 1649, gaps from Edinburgh 1671, London 1658) ──
 function wcfChapters(doc) {
@@ -670,6 +755,7 @@ function buildWcf(meta) {
       }
       const ap = altPs[pi++];
       const filled = { ...it, text: restore(it.text, [ap && ap.text]) };
+      if (process.env.DEBUG_GAP && it.text.includes(process.env.DEBUG_GAP)) console.log('BASE', it.text, '\nALT', ap && ap.text, '\nOUT', filled.text);
       const { text, notes } = numberNotes(filled, state);
       let para = fixInitial(finalText(text, `WCF ${ci + 1}.${pi}`));
       if (pi === 1 && items.filter((x) => x.kind === 'p').length > 1 && !/^I\.\s/.test(para)) para = `I. ${para}`;
@@ -689,17 +775,26 @@ function buildWcf(meta) {
 function lcQuestions(doc) {
   const text = find(doc, (e) => e.name === 'text');
   const start = findAll(text, (e) => (e.name === 'head') && /LARGER\s+CATECHISM/i.test(teiText(e, null)))[0];
-  let div = start.parent;
-  const items = teiItems(div).filter((x) => x !== undefined);
+  let top = start;
+  while (top.parent && top.parent.name !== 'body') top = top.parent;
+  const sibs = kids(top.parent, 'div');
+  const items = [];
+  for (let k = sibs.indexOf(top); k < sibs.length; k++) {
+    const first = flat(teiText(sibs[k], null)).slice(0, 300);
+    if (k > sibs.indexOf(top) && /SHORTER\s+CATECHISM|LESSER\s+CATECHISM|RIGHT\s+HONOU?RABLE|Ten\s+COMMANDMENTS|^\s*THE\s+CREED/i.test(first)) break;
+    teiItems(sibs[k], items);
+  }
   const qs = [];
-  let cur = null, wantQ = false;
+  let cur = null, wantQ = false, intro = null;
   for (const it of items) {
     const plain = flat(stripMarkers(it.text));
     if (/LARGER\s+CATECHISM/i.test(plain)) continue;
+    if (/^Having\s+seen/i.test(plain)) { intro = it.text; continue; }
     if (/^Q(uestion)?\s*[.▪,]?\s*\d*\s*[.▪]?\s*$/i.test(plain)) { wantQ = true; continue; }
     const qm = plain.match(/^Q(?:uest(?:ion)?)?\s*[.▪,:]?\s*(?:\d+\s*[.▪,]?)?\s*(.+)$/);
     if (wantQ || (qm && /^Q[\s.▪,:u]/.test(plain) && !/^A[.\s]/.test(plain))) {
-      cur = { q: wantQ ? it.text : it.text.replace(/^\s*Q(?:uest(?:ion)?)?\s*[.▪,:]?\s*(?:\d+\s*[.▪,]?)?\s*/, ''), a: [] };
+      cur = { q: wantQ ? it.text : it.text.replace(/^\s*Q(?:uest(?:ion)?)?\s*[.▪,:]?\s*(?:\d+\s*[.▪,]?)?\s*/, ''), a: [], intro };
+      intro = null;
       qs.push(cur); wantQ = false; continue;
     }
     if (!cur) continue;
@@ -732,8 +827,9 @@ function buildWlc(meta) {
       chapters.push(ch);
     }
     const A = alt.length === 196 ? alt[i] : null, B = alt2.length === 196 ? alt2[i] : null;
+    if (Q.intro) ch.blocks.push({ t: 'h', text: finalText(stripMarkers(Q.intro), `LC ${n} intro`) });
     const q = finalText(restore(stripMarkers(Q.q), [A && stripMarkers(A.q), B && stripMarkers(B.q)]), `LC ${n} question`);
-    ch.blocks.push({ t: 'h', text: `Q. ${n}. ${capFirst(q)}` });
+    ch.blocks.push({ t: 'h', text: `Q. ${n}. ${capFirst(fixInitial(q))}` });
     const state = { n: 0 };
     const resolvedAll = [];
     Q.a.forEach((it, k) => {
@@ -743,16 +839,131 @@ function buildWlc(meta) {
       const { text, notes } = numberNotes(filled, state);
       ch.blocks.push(fixInitial(finalText(text, `LC ${n}`)));
       const altNotes = A ? A.a.flatMap((x) => x.notes) : [];
+      const alt2Notes = B ? B.a.flatMap((x) => x.notes) : [];
       const baseCount = Q.a.reduce((s, x) => s + x.notes.length, 0);
       for (const x of notes) {
         const idx = x.n - 1;
-        resolvedAll.push({ n: x.n, refs: resolveProof(x.raw, [altNotes.length === baseCount ? altNotes[idx] : null], `LC ${n} note ${x.n}`) });
+        resolvedAll.push({ n: x.n, refs: resolveProof(x.raw, [altNotes.length === baseCount ? altNotes[idx] : null, alt2Notes.length === baseCount ? alt2Notes[idx] : null], `LC ${n} note ${x.n}`) });
       }
     });
     const pl = proofLine(resolvedAll);
     if (pl) ch.blocks.push(pl);
   });
   return { ...meta, chapters };
+}
+
+// ── Other TCP texts: one chapter per selected division ──
+const SKIP_DIVS = new Set(['title_page', 'publishers_advertisement', 'errata', 'imprimatur', 'license', 'index', 'table_of_contents', 'contents', 'advertisement', 'catalogue', 'bookseller_advertisement']);
+/** Divisions that make chapters, in order (a division that contains chapter divisions is opened up). */
+function chapterDivs(doc, isChapter) {
+  const text = find(doc, (e) => e.name === 'text');
+  const out = [];
+  const walk = (el) => {
+    for (const d of kids(el)) {
+      if (['front', 'body', 'back', 'group', 'text'].includes(d.name)) { walk(d); continue; }
+      if (d.name !== 'div' || SKIP_DIVS.has(d.attrs.type)) continue;
+      if (isChapter(d)) out.push(d);
+      else if (findAll(d, (x) => x !== d && x.name === 'div' && isChapter(x)).length) { out.push({ intro: d }); walk(d); }
+      else out.push(d);
+    }
+  };
+  walk(text);
+  return out;
+}
+const cleanHead = (t) => fixInitial(t.replace(/\.$/, '').trim())
+  .replace(/^CHAP\.?\s*([IVXLC]+)[.,]?\s*/i, (m, r) => `Chapter ${roman(r)}. `);
+/**
+ * Build a book from a TCP text: each chapter division (isChapter) becomes a chapter titled by its
+ * first heading; numbered section heads ("II.") are joined to their paragraph; marginal notes
+ * become a "Scripture proofs" line when they are references (and are dropped otherwise).
+ */
+function buildTcpBook(meta, { tcp, alt, isChapter, title = (h) => h, proofs = true, keepIntro = false }) {
+  const doc = tcpDoc(tcp);
+  const divs = chapterDivs(doc, isChapter);
+  // pair each chapter with the other printing's chapter of the same heading (or the same place)
+  const headKey = (d) => { const h = teiItems(d).find((x) => x.kind === 'head'); return h ? normTok(stripMarkers(h.text).replace(/\s+/g, '')).slice(0, 24) : ''; };
+  const altAll = alt ? chapterDivs(tcpDoc(alt), isChapter).filter((d) => !d.intro) : [];
+  const altByHead = new Map(altAll.map((d) => [headKey(d), d]));
+  const baseChs = divs.filter((d) => !d.intro);
+  const altDivs = baseChs.map((d, k) => altByHead.get(headKey(d)) || (altAll.length === baseChs.length ? altAll[k] : null));
+  if (alt) baseChs.forEach((d, k) => { if (!altDivs[k]) console.warn(`  ! ${meta.id}: no match in ${alt} for "${headKey(d)}" (${altAll.length} vs ${baseChs.length} chapters; alt keys: ${[...altByHead.keys()].slice(0, 3).join(' | ')} …)`); });
+  const chapters = [];
+  let ci = 0;
+  for (const d of divs) {
+    let items;
+    if (d.intro) {
+      // the part's own heading/paragraphs (before its first chapter) go at the head of that chapter
+      items = [];
+      for (const c of kids(d.intro)) if (c.name !== 'div') teiItems({ name: 'x', children: [c] }, items);
+      if (!items.length) continue;
+      if (!keepIntro) { d.pending = items; pendingIntro = items; continue; }
+    } else items = teiItems(d);
+    const a = !d.intro ? altDivs[ci++] : null;
+    const altPs = a ? teiItems(a).filter((x) => x.kind === 'p') : [];
+    const ch = { title: '', blocks: [] };
+    const state = { n: 0 };
+    let pi = 0, sectionNo = null;
+    if (!d.intro && pendingIntro) { for (const it of pendingIntro) ch.blocks.push({ t: 'h', text: cleanHead(finalText(stripMarkers(it.text), `${meta.id} intro`)) }); pendingIntro = null; }
+    // pages missing from the base copy: take the rest of the chapter from the other printing
+    const miss = items.findIndex((x) => x.text.includes('⟦MISSING⟧'));
+    if (miss >= 0) {
+      const ap = bestMatch(items[miss].text.replace(/⟦MISSING⟧.*$/s, ''), altPs, miss);
+      if (!ap) throw new Error(`${meta.id}: pages missing and no other printing to supply them`);
+      items.splice(miss, items.length - miss, ...altPs.slice(altPs.indexOf(ap)));
+      console.log(`  (${meta.id}: ${items.length - miss} paragraphs missing from ${tcp} supplied from ${alt})`);
+    }
+    for (const it of items) {
+      const plain = finalText(stripMarkers(it.text), `${meta.id} ${ci}`);
+      if (it.kind === 'head') {
+        if (!ch.title) { ch.title = title(smartTitle(cleanHead(plain)), chapters.length); continue; }
+        if (/^[IVXLC]+\.?$/.test(plain)) { sectionNo = plain.replace(/\.?$/, '.'); continue; }
+        ch.blocks.push({ t: 'h', text: smartTitle(cleanHead(plain)) });
+        continue;
+      }
+      const ap = bestMatch(it.text, altPs, pi++);
+      const filled = { ...it, text: restore(it.text, [ap && ap.text]) };
+      if (process.env.DEBUG_GAP && it.text.includes(process.env.DEBUG_GAP)) console.log('BASE', it.text, '\nALT', ap && ap.text, '\nOUT', filled.text);
+      const { text, notes } = numberNotes(filled, state);
+      let para = fixInitial(finalText(text, `${meta.id} ch${chapters.length + 1}`).replace(/^[.,;:]\s*/, ''));
+      if (sectionNo) { para = `${sectionNo} ${para}`; sectionNo = null; }
+      if (!para) continue;
+      ch.blocks.push(para);
+      if (proofs && notes.length) {
+        const altNotes = ap ? ap.notes : [];
+        const resolved = notes.map((x, k) => ({ n: x.n, refs: resolveProof(x.raw, [altNotes.length === notes.length ? altNotes[k] : null], `${meta.id} ch${chapters.length + 1} note ${x.n}`) }));
+        const pl = proofLine(resolved);
+        if (pl) ch.blocks.push(pl);
+      }
+    }
+    if (!ch.title) ch.title = title('', chapters.length);
+    chapters.push(ch);
+  }
+  return { ...meta, chapters };
+}
+let pendingIntro = null;
+/** The paragraph of the other printing nearest index k that shares most words with `text`. */
+function bestMatch(text, ps, k) {
+  const words = (t) => new Set(stripMarkers(t).split(/\s+/).map(normTok).filter((w) => w.length > 3));
+  const a = words(text);
+  let best = null, score = 0;
+  for (let j = 0; j < ps.length; j++) {
+    const b = words(ps[j].text);
+    let n = 0; for (const w of a) if (b.has(w)) n++;
+    const sc = n / Math.max(1, Math.min(a.size, b.size));
+    if (sc > score + 1e-9 || (Math.abs(sc - score) < 1e-9 && best && Math.abs(j - k) < Math.abs(ps.indexOf(best) - k))) { score = sc; best = ps[j]; }
+  }
+  return score > 0.5 ? best : null;
+}
+/** "OF THE INSTITUTION OF CHURCHES, AND THE ORDER Appointed in them by JESUS CHRIST" → "Of the Institution of Churches, and the Order Appointed in Them by Jesus Christ" */
+function smartTitle(t) {
+  const caps = (t.match(/\b[A-Z]{2,}\b/g) || []).length, words = (t.match(/[A-Za-z]+/g) || []).length;
+  if (caps < 2 || caps < words / 3) return t;
+  return t.split(' ').map((w, i) => {
+    if (/^[IVXLC]+[.,]?$/.test(w)) return w;
+    const l = w.toLowerCase();
+    if (i > 0 && /^(a|an|and|as|at|but|by|for|from|in|into|nor|of|on|or|the|to|unto|upon|with|them|their|thereof)[,.;:]?$/.test(l)) return l;
+    return l.replace(/^([^a-z]*)([a-z])/, (m, p, c) => p + c.toUpperCase());
+  }).join(' ');
 }
 
 // ════════════════════════════════ the books ════════════════════════════════
@@ -772,10 +983,16 @@ const BOOKS = [
     description: 'The founding president of the Southern Baptist Theological Seminary sets out the doctrines of grace for students and pastors — God and his attributes, the Trinity, the decrees, the fall, the person and atonement of Christ, election, justification, sanctification, perseverance and the last things.' },
   // ───────────── Three Forms of Unity ─────────────
   // ───────────── Westminster Standards ─────────────
-  { build: buildWcf, id: 'westminster-confession', title: 'The Westminster Confession of Faith', author: 'Westminster Assembly', year: 1646, category: 'confession', source: 'https://github.com/textcreationpartnership/A80320',
+  { build: (m) => wordFixes(applyFixes(dropStrayLetters(buildWcf(m)), WCF_FIXES), WESTMINSTER_WORDS), id: 'westminster-confession', title: 'The Westminster Confession of Faith', author: 'Westminster Assembly', year: 1646, category: 'confession', source: 'https://github.com/textcreationpartnership/A80320',
     description: 'The Westminster Assembly’s confession in 33 chapters, with the Assembly’s marginal Scripture proofs — the confession the 1689 Baptist Confession follows chapter by chapter. From the London printing of 1649, in its original spelling.' },
-  { build: buildWlc, id: 'westminster-larger-catechism', title: 'The Westminster Larger Catechism', author: 'Westminster Assembly', year: 1648, category: 'catechism', source: 'https://github.com/textcreationpartnership/A80320',
+  { build: (m) => wordFixes(applyFixes(dropStrayLetters(buildWlc(m)), WLC_FIXES), WESTMINSTER_WORDS), id: 'westminster-larger-catechism', title: 'The Westminster Larger Catechism', author: 'Westminster Assembly', year: 1648, category: 'catechism', source: 'https://github.com/textcreationpartnership/A80320',
     description: 'The Westminster Assembly’s 196 questions and answers for the instruction of ministers and mature believers, with the Assembly’s Scripture proofs: what man is to believe concerning God, and what duty God requires of man. From the London printing of 1649, in its original spelling.' },
+  { build: (m) => buildTcpBook(m, { tcp: 'A52591', alt: 'A89790', isChapter: (d) => d.attrs.type === 'chapter' || d.attrs.type === 'preface' }), id: 'savoy-declaration', title: 'The Savoy Declaration of Faith and Order', author: 'Congregational Churches in England (John Owen, Thomas Goodwin and others)', year: 1658, category: 'confession', source: 'https://github.com/textcreationpartnership/A52591',
+    description: 'The confession of the English Congregationalists, agreed at the Savoy in 1658 — the Westminster Confession revised on the church, the covenant and the gospel, with John Owen’s preface and the Institution of Churches — and the link between Westminster and the Baptists’ 1689 Confession. From the first edition of 1659, in its original spelling.' },
+  { build: (m) => buildTcpBook(m, { tcp: 'A80329', alt: 'A34250', isChapter: (d) => d.attrs.type === 'article' || d.attrs.type === 'to_the_reader', title: (h, k) => (k === 0 ? 'To All That Desire the Lifting Up of the Name of the Lord Jesus' : `Article ${k}`) }), id: 'first-london-baptist-confession-1644', title: 'The First London Baptist Confession (1644)', author: 'Seven Particular Baptist Churches of London', year: 1644, category: 'confession', source: 'https://github.com/textcreationpartnership/A80329',
+    description: 'The 53 articles in which the seven Particular Baptist congregations of London, among them William Kiffin and Hanserd Knollys, declared their faith in 1644 — the first Calvinistic Baptist confession, with its Scripture proofs. From the first edition, in its original spelling.' },
+  { build: (m) => applyFixes(wordFixes(buildTcpBook(m, { tcp: 'A79725', alt: 'B02199', isChapter: (d) => d.attrs.type === 'act', proofs: false, title: (h, k) => ['The Act of the General Assembly, 24 August 1647', 'Directions for Secret and Private Worship, and Mutual Edification', 'Act against Such as Withdraw Themselves from the Public Worship'][k] }), WESTMINSTER_WORDS), DIRECTORY_FIXES), id: 'directory-for-family-worship', title: 'The Directory for Family Worship', author: 'General Assembly of the Church of Scotland', year: 1647, category: 'confession', source: 'https://github.com/textcreationpartnership/A79725',
+    description: 'The Church of Scotland’s directions of 1647 “concerning secret and private worship, and mutual edification” — daily prayer, reading and catechising in the family, the Lord’s Day at home and the duties of the head of the household — with the Assembly’s acts enforcing them. From the 1647 printing, in its original spelling.' },
   { build: buildHeidelberg, id: 'heidelberg-catechism', title: 'The Heidelberg Catechism', author: 'Zacharias Ursinus and Caspar Olevianus', year: 1563, category: 'catechism', source: 'https://www.ccel.org/ccel/ursinus/heidelberg1.html',
     description: 'The catechism of the Palatinate in 129 questions and answers for the 52 Lord’s Days — man’s misery, his deliverance and his thankfulness — in the old English translation of the Reformed Dutch churches, with Scripture proofs.' },
   { build: buildBelgic, id: 'belgic-confession', title: 'The Belgic Confession', author: 'Guido de Brès', year: 1561, category: 'confession', source: 'https://www.ccel.org/ccel/schaff/creeds3.iv.viii.html',
@@ -798,5 +1015,10 @@ for (const meta of BOOKS) {
     failed++;
     console.error(`  ✗ ${meta.id}: ${e.stack || e.message}`);
   }
+}
+if (proofLog.length || gapLog.length) {
+  const f = join(RAW, 'build-log.txt');
+  writeFileSync(f, [`Proof notes no printing gave cleanly (${proofLog.length}):`, ...proofLog, '', `Unrestored gaps (${gapLog.length}):`, ...gapLog].join('\n'));
+  console.log(`  (${proofLog.length} doubtful proof notes, ${gapLog.length} unrestored gaps — see ${f})`);
 }
 if (failed) process.exitCode = 1;

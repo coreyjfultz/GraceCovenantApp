@@ -61,15 +61,17 @@ OLD = BIM + 'old_1765_'
 PROPH = BIM + 'boo_1758_'
 GROUPS += [
     # Exposition of the Old Testament (London 1763–66, 4 vols) and of the Prophets (1757–58, 2 vols)
-    {'name': 'OT3', 'books': '1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG'.split(),
+    # 'both': build twice, each scan leading in turn, and keep the better reading of each chapter
+    {'name': 'OT3', 'books': '1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG'.split(), 'both': True,
      'primary': [OLD + '3', OLD + '4'], 'secondary': [['expositionofoldt0003gill']]},
+    # the Prophets: the Graduate Theological Union scans read better than the microfilm, so they lead
     {'name': 'PR1', 'books': 'ISA JER LAM'.split(),
-     'primary': [PROPH + '1'], 'secondary': [['expositionofbook0001gill']]},
+     'primary': ['expositionofbook0001gill'], 'secondary': [[PROPH + '1']]},
     {'name': 'OT1', 'books': 'GEN EXO LEV NUM'.split(), 'primary': [OLD + '1'], 'secondary': []},
     {'name': 'OT2', 'books': 'DEU JOS JDG RUT 1SA 2SA 1KI 2KI'.split(),
-     'primary': [OLD + '2'], 'secondary': [['expositionofoldt0002gill']]},
+     'primary': [OLD + '2'], 'secondary': [['expositionofoldt0002gill']], 'both': True},
     {'name': 'PR2', 'books': 'EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL'.split(),
-     'primary': [PROPH + '2'], 'secondary': [['expositionofbook0002gill']]},
+     'primary': ['expositionofbook0002gill'], 'secondary': [[PROPH + '2']]},
 ]
 CLEAN_LEX_EXTRA = ['expositionofnewt0003john']   # modern-type printing used for the lexicon
 
@@ -295,14 +297,40 @@ def page_records(pg, pi):
 QUOTE_START = re.compile(r'^(«|»|„|“|”|"|\'|‘|’|<<?|cc|ce|ec|e|c|66|6|©|\*|\||&|\(|\)|-|—|_|\.|,|;|:|ü|Ü|‚)+$')
 SYMONLY = re.compile(r'^[^A-Za-z0-9ſ&]+$')
 
+FB_WORDS = re.compile(r'^(?:Mr|Mrs|Rev|Esq|Dr|Capt|Mess|Miſs|Miss)\W*$')
+def is_front_back(txt):
+    """title pages, subscriber lists, errata and booksellers' lists at either end of a volume"""
+    ws = txt.split()
+    if len(ws) < 30: return False
+    names = sum(1 for w in ws if FB_WORDS.match(w))
+    return names >= 0.06 * len(ws) or bool(re.search(r'correct thus|ERRATA|SUBSCRIBERS|Subſcribers|SUBSCRIB', txt))
+
 def volume_tokens(raw, ident, keep_span=True):
     """Token stream [text, conf] with markers <P> (paragraph), <GAP> (lost text), <H> (heading line), <PG> (page)."""
     pages = json.load(open(ensure_pages(raw, ident)))
     out = []; prev_rec = None
     def gap():
         if out and out[-1][0] != '<GAP>': out.append(['<GAP>', 0])
+    n = len(pages)
     for pi, pg in enumerate(pages):
         recs = page_records(pg, pi)
+        if recs and (pi < 60 or pi > n - 40):
+            txt = ' '.join(w[0] for r in recs for w in r['words'])
+            if is_front_back(txt):
+                continue
+            if pi > n - 40:
+                m = re.search(r'\b(?:THE|The)\s+E\s?N\s?D\b|\bFINIS\b|\bEnd\s+of\s+the\s+(?:FIRST|SECOND|THIRD|FOURTH|FIFTH|[A-Z]{4,})', txt)
+                if m:     # keep the text before the end mark, drop the publisher's lists after it
+                    keep = len(txt[:m.start()].split())
+                    for r in recs:
+                        if keep <= 0: r['words'] = []
+                        elif len(r['words']) > keep: r['words'] = r['words'][:keep]
+                        keep -= len(r['words']) if keep > 0 else 0
+                    recs = [r for r in recs if r['words']]
+                    out.append(['<PG>', pi])
+                    for r in recs:
+                        if not r['junk'] and r['col'] != 'S': out.extend([w[0], w[1]] for w in r['words'])
+                    break
         if recs: out.append(['<PG>', pi])
         for r in recs:
             if r['junk']:
@@ -599,7 +627,7 @@ def strip_kjv_blocks(items, books):
     return out
 
 # ----------------------------------------------------------------------------- structure
-VER = re.compile(r'^[\W_]{0,2}(?:[JFy]?(?P<w>V|Y|¥)\.|(?P<w2>V|v)[eoc][rt][.,:;]?)(?P<n>\d.*)?$')
+VER = re.compile(r'^[\W_]{0,2}(?:[JFy]?(?P<w>VF|V|Y|¥|y|J|F)\.|(?P<w2>V|v)[eoc][rt][.,:;]?)(?P<n>\d.*)?$')
 def ver_cap(m): return (m.group('w') or m.group('w2')) != 'v'
 NUMFIX = str.maketrans({'I': '1', 'l': '1', 'i': '1', 'O': '0', 'o': '0', 'g': '9', 'S': '5', 's': '5', 'Z': '2', 'z': '2', 'B': '8', 'b': '6', 'G': '6', 'q': '9'})
 
@@ -867,8 +895,29 @@ def chapter_intro_start(items, lo, hi, strict=False):
         return strong[-1] if strong else None
     return strong[0] if strong else cands[0][1]
 
-TITLE_WORDS = re.compile(r'GOSPEL|GOSPEL|EPISTLE|ACCORDING|ACTS|APOSTLES|REVELATION|ROMANS|CORINTH|GALATIANS|EPHESIANS|PHILIPPIANS|'
+TITLE_WORDS = re.compile(r'LEVITICUS|NUMBERS|DEUTERONOMY|JOSHUA|JUDGES|RUTH|SAMUEL|KINGS|CHRONICLES|EZRA|NEHEMIAH|ESTHER|JOB|ECCLESIASTES|'
+                         r'SONG|CANTICLES|JEREMIAH|LAMENTATIONS|EZEKIEL|DANIEL|HOSEA|JOEL|AMOS|OBADIAH|JONAH|MICAH|NAHUM|HABAKKUK|'
+                         r'ZEPHANIAH|HAGGAI|ZECHARIAH|MALACHI|MOSES|GOSPEL|EPISTLE|ACCORDING|ACTS|APOSTLES|REVELATION|ROMANS|CORINTH|GALATIANS|EPHESIANS|PHILIPPIANS|'
                          r'COLOSSIANS|THESSALON|TIMOTHY|TITUS|PHILEMON|HEBREWS|JAMES|PETER|JOHN|JUDE|BOOK|GENESIS|EXODUS|PSALMS|PROVERBS|PROPHECY|ISAIAH', re.I)
+
+BOOK_OPEN = [['this', 'book'], ['his', 'book'], ['is', 'book'], ['hs', 'book'], ['this', 'prophecy'], ['his', 'prophecy'],
+             ['this', 'epistle'], ['his', 'epistle'], ['this', 'is', 'the', 'first'], ['the', 'title', 'of', 'this', 'book']]
+def book_start(items, lo, hi):
+    """Start of a book's preface ('THIS book is called ...'): the earliest such paragraph opening
+    in the stretch before the first chapter (titles are often lost by the OCR); else the title."""
+    a = max(lo, hi - 6000)
+    t = book_intro_start(items, a, hi)
+    for k in range(t if t is not None else a, hi):
+        w = [key(x[0]) for x in items[k:k + 5]]
+        junk_book = len(w) >= 3 and w[1] == 'book' and w[2] in ('is', 'has', 'in', 'was', 'contains', 'begins', 'called') \
+            and (not valid(items[k][0]) or len(core(items[k][0])) <= 2)
+        if junk_book or any(w[:len(p)] == p for p in BOOK_OPEN):
+            tok = items[k][0]
+            prev = items[k - 1][0] if k else '.'
+            if (items[k][2] & {'<P>', '<GAP>', '<PG>', '<H>', '<HE>'}) or (tok.isupper() and len(tok) > 1) or \
+                    (tok[:1].isupper() and re.search(r'[.:;\]]\W*$', prev)) or w[0] in ('his', 'is', 'hs') or junk_book:
+                return k
+    return t
 
 def book_intro_start(items, lo, hi):
     """Find the title heading (<H> line) of a book between lo and hi; intro starts after it."""
@@ -1104,7 +1153,7 @@ def build_books(group, M, only, report):
         prev_end = hb[group['books'][bi - 1]][-1]['body'] if bi > 0 and hb.get(group['books'][bi - 1]) else max(0, hs[0]['pos'] - 8000)
         first = hs[0]['pos']
         cstart = chapter_intro_start(M, prev_end, first)
-        istart = book_intro_start(M, prev_end, cstart if cstart else first)
+        istart = book_start(M, prev_end, cstart if cstart else first)
         intro = []
         if istart is not None:
             iend = cstart if cstart else first
@@ -1119,11 +1168,18 @@ def build_books(group, M, only, report):
                 # last verse of the book: stop at the next book's intro/title if any
                 nb = hb.get(group['books'][bi + 1]) if bi + 1 < len(group['books']) else None
                 lim = nb[0]['pos'] if nb else min(len(M), h['pos'] + 6000)
-                t = book_intro_start(M, h['body'], lim)
+                if nb:
+                    cs1 = chapter_intro_start(M, h['body'], lim)
+                    t = book_start(M, h['body'], cs1 if cs1 else lim)
+                else:
+                    t = book_intro_start(M, h['body'], lim)
                 nxt = None
                 if t is not None:
-                    j = t
-                    while j > h['body'] and '<H>' not in M[j][2]: j -= 1
+                    j = t     # back over the title lines (headings, short noise)
+                    k2 = t - 1
+                    while k2 > max(h['body'], t - 40):
+                        if '<H>' in M[k2][2]: j = k2
+                        k2 -= 1
                     nxt = j
                 else:
                     cs = chapter_intro_start(M, h['body'], lim) if nb else None
@@ -1173,6 +1229,9 @@ def fix_dropcap(p):
     p = re.sub(r'^(?:\W*(?:C\W?H\W?A\W?P?|HAP)\b\W*(?:P\W*)?(?:[IVXLC1]+[.,]?\s*)?)+(?=[A-Za-z])', '', p)
     p = re.sub(r'^(?:psalm|PSALM)\s+(?=\S)', '', p)
     if re.match(r'chapter\b|psalm\b', p): p = 'This ' + p
+    p = re.sub(r'^(?:\S{1,4}\s+)?(?:HIS|IS|Is|Hs|TIS|HIS,|THIS|His|Py)\s+(?=(?:chapter|book|Book|psalm|prophecy|epistle)\b)', 'This ', p)
+    p = re.sub(r'^\S{1,3}\s+(?=Book\s+(?:is|has|in|was|contains|begins)\b)', 'This ', p)
+    p = re.sub(r'^(?=Book\s+(?:is|has|in|was|contains|begins)\b)', 'This ', p)
     if re.match(r'this\b', p): p = 'T' + p[1:]
     p = re.sub(r'^(?:\S{1,6}\s){0,2}?(?:A\\?\s)?(T?HIS|IHIS)\s(?=(psalm|chapter|book|epistle|prophecy)\b)', 'This ', p)
     w = p.split(' ', 1)
@@ -1230,6 +1289,8 @@ def systematic(lw):
         out.add(lw[:i] + 'h' + lw[i + 2:]); i = lw.find('li', i + 1)
     return out
 
+ISRAEL = re.compile(r'^(?:[A-Z1/][a-z]?|[a-z]{1,2})?[ſs]?rael(ites?|itish|itess)?$')
+EXPLICIT = {'ihe': 'the', 'rhe': 'the', 'tbe': 'the', 'jarcbi': 'jarchi', 'kimcbi': 'kimchi', 'bur': 'but'}
 _pol = {}
 def polish_word(w):
     """fix a frequent OCR misreading that the token-level cleanup let through: italic J read as F
@@ -1244,9 +1305,15 @@ def polish_word(w):
     elif '&' in w:
         cand = re.sub(r'&t?', 'ct', w)
         if CLEAN.get(cand.lower(), 0) >= 3: r = cand
+    elif ISRAEL.match(w) and not w.startswith('Israel'):
+        r = 'Israel' + (ISRAEL.match(w).group(1) or '')
+    elif w.lower() in EXPLICIT:
+        nb = EXPLICIT[w.lower()]
+        r = nb[0].upper() + nb[1:] if w[:1].isupper() else nb
     else:
         lw = w.lower()
-        if CLEAN.get(lw, 0) < 3 and len(lw) >= 3:
+        sysbest = max((CLEAN.get(v, 0) for v in systematic(lw)), default=0) if len(lw) >= 3 else 0
+        if (CLEAN.get(lw, 0) < 3 or sysbest >= 2000 * CLEAN.get(lw, 0)) and len(lw) >= 3:
             if LEX.get(lw, 0) >= 3:
                 cands = systematic(lw)       # a word the scans use often: only the sure fixes
             else:
@@ -1266,9 +1333,22 @@ POL_RE = re.compile(r"(?<![A-Za-z&])([A-Za-z]+(?:&t?[a-z]*)?)(?![A-Za-z])")
 def polish(text):
     return POL_RE.sub(lambda m: polish_word(m.group(1)), text)
 
+def trim_tail(t):
+    """drop a few stray tokens after the last punctuation (a chapter heading or drop capital of the
+    next section, read as noise: 'HAP.', 'The TIN 9', '4 Py')"""
+    t = re.sub(r'\s+(?:C\W?H\W?A\W?P?|HAP|CHAR)\W*(?:[IVXLC1]+\W*)?$', '', t)
+    m = re.match(r'^(.*[.,;:?!)\]])\s+((?:\S+\s+){0,4}\S+)\s*$', t, re.S)
+    if m:
+        tail = m.group(2).split()
+        bad = sum(1 for w in tail if not valid(w) or re.fullmatch(r'[A-Z]{2,}\W*|\W*\d+\W*|The|THE', w))
+        alpha_bad = any(re.search('[A-Za-z]', w) and (not valid(w) or re.fullmatch(r'[A-Z]{2,}\W*|The|THE', w)) for w in tail)
+        if alpha_bad and bad >= max(1, len(tail) - 1) and not re.search(r'[.?!]$', tail[-1]):
+            return m.group(1).rstrip(',')
+    return t
+
 def polish_doc(doc):
     def pb(b):
-        if isinstance(b, str): return polish(b)
+        if isinstance(b, str): return trim_tail(polish(b))
         b = dict(b); b['text'] = polish(b['text']); return b
     doc['intro'] = [pb(b) for b in doc.get('intro', [])]
     for e in doc['entries']:
@@ -1294,6 +1374,42 @@ def finalize(b, data, report):
         e['blocks'] = blocks
         seen[k] = e; ents.append(e)
     ents.sort(key=lambda e: (e['chapter'], e['verse']))
+    doc = polish_doc({'book': b, 'intro': data['intro'], 'entries': ents})
+    report[b] = stats(b, doc)
+    return doc
+
+def ch_cover(ents, c):
+    cov = set()
+    for e in ents:
+        if e['chapter'] == c and e['verse'] > 0:
+            cov.update(range(e['verse'], e.get('endVerse', e['verse']) + 1))
+    return len(cov)
+
+def bad_rate(ents):
+    words = [w for e in ents for x in e['blocks'] for w in (x if isinstance(x, str) else x['text']).split() if re.search('[A-Za-z]', w)]
+    return sum(1 for w in words if not valid(w)) / max(1, len(words))
+
+def combine(b, d1, d2):
+    """two readings of the same book (each scan leading in turn): keep, chapter by chapter, the one
+    that found more of Gill's verse notes (on a tie, the cleaner text)"""
+    if not d1: return d2
+    if not d2: return d1
+    out = []
+    for c in range(1, len(kjv(b)) + 1):
+        e1 = [e for e in d1['entries'] if e['chapter'] == c]; e2 = [e for e in d2['entries'] if e['chapter'] == c]
+        k1, k2 = ch_cover(e1, c), ch_cover(e2, c)
+        if (k2, bool(e2)) > (k1, bool(e1)) or (k1 == k2 and e2 and bad_rate(e2) < bad_rate(e1)):
+            pick, other = e2, e1
+        else:
+            pick, other = e1, e2
+        if not any(e['verse'] == 0 for e in pick):      # borrow the chapter summary from the other reading
+            pick = [e for e in other if e['verse'] == 0] + pick
+        out += pick
+    intro = d1['intro'] if sum(map(len, d1['intro'])) >= sum(map(len, d2['intro'])) else d2['intro']
+    return {'book': b, 'intro': intro, 'entries': out}
+
+def stats(b, doc):
+    chs = kjv(b); ents = doc['entries']
     covered = collections.defaultdict(set)
     for e in ents:
         for vv in range(e['verse'], e.get('endVerse', e['verse']) + 1): covered[e['chapter']].add(vv)
@@ -1301,9 +1417,23 @@ def finalize(b, data, report):
     nverses = sum(len(x) for x in chs)
     cov = sum(len([v for v in covered[c] if v > 0]) for c in covered)
     low = [c + 1 for c in range(len(chs)) if len([v for v in covered.get(c + 1, ()) if v > 0]) < 0.5 * len(chs[c])]
-    report[b] = {'entries': len(ents), 'verses_covered': cov, 'verses': nverses, 'missing_chapters': missing_ch, 'low_chapters': low,
-                 'chapter_intros': sum(1 for e in ents if e['verse'] == 0)}
-    return polish_doc({'book': b, 'intro': data['intro'], 'entries': ents})
+    return {'entries': len(ents), 'verses_covered': cov, 'verses': nverses, 'missing_chapters': missing_ch, 'low_chapters': low,
+            'chapter_intros': sum(1 for e in ents if e['verse'] == 0)}
+
+def repolish(raw, specs):
+    """re-run the final word fixes on books already written (after the fixes were extended)"""
+    global LEX
+    clean_counts(raw)
+    for spec in specs:
+        name, books = spec.split(':')
+        LEX = json.load(open(os.path.join(raw, 'merged_' + name + '.json')))['lex']
+        _pol.clear()
+        for b in books.split('+'):
+            fn = os.path.join(OUT, b + '.cmt')
+            doc = polish_doc(json.load(open(fn)))
+            with open(fn, 'w') as f:
+                json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
+            print('repolished', b, os.path.getsize(fn))
 
 def main():
     global REUSE, OUT
@@ -1313,10 +1443,14 @@ def main():
     ap.add_argument('--min-coverage', type=float, default=0.50)
     ap.add_argument('--reuse', action='store_true', help='reuse the cached merged token stream')
     ap.add_argument('--out', default=OUT, help='output folder (for trial runs)')
+    ap.add_argument('--repolish', default='', help='GROUP:BOOK,...: apply the final polish again to written books')
     ap.add_argument('--write-all', action='store_true', help='also write books that fail the checks (trial runs)')
     ap.add_argument('--swap', default='', help='comma-separated group names: use the secondary scan as primary (trial runs)')
     args = ap.parse_args()
     REUSE = args.reuse
+    if args.repolish:
+        repolish(os.path.abspath(args.raw), args.repolish.split(','))
+        return
     OUT = os.path.abspath(args.out)
     for g in GROUPS:
         if g['name'] in args.swap.split(',') and g['secondary']:
@@ -1337,8 +1471,14 @@ def main():
     for g in GROUPS:
         if only and not (only & set(g['books'])): continue
         books, st = build_group(raw, g, only, report)
-        for b, data in books.items():
-            doc = finalize(b, data, report)
+        docs = collections.OrderedDict((b, finalize(b, data, report)) for b, data in books.items())
+        if g.get('both') and g['secondary'] and not g['name'].endswith('swap'):
+            g2 = dict(g, name=g['name'] + 'swap', primary=g['secondary'][0], secondary=[g['primary']] + g['secondary'][1:])
+            books2, _ = build_group(raw, g2, only, {})
+            for b, data in books2.items():
+                docs[b] = combine(b, docs.get(b), finalize(b, data, {}))
+                report[b] = stats(b, docs[b])
+        for b, doc in docs.items():
             r = report[b]
             ok = r['verses_covered'] >= args.min_coverage * r['verses'] and not r['missing_chapters']
             r['written'] = ok

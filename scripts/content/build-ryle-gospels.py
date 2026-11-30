@@ -93,7 +93,7 @@ def vocab():
         return _VOCAB
     c = Counter()
     def add(s):
-        c.update(w.lower() for w in re.findall(r'[A-Za-z]+', s))
+        c.update(w.lower() for w in re.findall(r'[A-Za-zæœÆ]+', s))
     def blocks_text(bs):
         return ' '.join(b if isinstance(b, str) else b.get('text', '') for b in bs)
     lib = os.path.join(ROOT, 'content', 'library')
@@ -123,12 +123,30 @@ def vocab():
     for f in os.listdir(KJV_DIR):
         for ch in read_json(os.path.join(KJV_DIR, f))['chapters']:
             add(' '.join(ch))
+    # writers Ryle quotes in his notes (from his own list of commentators consulted)
+    for name in NAMES.split():
+        c[name.lower()] += 5
     _VOCAB = c
     return c
+
+NAMES = '''Pearce Maldonatus Barradius Gualter Heinsius Pellican Campbell Calovius Spanheim Scholefield Flacius Gomarus
+Schottgen Schoettgen Aretius Corderius Surenhusius Clarius Hesychius Hobbes Theophylact Euthymius Brentius Bucer Bullinger
+Beza Chemnitius Piscator Cocceius Calvin Bengel Olshausen Stier Jansenius Lapide Quesnel Stella Novarinus Trapp Mayer
+Cartwright Lightfoot Baxter Ness Leigh Hammond Poole Whitby Burkitt Gill Scott Barnes Davidson Alford Wordsworth Ford Watson
+Burgon Major Musculus Ecolampadius Zuingle Zwingle Lampe Tholuck Hengstenberg Lucke Ellicott Doddridge Macknight Parkhurst
+Suicer Schleusner Grotius Wetstein Kuinoel Rosenmuller Tittmann Hutcheson Dyke Arrowsmith Rollock Bullinger Lyranus Aquinas
+Toletus Ribera Salmeron Cajetan Erasmus Bucer Zanchius Polus Glassius Lightfoot Raphelius Elsner Kypke Krebs Wolfius
+Schleiermacher Cestius Hesychius Montanus Vatablus Pricaeus Drusius Casaubon Bochart Selden Burgon Ryle Helmingham Stradbroke'''
 
 def known(w, n=2):
     lw = w.lower()
     v = vocab()
+    if len(lw) == 1:
+        return lw in ('a', 'i', 'o')
+    if len(lw) == 2:
+        n = max(n, 200)
+    elif len(lw) == 3:
+        n = max(n, 20)
     if v.get(lw, 0) >= n:
         return True
     if lw.endswith("s") and v.get(lw[:-1], 0) >= n * 2:
@@ -348,8 +366,10 @@ def find_regions(stoks, K, heads=(), skip=()):
             else:
                 break
         a, b, per = sp
-        i0 = chs[0][0][0]
-        i1 = max(c[-1][0] + 2 for c in chs)
+        ka, kb = K.vfirst[a], K.vlast[b]
+        inside = [i for c in chs for i, k in c if ka <= k <= kb] or [i for c in chs for i, k in c]
+        i0 = min(inside)
+        i1 = max(inside) + 2
         span = []
         cv = a
         while True:
@@ -479,7 +499,27 @@ def consensus(scans, K):
 
 
 FOOTNOTE_RE = re.compile(r'^\s*(?:\*|†|‡|t|f|\+)\s+["“‘\'A-Z(]')
-NOTES_RE = re.compile(r'^\W{0,3}[NK]\s*[OoD0Q]\s*[TtIl]\s*[EeKc]\s*[SsB8]\b')
+def _fuzzy(tok, word, maxd):
+    t = tok.upper().translate(str.maketrans('0815Z7B*', 'OSSISTS '))
+    return edit1(t.strip(), word) <= maxd
+
+class _NotesHead:
+    """The heading of the Notes that follow an exposition in Luke and John ("NOTES. LUKE I. 1—4."),
+    however it was read ("Nores. Luxe", "KOTES. LXTKB n.", "iToTES. Luke", "NcTTBS. Lux*")."""
+    def match(self, t):
+        t = t.strip()
+        if len(t) > 70 or (len(t) > 45 and not is_furniture(t[:len(t) // 2])):
+            return False
+        toks = re.findall(r'[A-Za-z0-9*]+', t)
+        for n in range(len(toks) - 1):
+            a, b = toks[n], toks[n + 1]
+            if not (4 <= len(a) <= 7 and a[0] in 'NKIi' and 3 <= len(b) <= 6 and b[0] in 'LJMl'):
+                continue
+            if _fuzzy(a, 'NOTES', 3) and any(_fuzzy(b, w, 3) for w in ('LUKE', 'JOHN', 'MARK')) \
+                    and (_fuzzy(a, 'NOTES', 2) or re.search(r'\d', t)) and re.search(r'\d|[IVXLC]{1,5}\b', ' '.join(toks[n + 2:])):
+                return True
+        return False
+NOTES_RE = _NotesHead()
 
 def is_furniture(t):
     """Running heads, page numbers, signature marks and scanner notices."""
@@ -493,8 +533,10 @@ def is_furniture(t):
     letters = re.sub(r'[^A-Za-z]', '', t)
     if len(t) <= 70 and letters:
         up = sum(1 for c in letters if c.isupper())
-        if up / len(letters) >= 0.55 and re.search(r'EXP|THOU|OUGHT|CHAP|C\s*H\s*A\s*P|\bVER\b|\bV[EB]R\.', t.upper()):
+        if up / len(letters) >= 0.55 and re.search(r'EXP|THOU|OUGHT|[COG0Q]\s*H\s*A\s*P|\bVER\b|\bV[EB]R\.', t.upper()):
             return True
+    if len(t) <= 4 and re.search(r'\d', t) and re.fullmatch(r'[\dIlOoSGBZ]{2,4}\.?', t):
+        return True
     if re.fullmatch(r'(?:Vol|VOL)\.?\s*[IVXl1]+\.?\s*\w{0,3}', t):
         return True
     return False
@@ -563,12 +605,14 @@ def _passage_tail(sc, li, st, en, K):
         return True
     if len(t) >= 0.75 * sc.width:
         return False
+    if re.match(r'^[a-z]', t) and len(t) < 0.6 * sc.width and len(t.split()) <= 3:
+        return True
     ws = [norm_word(w) for w in re.findall(r'[A-Za-z]+', t)]
-    if not ws or len(ws) > 7:
+    if not ws or len(ws) > 9:
         return False
     a, b = K.vfirst[st], K.vlast[en]
     pool = set(K.words[a:b + 1])
-    return sum(w in pool for w in ws) >= 0.6 * len(ws) and not re.match(r'^[A-Z"“]', t)
+    return sum(w in pool for w in ws) >= 0.5 * len(ws) and not re.match(r'^[A-Z"“]', t)
 
 
 # ───────────────────────────── text of a section ─────────────────────────────
@@ -592,7 +636,8 @@ def clean_lines(sc, idxs, footnotes=True):
         i = 0
         while i < n:
             k = nxt(i)
-            if long_[i] and ((k is not None and long_[k]) or FOOTNOTE_RE.match(L[i]) or re.match(r'^[*♦†‡]', L[i])):
+            marked = FOOTNOTE_RE.match(L[i]) or re.match(r'^[*♦†‡]', L[i])
+            if (long_[i] and ((k is not None and long_[k]) or marked)) or (marked and k is not None and long_[k]):
                 j = i
                 while j < n:
                     if furn[j]:
@@ -601,7 +646,8 @@ def clean_lines(sc, idxs, footnotes=True):
                         j += 1
                         continue
                     k = nxt(j)
-                    if k is None or furn[k] or long_[k]:
+                    k2 = nxt(k) if k is not None else None
+                    if k is None or furn[k] or long_[k] or (k2 is not None and long_[k2] and not furn[k]):
                         j += 1
                         continue
                     break
@@ -610,6 +656,17 @@ def clean_lines(sc, idxs, footnotes=True):
                 i = max(j, i + 1)
             else:
                 i += 1
+        # a line left between parts of a footnote, or between a footnote and the foot of the page
+        for _ in range(2):
+            for i in range(n):
+                if drop[i] or furn[i] or not L[i]:
+                    continue
+                p = i - 1
+                while p >= 0 and not L[p]:
+                    p -= 1
+                k = nxt(i)
+                if p >= 0 and drop[p] and (k is None or drop[k] or furn[k]):
+                    drop[i] = True
     out = []
     for i, t in enumerate(L):
         if drop[i] or furn[i]:
@@ -663,7 +720,7 @@ def paragraphs(lines):
     return out
 
 
-TOK_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*|\S")
+TOK_RE = re.compile(r"[A-Za-zæœÆ]+(?:['’][A-Za-z]+)*|\S")
 def tokens(paras):
     """[(kind, text, space_before)] with kind 'w' word, 'p' other, '¶' paragraph break."""
     out = []
@@ -673,7 +730,7 @@ def tokens(paras):
         prev_end = None
         for m in TOK_RE.finditer(p):
             sp = prev_end is None or m.start() > prev_end
-            kind = 'w' if re.match(r'[A-Za-z]', m.group()) else 'p'
+            kind = 'w' if re.match(r'[A-Za-zæœÆ]', m.group()) else 'p'
             out.append((kind, m.group(), sp))
             prev_end = m.end()
     return out
@@ -727,6 +784,8 @@ def edit1(a, b):
 
 
 STATS = Counter()
+FIXES = Counter()
+SECTION_TRI = set()   # KJV word trigrams of the passage of the section being merged
 
 def merge(streams, base_dropped=None):
     """Merge one section's text from several scans (best first) into one token list. Text the
@@ -783,6 +842,11 @@ def merge(streams, base_dropped=None):
         allknown = all(is_known(t[1]) for t in words)
         big = len(words) >= 12
         was_note = sum(1 for t in words if base_dropped.get(wkey(t).replace("'", ''), 0)) >= 0.7 * len(words)
+        if big and n == len(bidx) and re.search(r'[.?!]\W{0,3}$', ''.join(t[1] for t in base[-3:])):
+            return    # past the end of a complete text: the start of the notes or the next section
+        ws_ = [norm_word(t[1]) for t in words]
+        if big and len(ws_) > 3 and sum((ws_[x], ws_[x + 1], ws_[x + 2]) in SECTION_TRI for x in range(len(ws_) - 2)) > 0.5 * (len(ws_) - 2):
+            return    # the printed passage, read out of place in another scan
         if (big and support * 2 >= nw and not was_note and sum(is_known(t[1]) for t in words) >= 0.85 * len(words)) or \
                 (allknown and len(words) <= 4 and support * 2 >= nw) :
             if big and os.environ.get('SHOW_INSERTS'):
@@ -828,13 +892,22 @@ def merge(streams, base_dropped=None):
                 continue
         rd = one.get(n, Counter())
         if is_known(w):
-            alt = [(c, x) for x, c in rd.items() if x.lower() != w.lower() and is_known(x)]
+            same = lambda a, b: a.lower().replace('’', "'") == b.lower().replace('’', "'")
+            alt = Counter()
+            for x, c in rd.items():
+                if not same(x, w) and is_known(x):
+                    alt[x.lower().replace('’', "'")] += c
+            alt = [(c, x) for x, c in alt.items()]
             if alt:
                 c, x = max(alt)
-                agree = rd.get(w, 0) + sum(v for k, v in rd.items() if k.lower() == w.lower() and k != w)
-                if (c > agree + 1) or (c > agree and nw >= 2) or (c >= 1 and agree == 0 and edit1(w, x) <= 2 and freq(x) >= 30 * max(1, freq(w))):
+                agree = sum(v for k, v in rd.items() if same(k, w))
+                variant = w.lower().replace('u', '') == x.replace('u', '') or "'" in x or "'" in w.replace('’', "'")
+                ok = edit1(w, x) <= 2 and not variant and freq(x) * 2 >= freq(w)
+                if ok and ((c > agree + 1) or (c > agree and nw >= 2)):
                     w = like_case(t[1], x.lower() if not x[:1].isupper() or t[1][:1].isupper() else x)
                     STATS['real-word fixes'] += 1
+                    if os.environ.get('SHOW_FIXES'):
+                        FIXES[(t[1], w, nw)] += 1
         else:
             alt = Counter({x: c for x, c in rd.items() if is_known(x)})
             if alt:
@@ -854,7 +927,7 @@ OCR_SUBS = [('tv', 'w'), ('iv', 'w'), ('vv', 'w'), ('li', 'h'), ('ii', 'u'), ('i
             ('f', 's'), ('s', 'f'), ('1', 'l'), ('l', 't'), ('t', 'l'), ('0', 'o'), ('y', 'v'), ('v', 'y'), ('cl', 'd'), ('ri', 'n'),
             ('in', 'm'), ('k', 'h'), ('lc', 'k'), ('ni', 'm'), ('fi', 'h'), ('j', 'g'), ('g', 'q'), ('x', 'z'), ('I', 'l'), ('J', 'I'),
             ('S', 's'), ('Q', 'G'), ('G', 'C'), ('E', 'R'), ('B', 'R'), ('K', 'R'), ('Y', 'V'), ('U', 'O'), ('tli', 'th'), ('wli', 'wh'),
-            ('aud', 'and'), ('i', 'r'), ('r', 'i'), ('t', 'f'), ('f', 't'), ('d', 'cl'), ('h', 'li'), ('e', 'a'), ('a', 'e'), ('n', 'r'), ('r', 'n')]
+            ('aud', 'and'), ('se', 'æ'), ('ze', 'æ'), ('ee', 'æ'), ('sB', 'æ'), ('ae', 'æ'), ('a', 'æ'), ('i', 'r'), ('r', 'i'), ('t', 'f'), ('f', 't'), ('d', 'cl'), ('h', 'li'), ('e', 'a'), ('a', 'e'), ('n', 'r'), ('r', 'n')]
 SHORT = {'hy': 'by', 'aud': 'and', 'iu': 'in', 'tbe': 'the', 'tlie': 'the', 'thai': 'that', 'lor': 'for', 'bv': 'by', 'ihey': 'they',
          'tne': 'the', 'tjie': 'the', 'thej': 'they', 'foi': 'for', 'ot': 'of', 'oi': 'of', 'ol': 'of', 'bnt': 'but', 'tbat': 'that',
          'bim': 'him', 'bis': 'his', 'liis': 'his', 'liim': 'him', 'aiid': 'and', 'anil': 'and', 'thau': 'than', 'tho': 'the', 'aa': 'as',
@@ -875,7 +948,7 @@ def repair(w):
         i = w.find(a)
         while i >= 0:
             c = w[:i] + b + w[i + len(a):]
-            if freq(c) >= 10:
+            if freq(c) >= (3 if 'æ' in c else 10):
                 cands[c.lower()] = freq(c)
             i = w.find(a, i + 1)
     if not cands:
@@ -906,7 +979,9 @@ def render(toks):
 
 def tidy(s):
     s = s.replace('/\'', '"').replace("''", '"').replace(',,', ',').replace('„', '"')
-    s = re.sub(r'(?<=[\w.,;:!?])\s*[*†‡§]+(?=\s|$|["”])', '', s)          # footnote marks
+    s = re.sub(r'(?<=[\w.,;:!?\u201d\u2019"\')])\s*[*\u2020\u2021\u00a7]+(?=\s|$|["\u201d,.;:)])', '', s)          # footnote marks
+    s = re.sub(r'[’\'/]\*[’\']?|/[’\']', '”', s)
+    s = s.replace('*', '')
     s = re.sub(r'[|\\{}<>■^~_•]', ' ', s)
     s = re.sub(r'\[\s*', '[', s)
     s = re.sub(r'\s+([,.;:!?)\]])', r'\1', s)
@@ -915,6 +990,9 @@ def tidy(s):
     s = re.sub(r'\s*-\s*-\s*', '—', s)
     s = re.sub(r'(?<=[a-z])\s*-\s+(?=[a-z])', '', s)   # "ne- cessary" left by a line break
     s = re.sub(r'\.\s*\.\s*\.', '...', s)
+    s = re.sub(r'(?<=[a-z]) P(?=\s+[A-Z“"]|$)', '?', s)        # a misread question mark
+    s = re.sub(r'\bZacch(?:æ|ae|ee|e|se|ze|sB|a|ce|œ)us\b', 'Zacchæus', s)
+    s = re.sub(r'(?<![A-Za-z])(?:dc|Sc|fcc|fc|&e|<fec|<fcc|ifec|ifcc|&o|cfec)\.', '&c.', s)
     # quotation marks
     s = re.sub(r'(^|[\s(\[—])["“]\s*', lambda m: m.group(1) + '“', s)
     s = re.sub(r'\s*["”](?=[\s,.;:!?)\]—]|$)', '”', s)
@@ -1012,6 +1090,9 @@ def build_book(book):
             if prev and vnext(prev, K.counts) != st:
                 report.append(f"{book} {vol['name']}: after {prev[0]}:{prev[1]} the next section starts at {st[0]}:{st[1]}")
             prev = en
+            kw = K.words[K.vfirst[st]:K.vlast[en] + 1]
+            SECTION_TRI.clear()
+            SECTION_TRI.update(zip(kw, kw[1:], kw[2:]))
             texts = []
             base_dropped = None
             for sc, sp in zip(scans, spans):
@@ -1081,8 +1162,12 @@ def quality(entries):
     unk = Counter()
     for e in entries:
         for b in e['blocks']:
-            for w in re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)*", b if isinstance(b, str) else b['text']):
+            txt = b if isinstance(b, str) else b['text']
+            txt = re.sub(r'&c\b', '', txt)
+            for w in re.findall(r"[A-Za-zæœÆ]+(?:['’][A-Za-z]+)*", txt):
                 words += 1
+                if re.fullmatch(r'[ivxlc]+', w) or w in ('v', 'vv', 'ver', 'ch', 'chap', 'p', 'pp', 'ff', 'vol', 'Matt', 'Jer'):
+                    continue    # references: "v. 5", "Matt. xii. 3"
                 if not is_known(w):
                     unknown += 1
                     unk[w] += 1
@@ -1110,6 +1195,9 @@ def main():
         print('  ' + ', '.join(f'{k}: {v}' for k, v in sorted(STATS.items())))
         for r in report:
             print('  · ' + r)
+        if FIXES:
+            print('  real-word fixes: ' + ', '.join(f'{a}>{b}/{n} {c}' for (a, b, n), c in FIXES.most_common(150)))
+            FIXES.clear()
         if REPORT:
             print('  most frequent unknown words: ' + ', '.join(f'{w} {c}' for w, c in unk.most_common(80)))
         summary[book] = (nsec, len(entries) - nsec)

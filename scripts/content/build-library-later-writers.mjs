@@ -1,0 +1,657 @@
+#!/usr/bin/env node
+/**
+ * build-library-later-writers.mjs — Library books by 18th- and 19th-century evangelical and
+ * Reformed writers: Jonathan Edwards, Philip Doddridge, C. H. Spurgeon, John Howie, Legh
+ * Richmond, Charles Bridges, the Alexanders, Austin Phelps, Samuel Miller, Octavius Winslow,
+ * John Angell James, B. B. Warfield and others.
+ *
+ *   node scripts/content/build-library-later-writers.mjs <rawDir> [--only id,id] [--out-dir dir]
+ *
+ *   <rawDir>      where the downloaded sources are kept (default .cache/raw-books-5). Missing
+ *                 files are downloaded there first. Everything in it is treated as data only.
+ *   --only        build only these book ids (comma list)
+ *   --out-dir     write the .book files here instead of content/library (for checking)
+ *
+ * Three kinds of source:
+ *   ccel  CCEL ThML, converted with ccel-to-library.mjs (several CCEL files or parts of one
+ *         large file, e.g. a volume of Edwards's Works, can make one book)
+ *   text  Project Gutenberg plain text (from the gutenberg.pglaf.org mirror), converted with
+ *         text-to-library.mjs after removing the Gutenberg italics/bold marks
+ *   ocr   archive.org "_djvu.txt" OCR of pre-1928 printings, converted with
+ *         text-to-library.mjs --ocr. A second scan (`witness`) is aligned word by word and a
+ *         word that is not a dictionary word in the first scan is replaced by the second
+ *         scan's reading when that one is.
+ *
+ * The OCR, vocabulary and Bible-text helpers are the same as in
+ * build-library-ryle-boston-baxter-perkins.mjs.
+ *
+ * Output: content/library/<id>.book. Run `npm run content:index` afterwards.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..', '..');
+const CCEL = join(HERE, 'ccel-to-library.mjs');
+const TEXT = join(HERE, 'text-to-library.mjs');
+const LIB = join(ROOT, 'content', 'library');
+
+// ───────────────────────────── arguments ─────────────────────────────
+const argv = process.argv.slice(2);
+function takeOpt(name, hasValue = true) {
+  const i = argv.indexOf(name);
+  if (i < 0) return null;
+  const v = hasValue ? argv[i + 1] : true;
+  argv.splice(i, hasValue ? 2 : 1);
+  return v;
+}
+const ONLY = takeOpt('--only')?.split(',') || null;
+const OUT_DIR = resolve(takeOpt('--out-dir') || LIB);
+const RAW = resolve(argv[0] || join(ROOT, '.cache', 'raw-books-5'));
+mkdirSync(OUT_DIR, { recursive: true });
+
+// ───────────────────────────── downloads ─────────────────────────────
+function rawPath(sub, url) {
+  const p = join(RAW, sub);
+  if (!existsSync(p)) {
+    if (!url) throw new Error(`missing ${p}`);
+    mkdirSync(dirname(p), { recursive: true });
+    console.log(`  downloading ${url}`);
+    execFileSync('curl', ['-sS', '-L', '--fail', '--retry', '3', '-m', '900', '-o', p, url], { stdio: 'inherit' });
+  }
+  return p;
+}
+const ccelSrc = (work) => rawPath(`ccel/${work.replace('/', '_')}.xml`, `https://www.ccel.org/ccel/${work}.xml`);
+const iaSrc = (id) => rawPath(`ia/${id}.txt`, `https://archive.org/download/${id}/${id}_djvu.txt`);
+const gutSrc = (n) => rawPath(`gut/pg${n}.txt`, `https://gutenberg.pglaf.org/cache/epub/${n}/pg${n}.txt`);
+
+// ───────────────────────────── shared helpers ─────────────────────────────
+const textOf = (x) => (typeof x === 'string' ? x : x.text);
+const bookChars = (b) => b.chapters.reduce((n, c) => n + c.blocks.reduce((m, x) => m + textOf(x).length, 0), 0);
+function mapBlocks(b, fn) {
+  for (const c of b.chapters) c.blocks = c.blocks.flatMap((x) => { const r = fn(x, c); return r == null ? [] : r; });
+}
+function writeBook(book) {
+  const ordered = {
+    id: book.id, title: book.title, author: book.author, year: book.year, category: book.category,
+    description: book.description, source: book.source, license: 'public-domain',
+    chapters: book.chapters.map((c) => ({ title: c.title, blocks: c.blocks })),
+  };
+  const json = JSON.stringify(ordered);
+  const path = join(OUT_DIR, `${book.id}.book`);
+  writeFileSync(path, json + '\n');
+  console.log(`  → ${path}: ${ordered.chapters.length} chapters, ${(Buffer.byteLength(json) / 1024).toFixed(0)} KB`);
+  if (Buffer.byteLength(json) > 6 * 1024 * 1024) console.warn('  ! larger than 6 MB');
+}
+function readJson(p) { return JSON.parse(readFileSync(p, 'utf8')); }
+const ROMAN_RE = /^(?=[MDCLXVI])M*(C[MD]|D?C{0,3})(X[CL]|L?X{0,3})(I[XV]|V?I{0,3}|IIII)$/;
+function roman(n) {
+  const t = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
+  let s = ''; for (const [v, r] of t) while (n >= v) { s += r; n -= v; } return s;
+}
+function fromRoman(s) {
+  const v = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 }; let n = 0;
+  s = s.toUpperCase();
+  for (let i = 0; i < s.length; i++) { const a = v[s[i]], b = v[s[i + 1]] || 0; n += a < b ? -a : a; }
+  return n;
+}
+const SMALL = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'nor', 'of', 'on', 'or', 'the', 'to', 'unto', 'upon', 'with', 'is', 'are', 'be', 'his', 'her', 'its', 'that', 'which']);
+function titleCase(s) {
+  return s.toLowerCase().split(/(\s+)/).map((w, i) => {
+    if (/^\s+$/.test(w)) return w;
+    const core = w.replace(/^[^a-z]+|[^a-z]+$/g, '');
+    if (ROMAN_RE.test(core.toUpperCase()) && core.length <= 6 && /^[ivxlc]+$/.test(core) && !['civil', 'lid', 'mix', 'dim', 'mild', 'ill', 'lc', 'li', 'mi', 'di'].includes(core) || (core === 'i' && /\./.test(w))) return w.toUpperCase();
+    if (i > 0 && SMALL.has(core)) return w;
+    return w.replace(/[a-z]/, (c) => c.toUpperCase());
+  }).join('');
+}
+const isCaps = (s) => /[A-Z]{2}/.test(s) && !/[a-z]/.test(s);
+function smartQuotes(s) {
+  return s
+    .replace(/(^|[\s(\[—–-])"(?=\S)/g, '$1“').replace(/"/g, '”')
+    .replace(/(^|[\s(\[—–-])'(?=\S)/g, '$1‘').replace(/'/g, '’');
+}
+const PROPER_WORDS = /^(god|god's|christ|christ's|jesus|lord|lord's|holy|ghost|spirit|father|son|scripture|scriptures|bible|gospel|gospels|adam|satan|israel|i|christian|christians|church|england|english|scotland|scottish|london|edinburgh|glasgow|dundee|mary|peter|paul|john|moses|david|abraham|jerusalem|egypt|heaven|amen|psalm|psalms|apostle|lord’s|god’s|christ’s|sabbath|zion|brainerd|indians|northampton)$/;
+function mergeSmall(chapters, min = 700) {
+  const out = [];
+  for (let i = 0; i < chapters.length; i++) {
+    const c = chapters[i];
+    const len = c.blocks.reduce((n, x) => n + textOf(x).length, 0);
+    if (len < min && chapters[i + 1] && !c.keep) { chapters[i + 1].blocks.unshift({ t: 'h', text: c.title }, ...c.blocks); continue; }
+    if (len < min && out.length && !c.keep) { out[out.length - 1].blocks.push({ t: 'h', text: c.title }, ...c.blocks); continue; }
+    out.push(c);
+  }
+  return out;
+}
+
+// ───────────────────────────── vocabulary ─────────────────────────────
+let MODERN = null;
+/** Word counts from transcribed (non-OCR) books in the library and the KJV. */
+function modernVocab() {
+  if (MODERN) return MODERN;
+  MODERN = new Map();
+  const add = (s) => { for (const w of s.toLowerCase().match(/[a-z]+/g) || []) MODERN.set(w, (MODERN.get(w) || 0) + 1); };
+  const mine = new Set(BOOKS.filter((b) => b.kind === 'ocr').map((b) => b.id));
+  for (const f of readdirSync(LIB)) {
+    if (!f.endsWith('.book') || mine.has(f.replace(/\.book$/, ''))) continue;
+    try {
+      const b = readJson(join(LIB, f));
+      if (/archive\.org|textcreationpartnership|quod\.lib|hathitrust/.test(b.source || '')) continue;
+      for (const c of b.chapters || []) for (const x of c.blocks) add(textOf(x));
+    } catch { /* ignore */ }
+  }
+  const kjvDir = join(ROOT, 'content', 'bible', 'kjv', 'books');
+  for (const f of readdirSync(kjvDir)) for (const ch of readJson(join(kjvDir, f)).chapters) for (const v of ch) add(v);
+  return MODERN;
+}
+
+function chunkLong(chapters, max = 40000) {
+  const out = [];
+  for (const c of chapters) {
+    const len = c.blocks.reduce((n, x) => n + textOf(x).length, 0);
+    if (len <= max) { out.push(c); continue; }
+    const parts = [];
+    let cur = [], curLen = 0;
+    const target = len / Math.ceil(len / max);
+    for (const x of c.blocks) {
+      const isHead = typeof x === 'object' && x.t === 'h';
+      if (cur.length && curLen > target * 0.6 && (isHead || curLen > target * 1.15)) { parts.push(cur); cur = []; curLen = 0; }
+      cur.push(x); curLen += textOf(x).length;
+    }
+    if (cur.length) {
+      const curChars = cur.reduce((n, x) => n + textOf(x).length, 0);
+      if (parts.length && curChars < target * 0.25) parts[parts.length - 1].push(...cur); else parts.push(cur);
+    }
+    parts.forEach((p, i) => out.push({ title: `${c.title} (${i + 1} of ${parts.length})`, blocks: p }));
+  }
+  return out;
+}
+
+
+// ═════════════════════════════ OCR (archive.org) ═════════════════════════════
+const normHead = (s) => s.toUpperCase().replace(/[^A-Z]/g, '');
+function editDistance(a, b) {
+  const m = a.length, n = b.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+/**
+ * Prepare an archive.org OCR text for text-to-library.mjs: cut to the book, mark each chapter
+ * at its heading (found by the heading's words, in order), drop footnotes and footnote marks.
+ */
+function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
+  let lines = readFileSync(src, encoding).replace(/\r/g, '').split('\n');
+  if (spec.from) { const i = lines.findIndex((l) => new RegExp(spec.from).test(l.trim())); if (i < 0) throw new Error(`${spec.id}: --from not found`); lines = lines.slice(i); }
+  if (spec.to) { const re = new RegExp(spec.to); const i = lines.findIndex((l, k) => k > 0 && re.test(l.trim())); if (i > 0) lines = lines.slice(0, i); }
+  // chapter anchors
+  let pos = 0;
+  const titles = [];
+  for (const [k, ch] of spec.chapters.entries()) {
+    const want = normHead(ch.find);
+    let at = -1;
+    if (ch.after) { const j = lines.findIndex((l, k) => k >= pos && new RegExp(ch.after).test(l.trim())); if (j < 0) throw new Error(`${spec.id}: "${ch.after}" not found`); pos = j; }
+    const headNorm = (l) => normHead((l || '').replace(/^\s*[IVXLC1l]+\.\s*/, ''));
+    for (let i = pos; i < lines.length; i++) {
+      // a heading may run over two lines; a contents line (dots, page number) is not a heading
+      if (!ch.re && /\.\s*\.|\d\s*$/.test(lines[i].trim())) continue;
+      const one = headNorm(lines[i]);
+      if (!one) continue;
+      const two = one + headNorm(lines[i + 1]) + headNorm(lines[i + 2]);
+      if (lines[i].trim().length >= 120 || (/[a-z]{3}/.test(lines[i]) && !ch.lower && !ch.mixed)) continue;
+      if (ch.re ? new RegExp(ch.re).test(lines[i].trim()) : (one.startsWith(want) || (two.startsWith(want) && want.startsWith(one)) || (want.length >= 5 && one.length >= 3 && two.length >= want.length - 2 && editDistance(two.slice(0, want.length), want) <= Math.max(1, Math.floor(want.length / 8)) && editDistance(one.slice(0, want.length), want.slice(0, one.length)) <= Math.max(1, Math.floor(Math.min(one.length, want.length) / 5))))) { at = i; break; }
+    }
+    if (at < 0) throw new Error(`${spec.id}: heading "${ch.find}" not found after line ${pos}`);
+    // drop the heading line(s) and a chapter number on the line above
+    let start = at;
+    for (let j = at - 1; j >= Math.max(pos, at - 4); j--) { const t = lines[j].trim(); if (!t) continue; if (/^(No\.|CHAP(TER)?\.?|PAPER|SERMON)?\s*[IVXLC1l]+\.?\s*$/i.test(t) || (ch.dropAbove && new RegExp(ch.dropAbove).test(t))) start = j; else break; }
+    let end = at + 1;
+    let acc = normHead(lines[at]);
+    while (acc.length < want.length && end < lines.length) { acc += normHead(lines[end]); end++; }
+    if (ch.lower) end = start = at; // the anchor line is the first line of the text: keep it
+    lines.splice(start, end - start, '', `@@CHAPTER ${k + 1}`, '');
+    titles.push(ch.title);
+    pos = start + 3;
+  }
+  // a word broken at a line end without a hyphen ("salva" / "tion"): join it when only the
+  // joined form is a known word
+  if (!spec.keepIndent) {
+    const V = modernVocab();
+    const ok = (w) => (V.get(w.toLowerCase()) || 0) >= 3;
+    for (let i = 0; i + 1 < lines.length; i++) {
+      const a = /([A-Za-z]+)\s*$/.exec(lines[i]);
+      const b = /^\s*([a-z]+)([,.;:!?)]*)(\s|$)/.exec(lines[i + 1]);
+      if (!a || !b) continue;
+      if (ok(a[1] + b[1]) && !(ok(a[1]) && ok(b[1]))) {
+        lines[i] = lines[i].replace(/\s*$/, '') + b[1] + b[2];
+        lines[i + 1] = lines[i + 1].slice(b[0].length);
+      }
+    }
+  }
+  // nothing before the first chapter
+  lines = lines.slice(lines.findIndex((l) => l.startsWith('@@CHAPTER')));
+  if (!spec.keepIndent) {
+    lines = lines.map((l) => {
+      const t = l.trim();
+      if (!t || t.startsWith('@@')) return l;
+      if (/^Vol\.\s+[IVXLx\dt]+\.?\s+\w?\s*$/.test(t)) return ''; // printer's signature mark
+      const letters = t.replace(/[^A-Za-z]/g, '');
+      const upper = t.replace(/[^A-Z]/g, '').length;
+      // running heads: "96 PRECIOUS REMEDIES" / "QUALITIES OF THE RAISED BODIES, 211" (even when misread)
+      if (t.length < 90 && /^\d{1,3}\b|\b\d{1,3}\.?$/.test(t) && letters.length >= 6 && upper / letters.length > 0.7) return '';
+      // lines of scanning noise
+      const junk = t.replace(/[A-Za-z0-9\s.,;:'"!?()\[\]\-—’‘“”&]/g, '').length;
+      if (junk / t.length > 0.12 && t.length > 3) return '';
+      // a short line of mostly unknown "words" is a misread running head
+      const ws = t.match(/[A-Za-z]{2,}/g) || [];
+      if (t.length < 70 && ws.length >= 3 && ws.filter((w) => !modernVocab().has(w.toLowerCase())).length / ws.length > 0.6) return '';
+      return l.replace(/[<>■^\\|]/g, '');
+    });
+  }
+  // footnotes: a paragraph that begins with a footnote mark
+  const out = [];
+  let para = [];
+  const flush = () => {
+    const isNote = spec.footnotes !== false && (/^\s*([*^†‡§¶]|\*\s?\*|t|f)\s+["“A-Z(]/.test(para[0]) || (spec.footnoteRe && new RegExp(spec.footnoteRe).test(para[0])));
+    if (para.length && !(isNote && !/^\s*@@/.test(para[0]))) out.push(...para);
+    para = [];
+    out.push('');
+  };
+  for (const l of lines) { if (!l.trim()) flush(); else para.push(l); }
+  flush();
+  let text = out.join('\n')
+    .replace(/([.,;:!?"”’)])\s?[*†‡§]+(?=\s|$)/g, '$1') // footnote references
+    .replace(spec.keepIndent ? /(?<=\S)[ \t]{2,}/g : /[ \t]{2,}/g, ' ');
+  if (spec.prep) text = spec.prep(text);
+  return { text, titles };
+}
+
+/** Correct OCR misreadings by comparing with another scan (or a transcription) of the same text. */
+function crossCorrect(book, witnesses, vocab, label = 'cross-check') {
+  const tok = (s) => s.replace(/-\s*\n\s*/g, '').replace(/[^A-Za-z']+/g, ' ').trim().split(' ').filter(Boolean);
+  const raw = witnesses.flatMap((w) => tok(readFileSync(iaSrc(w), 'utf8')));
+  const witnessFiles = witnesses;
+  const words = raw.map((w) => w.toLowerCase());
+  const idx2 = new Map();
+  for (let i = 0; i + 1 < words.length; i++) { const k = words[i] + ' ' + words[i + 1]; (idx2.get(k) || idx2.set(k, []).get(k)).push(i); }
+  const p1Idx = new Map();
+  for (let i = 0; i < words.length; i++) (p1Idx.get(words[i]) || p1Idx.set(words[i], []).get(words[i])).push(i);
+  const known = (w) => (vocab.get(w.toLowerCase().replace(/'s$|’s$/, '')) || 0) >= 2;
+  const dist = (a, b) => {
+    const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  };
+  let fixed = 0, suspects = 0;
+  mapBlocks(book, (x) => {
+    const t = textOf(x);
+    const parts = t.split(/([A-Za-z]+(?:['’][a-z]+)?)/);
+    const wordsAt = [];
+    for (let i = 1; i < parts.length; i += 2) wordsAt.push(i);
+    for (let wi = 0; wi < wordsAt.length; wi++) {
+      const i = wordsAt[wi];
+      const w = parts[i];
+      if (known(w) || w.length < 2 || /^[A-Z][a-z]+$/.test(w) && wi > 0 && !/[.?!]\s*$/.test(parts[i - 1])) continue; // leave proper names alone
+      suspects++;
+      const p2 = wordsAt[wi - 2] != null ? parts[wordsAt[wi - 2]].toLowerCase() : null;
+      const p1 = wordsAt[wi - 1] != null ? parts[wordsAt[wi - 1]].toLowerCase() : null;
+      const n1 = wordsAt[wi + 1] != null ? parts[wordsAt[wi + 1]].toLowerCase() : null;
+      const n2 = wordsAt[wi + 2] != null ? parts[wordsAt[wi + 2]].toLowerCase() : null;
+      const cands = new Map();
+      if (p2 && p1) for (const q of idx2.get(p2 + ' ' + p1) || []) { const c = raw[q + 2]; if (c && (!n1 || words[q + 3] === n1)) cands.set(c.toLowerCase(), c); }
+      if (n1 && n2 && p1) for (const q of idx2.get(n1 + ' ' + n2) || []) { const c = raw[q - 1]; if (c && words[q - 2] === p1) cands.set(c.toLowerCase(), c); }
+      if (!cands.size && p1 && n1) {
+        // weaker evidence: same word before and after, and the reading is close to the OCR's
+        const near = (p1Idx.get(p1) || []).filter((q) => words[q + 2] === n1).map((q) => raw[q + 1]);
+        const uniq = [...new Set(near.map((c) => c.toLowerCase()))];
+        if (uniq.length === 1) cands.set(uniq[0], near[0]);
+      }
+      const good = [...cands.values()].filter((c) => known(c) && c.toLowerCase() !== w.toLowerCase() && dist(c.toLowerCase(), w.toLowerCase()) <= Math.max(2, Math.floor(w.length / 3)));
+      if (good.length === 1) {
+        const c = good[0];
+        parts[i] = /^[A-Z]/.test(w) ? c[0].toUpperCase() + c.slice(1) : c.toLowerCase() === c ? c : c.toLowerCase();
+        fixed++;
+        if (process.env.SHOW_FILLS) console.log(`    ${p1} [${w} → ${parts[i]}] ${n1}`);
+      }
+    }
+    const t2 = parts.join('');
+    return typeof x === 'string' ? t2 : { ...x, text: t2 };
+  });
+  console.log(`  ${label}: ${fixed} of ${suspects} unknown words corrected from ${witnessFiles.length} other text(s)`);
+}
+
+/** A second pass of OCR word repair: one confusable-letter substitution that turns an unknown
+ *  word into a common one (tvhich → which, quiclcened → quickened, hy → by). */
+const OCR_SHORT = { hy: 'by', aud: 'and', iu: 'in', tbe: 'the', tlie: 'the', thai: 'that', lor: 'for', bv: 'by', ihey: 'they', tne: 'the', tjie: 'the', thej: 'they', ivliat: 'what', foi: 'for', ot: 'of', oi: 'of', ol: 'of', oj: 'of', bnt: 'but', tbat: 'that', wbich: 'which', bim: 'him', bis: 'his', liis: 'his', liim: 'him', aiid: 'and', anil: 'and', thau: 'than', tliat: 'that', tliis: 'this', tbis: 'this', witb: 'with', wliich: 'which', wlio: 'who', wliat: 'what', liave: 'have', bave: 'have', bo: null };
+const OCR_SUBS = [['tv', 'w'], ['iv', 'w'], ['vv', 'w'], ['li', 'h'], ['J', 'h'], ['ii', 'u'], ['ii', 'n'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['1', 'l'], ['l', 't'], ['t', 'l'], ['0', 'o'], ['y', 'v'], ['v', 'y'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['k', 'h'], ['lc', 'k'], ['ni', 'm'], ['fi', 'h'], ['j', 'g'], ['g', 'q'], ['x', 'z'], ['I', 'l'], ['3', 's'], ['5', 's'], ['2', 'z']];
+function ocrRepairWords(book, vocab) {
+  const count = (w) => vocab.get(w) || 0;
+  let fixed = 0;
+  const fix = (w) => {
+    const lower = w.toLowerCase();
+    if (count(lower) >= 2 || /^[A-Z]{2,}$/.test(w)) return w;
+    if (lower in OCR_SHORT) { const r = OCR_SHORT[lower]; if (!r) return w; fixed++; return /^[A-Z]/.test(w) ? r[0].toUpperCase() + r.slice(1) : r; }
+    if (w.length < 3) return w;
+    const cands = new Map();
+    for (const [a, b] of OCR_SUBS) {
+      let i = w.indexOf(a);
+      while (i >= 0) { const c = (w.slice(0, i) + b + w.slice(i + a.length)).toLowerCase(); if (count(c) >= 10) cands.set(c, count(c)); i = w.indexOf(a, i + 1); }
+    }
+    const ranked = [...cands].sort((x, y) => y[1] - x[1]);
+    if (!ranked.length || (ranked[1] && ranked[1][1] * 3 > ranked[0][1])) return w;
+    fixed++;
+    const r = ranked[0][0];
+    return /^[A-Z]/.test(w) ? r[0].toUpperCase() + r.slice(1) : r;
+  };
+  mapBlocks(book, (x) => {
+    const t = textOf(x).replace(/[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*/g, (w) => (/^[A-Z][a-z]+$/.test(w) && count(w.toLowerCase()) === 0 ? w : fix(w)));
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  console.log(`  ocr repair: ${fixed} words`);
+}
+
+/** Common slips in these OCR texts that the generic converter does not handle. */
+function ocrTidy(s) {
+  return s
+    .replace(/([a-z]) 1(?=\s+[A-Z“"]|\s*$)/g, (m, a, off, all) => (/\b(chapter|verse|ver|chap|book|part|page|no|vol|psalm|hymn|art|article)$/i.test(all.slice(Math.max(0, off - 12), off + 1)) ? m : `${a}?`))
+    .replace(/\s*•+\s*(?=[,.;:!?”])/g, '').replace(/\s*•+\s*/g, ' ')
+    .replace(/([a-z]) 1(?=—)/g, '$1?')
+    .replace(/(^|\s)''\s?(?=[A-Za-z])/g, '$1“')
+    .replace(/\b(am|have|had|was|that|if|when|as|so|and|but|which|shall|will|may|can|could|would|should|did|do) 1 (?=[a-z]{2,})/g, '$1 I ')
+    .replace(/(^|\s)_(?=\s)/g, '')
+    .replace(/\s+([,;:!?])/g, '$1')
+    .replace(/,(?=[A-Za-z])/g, ', ')
+    .replace(/\s*—\s*/g, '—')
+    .replace(/(\w)\s*-\s+(?=[a-z])/g, '$1') // "ne- cessary" left by a line break
+    .replace(/\s*\.\s*\.\s*\./g, '...')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function buildOcr(spec) {
+  const { text, titles } = prepareOcr(spec);
+  const tmpTxt = join(RAW, 'work', `${spec.id}.txt`);
+  const tmpBook = join(RAW, 'work', `${spec.id}.book`);
+  mkdirSync(dirname(tmpTxt), { recursive: true });
+  writeFileSync(tmpTxt, text);
+  execFileSync('node', [TEXT, tmpTxt, '--id', spec.id, '--ocr', '--chapter', '^@@CHAPTER', '--titles', titles.join('|'), '--min-chars', '50', '--out', tmpBook, ...(spec.drop ? ['--drop', spec.drop] : [])], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const b = readJson(tmpBook);
+  const book = { ...spec, chapters: b.chapters };
+  mapBlocks(book, (x) => {
+    const t = ocrTidy(textOf(x));
+    if (!t || /^[\W\d]{0,3}$/.test(t)) return null;
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  const vocab = new Map(modernVocab());
+  for (const c of book.chapters) for (const x of c.blocks) for (const w of textOf(x).toLowerCase().match(/[a-z]+/g) || []) vocab.set(w, (vocab.get(w) || 0) + 0.25); // the book's own frequent words (names) count a little
+  if (spec.witness) crossCorrect(book, spec.witness, vocab);
+  ocrRepairWords(book, modernVocab());
+  if (spec.sigFirst) for (const c of book.chapters) { sigFirst(c); mendSig(c); }
+  if (spec.fix) spec.fix(book);
+  return book;
+}
+// ───────────── KJV lookup (to mend misread Bible texts at the head of a paper) ─────────────
+const KJV_DIR = join(ROOT, 'content', 'bible', 'kjv', 'books');
+const kjvCache = new Map();
+function kjv(book) { if (!kjvCache.has(book)) kjvCache.set(book, readJson(join(KJV_DIR, `${book}.json`))); return kjvCache.get(book); }
+let KJV_NAMES = null;
+function kjvName(id) { KJV_NAMES ||= Object.fromEntries(readJson(join(ROOT, 'content', 'bible', 'kjv', 'meta.json')).books.map((b) => [b.id, b.name])); return KJV_NAMES[id]; }
+const BOOK_ABBR = { gen: 'GEN', exod: 'EXO', ex: 'EXO', lev: 'LEV', num: 'NUM', deut: 'DEU', josh: 'JOS', judg: 'JDG', ruth: 'RUT', sam: 'SA', kings: 'KI', chron: 'CH', ezra: 'EZR', neh: 'NEH', esth: 'EST', job: 'JOB', ps: 'PSA', psa: 'PSA', psal: 'PSA', psalm: 'PSA', prov: 'PRO', eccles: 'ECC', eccl: 'ECC', cant: 'SNG', song: 'SNG', isa: 'ISA', jer: 'JER', lam: 'LAM', ezek: 'EZK', dan: 'DAN', hos: 'HOS', joel: 'JOL', amos: 'AMO', obad: 'OBA', jonah: 'JON', mic: 'MIC', nah: 'NAM', hab: 'HAB', zeph: 'ZEP', hag: 'HAG', zech: 'ZEC', mal: 'MAL', matt: 'MAT', mat: 'MAT', matthew: 'MAT', mark: 'MRK', luke: 'LUK', john: 'JHN', acts: 'ACT', rom: 'ROM', cor: 'CO', gal: 'GAL', eph: 'EPH', ephes: 'EPH', phil: 'PHP', col: 'COL', thess: 'TH', tim: 'TI', tit: 'TIT', titus: 'TIT', philem: 'PHM', heb: 'HEB', jas: 'JAS', james: 'JAS', pet: 'PE', jude: 'JUD', rev: 'REV' };
+/** "1 THESS. v. 21" → { book: '1TH', chapter: 5, verse: 21, endVerse } */
+function parseRef(ref) {
+  const m = /^(?:([123])\s*)?([A-Za-z]+)\.?\s+([ivxlcIVXLC]+|\d+)\.?\s*,?\s*(\d+)(?:\s*[-–,]\s*(\d+))?/.exec(ref.trim());
+  if (!m) return null;
+  let code = BOOK_ABBR[m[2].toLowerCase()];
+  if (!code) return null;
+  if (code === 'JHN' && m[1]) code = `${m[1]}JN`;
+  else if (code.length === 2) { if (!m[1]) return null; code = m[1] + code; }
+  const chapter = /^\d+$/.test(m[3]) ? +m[3] : fromRoman(m[3]);
+  return { book: code, chapter, verse: +m[4], endVerse: m[5] ? +m[5] : undefined };
+}
+function kjvText(r) {
+  try { const ch = kjv(r.book).chapters[r.chapter - 1]; if (!ch) return null; return ch.slice(r.verse - 1, r.endVerse || r.verse).join(' ') || null; } catch { return null; }
+}
+/** Replace a misread quotation by the same words of the KJV, when most of its words are there. */
+function mendQuote(quote, ref) {
+  const r = parseRef(ref);
+  if (!r) return null;
+  const text = kjvText({ ...r, endVerse: Math.max(r.endVerse || r.verse, r.verse + 1) });
+  if (!text) return null;
+  const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+  const k = text.split(/\s+/);
+  const kn = k.map(norm);
+  const q = quote.split(/\s+/).map(norm).filter(Boolean);
+  if (q.length < 2) return null;
+  const hits = q.filter((w) => kn.includes(w)).length;
+  if (hits / q.length < 0.6) return null;
+  let i = -1; for (const [n, w] of q.slice(0, 3).entries()) { i = kn.indexOf(w); if (i >= 0) { i = Math.max(0, i - n); break; } }
+  let j = -1; for (const [n, w] of q.slice(-3).reverse().entries()) { j = kn.lastIndexOf(w); if (j >= 0) { j = Math.min(k.length - 1, j + n); break; } }
+  if (i < 0 || j < i) return null;
+  const span = k.slice(i, j + 1);
+  if (Math.abs(span.length - q.length) > Math.max(2, q.length * 0.3)) return null;
+  return span.join(' ').replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[,;:.]$/, '');
+}
+function mendSig(c) {
+  const f = c.blocks[0];
+  if (!f || f.t !== 'sig') return;
+  const m = /^[“"‘']*(.+?)[.,;:!?]?[”"’']*\s*—\s*([^“"]+?)\.?$/.exec(f.text);
+  if (!m) return;
+  const fixed = mendQuote(m[1], m[2]);
+  if (!fixed) return;
+  const r = parseRef(m[2]);
+  f.text = `“${fixed}.” — ${kjvName(r.book)} ${r.chapter}:${r.verse}${r.endVerse ? '–' + r.endVerse : ''}`.replace(/([?!])\.”/, '$1”');
+}
+
+/** A chapter that opens with its Bible text: "“…”—Acts xv. 36." or "“…” (Acts iv. 12.)" */
+function sigFirst(c) {
+  const f = c.blocks[0];
+  if (typeof f !== 'string') return;
+  if (f.length < 500 && /^[“"‘]/.test(f) && /([—-]\s*|\()\s*(\d\s*)?[A-Z][a-z]+\.?\s+[ivxlcdm]+\.?\s*[\d, -]+\.?\)?\.?$/i.test(f)) c.blocks[0] = { t: 'sig', text: f.replace(/\s*\(\s*([^()]+?)\.?\)\.?$/, ' — $1').replace(/[”"]\s*[—-]+\s*/, '” — ') };
+}
+
+// ═════════════════════════════ Project Gutenberg text, CCEL ═════════════════════════════
+function buildText(spec) {
+  const { text, titles } = prepareOcr({ ...spec, footnotes: false, keepIndent: true }, gutSrc(spec.gut), spec.encoding || 'utf8');
+  // Gutenberg conventions: _italic_, =bold=, -- for a dash; an indented paragraph is a quotation
+  const marked = text.split(/\n\s*\n/).map((p) => {
+    const ls = p.split('\n').filter((l) => l.trim());
+    const quote = ls.length && ls.every((l) => /^ {4,}\S/.test(l)) && !/^\s*@@/.test(ls[0]);
+    const body = ls.map((l) => l.trim()).join('\n').replace(/_([^_]+)_/g, '$1').replace(/=([^=\n]+)=/g, '$1').replace(/--/g, '—');
+    return quote ? '⟦q⟧' + body : body;
+  }).join('\n\n');
+  const tmpTxt = join(RAW, 'work', `${spec.id}.txt`);
+  const tmpBook = join(RAW, 'work', `${spec.id}.book`);
+  mkdirSync(dirname(tmpTxt), { recursive: true });
+  writeFileSync(tmpTxt, marked);
+  execFileSync('node', [TEXT, tmpTxt, '--id', spec.id, '--chapter', '^@@CHAPTER', '--titles', titles.join('|'), '--min-chars', '50', '--out', tmpBook], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const book = { ...spec, chapters: readJson(tmpBook).chapters };
+  mapBlocks(book, (x) => {
+    const raw0 = textOf(x);
+    const isQ = raw0.startsWith('⟦q⟧');
+    const t = smartQuotes(isQ ? raw0.slice(3).trim() : raw0).replace(/\s*—\s*/g, '—');
+    if (isQ) return isCaps(t) && t.length < 160 ? { t: 'h', text: t } : { t: 'q', text: t };
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  for (const c of book.chapters) {
+    const f = c.blocks[0];
+    if (f && f.t === 'h' && normHead(c.title).includes(normHead(f.text).slice(0, 25))) c.blocks.shift();
+  }
+  // a text followed by its reference on a line of its own
+  for (const c of book.chapters) {
+    const [a, r] = c.blocks;
+    if (a?.t === 'q' && r?.t === 'q' && /^\d?\s*[A-Z][a-z]+\.? [ivxlc]+\.? [\d, -]+\.?$/.test(r.text)) { c.blocks.splice(0, 2, { t: 'q', text: `${a.text}—${r.text}` }); }
+  }
+  if (spec.sigFirst) for (const c of book.chapters) { if (c.blocks[0]?.t === 'q' && /[—-]\s*\d?\s*[A-Z][a-z]+\.? [ivxlc]+\.? \d/.test(c.blocks[0].text)) c.blocks[0] = { t: 'sig', text: c.blocks[0].text.replace(/[”"]?\s*—\s*(?=\d?\s*[A-Z][a-z]+\.? [ivxlc]+)/, (m) => (m.includes('”') ? '” — ' : ' — ')) }; else sigFirst(c); }
+  if (spec.fix) spec.fix(book);
+  return book;
+}
+
+
+/** One or more CCEL files (or parts of them, with --only) converted and joined into one book. */
+function buildCcel(spec) {
+  const parts = Array.isArray(spec.ccel) ? spec.ccel : [{ work: spec.ccel, flags: spec.flags }];
+  const chapters = [];
+  for (const [i, p] of parts.entries()) {
+    const tmpBook = join(RAW, 'work', `${spec.id}.${i}.book`);
+    mkdirSync(dirname(tmpBook), { recursive: true });
+    execFileSync('node', [CCEL, ccelSrc(p.work), '--id', spec.id, '--out', tmpBook, ...(p.flags || [])], { stdio: ['ignore', 'ignore', 'inherit'] });
+    const cs = readJson(tmpBook).chapters;
+    if (p.fix) p.fix(cs);
+    chapters.push(...cs);
+  }
+  const book = { ...spec, chapters };
+  if (spec.sigFirst) for (const c of book.chapters) sigFirst(c);
+  if (spec.fix) spec.fix(book);
+  return book;
+}
+
+// ───────────── small text helpers used by several books ─────────────
+/** "luke xxii. 44." → "Luke xxii. 44" */
+const tidyRef = (r) => r.trim().replace(/[.,;:]+$/, '').replace(/^(\d\s*)?([a-z])/i, (m, n, c) => (n || '') + c.toUpperCase()).replace(/^(\d?\s*[A-Z])([A-Z]+)\b/, (m, a, b) => a + b.toLowerCase());
+const REF_LINE = /^(?:\d\s*)?[A-Za-z]+\.?\s+[ivxlcIVXLC]+\.\s*[\d,\s\-–&]+\.?$/;
+/** A chapter that opens "REF" / "text" (two paragraphs): make it one {t:'sig'} block. */
+function refTextSig(c, at = 0) {
+  const r = c.blocks[at], t = c.blocks[at + 1];
+  if (typeof r === 'string' && typeof t === 'string' && REF_LINE.test(r.trim()) && t.length < 600) {
+    c.blocks.splice(at, 2, { t: 'sig', text: `“${t.replace(/^[—–\-“"\s]+|[—–\-”"\s]+$/g, '').replace(/[.,;:]$/, '')}.” — ${tidyRef(r)}`.replace(/([?!])\.”/, '$1”') });
+    return true;
+  }
+  return false;
+}
+/** Capitalise a paragraph whose first letter was lost to small capitals ("our Lord …"). */
+const capFirst = (s) => s.replace(/^([“"‘(]*)([a-z])/, (m, q, c) => q + c.toUpperCase());
+/** Paragraphs set entirely in capitals at the start of a chapter ("THE apostle …") */
+const unshout = (s) => s.replace(/^([“"‘]*)([A-Z])([A-Z]+)\b/, (m, q, a, b) => (b.length >= 1 && !/^(I|II|III|IV|V|VI|VII|VIII|IX|X|O|A)$/.test(a + b) ? q + a + b.toLowerCase() : m));
+const OCR_DIGIT_L = (s) => s.replace(/(?<=[A-Za-z])1(?=[a-z])|(?<=[a-z]{2})1\b/g, 'l');
+
+// ═════════════════════════════ the books ═════════════════════════════
+const BOOKS = [];
+
+// ───────────── C. H. Spurgeon: The New Park Street Pulpit, vols. 4–6 (CCEL) ─────────────
+// Same structure as spurgeon-sermons-vol-1…3 (build-starter-library.mjs).
+function spurgeonFix(b) {
+  for (const c of b.chapters) {
+    // publisher's advertisements printed after some sermons
+    const ad = c.blocks.findIndex((x) => /^Just published\b/.test(textOf(x)));
+    if (ad > 0) c.blocks.length = ad;
+  }
+  mapBlocks(b, (x) => {
+    const t = OCR_DIGIT_L(textOf(x)).replace(/¨~/g, '').replace(/(?<=\S)ù(?=\S)/g, '—').replace(/\s{2,}/g, ' ');
+    if (/^[\s.]*$/.test(t)) return null;
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+}
+BOOKS.push(
+  {
+    id: 'spurgeon-sermons-vol-4', kind: 'ccel', title: 'The New Park Street Pulpit, Volume 4 (1858)', author: 'C. H. Spurgeon', year: 1858, category: 'sermons',
+    description: 'Spurgeon\'s sermons from 1858, preached at the Music Hall, Royal Surrey Gardens, including "The Destroyer Destroyed," "The Sympathy of the Two Worlds," "A Lecture for Little-Faith," "The New Heart" and "His Name—Wonderful!"',
+    source: 'https://www.ccel.org/ccel/spurgeon/sermons04.html', ccel: 'spurgeon/sermons04', flags: ['--sermons'], fix: spurgeonFix,
+  },
+  {
+    id: 'spurgeon-sermons-vol-5', kind: 'ccel', title: 'The New Park Street Pulpit, Volume 5 (1859)', author: 'C. H. Spurgeon', year: 1859, category: 'sermons',
+    description: 'Spurgeon\'s sermons from 1859, including "Compel Them to Come In," "Corn in Egypt," "A Vision of the Latter-Day Glories," "The Blood of the Everlasting Covenant" and "The Chaff Driven Away."',
+    source: 'https://www.ccel.org/ccel/spurgeon/sermons05.html', ccel: 'spurgeon/sermons05', flags: ['--sermons'], fix: spurgeonFix,
+  },
+  {
+    id: 'spurgeon-sermons-vol-6', kind: 'ccel', title: 'The New Park Street Pulpit, Volume 6 (1860)', author: 'C. H. Spurgeon', year: 1860, category: 'sermons',
+    description: 'Spurgeon\'s sermons from 1860, the last volume of the New Park Street Pulpit, including "A Woman\'s Memorial," "Let Us Pray," "Reigning Grace," "Vile Ingratitude!" and "Love to Jesus."',
+    source: 'https://www.ccel.org/ccel/spurgeon/sermons06.html', ccel: 'spurgeon/sermons06', flags: ['--sermons'], fix: spurgeonFix,
+  },
+);
+
+// ───────────── Jonathan Edwards (CCEL) ─────────────
+BOOKS.push(
+  {
+    id: 'edwards-religious-affections', kind: 'ccel', title: 'A Treatise Concerning Religious Affections', author: 'Jonathan Edwards', year: 1746, category: 'theology',
+    description: 'Edwards\'s searching study, written after the Great Awakening, of what true religion is: the nature and importance of the affections, twelve things that are no sure sign either way, and the twelve distinguishing signs of truly gracious and holy affections.',
+    source: 'https://www.ccel.org/ccel/edwards/affections.html', ccel: 'edwards/affections', flags: ['--level', '2', '--skip', '^acknowledgements$'],
+    fix: (b) => {
+      mapBlocks(b, (x) => { const t = textOf(x).replace(/&c;/g, '&c.'); return typeof x === 'string' ? t : { ...x, text: t }; });
+      for (const c of b.chapters) {
+        c.title = c.title.replace(/^Part (I+)\. /, 'Part $1: ').replace(/^Part III$/, 'Part III: Showing What Are Distinguishing Signs of Truly Gracious and Holy Affections').replace(/, or that they are Not$/, ', or that they are not');
+      }
+    },
+  },
+  {
+    id: 'edwards-faithful-narrative', kind: 'ccel', title: 'A Faithful Narrative of the Surprising Work of God', author: 'Jonathan Edwards', year: 1737, category: 'biography',
+    description: 'Edwards\'s account of the revival at Northampton in 1734–35: how it began, the manner of the conversions, and the stories of Abigail Hutchinson and four-year-old Phebe Bartlet, with the preface by Isaac Watts and John Guyse. Text of the 1834 Works.',
+    source: 'https://www.ccel.org/ccel/edwards/works1.html', ccel: [{ work: 'edwards/works1', flags: ['--only', 'viii', '--level', '2'] }],
+    fix: (b) => { b.chapters[0].title = 'Preface, by Isaac Watts and John Guyse'; for (const c of b.chapters) c.title = c.title.replace(/^SECTION ([IVX]+)\. (.)/, (m, n, a) => `Section ${n}. ${a.toUpperCase()}`); },
+  },
+  {
+    id: 'edwards-life-of-brainerd', kind: 'ccel', title: 'The Life and Diary of David Brainerd', author: 'Jonathan Edwards', year: 1749, category: 'biography',
+    description: 'Edwards\'s life of the young missionary to the American Indians, told largely in Brainerd\'s own diary, with Brainerd\'s public Journal of the awakening among the Indians at Crossweeksung (1745–46), his letters and papers, and Edwards\'s reflections. Text of the 1834 Works.',
+    source: 'https://www.ccel.org/ccel/edwards/works2.html', ccel: [{ work: 'edwards/works2', flags: ['--only', 'ix.i,ix.iii,ix.iv,ix.v,ix.vi,ix.ix,ix.x,ix.xii', '--level', '3'] }],
+    fix: (b) => {
+      const cs = b.chapters;
+      for (const c of cs) {
+        if (c.blocks[0]?.t === 'h' && /^Part [IVX]+$/i.test(c.blocks[0].text)) c.blocks.shift();
+        c.title = c.title.replace(/^VIII\. Life and Diary of the Rev\. Davi: /, '')
+          .replace(/^PART ([IVX]+)\. /, 'Part $1. ').replace(/^SECTION ([IVX]+)\. /, 'Section $1. ').replace(/^Letter ([IVX]+)\. [IVX]+\. /, 'Letter $1. ');
+      }
+      // name the parts by where they sit in the book
+      const at = (re) => cs.findIndex((c) => re.test(c.title));
+      cs[0].title = "Edwards's Preface";
+      const j = at(/^Part I\. The Rise and Progress/);
+      cs[j - 2].title = "Brainerd's Journal: Advertisement"; cs[j - 1].title = "Brainerd's Journal: Preface";
+      cs[j].title = "Brainerd's Journal, Part I (June–November 1745)"; cs[j + 1].title = "Brainerd's Journal, Part II (November 1745–June 1746)";
+      for (let k = j + 2; k < cs.length; k++) if (/^Section/.test(cs[k].title)) cs[k].title = (k < at(/^Second Appendix/) ? 'First Appendix, ' : 'Second Appendix, ') + cs[k].title;
+      const adv = cs.findIndex((c, k) => k > j && c.title === 'Advertisement'); if (adv > 0) cs[adv].title = "Brainerd's Remains: Advertisement";
+      for (const c of cs) if (/^[IVX]+\. (Scheme|Thoughts|Some signs)/.test(c.title)) c.title = 'Detached Papers, ' + c.title;
+      const last = cs[cs.length - 1]; if (!/Reflections/.test(last.title)) last.title = "Edwards's Reflections and Observations on Brainerd's Life";
+    },
+  },
+);
+
+// ───────────── Philip Doddridge (CCEL; American Tract Society edition) ─────────────
+BOOKS.push({
+  id: 'doddridge-rise-and-progress', kind: 'ccel', title: 'The Rise and Progress of Religion in the Soul', author: 'Philip Doddridge', year: 1745, category: 'devotional',
+  description: 'Doddridge\'s classic course of practical addresses, planned by Isaac Watts, that leads the reader from careless sin through conviction, faith and self-dedication to the mature Christian life and a peaceful death, each chapter closing with a prayer.',
+  source: 'https://www.ccel.org/ccel/doddridge/rise.html', ccel: 'doddridge/rise',
+  fix: (b) => {
+    const cs = b.chapters;
+    cs[0].title = 'Preface'; if (cs[0].blocks[0]?.t === 'h') cs[0].blocks.shift();
+    // the publisher's short biographical note and stereotype notice
+    if (/^Postscript/.test(cs[cs.length - 1].title)) cs.pop();
+    for (const c of cs) {
+      if (c.blocks[0]?.t === 'h' && /^Chapter [IVXL]+$/i.test(c.blocks[0].text)) c.blocks.shift();
+      c.title = c.title.replace(/^Chapter 1\./, 'Chapter I.').replace('Accound', 'Account').replace('Spirit of Go to', 'Spirit of God to').replace(/, And /, ', and ');
+    }
+    mapBlocks(b, (x) => { const t = OCR_DIGIT_L(textOf(x)).replace(/\bal1\b/g, 'all').replace(/able\. to add/, 'able to add'); return typeof x === 'string' ? t : { ...x, text: t }; });
+  },
+});
+
+// ═════════════════════════════ main (keep last) ═════════════════════════════
+function buildOne(spec) {
+  console.log(`\n${spec.id} (${spec.kind})`);
+  let book;
+  if (spec.kind === 'ccel') book = buildCcel(spec);
+  else if (spec.kind === 'text') book = buildText(spec);
+  else if (spec.kind === 'ocr') book = buildOcr(spec);
+  else throw new Error(`unknown kind ${spec.kind}`);
+  if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
+  checkBook(book);
+  writeBook(book);
+}
+function checkBook(b) {
+  const problems = [];
+  for (const c of b.chapters) {
+    if (!c.blocks.length) problems.push(`empty chapter "${c.title}"`);
+    for (const x of c.blocks) {
+      const t = textOf(x);
+      if (/<\/?[a-z][^>]*>/i.test(t)) problems.push(`markup in "${c.title}": ${t.slice(0, 60)}`);
+      if (/\u0000|�/.test(t)) problems.push(`bad character in "${c.title}"`);
+    }
+  }
+  if (problems.length) console.warn('  ! ' + problems.slice(0, 8).join('\n  ! '));
+}
+const failed = [];
+for (const spec of BOOKS) if ((!ONLY && !spec.skip) || ONLY?.includes(spec.id)) { try { buildOne(spec); } catch (e) { console.error(`  ! ${spec.id} failed: ${e.stack}`); failed.push(spec.id); } }
+if (failed.length) { console.error(`\nFailed: ${failed.join(', ')}`); process.exitCode = 1; }
