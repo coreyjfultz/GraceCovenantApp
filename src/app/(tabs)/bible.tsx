@@ -5,7 +5,7 @@ import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type Sc
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
-import { ChapterBanner, VerseNotesSheet } from '@/components/VerseNotes';
+import { ChapterBanner, NotesSheet, verseSheetItems } from '@/components/VerseNotes';
 import { Icon, IconButton, Loading, Note } from '@/components/ui';
 import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
 import { getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
@@ -268,10 +268,10 @@ export default function BibleScreen() {
         </View>
       ) : null}
 
-      <VerseNotesSheet
+      <NotesSheet
         visible={!!sheet}
         title={sheet?.title ?? ''}
-        items={sheet?.items ?? []}
+        items={verseSheetItems(sheet?.items ?? [])}
         onClose={() => setSheet(null)}
         onAdd={() => {
           const v = sheet?.verse;

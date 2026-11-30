@@ -18,7 +18,35 @@ import { readStored, useStoredState, writeStored } from './storage';
 
 /** `passage`: a note on a whole sermon text — shown once at the top of the chapter instead of beside every verse. */
 export type NoteLink = { ref: BibleRef; label?: string; text: string; scope?: 'passage' };
-export type Note = Omit<NoteRecord, 'refs' | 'links'> & { refs: BibleRef[]; links: NoteLink[]; dirty?: boolean };
+/** A place in a library book or a devotional reading, down to the paragraph. */
+export type NoteLocation =
+  | { type: 'book'; bookId: string; bookTitle: string; author: string; chapter: number; chapterTitle: string; block: number; quote: string }
+  | { type: 'devotional'; devotionalId: string; title: string; author: string; month: number; day: number; period: string; block: number; quote: string };
+
+export type Note = Omit<NoteRecord, 'refs' | 'links' | 'location'> & { refs: BibleRef[]; links: NoteLink[]; location?: NoteLocation | null; dirty?: boolean };
+
+export type NoteKind = 'sermon' | 'book' | 'bible' | 'general';
+export const noteKind = (n: Note): NoteKind => (n.sermon_id ? 'sermon' : n.location ? 'book' : n.links.length ? 'bible' : 'general');
+
+/** Route that takes you back to where a book or devotional note was made. */
+export function locationHref(loc: NoteLocation) {
+  if (loc.type === 'book') return { pathname: '/library/[id]/[chapter]' as const, params: { id: loc.bookId, chapter: String(loc.chapter), block: String(loc.block) } };
+  const date = `${new Date().getFullYear()}-${String(loc.month).padStart(2, '0')}-${String(loc.day).padStart(2, '0')}`;
+  return { pathname: '/devotional/[id]' as const, params: { id: loc.devotionalId, date, period: loc.period, block: String(loc.block) } };
+}
+
+export function describeLocation(loc: NoteLocation) {
+  if (loc.type === 'book') return { title: loc.bookTitle, sub: `${loc.author} · ${loc.chapterTitle}` };
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return { title: loc.title, sub: `${loc.author} · ${months[loc.month - 1]} ${loc.day}, ${loc.period}` };
+}
+
+/** Notes made on paragraphs of one book chapter / devotional reading: paragraph → notes. */
+export function notesByBlock(notes: Note[], match: (loc: NoteLocation) => boolean) {
+  const map = new Map<number, Note[]>();
+  for (const n of notes) if (n.location && match(n.location)) map.set(n.location.block, [...(map.get(n.location.block) ?? []), n]);
+  return map;
+}
 type Store = Record<string, Note>;
 
 const storeKey = (uid: string | null | undefined) => `notes:${uid ?? 'guest'}`;
@@ -38,7 +66,7 @@ export function newId() {
 
 export function blankNote(init: Partial<Note> = {}): Note {
   const now = new Date().toISOString();
-  return { id: newId(), title: '', body: '', sermon_id: null, refs: [], point_notes: {}, links: [], deleted: false, created_at: now, updated_at: now, ...init };
+  return { id: newId(), title: '', body: '', sermon_id: null, refs: [], point_notes: {}, links: [], location: null, deleted: false, created_at: now, updated_at: now, ...init };
 }
 
 export const hasContent = (n: Pick<Note, 'title' | 'body' | 'point_notes'>) =>
@@ -231,7 +259,26 @@ export function chapterNotes(notes: Note[], book: string, chapter: number, verse
 
 // ─────────────────────────── demo ───────────────────────────
 
+async function seedDemoBookNote(key: string) {
+  if (await readStored('notes-demo-seeded-books', false)) return;
+  writeStored('notes-demo-seeded-books', true);
+  const cur = await readStored<Store>(key, {});
+  if (Object.values(cur).some((n) => n.location)) return;
+  const quote = 'As I walked through the wilderness of this world, I lighted on a certain place where was a den, and laid me down in that place to sleep';
+  const note = blankNote({
+    title: 'The Pilgrim’s Progress',
+    body: 'The burden on his back — the weight of sin that only the cross can remove. Read this with the children.',
+    location: { type: 'book', bookId: 'pilgrims-progress', bookTitle: 'The Pilgrim’s Progress', author: 'John Bunyan', chapter: 1, chapterTitle: 'Part I: The First Stage', block: 0, quote },
+  });
+  writeStored(key, { ...cur, [note.id]: note });
+}
+
 async function seedDemoNotes(key: string) {
+  await seedDemoSermonAndVerseNotes(key);
+  await seedDemoBookNote(key);
+}
+
+async function seedDemoSermonAndVerseNotes(key: string) {
   if (await readStored('notes-demo-seeded', false)) return;
   writeStored('notes-demo-seeded', true);
   const cur = await readStored<Store>(key, {});
@@ -253,5 +300,5 @@ async function seedDemoNotes(key: string) {
     body: '“Whosoever” — no one is too far gone. Compare Romans 10:13.',
   });
   verseNote.links = computeLinks(verseNote);
-  writeStored(key, { [sermonNote.id]: sermonNote, [verseNote.id]: verseNote });
+  writeStored(key, { ...cur, [sermonNote.id]: sermonNote, [verseNote.id]: verseNote });
 }

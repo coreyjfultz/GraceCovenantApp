@@ -56,7 +56,7 @@ The security rules are tested: `npm run test:db`.
 ## 3. Sermons
 
 Admins add sermons in the app (Sermons → Add sermon), including the **outline** members take
-notes on (format in `docs/SERMON_NOTES.md`). For audio, upload the MP3 to the
+notes on (format in `docs/NOTES.md`). For audio, upload the MP3 to the
 **sermons** storage bucket (Dashboard → Storage → sermons → Upload), click the file →
 "Get URL", and paste it into the sermon's audio link. YouTube links work for video.
 

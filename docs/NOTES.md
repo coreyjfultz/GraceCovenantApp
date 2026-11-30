@@ -1,4 +1,4 @@
-# Sermon Outlines & Notes
+# Notes & Sermon Outlines
 
 ## For the pastor: putting your outline in the app
 
@@ -32,13 +32,36 @@ sermon from that chapter in the Bible ("Preached here").
 
 Post the outline before the service so people can follow along and take notes as you preach.
 
-## For everyone: taking notes
+## For everyone: the Notes tab
 
-- **During a sermon**: open the sermon (Home → Latest sermon, or Sermons) and tap **Take notes
-  with the outline**. Write under each point. Notes save as you type, even without Wi-Fi.
+All your notes live in the **Notes** tab, in four sections:
+
+| Section | What's there | How to add one |
+|---|---|---|
+| **Sermons** | Every sermon, with your notes marked | Tap a sermon to write under each point of the pastor's outline |
+| **Bible** | Notes on verses | Tap a verse (or several) while reading, then ✎ |
+| **Books** | Notes on library books and devotionals, grouped by book | Tap a paragraph while reading, then ✎ |
+| **Other** | Everything else | **New note** |
+
+Search finds words in any note, the outline points, and the quoted passages. Notes save as you
+type, even without Wi-Fi.
+
+### Notes on books
+
+While reading any book in the Library (or Jay's or Spurgeon's devotional), **tap a paragraph**:
+a bar appears with ✎ (write a note), copy and share. Your note keeps the paragraph it's about,
+and you'll find it under **Notes → Books**, grouped by book with the quote shown.
+
+**Open in the book** (on the note, or on its card in the Notes tab) takes you straight back to
+that chapter and paragraph, highlighted for a moment. Paragraphs you've written on show a small
+✎ while you read; tap it to see your notes.
+
+### Notes on sermons and the Bible
+
+- **During a sermon**: open the sermon (Home → Latest sermon, Sermons, or Notes → Sermons)
+  and tap **Take notes with the outline**.
 - **While reading the Bible**: tap a verse (or several), then tap the ✎ note button.
-- **Anything else**: More → My Notes → New note. Mention a passage like "Romans 8:28" and the
-  note is linked to it automatically.
+- **Any note**: mention a passage like "Romans 8:28" and the note is linked to it automatically.
 
 ### Your notes in the Bible
 

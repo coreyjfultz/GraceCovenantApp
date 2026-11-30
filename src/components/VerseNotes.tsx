@@ -5,32 +5,32 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatReference } from '@/lib/bible/books';
 import type { Sermon } from '@/lib/data';
 import { timeAgo } from '@/lib/format';
-import { uniqueNotes, type VerseNote } from '@/lib/notes';
+import { uniqueNotes, type Note, type VerseNote } from '@/lib/notes';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 
-import { Button, Icon, IconButton, Txt } from './ui';
+import { Button, Icon, IconButton, Txt, type IconName } from './ui';
 
-function NoteCard({ item, onOpen }: { item: VerseNote; onOpen: () => void }) {
+export type SheetItem = { key: string; note: Note; label: string; sub?: string; text: string; icon?: IconName };
+
+function NoteCard({ item, onOpen }: { item: SheetItem; onOpen: () => void }) {
   const { colors } = useTheme();
   return (
     <Pressable onPress={onOpen} style={({ pressed }) => [styles.card, { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.85 : 1 }]}>
       <View style={styles.cardHead}>
-        <Icon name={item.note.sermon_id ? 'headset-outline' : 'create-outline'} size={14} color={colors.accent} />
-        <Txt variant="label" color={colors.accent} style={{ flex: 1 }} numberOfLines={2}>
-          {item.link.label ?? (item.note.title || 'My note')}
-        </Txt>
-        <Txt variant="small">{formatReference(item.link.ref)}</Txt>
+        <Icon name={item.icon ?? 'create-outline'} size={14} color={colors.accent} />
+        <Txt variant="label" color={colors.accent} style={{ flex: 1 }} numberOfLines={2}>{item.label}</Txt>
+        {item.sub ? <Txt variant="small">{item.sub}</Txt> : null}
       </View>
-      {item.link.text ? <Txt variant="serif" style={{ fontSize: 16, lineHeight: 24 }} numberOfLines={6}>{item.link.text}</Txt> : null}
+      {item.text ? <Txt variant="serif" style={{ fontSize: 16, lineHeight: 24 }} numberOfLines={6}>{item.text}</Txt> : null}
       <Txt variant="small" style={{ marginTop: 4 }}>Edited {timeAgo(item.note.updated_at)} · tap to open</Txt>
     </Pressable>
   );
 }
 
-/** Bottom sheet listing the notes on a verse, with a button to add another. */
-export function VerseNotesSheet({
+/** Bottom sheet listing notes on a verse or paragraph, with a button to add another. */
+export function NotesSheet({
   title, items, visible, onClose, onAdd,
-}: { title: string; items: VerseNote[]; visible: boolean; onClose: () => void; onAdd: () => void }) {
+}: { title: string; items: SheetItem[]; visible: boolean; onClose: () => void; onAdd: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   return (
@@ -38,13 +38,13 @@ export function VerseNotesSheet({
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close notes" />
       <View style={[styles.sheet, { backgroundColor: colors.background, paddingBottom: insets.bottom + space.lg }]}>
         <View style={styles.header}>
-          <Txt variant="h2" style={{ fontFamily: fonts.serif }}>Notes on {title}</Txt>
+          <Txt variant="h2" style={{ fontFamily: fonts.serif, flex: 1 }} numberOfLines={1}>Notes on {title}</Txt>
           <IconButton name="close" label="Close" onPress={onClose} />
         </View>
         <ScrollView style={{ maxHeight: 420 }} contentContainerStyle={{ gap: space.sm }}>
-          {items.map((it, i) => (
+          {items.map((it) => (
             <NoteCard
-              key={`${it.note.id}-${i}`}
+              key={it.key}
               item={it}
               onOpen={() => {
                 onClose();
@@ -58,6 +58,19 @@ export function VerseNotesSheet({
     </Modal>
   );
 }
+
+export const verseSheetItems = (items: VerseNote[]): SheetItem[] =>
+  items.map((it, i) => ({
+    key: `${it.note.id}-${i}`,
+    note: it.note,
+    label: it.link.label ?? (it.note.title || 'My note'),
+    sub: formatReference(it.link.ref),
+    text: it.link.text,
+    icon: it.note.sermon_id ? 'headset-outline' : 'create-outline',
+  }));
+
+export const paragraphSheetItems = (notes: Note[]): SheetItem[] =>
+  notes.map((n) => ({ key: n.id, note: n, label: n.title || 'My note', text: n.body.trim().replace(/\s+/g, ' ').slice(0, 280) }));
 
 /** Top-of-chapter links: notes on the whole chapter and sermons preached from it. */
 export function ChapterBanner({ notes, sermons, onShowNotes }: { notes: VerseNote[]; sermons: Sermon[]; onShowNotes: () => void }) {
@@ -77,9 +90,7 @@ export function ChapterBanner({ notes, sermons, onShowNotes }: { notes: VerseNot
       {notes.length ? (
         <Pressable onPress={onShowNotes} style={[styles.banner, { borderColor: colors.border, backgroundColor: colors.accent + '14' }]}>
           <Icon name="create-outline" size={16} color={colors.accent} />
-          <Txt variant="small" color={colors.text} style={{ flex: 1 }}>
-            My notes on this passage ({uniqueNotes(notes)})
-          </Txt>
+          <Txt variant="small" color={colors.text} style={{ flex: 1 }}>My notes on this passage ({uniqueNotes(notes)})</Txt>
           <Icon name="chevron-forward" size={14} color={colors.textMuted} />
         </Pressable>
       ) : null}

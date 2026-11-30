@@ -1,18 +1,20 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { Blocks } from '@/components/reader/Blocks';
+import { useParagraphNotes } from '@/components/reader/ParagraphNotes';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
 import { Button, Empty, IconButton, Loading, Row, Segmented } from '@/components/ui';
 import { parseReference } from '@/lib/bible/books';
 import { openBible } from '@/lib/bible/state';
 import { currentPeriod, getDevotionalMeta, useDevotionalEntry } from '@/lib/devotionals';
 import { formatLongDate, parseLocalDate, sameDay } from '@/lib/format';
+import type { NoteLocation } from '@/lib/notes';
 import { fonts, space, useReaderTheme, useTheme } from '@/lib/theme';
 
 export default function DevotionalScreen() {
-  const params = useLocalSearchParams<{ id: string; date?: string; period?: string }>();
+  const params = useLocalSearchParams<{ id: string; date?: string; period?: string; block?: string }>();
   const meta = getDevotionalMeta(params.id);
   const { colors: app } = useTheme();
   const { colors, fontSize } = useReaderTheme();
@@ -21,6 +23,20 @@ export default function DevotionalScreen() {
   const [settings, setSettings] = useState(false);
 
   const { value: entry } = useDevotionalEntry(meta?.id, date, period);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  const notes = useParagraphNotes({
+    blocks: entry?.blocks,
+    match: useCallback(
+      (loc: NoteLocation) => loc.type === 'devotional' && loc.devotionalId === params.id && loc.month === month && loc.day === day && loc.period === period,
+      [params.id, month, day, period],
+    ),
+    locate: (block, quote) => ({ type: 'devotional', devotionalId: params.id, title: meta?.title ?? '', author: meta?.author ?? '', month, day, period, block, quote }),
+    citation: `— ${meta?.author ?? ''}, ${meta?.title ?? ''} (${formatLongDate(date)}, ${period})`,
+    scrollRef,
+    initialBlock: params.block != null ? Number(params.block) : null,
+  });
   if (!meta) return <Empty title="Devotional not found" />;
   const shift = (n: number) => setDate((d) => {
     const x = new Date(d);
@@ -50,7 +66,7 @@ export default function DevotionalScreen() {
           ),
         }}
       />
-      <ScrollView contentContainerStyle={styles.page}>
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.page}>
         <View style={styles.column}>
           <Row style={{ justifyContent: 'space-between' }}>
             <IconButton name="chevron-back" label="Previous day" color={colors.text} onPress={() => shift(-1)} />
@@ -80,7 +96,9 @@ export default function DevotionalScreen() {
                 </Pressable>
               ) : null}
               <View style={[styles.rule, { backgroundColor: colors.verseNum }]} />
-              <Blocks blocks={entry.blocks} />
+              <View onLayout={notes.onContainerLayout}>
+                <Blocks blocks={entry.blocks} {...notes.blockProps} />
+              </View>
             </>
           ) : entry === undefined ? (
             <Loading />
@@ -89,6 +107,7 @@ export default function DevotionalScreen() {
           )}
         </View>
       </ScrollView>
+      {notes.overlay}
       <ReaderSettings visible={settings} onClose={() => setSettings(false)} />
     </View>
   );

@@ -39,7 +39,6 @@ export default function RootLayout() {
             <Stack.Screen name="sign-in" options={{ title: 'Sign In', presentation: 'modal' }} />
             <Stack.Screen name="bible" options={{ headerShown: false }} />
             <Stack.Screen name="hymnal" options={{ headerShown: false }} />
-            <Stack.Screen name="notes/index" options={{ title: 'My Notes' }} />
             <Stack.Screen name="notes/[id]" options={{ title: 'Note' }} />
           </Stack>
         </SessionProvider>

@@ -9,13 +9,13 @@ import { findReferences, refKey } from '@/lib/bible/refs';
 import { api } from '@/lib/data';
 import { confirm, notify } from '@/lib/dialogs';
 import { formatLongDate, parseLocalDate, timeAgo } from '@/lib/format';
-import { blankNote, hasContent, sermonPassage, useNotes, type Note } from '@/lib/notes';
+import { blankNote, describeLocation, hasContent, locationHref, sermonPassage, useNotes, type Note, type NoteLocation } from '@/lib/notes';
 import { parseOutline } from '@/lib/outline';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
 export default function NoteScreen() {
-  const params = useLocalSearchParams<{ id: string; sermon?: string; ref?: string }>();
+  const params = useLocalSearchParams<{ id: string; sermon?: string; ref?: string; location?: string }>();
   const { byId, ready, save, remove, notes } = useNotes();
   const { colors } = useTheme();
 
@@ -27,12 +27,15 @@ export default function NoteScreen() {
     if (existing) setDraft(existing);
     else {
       let refs: BibleRef[] = [];
+      let location: NoteLocation | null = null;
       try {
         if (params.ref) refs = [JSON.parse(params.ref)];
+        if (params.location) location = JSON.parse(params.location);
       } catch {}
-      setDraft(blankNote({ sermon_id: params.sermon ?? null, refs, title: refs[0] ? formatReference(refs[0]) : '' }));
+      const title = location ? (location.type === 'book' ? location.bookTitle : location.title) : refs[0] ? formatReference(refs[0]) : '';
+      setDraft(blankNote({ sermon_id: params.sermon ?? null, refs, location, title }));
     }
-  }, [ready, existing, draft, params.ref, params.sermon]);
+  }, [ready, existing, draft, params.ref, params.sermon, params.location]);
 
   const sermonId = draft?.sermon_id ?? null;
   const sermon = useAsync(() => (sermonId ? api.getSermon(sermonId) : Promise.resolve(null)), [sermonId], ['sermons']);
@@ -55,7 +58,7 @@ export default function NoteScreen() {
     if (!n || !hasContent(n)) return;
     await save(n, sermonRef.current);
     setStatus('saved');
-    if (mounted.current && params.id === 'new') router.setParams({ id: n.id, sermon: undefined, ref: undefined });
+    if (mounted.current && params.id === 'new') router.setParams({ id: n.id, sermon: undefined, ref: undefined, location: undefined });
   };
   useEffect(
     () => () => {
@@ -84,6 +87,7 @@ export default function NoteScreen() {
     const parts: string[] = [];
     if (sermon.data) parts.push(`${sermon.data.title} — ${sermon.data.preacher}${sermon.data.scripture ? ` (${sermon.data.scripture})` : ''}`);
     else if (draft.title) parts.push(draft.title);
+    if (draft.location) parts.push(`“${draft.location.quote}”\n— ${draft.location.type === 'book' ? `${draft.location.author}, ${draft.location.bookTitle}` : `${draft.location.author}, ${draft.location.title}`}`);
     outline.sections.forEach((s, i) => {
       const n = draft.point_notes[String(i)]?.trim();
       if (isSermon) parts.push(`${s.marker} ${s.heading}${n ? `\n   ${n}` : ''}`);
@@ -138,6 +142,27 @@ export default function NoteScreen() {
         />
       )}
 
+      {draft.location ? (
+        <Card style={{ marginBottom: space.md }}>
+          <Row gap={6}>
+            <Icon name={draft.location.type === 'book' ? 'library-outline' : 'sunny-outline'} size={14} color={colors.accent} />
+            <Txt variant="label" color={colors.accent} style={{ flex: 1 }}>{describeLocation(draft.location).sub}</Txt>
+          </Row>
+          <Txt variant="serif" style={{ fontStyle: 'italic', marginTop: space.sm, fontSize: 16, lineHeight: 24 }} numberOfLines={6}>“{draft.location.quote}”</Txt>
+          <Button
+            small
+            variant="secondary"
+            icon="arrow-forward-circle-outline"
+            title={draft.location.type === 'book' ? 'Go to this place in the book' : 'Go to this reading'}
+            style={{ alignSelf: 'flex-start', marginTop: space.md }}
+            onPress={async () => {
+              await flush();
+              router.push(locationHref(draft.location!));
+            }}
+          />
+        </Card>
+      ) : null}
+
       {isSermon && outline.sections.length ? (
         <Section title="Outline & my notes" style={{ marginTop: 0 }}>
           <OutlineView outline={outline} notes={draft.point_notes} onChangeNote={(i, t) => update({ point_notes: { ...draft.point_notes, [i]: t } })} />
@@ -150,7 +175,7 @@ export default function NoteScreen() {
         <TextInput
           value={draft.body}
           onChangeText={(body) => update({ body })}
-          placeholder={isSermon ? 'Applications, questions, prayer…' : 'Write your note. Mention a passage like “Romans 8:28” and it will be linked.'}
+          placeholder={isSermon ? 'Applications, questions, prayer…' : draft.location ? 'Your thoughts on this passage…' : 'Write your note. Mention a passage like “Romans 8:28” and it will be linked.'}
           placeholderTextColor={colors.textMuted}
           multiline
           autoFocus={!isSermon && !existing}

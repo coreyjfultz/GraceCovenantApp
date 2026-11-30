@@ -119,6 +119,8 @@ await expectFail('bob writing a note as alice', () => as('bob', `insert into not
 await expectFail('bob overwriting alice note via upsert', () => as('bob', `insert into notes (id, title) values ($1, 'hijack') on conflict (id) do update set title = excluded.title`, [noteId]));
 await as('bob', `update notes set title = 'hijack' where id = $1`, [noteId]);
 ok('bob update has no effect', (await q(`select title from notes where id = $1`, [noteId])).rows[0].title === 'Grace');
+await as('alice', `update notes set location = $2 where id = $1`, [noteId, JSON.stringify({ type: 'book', bookId: 'pilgrims-progress', chapter: 1, block: 3, quote: 'As I walked…' })]);
+ok('note keeps its place in a book', (await as('alice', `select location->>'bookId' as b, (location->>'block')::int as k from notes`)).rows[0].b === 'pilgrims-progress');
 await as('alice', `update notes set deleted = true, updated_at = now() where id = $1`, [noteId]);
 ok('alice can mark her note deleted', (await as('alice', `select deleted from notes`)).rows[0].deleted === true);
 await as('admin', `delete from sermons where id = $1`, [sermonId]);

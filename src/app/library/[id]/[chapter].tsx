@@ -1,16 +1,19 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { Blocks } from '@/components/reader/Blocks';
+import { useParagraphNotes } from '@/components/reader/ParagraphNotes';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
 import { Empty, Icon, Loading } from '@/components/ui';
 import { useBook, useBookProgress } from '@/lib/library';
+import type { NoteLocation } from '@/lib/notes';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
 
 export default function ChapterReader() {
-  const { id, chapter: chapterParam } = useLocalSearchParams<{ id: string; chapter: string }>();
+  const { id, chapter: chapterParam, block: blockParam } = useLocalSearchParams<{ id: string; chapter: string; block?: string }>();
   const chapter = Number(chapterParam ?? 0);
+  const initialBlock = blockParam != null ? Number(blockParam) : null;
   const { value: book } = useBook(id);
   const { colors: app } = useTheme();
   const { colors, fontSize } = useReaderTheme();
@@ -23,13 +26,23 @@ export default function ChapterReader() {
 
   const ch = book?.chapters[chapter];
 
+  const notes = useParagraphNotes({
+    blocks: ch?.blocks,
+    match: useCallback((loc: NoteLocation) => loc.type === 'book' && loc.bookId === id && loc.chapter === chapter, [id, chapter]),
+    locate: (block, quote) => ({ type: 'book', bookId: id, bookTitle: book?.title ?? '', author: book?.author ?? '', chapter, chapterTitle: ch?.title ?? '', block, quote }),
+    citation: `— ${book?.author ?? ''}, ${book?.title ?? ''}`,
+    scrollRef,
+    initialBlock,
+  });
+
   // Restore where the reader left off in this chapter.
   useEffect(() => {
     if (!loaded || restored.current || !ch) return;
     restored.current = true;
     const p = progress[id];
     const offset = p && p.chapter === chapter ? p.offset : 0;
-    if (offset > 0) setTimeout(() => scrollRef.current?.scrollTo({ y: offset, animated: false }), 150);
+    // Arriving from a note scrolls to its paragraph instead.
+    if (offset > 0 && initialBlock == null) setTimeout(() => scrollRef.current?.scrollTo({ y: offset, animated: false }), 150);
     setProgress((all) => ({ ...all, [id]: { chapter, offset, updatedAt: new Date().toISOString() } }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, ch]);
@@ -69,7 +82,9 @@ export default function ChapterReader() {
           <Text style={[styles.kicker, { color: colors.muted }]}>{book.author}</Text>
           <Text style={[styles.title, { color: colors.text, fontSize: fontSize * 1.45, lineHeight: fontSize * 1.9 }]}>{ch.title}</Text>
           <View style={[styles.rule, { backgroundColor: colors.verseNum }]} />
-          <Blocks blocks={ch.blocks} />
+          <View onLayout={notes.onContainerLayout}>
+            <Blocks blocks={ch.blocks} {...notes.blockProps} />
+          </View>
           <View style={styles.nav}>
             {chapter > 0 ? (
               <Pressable onPress={() => go(chapter - 1)} style={[styles.navBtn, { borderColor: app.border }]}>
@@ -96,6 +111,7 @@ export default function ChapterReader() {
           {chapter + 1} of {total} · {Math.round(((chapter + pct) / total) * 100)}%
         </Text>
       </Pressable>
+      {notes.overlay}
       <ReaderSettings visible={settings} onClose={() => setSettings(false)} />
     </View>
   );

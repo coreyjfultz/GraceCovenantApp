@@ -94,6 +94,8 @@ export type NoteRecord = {
   refs: unknown[];
   point_notes: Record<string, string>;
   links: unknown[];
+  /** Where in a library book or devotional the note was made. */
+  location: unknown | null;
   deleted: boolean;
   created_at: string;
   updated_at: string;

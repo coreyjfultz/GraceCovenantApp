@@ -25,6 +25,7 @@ export default function TabLayout() {
       <Tabs.Screen name="index" options={{ title: 'Home', headerShown: false, tabBarIcon: icon('home', 'home-outline') }} />
       <Tabs.Screen name="bible" options={{ title: 'Bible', headerShown: false, tabBarIcon: icon('book', 'book-outline') }} />
       <Tabs.Screen name="library" options={{ title: 'Library', tabBarIcon: icon('library', 'library-outline') }} />
+      <Tabs.Screen name="notes" options={{ title: 'Notes', tabBarIcon: icon('create', 'create-outline') }} />
       <Tabs.Screen name="connect" options={{ title: 'Connect', tabBarIcon: icon('chatbubbles', 'chatbubbles-outline') }} />
       <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid', 'grid-outline') }} />
     </Tabs>
