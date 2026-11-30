@@ -573,6 +573,188 @@ function fixBoyceGreek(book) {
   return book;
 }
 
+// ════════════════════════════════ EEBO-TCP builders ════════════════════════════════
+/** "ALthough" / "GOd" / "THere" / "IT pleased" (a decorated initial) → "Although" … */
+const fixInitial = (t) => t.replace(/^([A-Z])([A-Z]+)(?=[a-z])/, (m, a, b) => a + b.toLowerCase()).replace(/^([A-Z])([A-Z]{1,2})\b(?= [a-z])/, (m, a, b) => a + b.toLowerCase());
+/** Block items (head / p / list) of a TEI element in reading order: { kind, text (note markers \u0001k\u0001), notes } */
+function teiItems(el, out = []) {
+  for (const c of kids(el)) {
+    if (c.name === 'div') { teiItems(c, out); continue; }
+    if (c.name === 'head' || c.name === 'p' || c.name === 'l' || c.name === 'item') {
+      const notes = [];
+      const text = flat(teiText(c, notes).replace(/\u0001(\d+)\u0001/g, ' \u0001$1\u0001 '));
+      if (text || notes.length) out.push({ kind: c.name, text, notes });
+      continue;
+    }
+    if (['list', 'lg', 'q', 'sp', 'closer', 'opener', 'argument', 'floatingText', 'body', 'trailer', 'signed', 'salute', 'dateline', 'byline'].includes(c.name)) { teiItems(c, out); continue; }
+  }
+  return out;
+}
+/** Turn note markers into superscript numbers, continuing the count `state.n`. Returns { text, notes: [{n, raw}] }. */
+function numberNotes(item, state) {
+  const used = [];
+  const text = item.text.replace(/\s*\u0001(\d+)\u0001\s*/g, (m, k) => { const n = ++state.n; used.push({ n, raw: item.notes[Number(k)] }); return `${sup(n)} `; })
+    .replace(/(\S)\s+([¹²³⁴⁵⁶⁷⁸⁹⁰]+)/g, '$1$2').replace(/([¹²³⁴⁵⁶⁷⁸⁹⁰]+)\s+([,.;:?!)])/g, '$1$2').replace(/([¹²³⁴⁵⁶⁷⁸⁹⁰]+)([,.;:])/g, '$2$1')
+    .replace(/\s{2,}/g, ' ').trim();
+  return { text, notes: used };
+}
+const stripMarkers = (t) => t.replace(/\s*\u0001\d+\u0001\s*/g, ' ');
+/**
+ * Resolve a proof note: parse the base printing's note; if it has an unreadable or impossible
+ * reference, use the same note in another printing when that one reads cleanly.
+ */
+const proofLog = [];
+function resolveProof(raw, alts, where) {
+  const a = parseProofNote(raw);
+  if (!a.unsure) return a.refs;
+  for (const alt of alts) {
+    if (!alt) continue;
+    const b = parseProofNote(alt);
+    if (!b.unsure) return b.refs;
+  }
+  // nothing clean: keep what could be read from the fullest one
+  const all = [a, ...alts.filter(Boolean).map(parseProofNote)].sort((x, y) => y.refs.length - x.refs.length);
+  proofLog.push(`${where}: "${flat(raw)}"${alts.filter(Boolean).map((x) => ` | "${flat(x)}"`).join('')} → ${fmtRefs(all[0].refs) || '(none)'}`);
+  return all[0].refs;
+}
+function proofLine(notes) {
+  const parts = notes.map((x) => x.refs.length ? `${sup(x.n)} ${fmtRefs(x.refs)}` : null).filter(Boolean);
+  return parts.length ? `Scripture proofs: ${parts.join(' · ')}` : null;
+}
+/** Fill gaps in `text` from the alternatives in turn, then single letters from the vocabulary. */
+function restore(text, alts) {
+  let t = text;
+  for (const a of alts) if (a && /[•◊]/.test(t)) t = fillFrom(t, a);
+  return fillByVocab(t);
+}
+const gapLog = [];
+function finalText(t, where) {
+  t = tidy(t);
+  if (/[•◊]/.test(t)) {
+    gapLog.push(`${where}: ${t.match(/.{0,40}[•◊〈〉]+.{0,40}/)?.[0]}`);
+    t = t.replace(/\s*〈◊〉\s*/g, ' … ').replace(/[A-Za-z]*•+[A-Za-z•]*/g, '…').replace(/\s+([,.;:])/g, '$1').replace(/\s{2,}/g, ' ');
+  }
+  return t;
+}
+
+// ── Westminster Confession and Larger Catechism (London 1649, gaps from Edinburgh 1671, London 1658) ──
+function wcfChapters(doc) {
+  const text = find(doc, (e) => e.name === 'text');
+  const part = findAll(text, (e) => e.name === 'div' && kids(e, 'div').some((d) => d.attrs.type === 'chapter'))[0];
+  return kids(part, 'div').filter((d) => d.attrs.type === 'chapter');
+}
+function buildWcf(meta) {
+  const base = wcfChapters(tcpDoc('A80320'));
+  const alt = wcfChapters(tcpDoc('A34242'));
+  if (base.length !== 33 || alt.length !== 33) throw new Error(`WCF: ${base.length}/${alt.length} chapters`);
+  const chapters = [];
+  base.forEach((div, ci) => {
+    const items = teiItems(div);
+    const altItems = teiItems(alt[ci]);
+    const head = items.shift();
+    const altHead = altItems.shift();
+    const title = finalText(restore(stripMarkers(head.text), [stripMarkers(altHead.text)]), `WCF ${ci + 1} title`)
+      .replace(/^CH\w*P\.\s*([IVXL]+)[.·]\s*/, (m, r) => `Chapter ${roman(r)}. `).replace(/[.,]$/, '');
+    const ch = { title: capFirst(title.replace(/ of the ([a-z])/, (m, c) => ` of the ${c.toUpperCase()}`)), blocks: [] };
+    const state = { n: 0 };
+    const altPs = altItems.filter((x) => x.kind === 'p');
+    let pi = 0;
+    for (const it of items) {
+      if (it.kind === 'head') { ch.blocks.push({ t: 'h', text: finalText(stripMarkers(it.text), 'WCF head').replace(/\.$/, '') }); continue; }
+      if (it.kind === 'item') { // the books of the Bible: one line each, joined
+        const last = ch.blocks[ch.blocks.length - 1];
+        const name = finalText(stripMarkers(it.text), 'WCF list').replace(/\.$/, '');
+        if (typeof last === 'string' && last.startsWith('\u0002')) ch.blocks[ch.blocks.length - 1] = `${last}, ${name}`;
+        else ch.blocks.push(`\u0002${name}`);
+        continue;
+      }
+      const ap = altPs[pi++];
+      const filled = { ...it, text: restore(it.text, [ap && ap.text]) };
+      const { text, notes } = numberNotes(filled, state);
+      let para = fixInitial(finalText(text, `WCF ${ci + 1}.${pi}`));
+      if (pi === 1 && items.filter((x) => x.kind === 'p').length > 1 && !/^I\.\s/.test(para)) para = `I. ${para}`;
+      ch.blocks.push(para);
+      const altNotes = ap ? ap.notes : [];
+      const resolved = notes.map((x, k) => ({ n: x.n, refs: resolveProof(x.raw, [altNotes.length === notes.length ? altNotes[k] : null], `WCF ${ci + 1}.${pi} note ${x.n}`) }));
+      const pl = proofLine(resolved);
+      if (pl) ch.blocks.push(pl);
+    }
+    ch.blocks = ch.blocks.map((b) => (typeof b === 'string' ? b.replace(/^\u0002/, '') : b));
+    chapters.push(ch);
+  });
+  return { ...meta, chapters };
+}
+
+/** The Larger Catechism of a printing as [{ q, a: [items] }] (answers may run over several paragraphs). */
+function lcQuestions(doc) {
+  const text = find(doc, (e) => e.name === 'text');
+  const start = findAll(text, (e) => (e.name === 'head') && /LARGER\s+CATECHISM/i.test(teiText(e, null)))[0];
+  let div = start.parent;
+  const items = teiItems(div).filter((x) => x !== undefined);
+  const qs = [];
+  let cur = null, wantQ = false;
+  for (const it of items) {
+    const plain = flat(stripMarkers(it.text));
+    if (/LARGER\s+CATECHISM/i.test(plain)) continue;
+    if (/^Q(uestion)?\s*[.▪,]?\s*\d*\s*[.▪]?\s*$/i.test(plain)) { wantQ = true; continue; }
+    const qm = plain.match(/^Q(?:uest(?:ion)?)?\s*[.▪,:]?\s*(?:\d+\s*[.▪,]?)?\s*(.+)$/);
+    if (wantQ || (qm && /^Q[\s.▪,:u]/.test(plain) && !/^A[.\s]/.test(plain))) {
+      cur = { q: wantQ ? it.text : it.text.replace(/^\s*Q(?:uest(?:ion)?)?\s*[.▪,:]?\s*(?:\d+\s*[.▪,]?)?\s*/, ''), a: [] };
+      qs.push(cur); wantQ = false; continue;
+    }
+    if (!cur) continue;
+    cur.a.push({ ...it, text: cur.a.length ? it.text : it.text.replace(/^\s*A\s*[.▪,:]\s*/, '') });
+  }
+  return qs;
+}
+const LC_TOPICS = [
+  [1, 'The Chief End of Man and the Word of God'], [6, 'God and the Holy Trinity'], [12, 'The Decrees of God, Creation and Providence'],
+  [21, 'The Fall of Man, Sin and Misery'], [30, 'The Covenant of Grace'], [36, 'Christ the Mediator: His Person and Offices'],
+  [46, 'The Humiliation and Exaltation of Christ'], [57, 'The Benefits of Christ and the Church'], [65, 'Union and Communion with Christ in Grace'],
+  [82, 'Communion with Christ in Glory'], [91, 'The Duty Required of Man: the Moral Law'], [98, 'The Ten Commandments: the First Table'],
+  [122, 'The Ten Commandments: the Second Table'], [149, 'Sin, its Desert, and the Means of Grace: the Word'], [161, 'The Sacraments'],
+  [178, 'Prayer and the Lord’s Prayer'],
+];
+function buildWlc(meta) {
+  const base = lcQuestions(tcpDoc('A80320'));
+  const alt = lcQuestions(tcpDoc('A34242'));
+  const alt2 = lcQuestions(tcpDoc('A74916'));
+  for (const [nm, l] of [['A80320', base], ['A34242', alt], ['A74916', alt2]]) if (l.length !== 196) console.warn(`  ! LC ${nm}: ${l.length} questions`);
+  if (base.length !== 196) throw new Error(`LC base has ${base.length} questions`);
+  const chapters = [];
+  let ch = null;
+  base.forEach((Q, i) => {
+    const n = i + 1;
+    const topic = LC_TOPICS.find(([s]) => s === n);
+    if (topic) {
+      const end = (LC_TOPICS[LC_TOPICS.indexOf(topic) + 1] || [197])[0] - 1;
+      ch = { title: `Questions ${n}–${end}: ${topic[1]}`, blocks: [] };
+      chapters.push(ch);
+    }
+    const A = alt.length === 196 ? alt[i] : null, B = alt2.length === 196 ? alt2[i] : null;
+    const q = finalText(restore(stripMarkers(Q.q), [A && stripMarkers(A.q), B && stripMarkers(B.q)]), `LC ${n} question`);
+    ch.blocks.push({ t: 'h', text: `Q. ${n}. ${capFirst(q)}` });
+    const state = { n: 0 };
+    const resolvedAll = [];
+    Q.a.forEach((it, k) => {
+      const ai = A && A.a.length === Q.a.length ? A.a[k] : (A && k === 0 ? { text: A.a.map((x) => x.text).join(' '), notes: [] } : null);
+      const bi = B && B.a.length === Q.a.length ? B.a[k] : (B && k === 0 ? { text: B.a.map((x) => x.text).join(' '), notes: [] } : null);
+      const filled = { ...it, text: restore(it.text, [ai && ai.text, bi && stripMarkers(bi.text)]) };
+      const { text, notes } = numberNotes(filled, state);
+      ch.blocks.push(fixInitial(finalText(text, `LC ${n}`)));
+      const altNotes = A ? A.a.flatMap((x) => x.notes) : [];
+      const baseCount = Q.a.reduce((s, x) => s + x.notes.length, 0);
+      for (const x of notes) {
+        const idx = x.n - 1;
+        resolvedAll.push({ n: x.n, refs: resolveProof(x.raw, [altNotes.length === baseCount ? altNotes[idx] : null], `LC ${n} note ${x.n}`) });
+      }
+    });
+    const pl = proofLine(resolvedAll);
+    if (pl) ch.blocks.push(pl);
+  });
+  return { ...meta, chapters };
+}
+
 // ════════════════════════════════ the books ════════════════════════════════
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
@@ -589,6 +771,11 @@ const BOOKS = [
   { build: (m) => fixBoyceGreek(convertCcel(ccelXml('boyce/theology'), m, ['--level', '1'])), id: 'boyce-abstract', title: 'Abstract of Systematic Theology', author: 'James Petigru Boyce', year: 1887, category: 'theology', source: 'https://www.ccel.org/ccel/boyce/theology.html',
     description: 'The founding president of the Southern Baptist Theological Seminary sets out the doctrines of grace for students and pastors — God and his attributes, the Trinity, the decrees, the fall, the person and atonement of Christ, election, justification, sanctification, perseverance and the last things.' },
   // ───────────── Three Forms of Unity ─────────────
+  // ───────────── Westminster Standards ─────────────
+  { build: buildWcf, id: 'westminster-confession', title: 'The Westminster Confession of Faith', author: 'Westminster Assembly', year: 1646, category: 'confession', source: 'https://github.com/textcreationpartnership/A80320',
+    description: 'The Westminster Assembly’s confession in 33 chapters, with the Assembly’s marginal Scripture proofs — the confession the 1689 Baptist Confession follows chapter by chapter. From the London printing of 1649, in its original spelling.' },
+  { build: buildWlc, id: 'westminster-larger-catechism', title: 'The Westminster Larger Catechism', author: 'Westminster Assembly', year: 1648, category: 'catechism', source: 'https://github.com/textcreationpartnership/A80320',
+    description: 'The Westminster Assembly’s 196 questions and answers for the instruction of ministers and mature believers, with the Assembly’s Scripture proofs: what man is to believe concerning God, and what duty God requires of man. From the London printing of 1649, in its original spelling.' },
   { build: buildHeidelberg, id: 'heidelberg-catechism', title: 'The Heidelberg Catechism', author: 'Zacharias Ursinus and Caspar Olevianus', year: 1563, category: 'catechism', source: 'https://www.ccel.org/ccel/ursinus/heidelberg1.html',
     description: 'The catechism of the Palatinate in 129 questions and answers for the 52 Lord’s Days — man’s misery, his deliverance and his thankfulness — in the old English translation of the Reformed Dutch churches, with Scripture proofs.' },
   { build: buildBelgic, id: 'belgic-confession', title: 'The Belgic Confession', author: 'Guido de Brès', year: 1561, category: 'confession', source: 'https://www.ccel.org/ccel/schaff/creeds3.iv.viii.html',
