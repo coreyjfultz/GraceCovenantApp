@@ -1,0 +1,47 @@
+{
+  "id": "strongs",
+  "name": "Strong's Concordance word study (KJV)",
+  "license": "public-domain",
+  "source": "https://ebible.org/find/details.php?id=eng-kjv",
+  "sources": [
+    {
+      "part": "kjv/*.dat, index/*.dat",
+      "title": "King James Version (1769) with Strong's numbers, eBible.org USFM",
+      "url": "https://ebible.org/Scriptures/eng-kjv_usfm.zip",
+      "license": "public-domain",
+      "note": "Plain text matches content/bible/kjv (same source and cleaning). Strong's tagging as supplied by eBible.org; one number per tagged word."
+    },
+    {
+      "part": "hebrew.dat (def, kjv, derivation, pron)",
+      "title": "Strong's Hebrew Bible Dictionary (CrossWire SWORD module StrongsHebrew 1.2; Bible Foundation e-text of James Strong, 1890)",
+      "url": "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/StrongsHebrew.zip",
+      "license": "public-domain",
+      "note": "DistributionLicense=Public Domain (\"Public Domain -- Copy Freely\")."
+    },
+    {
+      "part": "hebrew.dat (lemma, translit; alternate-form transliterations)",
+      "title": "Strong's Real Hebrew Bible Dictionary (SWORD module StrongsRealHebrew, Jens Grebner)",
+      "url": "http://ftp.xiphos.org/sword/pub/sword/zip/StrongsRealHebrew.zip",
+      "license": "public-domain",
+      "note": "DistributionLicense=Public Domain. Hebrew lemmas are consonantal (dagesh/shin dots, no vowel points)."
+    },
+    {
+      "part": "greek.dat",
+      "title": "Strong's Real Greek Bible Dictionary (SWORD module StrongsRealGreek 1.5; Ulrik Sandborg-Petersen's XML of James Strong, 1890)",
+      "url": "http://ftp.xiphos.org/sword/pub/sword/zip/StrongsRealGreek.zip",
+      "license": "public-domain",
+      "note": "DistributionLicense=Public Domain."
+    }
+  ],
+  "licenseNotes": "James Strong's dictionaries (1890) and the 1769 KJV text are public domain in the US. The OpenScriptures Strong's editions (JSON CC-BY-SA; HebrewStrong.xml CC BY 4.0) were deliberately not used. Derivation/definition/KJV-rendering fields are split heuristically from Strong's running text; numbers in the text are cross-references (\"H433\", \"G25\").",
+  "counts": {
+    "verses": 31102,
+    "untaggedFallbackVerses": 0,
+    "taggedSegments": 348884,
+    "hebrewEntries": 8674,
+    "greekEntries": 5523,
+    "hebrewNumbersUsed": 8574,
+    "greekNumbersUsed": 5473
+  },
+  "built": "2026-11-30"
+}
