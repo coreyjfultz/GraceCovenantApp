@@ -10,7 +10,7 @@ reading (Jay or Spurgeon) written on that verse.
 | John Calvin, *Commentaries* (Calvin Translation Society) | The 48 books Calvin wrote on (none on Judges–Job, Proverbs–Song of Songs, 2–3 John, Revelation; Ezekiel ends at 20:44) |
 | C. H. Spurgeon, *The Treasury of David* (1869–1885) | Psalms |
 | Matthew Poole, *Annotations upon the Holy Bible* (1683–1685) | Whole Bible (Poole wrote Genesis–Isaiah 58; his colleagues completed it). Leviticus 10:12–11:24 is lost from the source copy |
-| J. C. Ryle, *Expository Thoughts on the Gospels* (1856–1873) | Matthew (Mark, Luke and John to follow; the only scans of those volumes read too poorly to convert yet) |
+| J. C. Ryle, *Expository Thoughts on the Gospels* (1856–1873) | The four Gospels, with his verse-by-verse notes on Luke and John |
 | John Gill, *Exposition of the Old and New Testaments* (1746–1766) | Whole Bible except 1–2 Chronicles (Gill mostly refers the reader to Samuel and Kings there) |
 
 ## Where to find them in the app
@@ -46,6 +46,9 @@ commentary downloads only when someone opens it.
   transcription doesn't reproduce show as "[Greek]" / "[Hebrew]"; unreadable words as "[…]".
 - **Ryle (Matthew)**: CCEL's transcription of the 1860 edition, corrected against a scan of the
   1857 printing. CCEL's text lacks Ryle's comments on Matthew 14:1–21.
+- **Ryle (Mark, Luke, John)**: converted (`scripts/content/build-ryle-gospels.py`) from archive.org
+  scans of the 1857–1879 printings, two to five scans per volume compared word by word. Mark's
+  page footnotes are left out; a few misread words remain.
 
 - **Gill**: converted (`scripts/content/build-gill.py`, then `gill-dehyphen.mjs`) from archive.org
   scans of the original printings — the New Testament of 1746–48 (with later printings to fill
