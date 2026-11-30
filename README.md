@@ -20,6 +20,10 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 - **Commentaries**: Matthew Henry (whole Bible), Calvin (48 books) and Spurgeon's *Treasury of
   David* (Psalms), verse by verse. Tap any verse → **Study** to see what each says, compare them side by side, and see
   any Jay or Spurgeon devotional written on that verse. See `docs/COMMENTARIES.md`.
+- **Study tools**: tap a verse → **Study** for commentary, cross-references (*Treasury of
+  Scripture Knowledge*), Strong's Hebrew/Greek word study with a full concordance, and where the
+  1689 Confession and catechisms cite it. Scripture references in every book are tappable.
+  See `docs/STUDY.md`.
 - **Hymnal**: words with accompaniment, where the current line highlights and scrolls as the
   music plays. Practice speeds, and a tap-to-sync tool for the hymnal editor.
 - **Verse of the day**: on the Home screen, by optional daily reminder, and by server push.
@@ -61,7 +65,7 @@ src/lib/                 Bible, plans, devotionals, hymnal, data layer (demo + S
 content/                 Bible text, reading plan, devotionals, library books, hymnal
 scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
-docs/                    Guides: commentaries, notes & sermon outlines, adding books, the hymnal, the NASB, content format
+docs/                    Guides: study tools, commentaries, notes & sermon outlines, adding books, the hymnal, the NASB, content format
 ```
 
 ## Useful commands
