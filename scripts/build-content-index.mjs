@@ -21,7 +21,14 @@ const warn = [];
 // Leave out content still being prepared — library books by file name, commentaries and
 // devotionals by id, the Topical Bible as "topical":
 //   CONTENT_INDEX_EXCLUDE='^(perkins|ryle)-|^(gill|hawker|topical)$'
-const exclude = process.env.CONTENT_INDEX_EXCLUDE ? new RegExp(process.env.CONTENT_INDEX_EXCLUDE) : null;
+// content/.pending lists the same kind of patterns, one per line, for content still under review.
+const pendingFile = path.join(C, '.pending');
+const pending = exists(pendingFile)
+  ? fs.readFileSync(pendingFile, 'utf8').split('\n').map((l) => l.replace(/#.*/, '').trim()).filter(Boolean)
+  : [];
+const patterns = [...pending, ...(process.env.CONTENT_INDEX_EXCLUDE ? [process.env.CONTENT_INDEX_EXCLUDE] : [])];
+const exclude = patterns.length ? new RegExp(patterns.map((p) => `(?:${p})`).join('|')) : null;
+if (pending.length) console.log(`leaving out content under review (content/.pending): ${pending.join(', ')}`);
 
 // ---- Bibles ---------------------------------------------------------------
 const bibles = [];

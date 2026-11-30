@@ -157,6 +157,17 @@ def segment_primary(lines, report):
         want = [(d, p) for d in days for p in ("morning", "evening")]
         if len(days) > 1:
             report.append("primary: date heading illegible for %s" % ", ".join("%d/%d" % EXPECTED[d] for d in days[1:]))
+        # a misprinted date heading ("MAY 3." for May 5, "JUNE 6." twice) still divides the days
+        odd = [e[0] for e in dates if la < e[0] < lb and e not in chain]
+        if len(days) > 1 and len(odd) == len(days) - 1:
+            bounds = [la] + odd + [lb]
+            parts_ = [[e for e in marks if bounds[q] < e[0] < bounds[q + 1]] for q in range(len(days))]
+            if all(len(x) == 2 for x in parts_):
+                for d, x in zip(days, parts_):
+                    report.append("primary: %d/%d has a misprinted or misread date heading" % EXPECTED[d])
+                    slots[(d, "morning")] = (x[0][0], x[0][3])
+                    slots[(d, "evening")] = (x[1][0], x[1][3])
+                continue
         if len(ms) == len(want):
             for (d, p), e in zip(want, ms):
                 if (p == "morning") != (e[1] == "M"):
@@ -188,14 +199,35 @@ def segment_primary(lines, report):
     return out
 
 
+TITLE_REF = re.compile(r"^(.*?)[\u2014\-~]+\s*((?:Ps|Psalm)\w*\.?\s*[ivxlcIVXLC]+)\.?,?\s*in\s+the\s+title\.?\s*(.*)$")
+LOOSE_TAIL = re.compile(r"^(.*?[\"'.!?,;:])\s*[\u2014\-~]+\s*((?:[1-3I]\s*)?[A-Za-z][^\"]{2,24}?)\W{0,3}$")
+
+
 def head_and_body(lines, i, stop, inline):
     """Split a primary reading into (scripture, reference, body lines)."""
     if inline is None:      # reading follows a date heading without a marker
         seg = lines[i + 1:stop]
         k = next((j for j, x in enumerate(seg) if x and not is_header(x)), 0)
-        first = seg[k] if seg else ""
-        return jay.split_head(seg[k + 1:], "evening", first)
-    return jay.split_head(lines[i + 1:stop], "evening", inline)
+        inline, seg = (seg[k] if seg else ""), seg[k + 1:]
+    else:
+        seg = lines[i + 1:stop]
+    # "— Ps. xxii. in the title."  (a psalm's title is the text)
+    for n in range(0, 3):
+        head = " ".join([inline] + [x for x in seg[:n] if x])
+        m = TITLE_REF.match(head)
+        if m:
+            rest = [m.group(3)] if m.group(3).strip() else []
+            return m.group(1), m.group(2), rest + seg[n:]
+    sc, ref, body = jay.split_head(seg, "evening", inline)
+    if not ref:
+        # a garbled reference ("—Auts ,\\ix. 1 ]."): take what follows the dash on the
+        # heading's last line; the quotation is then found in the KJV
+        for n in range(0, 3):
+            head = " ".join([inline] + [x for x in seg[:n] if x])
+            m = LOOSE_TAIL.match(head)
+            if m and len(m.group(2)) >= 4:
+                return m.group(1), m.group(2), seg[n:]
+    return sc, ref, body
 
 
 # ----------------------------------------------------------------------------- witnesses
