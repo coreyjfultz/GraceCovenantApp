@@ -1,0 +1,1007 @@
+#!/usr/bin/env python3
+"""
+build-gill.py — John Gill's "Exposition of the Old and New Testaments" (1746–1766) as a
+verse-keyed commentary (content/commentaries/gill/), built from archive.org scans of the
+ORIGINAL 18th-century printings. Nothing here comes from the modernised Online Bible /
+SWORD edition (© Larry Pierce) or the web copies derived from it.
+
+Sources (archive.org, public-domain scans; we use the OCR word boxes in *_djvu.xml):
+
+  New Testament
+    primary    bim_eighteenth-century_an-exposition-of-the-new_1746_1 / _2 / _3
+               (first edition, London 1746–48, 3 vols)
+    secondary  bim_eighteenth-century_an-exposition-of-the-new_1774_1 / _2 / _3 / _4,
+               bim_eighteenth-century_an-exposition-of-the-new_bible-nt-english-a_1776_5
+               (second edition, London 1774–76, 5 vols)
+    tertiary   expositionofnewt0003john (London: Mathews & Leigh 1809–11, vol. 3, Gal.–Rev.)
+               bim_eighteenth-century_an-exposition-of-the-rev_1776 (Revelation, 1776)
+
+  Old Testament (see OT_GROUPS below)
+
+How it works
+  1. Each scan's word boxes are re-flowed into reading order (two columns per page, skew
+     tolerant), dropping running heads, signatures and the footnote block of each column.
+  2. The scans of different printings are aligned word by word (unique 4-gram anchors +
+     difflib between anchors). Where the primary scan has a hole (lines lost by the OCR) the
+     other printing's words fill it; where two readings differ the one that is a real word
+     (lexicon built from the KJV, the other public-domain commentaries in content/ and the
+     1809 printing) wins.
+  3. "Ver. N." headings are located and identified by matching Gill's quoted lemma against
+     the KJV (so OCR'd verse numbers like "Ver. 2g." still land on the right verse); the
+     lemma itself is replaced by the KJV words. Chapter summaries become verse 0, book
+     prefaces become `intro`.
+  4. Long s is printed as s; otherwise Gill's 18th-century spelling is kept. Footnotes
+     (mostly rabbinic references) are dropped, as is OCR garbage from Hebrew/Greek type.
+
+Usage (python3 -I so nothing is imported from the download directory):
+  python3 -I scripts/content/build-gill.py [--raw DIR] [--only NT|OT|MAT,JHN,...]
+Downloads go to --raw (default: .cache/gill). OCR text always contains some errors.
+"""
+import argparse, bisect, collections, glob, json, os, re, statistics, subprocess, sys
+from difflib import SequenceMatcher
+from xml.etree.ElementTree import iterparse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+OUT = os.path.join(ROOT, 'content', 'commentaries', 'gill')
+KJV_DIR = os.path.join(ROOT, 'content', 'bible', 'kjv', 'books')
+
+NT_BOOKS = 'MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV'.split()
+OT_BOOKS = 'GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL'.split()
+BIM = 'bim_eighteenth-century_an-exposition-of-the-'
+GROUPS = [
+    {'name': 'NT', 'books': NT_BOOKS,
+     'primary': [BIM + 'new_1746_1', BIM + 'new_1746_2', BIM + 'new_1746_3'],
+     'secondary': [[BIM + 'new_1774_1', BIM + 'new_1774_2', BIM + 'new_1774_3', BIM + 'new_1774_4',
+                    BIM + 'new_bible-nt-english-a_1776_5'],
+                   ['expositionofnewt0003john'],
+                   [BIM + 'rev_1776']]},
+]
+CLEAN_LEX_EXTRA = ['expositionofnewt0003john']   # modern-type printing used for the lexicon
+
+# ----------------------------------------------------------------------------- download
+def ensure_pages(raw, ident):
+    """Download <ident>_djvu.xml and reduce it to compact page/word JSON."""
+    pj = os.path.join(raw, 'pages', ident + '.json')
+    if os.path.exists(pj):
+        return pj
+    os.makedirs(os.path.join(raw, 'xml'), exist_ok=True)
+    os.makedirs(os.path.join(raw, 'pages'), exist_ok=True)
+    xml = os.path.join(raw, 'xml', ident + '.xml')
+    if not os.path.exists(xml):
+        url = f'https://archive.org/download/{ident}/{ident}_djvu.xml'
+        print('download', url, file=sys.stderr)
+        subprocess.run(['curl', '-sSfL', '--retry', '3', '-o', xml + '.part', url], check=True)
+        os.replace(xml + '.part', xml)
+    pages = []
+    for ev, el in iterparse(xml, events=('end',)):
+        if el.tag == 'OBJECT':
+            words = []
+            for w in el.iter('WORD'):
+                c = w.get('coords').split(',')
+                l, b, r, t = map(int, c[:4])
+                words.append([l, t, r, b, int(w.get('x-confidence') or 0), w.text or ''])
+            pages.append({'w': int(el.get('width')), 'h': int(el.get('height')), 'words': words})
+            el.clear()
+    json.dump(pages, open(pj, 'w'), separators=(',', ':'), ensure_ascii=False)
+    return pj
+
+def ensure_text(raw, ident):
+    p = os.path.join(raw, 'txt', ident + '.txt')
+    if not os.path.exists(p):
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        url = f'https://archive.org/download/{ident}/{ident}_djvu.txt'
+        subprocess.run(['curl', '-sSfL', '--retry', '3', '-o', p + '.part', url], check=True)
+        os.replace(p + '.part', p)
+    return p
+
+# ----------------------------------------------------------------------------- page layout
+ALPHA = re.compile(r'[A-Za-zſ]')
+def med(xs, d=0):
+    xs = list(xs)
+    return statistics.median(xs) if xs else d
+
+def page_lines(pg):
+    """Reflow a page's words into lines in reading order. Returns items [(col, line)]."""
+    W = pg['w']
+    words = [w for w in pg['words'] if w[5].strip()]
+    good = [w for w in words if ALPHA.search(w[5]) and w[4] >= 50 and len(w[5]) >= 3]
+    if len(good) < 20:
+        return None
+    H = med(w[3] - w[1] for w in good)
+    nb = 400
+    ys = sorted((w[1] + w[3]) / 2 for w in good)
+    y0, y1 = ys[0], ys[-1]
+    sh = max(10 * H, (y1 - y0) / 8)
+    pts = []; nstrip = 0; y = y0
+    while y < y1:
+        sw = [w for w in good if y <= (w[1] + w[3]) / 2 < y + sh]
+        y += sh
+        if len(sw) < 15:
+            continue
+        nstrip += 1
+        cov = [0] * nb
+        for w in sw:
+            for i in range(max(0, int(w[0] * nb / W)), min(nb - 1, int(w[2] * nb / W)) + 1):
+                cov[i] += 1
+        lo, hi = int(nb * 0.33), int(nb * 0.67)
+        m = min(cov[lo:hi]); mid = sorted(cov[lo:hi])[(hi - lo) // 2]
+        if mid > 0 and m <= 0.3 * mid:
+            run = [i for i in range(lo, hi) if cov[i] == m]
+            pts.append((y - sh / 2, (run[len(run) // 2] + 0.5) * W / nb))
+    twocol = nstrip > 0 and len(pts) >= max(1, nstrip * 0.5)
+    if twocol:
+        gxs = sorted(p[1] for p in pts); gmed = gxs[len(gxs) // 2]
+        pts = [p for p in pts if abs(p[1] - gmed) < 0.04 * W] or [(0, gmed)]
+        if len(pts) >= 3:
+            n = len(pts); my = sum(p[0] for p in pts) / n; mx = sum(p[1] for p in pts) / n
+            vy = sum((p[0] - my) ** 2 for p in pts)
+            b = sum((p[0] - my) * (p[1] - mx) for p in pts) / vy if vy else 0
+            if abs(b) > 0.05: b = 0
+            gfun = lambda yy: mx + b * (yy - my)
+        else:
+            gfun = lambda yy: gmed
+    else:
+        gfun = lambda yy: W / 2
+
+    def cluster(ws):
+        ws = sorted(ws, key=lambda w: (w[1] + w[3]) / 2)
+        lines = []
+        for w in ws:
+            yc = (w[1] + w[3]) / 2
+            if lines and abs(yc - lines[-1]['yc']) < 0.45 * H:
+                L = lines[-1]; L['ws'].append(w); L['yc'] = med((x[1] + x[3]) / 2 for x in L['ws'])
+            else:
+                lines.append({'yc': yc, 'ws': [w]})
+        for L in lines:
+            L['ws'].sort(key=lambda w: w[0])
+            L['x0'] = min(w[0] for w in L['ws']); L['x1'] = max(w[2] for w in L['ws'])
+            L['text'] = ' '.join(w[5] for w in L['ws'])
+        return lines
+
+    if not twocol:
+        return {'H': H, 'items': [('M', L) for L in cluster(words)]}
+    span = [w for w in words if w[0] < gfun((w[1] + w[3]) / 2) - 0.02 * W
+            and w[2] > gfun((w[1] + w[3]) / 2) + 0.02 * W and ALPHA.search(w[5])]
+    x0s = sorted(w[0] for w in good); x1s = sorted(w[2] for w in good)
+    cl = x0s[len(x0s) // 20]; cr = x1s[-1 - len(x1s) // 20]
+    spanY = []
+    for sw in span:
+        yc = (sw[1] + sw[3]) / 2
+        row = [w for w in words if abs((w[1] + w[3]) / 2 - yc) < 0.5 * H and ALPHA.search(w[5])]
+        if not row:
+            continue
+        rx0 = min(w[0] for w in row); rx1 = max(w[2] for w in row)
+        rh = med([w[3] - w[1] for w in row])
+        centered = abs((rx0 + rx1) / 2 - (cl + cr) / 2) < 2.5 * H and (rx1 - rx0) < 0.85 * (cr - cl)
+        if rh > 1.35 * H or centered:
+            spanY.append(yc)
+    S = []; Lw = []; Rw = []
+    for w in words:
+        yc = (w[1] + w[3]) / 2
+        if any(abs(yc - y) < 0.5 * H for y in spanY): S.append(w)
+        elif (w[0] + w[2]) / 2 < gfun(yc): Lw.append(w)
+        else: Rw.append(w)
+    Sl = cluster(S); Ll = cluster(Lw); Rl = cluster(Rw)
+    items = []
+    bounds = [-1e9] + [L['yc'] for L in Sl] + [1e9]
+    for i in range(len(bounds) - 1):
+        a, b = bounds[i], bounds[i + 1]
+        if i > 0: items.append(('S', Sl[i - 1]))
+        items += [('L', L) for L in Ll if a < L['yc'] <= b]
+        items += [('R', L) for L in Rl if a < L['yc'] <= b]
+    return {'H': H, 'items': items}
+
+# ----------------------------------------------------------------------------- line records
+FOOT = re.compile(r'\b(fol|p|c|l|ib|ibid|vid|sect|cap|col|ch|lib|v|ver|tom|apud|in)\.\s*[\dIVXLivxl]|\bfol\b|\bIbid\b|\bVid\b|'
+                  r'\bT\. ?Bab\b|\bApud\b|\bHilch\b|\bMaimon\b|\bRabba\b|\bZohar\b|\bTargum\b|\bin loc\b|\bcol\.|\bp\.\s*\d', re.I)
+HDR_CHAP = re.compile(r'^\W{0,3}C\s?H\s?A\s?P\s?[.,:]?\s*[IVXLCivxlc1]+\b')
+
+def goodword(w):
+    t = w[5]; n = len(ALPHA.findall(t))
+    return w[4] >= 50 and n >= 2 and n >= 0.6 * len(t.strip('.,;:!?()[]\'"“”‘’-'))
+
+def page_records(pg, pi):
+    r = page_lines(pg)
+    if not r:
+        return []
+    H = r['H']; items = r['items']
+    for k, L in items:
+        g = [w for w in L['ws'] if goodword(w)]
+        L['ngood'] = len(g)
+        L['junk'] = len(g) == 0 or (len(L['ws']) >= 4 and len(g) < 0.4 * len(L['ws']))
+        L['gx0'] = g[0][0] if g else L['x0']
+    cols = {}
+    for k, L in items:
+        cols.setdefault(k, []).append(L)
+    body = [L for k, L in items if not L['junk'] and L['ngood'] >= 4]
+    if not body:
+        return []
+    top = min(L['yc'] for L in body)
+    info = {}
+    for k, ls in cols.items():
+        bl = [L for L in ls if not L['junk']]
+        ys = [L['yc'] for L in bl]
+        diffs = [b - a for a, b in zip(ys, ys[1:]) if b - a > 0.5 * H]
+        P = min(med(diffs, 1.2 * H) if diffs else 1.2 * H, 1.6 * H)
+        full = [L for L in bl if L['ngood'] >= 4]
+        margin = med([L['gx0'] for L in full], bl[0]['gx0'] if bl else 0)
+        rmargin = med([L['x1'] for L in full], 0)
+        fstart = None
+        if bl:
+            lowY = top + 0.45 * (max(ys) - top)
+            for i in range(len(ls) - 1, 0, -1):
+                if ls[i]['yc'] < lowY: break
+                if not (ls[i]['junk'] or ls[i]['yc'] - ls[i - 1]['yc'] >= 1.7 * P):
+                    continue
+                rest = [L for L in ls[i:] if not L['junk']]
+                if not rest:
+                    fstart = ls[i]['yc']; continue
+                if sum(1 for L in rest if FOOT.search(L['text'])) / len(rest) >= 0.34:
+                    fstart = ls[i]['yc']
+                else:
+                    break
+        info[k] = (P, margin, rmargin, fstart)
+    out = []; prev = {}
+    for k, L in items:
+        P, margin, rmargin, fstart = info[k]
+        if L['yc'] < top - 0.4 * H:
+            if not (HDR_CHAP.search(L['text']) and not re.search(r'\b(ver|v)\b\.?\s*\d', L['text'], re.I)):
+                continue
+        if fstart is not None and L['yc'] >= fstart - 0.2 * H:
+            continue
+        pv = prev.get(k)
+        out.append({'page': pi, 'col': k, 'junk': L['junk'],
+                    'words': [(w[5], w[4]) for w in L['ws']],
+                    'indent': (L['gx0'] - margin) / H,
+                    'short': (rmargin - L['x1']) / H > 2.0,
+                    'gap': bool(pv is not None and L['yc'] - pv >= 1.7 * P)})
+        prev[k] = L['yc']
+    return out
+
+# ----------------------------------------------------------------------------- token stream
+QUOTE_START = re.compile(r'^(«|»|„|“|”|"|\'|‘|’|<<?|cc|ce|ec|e|c|66|6|©|\*|\||&|\(|\)|-|—|_|\.|,|;|:|ü|Ü|‚)+$')
+SYMONLY = re.compile(r'^[^A-Za-z0-9ſ&]+$')
+
+def volume_tokens(raw, ident, keep_span=True):
+    """Token stream [text, conf] with markers <P> (paragraph), <GAP> (lost text), <H> (heading line), <PG> (page)."""
+    pages = json.load(open(ensure_pages(raw, ident)))
+    out = []; prev_rec = None
+    def gap():
+        if out and out[-1][0] != '<GAP>': out.append(['<GAP>', 0])
+    for pi, pg in enumerate(pages):
+        recs = page_records(pg, pi)
+        if recs: out.append(['<PG>', pi])
+        for r in recs:
+            if r['junk']:
+                gap(); continue
+            if r['col'] == 'S':
+                if keep_span:
+                    out.append(['<H>', 0]); out.extend([w[0], w[1]] for w in r['words']); out.append(['<HE>', 0])
+                continue
+            if r['gap']: gap()
+            ws = [[w[0], w[1]] for w in r['words']]
+            while ws and QUOTE_START.match(ws[0][0]) and ws[0][0] not in ('&c.', '&c'):
+                ws.pop(0)
+            while ws and SYMONLY.match(ws[-1][0]) and ws[-1][0] not in ('.', ',', ';', ':'):
+                ws.pop()
+            ws = [w for w in ws if not (SYMONLY.match(w[0]) and w[0] not in ('—', '&'))]
+            if not ws:
+                continue
+            if 0.8 < r['indent'] < 12 and (prev_rec is None or prev_rec['short']):
+                out.append(['<P>', 0])
+            if out and not out[-1][0].startswith('<') and re.search(r'[A-Za-zſ]-$', out[-1][0]) and re.match(r'^[a-zſ]', ws[0][0]):
+                p = out.pop()
+                ws[0] = [p[0][:-1] + '­' + ws[0][0], min(p[1], ws[0][1])]
+            out.extend(ws)
+            prev_rec = r
+    return out
+
+def to_items(toks):
+    items = []; pend = set()
+    for t in toks:
+        if t[0].startswith('<'):
+            pend.add(t[0]); continue
+        items.append([t[0], t[1], pend]); pend = set()
+    if pend: items.append(['', 0, pend])
+    return items
+
+# ----------------------------------------------------------------------------- lexicon
+LEX = {}
+CORE = re.compile(r"[^A-Za-zſ0-9'’­-]")
+def core(t):
+    return CORE.sub('', t).replace('ſ', 's').replace('­', '').replace('’', "'").strip("'-")
+def key(t):
+    return core(t).lower().replace('f', 's').replace("'", '').replace('-', '')
+def freq(t):
+    c = core(t).lower()
+    if not c: return 0
+    f = LEX.get(c, 0)
+    if f == 0 and c.endswith("'s"): f = LEX.get(c[:-2], 0)
+    if f == 0 and '-' in c:
+        parts = [p for p in c.split('-') if p]
+        if parts and all(LEX.get(p, 0) >= 3 for p in parts): f = 3
+    return f
+def valid(t):
+    c = core(t)
+    if not c: return True
+    if re.fullmatch(r'[0-9]+', c): return True
+    if re.search(r'[0-9]', c): return False
+    if re.fullmatch(r'[IVXLC]+|[ivxlc]+', c): return True
+    return freq(t) >= 3
+
+CONF = [('f', 's'), ('b', 'h'), ('h', 'b'), ('tb', 'th'), ('bt', 'ht'), ('rn', 'm'), ('m', 'rn'), ('ii', 'u'), ('li', 'h'), ('cl', 'd'),
+        ('c', 'e'), ('e', 'c'), ('1', 'l'), ('l', '1'), ('1', 'i'), ('4', 'a'), ('o', 'e'), ('e', 'o'), ('u', 'n'), ('n', 'u'), ('a', 'o'),
+        ('v', 'y'), ('y', 'v'), ('i', 'l'), ('l', 'i'), ('t', 'f'), ('f', 't'), ('s', 'f'), ('k', 'h'), ('fh', 'sh'), ('fl', 'st'),
+        ('ft', 'st'), ('a', 'e'), ('ri', 'n'), ('n', 'ri'), ('in', 'm'), ('vv', 'w'), ('w', 'vv'), ('8', 'S'), ('5', 's'), ('6', 'b')]
+INIT = [('F', 'J'), ('Z', 'J'), ('T', 'J'), ('I', 'J'), ('7', 'J'), ('G', 'C'), ('C', 'G'), ('B', 'R'), ('R', 'B'), ('H', 'I'), ('M', 'I')]
+
+def variants(w, depth=2):
+    out = {w}; frontier = {w}
+    for d in range(depth):
+        nf = set()
+        for x in frontier:
+            for a, b in CONF:
+                i = x.find(a)
+                while i >= 0:
+                    nf.add(x[:i] + b + x[i + len(a):]); i = x.find(a, i + 1)
+            if d == 0:
+                for a, b in INIT:
+                    if x.startswith(a): nf.add(b + x[len(a):])
+        nf -= out; out |= nf; frontier = nf
+        if len(out) > 4000: break
+    out.discard(w)
+    return out
+
+def build_lexicon(raw, streams):
+    WORD = re.compile(r"[A-Za-z]+(?:'[a-z]+)?")
+    clean = collections.Counter()
+    def add(s): clean.update(w.lower() for w in WORD.findall(s.replace('ſ', 's').replace('’', "'")))
+    for f in glob.glob(os.path.join(ROOT, 'content', 'commentaries', '*', '*.cmt')):
+        if '/gill/' in f: continue
+        d = json.load(open(f))
+        for b in d.get('intro', []) + [b for e in d['entries'] for b in e['blocks']]:
+            add(b if isinstance(b, str) else b.get('text', ''))
+    for f in glob.glob(os.path.join(KJV_DIR, '*.json')):
+        for ch in json.load(open(f))['chapters']:
+            for v in ch: add(v)
+    for ident in CLEAN_LEX_EXTRA:
+        m = collections.Counter(w.lower() for w in WORD.findall(open(ensure_text(raw, ident)).read()))
+        for w, c in m.items():
+            if c >= 3: clean[w] += c
+    # Gill's own vocabulary (archaic spellings, rabbinic names) from the scans themselves
+    cnt = collections.Counter(); vols = collections.defaultdict(set)
+    for si, st in enumerate(streams):
+        for t in st:
+            c = core(t[0]).lower()
+            if len(c) >= 4 and c.isalpha():
+                cnt[c] += 1; vols[c].add(si)
+    lex = dict(clean)
+    letters = 'abcdefghijklmnopqrstuvwxyz'
+    def edits1(w):
+        sp = [(w[:i], w[i:]) for i in range(len(w) + 1)]
+        return set([a + b[1:] for a, b in sp if b] + [a + c + b[1:] for a, b in sp if b for c in letters] + [a + c + b for a, b in sp for c in letters])
+    for w, c in cnt.items():
+        if c < 25 or w in clean or 'f' in w or not re.search('[aeiouy]', w) or len(vols[w]) < min(2, len(streams)):
+            continue
+        if re.search(r'rael|aelit', w) and not w.startswith('israel'): continue
+        bad = any(clean.get(v, 0) >= 3 * c or cnt.get(v, 0) >= 2 * c for v in variants(w, 1))
+        if not bad:
+            bad = any(clean.get(v, 0) >= 30 * c for v in edits1(w))
+        if not bad:
+            lex[w] = c
+    return lex
+
+# ----------------------------------------------------------------------------- alignment
+def lis(pairs):
+    tails = []; tailidx = []; prev = [-1] * len(pairs)
+    for i, (p, s) in enumerate(pairs):
+        k = bisect.bisect_left(tails, s)
+        if k == len(tails): tails.append(s); tailidx.append(i)
+        else: tails[k] = s; tailidx[k] = i
+        prev[i] = tailidx[k - 1] if k > 0 else -1
+    out = []; i = tailidx[-1] if tailidx else -1
+    while i >= 0: out.append(pairs[i]); i = prev[i]
+    return out[::-1]
+
+def anchors(PK, SK, n=4):
+    def grams(K):
+        d = {}
+        for i in range(len(K) - n + 1):
+            g = K[i:i + n]
+            if not all(g): continue
+            h = hash(tuple(g))
+            d[h] = -1 if h in d else i
+        return d
+    gp = grams(PK); gs = grams(SK)
+    pairs = sorted((v, gs[h]) for h, v in gp.items() if v >= 0 and gs.get(h, -1) >= 0)
+    return lis(pairs)
+
+def choose1(p, s):
+    vp, vs = valid(p[0]), valid(s[0])
+    if vp and not vs: return p
+    if vs and not vp: return [s[0], s[1], p[2]]
+    if vp and vs:
+        if key(p[0]) == key(s[0]) or len(core(p[0])) == len(core(s[0])):
+            fp, fs = freq(p[0]), freq(s[0])
+            if fs > 30 * max(fp, 1) and fp < 200:
+                return [s[0], s[1], p[2]]
+        return p
+    return p if p[1] >= s[1] - 10 else [s[0], s[1], p[2]]
+
+def segscore(seg):
+    return sum((1 if valid(t[0]) else -1) for t in seg if core(t[0]))
+
+def merge(P, S, st, max_ins=250):
+    PK = [key(t[0]) for t in P]; SK = [key(t[0]) for t in S]
+    ch = anchors(PK, SK)
+    out = []
+    bounds = [(0, 0)] + ch + [(len(P), len(S))]
+    for (pa, sa), (pb, sb) in zip(bounds, bounds[1:]):
+        if pb < pa or sb < sa: continue
+        if (pb - pa) > 3000 or (sb - sa) > 3000:
+            out.extend(P[pa:pb]); st['skip'] += 1; continue
+        sm = SequenceMatcher(None, PK[pa:pb], SK[sa:sb], autojunk=False)
+        for op, i1, i2, j1, j2 in sm.get_opcodes():
+            i1 += pa; i2 += pa; j1 += sa; j2 += sa
+            if op == 'equal':
+                for i, j in zip(range(i1, i2), range(j1, j2)):
+                    out.append(choose1(P[i], S[j])); st['eq'] += 1
+            elif op == 'replace':
+                pg = any('<GAP>' in P[i][2] for i in range(i1, min(i2 + 1, len(P))))
+                if (i2 - i1) == (j2 - j1) and not pg:
+                    for i, j in zip(range(i1, i2), range(j1, j2)):
+                        out.append(choose1(P[i], S[j])); st['tok'] += 1
+                else:
+                    qp = segscore(P[i1:i2]); qs = segscore(S[j1:j2])
+                    if (pg and qs >= qp) or qs > qp + 1:
+                        seg = [[t[0], t[1], set()] for t in S[j1:j2]]
+                        keep = set().union(*[P[i][2] for i in range(i1, i2)]) - {'<GAP>'}
+                        if seg: seg[0][2] = keep
+                        out.extend(seg); st['rep_s'] += 1
+                    else:
+                        out.extend(P[i1:i2]); st['rep_p'] += 1
+            elif op == 'delete':
+                out.extend(P[i1:i2]); st['del'] += 1
+            elif op == 'insert':
+                if i1 < len(P) and '<GAP>' in P[i1][2] and (j2 - j1) <= max_ins and segscore(S[j1:j2]) > 0:
+                    out.extend([[t[0], t[1], set()] for t in S[j1:j2]]); st['ins'] += 1
+    return out
+
+# ----------------------------------------------------------------------------- KJV
+_kjv = {}
+def kjv(b):
+    if b not in _kjv:
+        _kjv[b] = json.load(open(os.path.join(KJV_DIR, b + '.json')))['chapters']
+    return _kjv[b]
+_kk = {}
+def kjv_keys(b, c, v):
+    k = (b, c, v)
+    if k not in _kk:
+        _kk[k] = [key(w) for w in kjv(b)[c - 1][v - 1].split() if key(w)]
+    return _kk[k]
+
+def strip_kjv_blocks(items, books):
+    """In the later printings each verse's KJV text is printed before the notes; replace those
+    blocks by a synthetic 'Ver. N.' so they align with the first edition's headings."""
+    idx = {}
+    for b in books:
+        for c, ch in enumerate(kjv(b)):
+            for v in range(len(ch)):
+                ks = kjv_keys(b, c + 1, v + 1)
+                idx.setdefault((v + 1, tuple(ks[:3])), ks)
+    out = []; i = 0; n = len(items); K = [key(t[0]) for t in items]
+    while i < n:
+        t = items[i]
+        m = re.fullmatch(r'(\d{1,3})[.,]?', t[0])
+        if m and i + 4 < n:
+            v = int(m.group(1)); ks = idx.get((v, tuple(K[i + 1:i + 4])))
+            if ks:
+                win = K[i + 1:i + 1 + len(ks) + 8]
+                blocks = [b for b in SequenceMatcher(None, win, ks, autojunk=False).get_matching_blocks() if b.size]
+                if blocks and sum(b.size for b in blocks) >= 0.6 * len(ks):
+                    out.append(['Ver.', 99, t[2]]); out.append([f'{v}.', 99, set()])
+                    i = i + 1 + blocks[-1].a + blocks[-1].size
+                    continue
+        out.append(t); i += 1
+    return out
+
+# ----------------------------------------------------------------------------- structure
+VER = re.compile(r'^[\W_]{0,2}(V|v)[eoc][rt][.,:;]?(\d.*)?$')
+NUMFIX = str.maketrans({'I': '1', 'l': '1', 'i': '1', 'O': '0', 'o': '0', 'g': '9', 'S': '5', 's': '5', 'Z': '2', 'z': '2', 'B': '8', 'b': '6', 'G': '6', 'q': '9'})
+
+def parse_nums(toks):
+    """numbers after 'Ver.': returns (list of ints, tokens consumed)"""
+    nums = []; used = 0; s = ''
+    toks = list(toks)
+    if len(toks) >= 2 and re.fullmatch(r'\d', toks[0]) and re.fullmatch(r'\d[.,]?', toks[1]):
+        toks = [toks[0] + toks[1]] + toks[2:]
+        nums, used = parse_nums(toks)
+        return nums, used + 1
+    for t in toks[:4]:
+        tt = t.translate(NUMFIX) if re.fullmatch(r"[0-9IlioOgSsZzBbGq]{1,3}[.,:;—–-]*[0-9IlioOgSsZzBbGq]{0,3}[.,:;]*", t) and re.search(r'\d', t.translate(NUMFIX)) else t
+        m = re.fullmatch(r'(\d{1,3})([.,:;]*)(?:[—–-]+(\d{1,3})[.,:;]*)?', tt)
+        if not m: break
+        nums.append(int(m.group(1)))
+        if m.group(3): nums.append(int(m.group(3)))
+        used += 1
+        if m.group(2).startswith('.') or m.group(3) or (not m.group(2)): break
+    return nums, used
+
+def lemma_end(items, j, lim=30):
+    for k in range(j, min(len(items), j + lim)):
+        if ']' in items[k][0] or '}' in items[k][0]:
+            return k + 1
+    return None
+
+def match_score(lk, b, c, v):
+    ks = kjv_keys(b, c, v)
+    if not lk or not ks: return 0.0
+    seg = ks[:len(lk) + 2]
+    sm = SequenceMatcher(None, lk, seg, autojunk=False)
+    return sum(x.size for x in sm.get_matching_blocks()) / len(lk)
+
+_vidx = {}
+def verse_index(books):
+    k = tuple(books)
+    if k not in _vidx:
+        idx = collections.defaultdict(set)
+        for b in books:
+            for c, ch in enumerate(kjv(b)):
+                for v in range(len(ch)):
+                    for w in set(kjv_keys(b, c + 1, v + 1)[:8]):
+                        idx[w].add((b, c + 1, v + 1))
+        _vidx[k] = idx
+    return _vidx[k]
+
+STOP = set('and the of to that he him his it in unto for a be is was i ye said they them then'.split())
+
+class MaxTree:
+    """Fenwick tree for prefix maximum with argmax payload."""
+    def __init__(self, n):
+        self.n = n; self.v = [(-1.0, -1)] * (n + 1)
+    def update(self, i, val):
+        i += 1
+        while i <= self.n:
+            if val[0] > self.v[i][0]: self.v[i] = val
+            i += i & -i
+    def query(self, i):  # max over [0, i)
+        r = (0.0, -1)
+        while i > 0:
+            if self.v[i][0] > r[0]: r = self.v[i]
+            i -= i & -i
+        return r
+
+def find_headings(items, books):
+    """Locate 'Ver. N.' headings and identify the verse each one comments on: every candidate
+    heading gets KJV verses whose opening words match Gill's quoted lemma, and a maximum-score
+    chain in Bible order is chosen (so a misread number or a stray 'Ver.' cannot derail it)."""
+    bpos = {b: i for i, b in enumerate(books)}
+    ordinal = {}; locs = []
+    for b in books:
+        for c, ch in enumerate(kjv(b)):
+            for v in range(len(ch)):
+                ordinal[(b, c + 1, v + 1)] = len(locs); locs.append((b, c + 1, v + 1))
+    vidx = verse_index(books)
+    cand_heads = []
+    n = len(items); i = 0
+    while i < n:
+        m = VER.match(items[i][0])
+        if not m:
+            i += 1; continue
+        rest = [x[0] for x in items[i + 1:i + 5]]
+        if m.group(2):
+            rest = [m.group(2)] + rest
+        nums, used = parse_nums(rest)
+        hdr_end = i + 1 + used - (1 if m.group(2) else 0)
+        le = lemma_end(items, hdr_end)
+        ltoks = items[hdr_end:le] if le else items[hdr_end:hdr_end + 8]
+        lk = [key(x[0]) for x in ltoks if key(x[0]) and not re.fullmatch(r'(&?c|8c|kc|sc|c)', key(x[0]))][:14]
+        cnt = collections.Counter()
+        content = [x for x in lk[:6] if x not in STOP]
+        for w in set(content):
+            for loc in vidx.get(w, ()):
+                cnt[loc] += 1
+        need = 2 if len(content) >= 2 else 1
+        cands = []
+        cap = m.group(1) == 'V'
+        for loc, k in cnt.items():
+            if k < need: continue
+            sc = match_score(lk, *loc)
+            if nums and nums[0] == loc[2]: sc += 0.3
+            elif nums and len(nums) == 1: sc -= 0.05
+            if not cap: sc -= 0.3
+            if sc >= 0.55:
+                endv = None
+                if len(nums) >= 2 and nums[0] == loc[2] and loc[2] < nums[1] <= min(loc[2] + 12, len(kjv(loc[0])[loc[1] - 1])):
+                    endv = nums[1]
+                cands.append((sc, loc, endv))
+        if cands:
+            cand_heads.append({'pos': i, 'body': hdr_end, 'lemma_end': le, 'cands': cands, 'lk': lk})
+            i = hdr_end
+        else:
+            i += 1
+    # weighted longest increasing chain
+    tree = MaxTree(len(locs) + 1)
+    back = {}
+    for hk, h in enumerate(cand_heads):
+        ups = []
+        for ci, (sc, loc, endv) in enumerate(h['cands']):
+            o = ordinal[loc]
+            o_end = ordinal[(loc[0], loc[1], endv)] if endv else o
+            best, prev = tree.query(o)
+            ups.append((o_end, (best + sc, (hk, ci)), prev))
+        for o_end, val, prev in ups:
+            back[val[1]] = prev
+            tree.update(o_end, val)
+    best = tree.query(len(locs) + 1)
+    chain = []; node = best[1]
+    while node != -1 and node is not None:
+        chain.append(node); node = back.get(node, -1)
+    chain.reverse()
+    heads = []
+    chosen = set(hk for hk, ci in chain)
+    for hk, ci in chain:
+        h = cand_heads[hk]; sc, loc, endv = h['cands'][ci]
+        heads.append({'pos': h['pos'], 'body': h['body'], 'lemma_end': h['lemma_end'], 'book': loc[0], 'ch': loc[1],
+                      'v': loc[2], 'endv': endv, 'lscore': match_score(h['lk'], *loc), 'bi': bpos[loc[0]]})
+    return fill_in(items, heads, locs, ordinal, bpos)
+
+def heading_at(items, i):
+    m = VER.match(items[i][0])
+    if not m: return None
+    rest = [x[0] for x in items[i + 1:i + 5]]
+    if m.group(2): rest = [m.group(2)] + rest
+    nums, used = parse_nums(rest)
+    hdr_end = i + 1 + used - (1 if m.group(2) else 0)
+    le = lemma_end(items, hdr_end)
+    ltoks = items[hdr_end:le] if le else items[hdr_end:hdr_end + 8]
+    lk = [key(x[0]) for x in ltoks if key(x[0]) and not re.fullmatch(r'(&?c|8c|kc|sc|c)', key(x[0]))][:14]
+    return {'pos': i, 'body': hdr_end, 'lemma_end': le, 'nums': nums, 'lk': lk, 'cap': m.group(1) == 'V'}
+
+def fill_in(items, heads, locs, ordinal, bpos):
+    """Second pass: between two identified headings, assign the remaining 'Ver.' headings to the
+    verses in between, using the (possibly misread) number and the lemma."""
+    out = []
+    for k, a in enumerate(heads):
+        out.append(a)
+        if k + 1 >= len(heads): break
+        b = heads[k + 1]
+        oa = ordinal[(a['book'], a['ch'], a['endv'] or a['v'])]; ob = ordinal[(b['book'], b['ch'], b['v'])]
+        if ob - oa <= 1: continue
+        missing = locs[oa + 1:ob]
+        last = oa
+        i = a['body']
+        while i < b['pos']:
+            h = heading_at(items, i) if VER.match(items[i][0]) else None
+            if not h or not (h['cap'] or (h['nums'] and h['lk'])):
+                i += 1; continue
+            best = None
+            for loc in locs[last + 1:ob]:
+                sc = match_score(h['lk'], *loc) if h['lk'] else 0
+                if h['nums'] and h['nums'][0] == loc[2]: sc += 0.4
+                sc -= 0.03 * (ordinal[loc] - last - 1)
+                if best is None or sc > best[0]: best = (sc, loc)
+            if best and best[0] >= 0.42:
+                sc, loc = best
+                nums = h['nums']; endv = None
+                if len(nums) >= 2 and nums[0] == loc[2] and loc[2] < nums[1] <= len(kjv(loc[0])[loc[1] - 1]):
+                    if ordinal.get((loc[0], loc[1], nums[1]), 1e9) < ob: endv = nums[1]
+                out.append({'pos': h['pos'], 'body': h['body'], 'lemma_end': h['lemma_end'], 'book': loc[0], 'ch': loc[1],
+                            'v': loc[2], 'endv': endv, 'lscore': match_score(h['lk'], *loc), 'bi': bpos[loc[0]]})
+                last = ordinal[(loc[0], loc[1], endv or loc[2])]
+                i = h['body']
+            else:
+                i += 1
+    return out
+
+INTRO_PAT = re.compile(r'^(in|this|the|these|here|having|after)$')
+def chapter_intro_start(items, lo, hi):
+    """Search back from hi (first heading of a chapter) for the start of Gill's chapter summary."""
+    best = None
+    for k in range(hi - 1, max(lo, hi - 600), -1):
+        a = key(items[k][0])
+        if a == 'chap' or re.fullmatch(r'c\W*h\W*a\W*p\W*', items[k][0].lower()):
+            # skip 'CHAP. XII.' itself
+            j = k + 1
+            while j < hi and re.fullmatch(r'[IVXLCivxlc1]+[.,]?|\W+', items[j][0]): j += 1
+            return j
+        if a in ('in', 'this', 'the', 'these'):
+            w = [key(x[0]) for x in items[k:k + 4]]
+            if (w[:3] == ['in', 'this', 'chapter'] or w[:2] == ['this', 'chapter'] or w[:3] == ['the', 'contents', 'of']
+                    or w[:3] == ['in', 'this', 'chap'] or w[:3] == ['the', 'apostle', 'in'] and False):
+                best = k
+                break
+    return best
+
+TITLE_WORDS = re.compile(r'GOSPEL|GOSPEL|EPISTLE|ACCORDING|ACTS|APOSTLES|REVELATION|ROMANS|CORINTH|GALATIANS|EPHESIANS|PHILIPPIANS|'
+                         r'COLOSSIANS|THESSALON|TIMOTHY|TITUS|PHILEMON|HEBREWS|JAMES|PETER|JOHN|JUDE|BOOK|GENESIS|EXODUS|PSALMS|PROVERBS|PROPHECY|ISAIAH', re.I)
+
+def book_intro_start(items, lo, hi):
+    """Find the title heading (<H> line) of a book between lo and hi; intro starts after it."""
+    found = None
+    k = hi - 1
+    while k > lo:
+        if '<H>' in items[k][2]:
+            j = k; txt = []
+            while j < hi and not ('<HE>' in items[j][2] and j > k):
+                txt.append(items[j][0]); j += 1
+            line = ' '.join(txt).replace('ſ', 's')
+            if TITLE_WORDS.search(line) and len(txt) <= 14:
+                return j
+        k -= 1
+    return found
+
+# ----------------------------------------------------------------------------- text cleanup
+REUSE = False
+_corr = {}
+def correct_word(w):
+    if w in _corr: return _corr[w]
+    best = None; bf = 0
+    for v in variants(w, 2):
+        f = freq(v)
+        if f > bf: best, bf = v, f
+    r = best if best and bf >= 20 else None
+    _corr[w] = r
+    return r
+
+PUNCT_ONLY = re.compile(r'^[.,;:!?)\]]+$')
+def clean_tokens(toks):
+    """tokens (strings) -> cleaned text"""
+    out = []
+    for t in toks:
+        t = t.replace('ſ', 's').replace('ꝓ', 'p').replace('ﬁ', 'fi').replace('ﬂ', 'fl').replace('|', '')
+        t = re.sub(r'^(?:&|8|K|S|E)c[.,]?(\]?)$', r'&c.\1', t) if re.fullmatch(r'(?:&|8|K|S|E)c[.,]?\]?', t) else t
+        t = t.replace('«', '“').replace('»', '”').replace('„', '“').replace('}', ']').replace('{', '')
+        t = re.sub(r'[*†‡§¶⁰¹²³⁴⁵⁶⁷⁸⁹]+', '', t)
+        if not t: continue
+        if '­' in t:
+            a, b = t.split('­', 1)
+            joined = a + b
+            if valid(joined) or not (valid(a) and valid(b.replace('­', ''))):
+                t = joined.replace('­', '')
+            else:
+                t = (a + '-' + b).replace('­', '')
+        m = re.match(r'^([“"‘(\[]*)(.*?)([.,;:!?’”"\])]*)$', t)
+        pre, body, post = m.groups()
+        if body and re.search('[A-Za-z]', body) and not valid(body):
+            if re.fullmatch(r"[A-Za-z]+(?:'[a-z]+)?", body):
+                cw = correct_word(body)
+                if cw:
+                    if body[0].isupper() and cw[0].islower(): cw = cw[0].upper() + cw[1:]
+                    body = cw
+            if not valid(body):
+                c = core(body)
+                # OCR debris (Hebrew/Greek type, footnote marks): short or mixed tokens
+                if len(c) <= 3 and c.lower() not in ('a', 'i', 'o', 'oh', 'ah', 'lo', 'ye', 'thy', 'tho') or re.search(r'\d', c) and re.search('[A-Za-z]', c) or not re.fullmatch(r"[A-Za-z'’-]+", c):
+                    if re.fullmatch(r'\(?[a-z]\)?', body) or True:
+                        body = ''
+        if re.fullmatch(r'\(\w\)', pre + body + post):  # footnote marks like (a)
+            continue
+        tok = pre + body + post
+        if not body and not re.search(r'[.;:?!]', post):
+            continue
+        if not body:
+            tok = post
+        out.append(tok)
+    s = ' '.join(out)
+    s = re.sub(r'\s+([.,;:!?\]])', r'\1', s)
+    s = re.sub(r'([“(\[])\s+', r'\1', s)
+    s = re.sub(r'([.,;:])(?:\s*[.,;:])+', r'\1', s)
+    s = re.sub(r'\b(\w+) \1\b', lambda m: m.group(0) if m.group(1).lower() in ('that', 'had', 'is', 'holy', 'lord', 'verily') else m.group(1), s)
+    s = re.sub(r'\s{2,}', ' ', s).strip()
+    s = re.sub(r'^[^A-Za-z“"(\[0-9]+', '', s)
+    return s
+
+def debris_filter(items):
+    """drop runs of mostly-invalid tokens (OCR garbage) of length >= 4"""
+    n = len(items); bad = [bool(core(x[0])) and not valid(x[0]) for x in items]
+    drop = [False] * n
+    w = 6
+    for i in range(0, max(0, n - w + 1)):
+        if sum(bad[i:i + w]) >= 4:
+            for k in range(i, i + w):
+                if bad[k]: drop[k] = True
+    return [x for x, d in zip(items, drop) if not d]
+
+def kjv_lemma(items, h):
+    """Replace Gill's quoted lemma with the KJV words when it clearly matches."""
+    le = h['lemma_end']
+    toks = [x[0] for x in items[h['body']:le]] if le else []
+    if not toks or h['lscore'] < 0.5 or len(toks) > 30:
+        return None
+    words = kjv(h['book'])[h['ch'] - 1][h['v'] - 1].split()
+    lw = [t for t in toks if key(t) and not re.fullmatch(r'(&?c|8c|kc|sc)', key(t))]
+    lk = [key(t) for t in lw]
+    wk = [key(w) for w in words]
+    sm = SequenceMatcher(None, lk, wk[:len(lk) + 3], autojunk=False)
+    mb = [b for b in sm.get_matching_blocks() if b.size]
+    if not mb or mb[0].b > 1: return None
+    endw = mb[-1].b + mb[-1].size + (len(lk) - (mb[-1].a + mb[-1].size))
+    endw = max(1, min(len(words), endw))
+    q = ' '.join(words[:endw]).rstrip(',.;:?!')
+    tail = ''.join(toks[-2:])
+    etc = '&' in tail or 'c.' in tail or re.search(r'(8|K|S)c', tail)
+    return q + (', &c.]' if etc else ']')
+
+def build_group(raw, group, only, report):
+    st = collections.Counter()
+    global LEX
+    cache = os.path.join(raw, 'merged_' + group['name'] + '.json')
+    if REUSE and os.path.exists(cache):
+        d = json.load(open(cache))
+        LEX = d['lex']; M = [[t, c, set(f)] for t, c, f in d['items']]
+        return build_books(group, M, only, report), st
+    print('tokenising', group['name'], file=sys.stderr)
+    P = []
+    for ident in group['primary']:
+        P += to_items(volume_tokens(raw, ident, True))
+    Ss = []
+    for idents in group['secondary']:
+        S = []
+        for ident in idents:
+            S += to_items(volume_tokens(raw, ident, False))
+        Ss.append(strip_kjv_blocks(S, group['books']))
+    LEX = build_lexicon(raw, [P] + Ss)
+    _corr.clear()
+    M = P
+    for S in Ss:
+        print('merging', len(M), len(S), file=sys.stderr)
+        M = merge(M, S, st)
+    print('merge stats', dict(st), file=sys.stderr)
+    json.dump({'lex': LEX, 'items': [[t, c, sorted(f)] for t, c, f in M]}, open(cache, 'w'), ensure_ascii=False)
+    return build_books(group, M, only, report), st
+
+def build_books(group, M, only, report):
+    heads = find_headings(M, group['books'])
+    print('headings', len(heads), file=sys.stderr)
+    books = collections.OrderedDict()
+    hb = collections.defaultdict(list)
+    for h in heads: hb[h['book']].append(h)
+    for bi, b in enumerate(group['books']):
+        if only and b not in only: continue
+        hs = hb.get(b, [])
+        if not hs:
+            report[b] = 'no headings found'; continue
+        entries = []
+        # book intro: from title heading to the first chapter's summary
+        prev_end = hb[group['books'][bi - 1]][-1]['body'] if bi > 0 and hb.get(group['books'][bi - 1]) else max(0, hs[0]['pos'] - 8000)
+        first = hs[0]['pos']
+        cstart = chapter_intro_start(M, prev_end, first)
+        istart = book_intro_start(M, prev_end, cstart if cstart else first)
+        intro = []
+        if istart is not None:
+            iend = cstart if cstart else first
+            intro = paragraphs(M[istart:iend])
+        chap_first = {}
+        for h in hs:
+            chap_first.setdefault(h['ch'], h)
+        cut = {}  # heading index -> end position override
+        for k, h in enumerate(hs):
+            nxt = hs[k + 1]['pos'] if k + 1 < len(hs) else None
+            if nxt is None:
+                # last verse of the book: stop at the next book's intro/title if any
+                nb = hb.get(group['books'][bi + 1]) if bi + 1 < len(group['books']) else None
+                lim = nb[0]['pos'] if nb else min(len(M), h['pos'] + 6000)
+                t = book_intro_start(M, h['body'], lim)
+                nxt = None
+                if t is not None:
+                    j = t
+                    while j > h['body'] and '<H>' not in M[j][2]: j -= 1
+                    nxt = j
+                else:
+                    cs = chapter_intro_start(M, h['body'], lim) if nb else None
+                    nxt = cs if cs else (lim if nb else min(len(M), h['body'] + 1500))
+            if k + 1 < len(hs) and hs[k + 1]['ch'] != h['ch']:
+                cs = chapter_intro_start(M, h['body'], hs[k + 1]['pos'])
+                if cs:
+                    entries.append({'chapter': hs[k + 1]['ch'], 'verse': 0, 'title': 'Chapter introduction',
+                                    'blocks': [x for x in [clean_tokens([y[0] for y in debris_filter(M[cs:hs[k + 1]['pos']])])] if x]})
+                    nxt = cs
+            if k == 0 and cstart:
+                entries.append({'chapter': h['ch'], 'verse': 0, 'title': 'Chapter introduction',
+                                'blocks': [x for x in [clean_tokens([y[0] for y in debris_filter(M[cstart:first])])] if x]})
+            lem = kjv_lemma(M, h)
+            body_from = h['lemma_end'] if (lem and h['lemma_end']) else h['body']
+            toks = [y[0] for y in debris_filter(M[body_from:nxt])]
+            txt = clean_tokens(toks)
+            if lem: txt = lem + ' ' + txt
+            e = {'chapter': h['ch'], 'verse': h['v']}
+            if h['endv']: e['endVerse'] = h['endv']
+            if txt.strip(): e['blocks'] = [txt]
+            else: continue
+            entries.append(e)
+        books[b] = {'intro': intro, 'entries': entries}
+    return books
+
+def paragraphs(items):
+    paras = []; cur = []
+    for x in debris_filter(items):
+        if '<P>' in x[2] and cur and re.search(r'[.:;]\W*$', cur[-1]):
+            paras.append(cur); cur = []
+        if '<H>' in x[2] and cur:
+            paras.append(cur); cur = []
+        cur.append(x[0])
+    if cur: paras.append(cur)
+    return [p for p in (clean_tokens(p) for p in paras) if len(p) > 20]
+
+# ----------------------------------------------------------------------------- validate & write
+def finalize(b, data, report):
+    chs = kjv(b)
+    seen = {}
+    ents = []
+    for e in data['entries']:
+        c, v = e['chapter'], e['verse']
+        if not (1 <= c <= len(chs)) or not (0 <= v <= len(chs[c - 1])):
+            continue
+        if 'endVerse' in e and not (v < e['endVerse'] <= len(chs[c - 1])):
+            del e['endVerse']
+        blocks = [x for x in e.get('blocks', []) if (x if isinstance(x, str) else x.get('text'))]
+        if not blocks: continue
+        k = (c, v)
+        if k in seen:  # duplicate key: append text
+            seen[k]['blocks'].extend(blocks); continue
+        e['blocks'] = blocks
+        seen[k] = e; ents.append(e)
+    ents.sort(key=lambda e: (e['chapter'], e['verse']))
+    covered = collections.defaultdict(set)
+    for e in ents:
+        for vv in range(e['verse'], e.get('endVerse', e['verse']) + 1): covered[e['chapter']].add(vv)
+    missing_ch = [c + 1 for c in range(len(chs)) if not covered.get(c + 1)]
+    nverses = sum(len(x) for x in chs)
+    cov = sum(len([v for v in covered[c] if v > 0]) for c in covered)
+    report[b] = {'entries': len(ents), 'verses_covered': cov, 'verses': nverses, 'missing_chapters': missing_ch,
+                 'chapter_intros': sum(1 for e in ents if e['verse'] == 0)}
+    return {'book': b, 'intro': data['intro'], 'entries': ents}
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--raw', default=os.path.join(ROOT, '.cache', 'gill'))
+    ap.add_argument('--only', default='')
+    ap.add_argument('--min-coverage', type=float, default=0.80)
+    ap.add_argument('--reuse', action='store_true', help='reuse the cached merged token stream')
+    args = ap.parse_args()
+    global REUSE
+    REUSE = args.reuse
+    raw = os.path.abspath(args.raw)
+    os.makedirs(raw, exist_ok=True)
+    only = set()
+    for x in args.only.split(','):
+        x = x.strip()
+        if x == 'NT': only |= set(NT_BOOKS)
+        elif x == 'OT': only |= set(OT_BOOKS)
+        elif x: only.add(x)
+    os.makedirs(OUT, exist_ok=True)
+    report = {}
+    written = []
+    for g in GROUPS:
+        if only and not (only & set(g['books'])): continue
+        books, st = build_group(raw, g, only, report)
+        for b, data in books.items():
+            doc = finalize(b, data, report)
+            r = report[b]
+            ok = r['verses_covered'] >= args.min_coverage * r['verses'] and not r['missing_chapters']
+            r['written'] = ok
+            if ok:
+                with open(os.path.join(OUT, b + '.cmt'), 'w') as f:
+                    json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
+                written.append(b)
+    present = [b for b in OT_BOOKS + NT_BOOKS if os.path.exists(os.path.join(OUT, b + '.cmt'))]
+    meta = {
+        'id': 'gill', 'title': 'Exposition of the Old and New Testaments', 'shortTitle': 'John Gill',
+        'author': 'John Gill', 'year': 1746,
+        'description': 'The Baptist pastor John Gill’s verse-by-verse Exposition (1746–1766), rich in Reformed doctrine '
+                       'and Jewish learning. Transcribed from scans of the original 18th-century printings, with Gill’s '
+                       'spelling kept and his footnotes omitted; expect occasional OCR misreadings.',
+        'source': 'https://archive.org/details/bim_eighteenth-century_an-exposition-of-the-new_1746_1',
+        'license': 'public-domain',
+        'books': present,
+    }
+    with open(os.path.join(OUT, 'meta.json'), 'w') as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    json.dump(report, open(os.path.join(raw, 'report.json'), 'w'), indent=1)
+    for b, r in report.items():
+        print(b, r)
+
+if __name__ == '__main__':
+    main()

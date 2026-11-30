@@ -1,0 +1,30 @@
+{
+  "id": "gill",
+  "title": "Exposition of the Old and New Testaments",
+  "shortTitle": "John Gill",
+  "author": "John Gill",
+  "year": 1746,
+  "description": "The Baptist pastor John Gill’s verse-by-verse Exposition (1746–1766), rich in Reformed doctrine and Jewish learning. Transcribed from scans of the original 18th-century printings, with Gill’s spelling kept and his footnotes omitted; expect occasional OCR misreadings.",
+  "source": "https://archive.org/details/bim_eighteenth-century_an-exposition-of-the-new_1746_1",
+  "license": "public-domain",
+  "books": [
+    "ACT",
+    "1CO",
+    "2CO",
+    "GAL",
+    "EPH",
+    "PHP",
+    "COL",
+    "1TH",
+    "2TH",
+    "1TI",
+    "2TI",
+    "TIT",
+    "PHM",
+    "HEB",
+    "JAS",
+    "1PE",
+    "JUD",
+    "REV"
+  ]
+}
