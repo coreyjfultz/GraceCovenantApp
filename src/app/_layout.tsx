@@ -1,0 +1,45 @@
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+
+import { setupNotifications } from '@/lib/notifications';
+import { SessionProvider } from '@/lib/session';
+import { useTheme } from '@/lib/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+export default function RootLayout() {
+  const { colors, isDark } = useTheme();
+
+  useEffect(() => {
+    SplashScreen.hideAsync().catch(() => {});
+    setupNotifications();
+  }, []);
+
+  const nav = isDark ? DarkTheme : DefaultTheme;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ThemeProvider
+        value={{ ...nav, colors: { ...nav.colors, background: colors.background, card: colors.card, text: colors.text, border: colors.border, primary: colors.primary } }}>
+        <SessionProvider>
+          <StatusBar style={isDark ? 'light' : 'dark'} />
+          <Stack
+            screenOptions={{
+              headerStyle: { backgroundColor: colors.card },
+              headerTintColor: colors.primary,
+              headerTitleStyle: { color: colors.text, fontWeight: '600' },
+              headerBackButtonDisplayMode: 'minimal',
+              contentStyle: { backgroundColor: colors.background },
+            }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
+            <Stack.Screen name="sign-in" options={{ title: 'Sign In', presentation: 'modal' }} />
+            <Stack.Screen name="bible" options={{ headerShown: false }} />
+            <Stack.Screen name="hymnal" options={{ headerShown: false }} />
+          </Stack>
+        </SessionProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
+  );
+}

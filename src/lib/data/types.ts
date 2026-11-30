@@ -1,0 +1,159 @@
+export type Role = 'member' | 'admin' | 'pastor';
+
+export type Profile = {
+  id: string;
+  full_name: string;
+  email?: string | null;
+  phone?: string | null;
+  role: Role;
+  approved: boolean;
+  avatar_url?: string | null;
+  created_at?: string;
+};
+
+export type Sermon = {
+  id: string;
+  title: string;
+  preacher: string;
+  preached_on: string; // YYYY-MM-DD
+  series?: string | null;
+  scripture?: string | null;
+  description?: string | null;
+  audio_url?: string | null;
+  video_url?: string | null;
+  notes?: string | null;
+};
+
+export type ChurchEvent = {
+  id: string;
+  title: string;
+  description?: string | null;
+  location?: string | null;
+  category?: string | null;
+  starts_at: string; // ISO
+  ends_at?: string | null;
+  signup_enabled: boolean;
+  capacity?: number | null;
+  signup_count?: number;
+  my_signup?: { guests: number; note?: string | null } | null;
+};
+
+export type EventSignup = { id: string; event_id: string; user_id: string; guests: number; note?: string | null; profile?: Pick<Profile, 'full_name'> };
+
+export type VolunteerOpportunity = {
+  id: string;
+  title: string;
+  ministry?: string | null;
+  description?: string | null;
+  starts_at: string;
+  ends_at?: string | null;
+  slots: number;
+  filled?: number;
+  i_signed_up?: boolean;
+  volunteers?: string[];
+};
+
+export type PrayerVisibility = 'public' | 'pastor';
+export type PrayerRequest = {
+  id: string;
+  user_id: string;
+  author_name?: string | null; // null when anonymous
+  body: string;
+  visibility: PrayerVisibility;
+  is_anonymous: boolean;
+  status: 'open' | 'answered';
+  answer_note?: string | null;
+  hidden: boolean;
+  prayed_count: number;
+  i_prayed?: boolean;
+  created_at: string;
+};
+
+export type Conversation = {
+  id: string;
+  kind: 'direct' | 'group';
+  name: string;
+  description?: string | null;
+  is_public?: boolean; // groups anyone may join
+  member_count?: number;
+  is_member?: boolean;
+  last_message?: { body: string; created_at: string; sender_name?: string } | null;
+  unread?: number;
+};
+
+export type Message = { id: string; conversation_id: string; sender_id: string; sender_name?: string; body: string; created_at: string };
+
+export type Resource = { id: string; title: string; description?: string | null; url: string; category: string; sort?: number };
+
+export type NewEvent = Omit<ChurchEvent, 'id' | 'signup_count' | 'my_signup'>;
+export type NewSermon = Omit<Sermon, 'id'>;
+export type NewOpportunity = Omit<VolunteerOpportunity, 'id' | 'filled' | 'i_signed_up' | 'volunteers'>;
+
+export interface Backend {
+  readonly mode: 'demo' | 'supabase';
+
+  // auth
+  currentProfile(): Promise<Profile | null>;
+  signIn(email: string, password: string): Promise<void>;
+  signUp(email: string, password: string, fullName: string): Promise<{ needsConfirmation: boolean }>;
+  signOut(): Promise<void>;
+  onAuthChange(cb: () => void): () => void;
+  updateMyProfile(patch: Partial<Pick<Profile, 'full_name' | 'phone'>>): Promise<void>;
+
+  // directory / admin
+  listMembers(): Promise<Profile[]>;
+  setMemberRole(userId: string, role: Role): Promise<void>;
+  setMemberApproved(userId: string, approved: boolean): Promise<void>;
+
+  // sermons
+  listSermons(): Promise<Sermon[]>;
+  getSermon(id: string): Promise<Sermon | null>;
+  saveSermon(s: NewSermon & { id?: string }): Promise<void>;
+  deleteSermon(id: string): Promise<void>;
+
+  // events & calendar
+  listEvents(fromISO: string, toISO: string): Promise<ChurchEvent[]>;
+  getEvent(id: string): Promise<ChurchEvent | null>;
+  saveEvent(e: NewEvent & { id?: string }): Promise<void>;
+  deleteEvent(id: string): Promise<void>;
+  signUpForEvent(eventId: string, guests: number, note?: string): Promise<void>;
+  cancelEventSignup(eventId: string): Promise<void>;
+  listEventSignups(eventId: string): Promise<EventSignup[]>;
+
+  // volunteering
+  listOpportunities(): Promise<VolunteerOpportunity[]>;
+  saveOpportunity(o: NewOpportunity & { id?: string }): Promise<void>;
+  deleteOpportunity(id: string): Promise<void>;
+  volunteer(opportunityId: string): Promise<void>;
+  unvolunteer(opportunityId: string): Promise<void>;
+
+  // prayer
+  listPrayerRequests(scope: 'public' | 'mine' | 'pastor'): Promise<PrayerRequest[]>;
+  submitPrayerRequest(r: { body: string; visibility: PrayerVisibility; is_anonymous: boolean }): Promise<void>;
+  markPrayed(id: string): Promise<void>;
+  markAnswered(id: string, note?: string): Promise<void>;
+  setPrayerHidden(id: string, hidden: boolean): Promise<void>;
+
+  // chat
+  listConversations(): Promise<Conversation[]>;
+  listJoinableGroups(): Promise<Conversation[]>;
+  getConversation(id: string): Promise<Conversation | null>;
+  listMessages(conversationId: string): Promise<Message[]>;
+  sendMessage(conversationId: string, body: string): Promise<void>;
+  subscribeMessages(conversationId: string, cb: (m: Message) => void): () => void;
+  startDirectConversation(userId: string): Promise<string>;
+  createGroup(g: { name: string; description?: string; is_public: boolean; memberIds: string[] }): Promise<string>;
+  joinGroup(id: string): Promise<void>;
+  leaveGroup(id: string): Promise<void>;
+  listGroupMembers(id: string): Promise<Profile[]>;
+  addGroupMembers(id: string, userIds: string[]): Promise<void>;
+  markRead(conversationId: string): Promise<void>;
+
+  // resources
+  listResources(): Promise<Resource[]>;
+  saveResource(r: Omit<Resource, 'id'> & { id?: string }): Promise<void>;
+  deleteResource(id: string): Promise<void>;
+
+  // push notifications
+  registerPushToken(token: string, platform: string): Promise<void>;
+}

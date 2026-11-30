@@ -1,0 +1,108 @@
+/**
+ * Tests the database schema and its security rules (who can see and change what)
+ * against a real Postgres running in-process (PGlite), with small stand-ins for
+ * the parts of Supabase the schema relies on (auth.users, auth.uid(), storage).
+ *
+ *   npm run test:db
+ */
+import { PGlite } from '@electric-sql/pglite';
+import fs from 'node:fs';
+const db = new PGlite();
+const q = (s, p) => db.query(s, p);
+// --- Supabase stand-ins ---
+await db.exec(`
+create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+create schema auth; create schema storage;
+create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
+create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+create table storage.buckets (id text primary key, name text, public boolean);
+create table storage.objects (id serial primary key, bucket_id text, name text);
+alter table storage.objects enable row level security;
+create publication supabase_realtime;
+grant usage on schema public to anon, authenticated;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;
+`);
+await db.exec(fs.readFileSync(new URL('../migrations/20261130000000_init.sql', import.meta.url), 'utf8'));
+console.log('schema applied');
+
+const U = { pastor: '00000000-0000-0000-0000-000000000001', admin: '00000000-0000-0000-0000-000000000002', alice: '00000000-0000-0000-0000-000000000003', bob: '00000000-0000-0000-0000-000000000004', eve: '00000000-0000-0000-0000-000000000005' };
+for (const [n, id] of Object.entries(U)) await q(`insert into auth.users values ($1, $2, $3)`, [id, `${n}@x.org`, JSON.stringify({ full_name: n })]);
+const as = async (who, sql, params) => {
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${who ? U[who] : ''}', false); set role ${who ? 'authenticated' : 'anon'};`);
+  try { return await q(sql, params); } finally { await db.exec('reset role'); }
+};
+const expectFail = async (label, fn) => { try { await fn(); failures++; console.log('✗ SHOULD HAVE FAILED:', label); } catch (e) { console.log('✓ blocked:', label, '—', e.message.split('\n')[0]); } };
+let failures = 0;
+const ok = (label, cond) => { if (!cond) failures++; console.log(cond ? '✓' : '✗ FAILED:', label); };
+
+const roles = (await q(`select full_name, role, approved from profiles order by full_name`)).rows;
+ok('first user is approved pastor', roles.find((r) => r.full_name === 'pastor').role === 'pastor' && roles.find((r) => r.full_name === 'pastor').approved);
+ok('later users start unapproved members', !roles.find((r) => r.full_name === 'alice').approved);
+
+await expectFail('member approving themselves', () => as('alice', `update profiles set approved = true where id = $1`, [U.alice]));
+await as('pastor', `update profiles set approved = true where id = any($1)`, [[U.admin, U.alice, U.bob]]);
+await as('pastor', `update profiles set role = 'admin' where id = $1`, [U.admin]);
+await expectFail('admin promoting self to pastor', () => as('admin', `update profiles set role = 'pastor' where id = $1`, [U.admin]));
+ok('unapproved eve cannot see directory', (await as('eve', `select * from profiles`)).rows.length === 1);
+ok('approved alice sees approved directory (4)', (await as('alice', `select * from profiles`)).rows.length === 4);
+
+// sermons & events
+await expectFail('member adding sermon', () => as('alice', `insert into sermons (title, preacher, preached_on) values ('x','y','2026-01-01')`));
+await as('admin', `insert into sermons (title, preacher, preached_on) values ('Grace','Pastor','2026-01-04')`);
+ok('anon can read sermons', (await as(null, `select * from sermons`)).rows.length === 1);
+const ev = (await as('admin', `insert into events (title, starts_at, signup_enabled, capacity) values ('Meal', now() + interval '3 days', true, 3) returning id`)).rows[0].id;
+await as('alice', `insert into event_signups (event_id, guests) values ($1, 1)`, [ev]);
+ok('signup_count counts guests', (await q(`select signup_count from events where id = $1`, [ev])).rows[0].signup_count === 2);
+await expectFail('over capacity', () => as('bob', `insert into event_signups (event_id, guests) values ($1, 1)`, [ev]));
+ok('bob cannot see alice signup', (await as('bob', `select * from event_signups`)).rows.length === 0);
+ok('admin sees signups', (await as('admin', `select * from event_signups`)).rows.length === 1);
+await expectFail('unapproved eve signs up', () => as('eve', `insert into event_signups (event_id) values ($1)`, [ev]));
+
+// volunteering
+const op = (await as('admin', `insert into volunteer_opportunities (title, starts_at, slots) values ('Nursery', now() + interval '2 days', 1) returning id`)).rows[0].id;
+await as('alice', `select volunteer_for($1)`, [op]);
+await expectFail('second volunteer when full', () => as('bob', `select volunteer_for($1)`, [op]));
+await expectFail('direct insert bypassing function', () => as('bob', `insert into volunteer_signups (opportunity_id) values ($1)`, [op]));
+
+// prayer
+await as('alice', `insert into prayer_requests (body, visibility, is_anonymous) values ('Pray for my mother', 'public', true)`);
+await as('bob', `insert into prayer_requests (body, visibility) values ('Private matter', 'pastor')`);
+const list = (await as('alice', `select * from prayer_list`)).rows;
+ok('prayer list shows only public request', list.length === 1 && list[0].body.includes('mother'));
+ok('anonymous author hidden on prayer list', list[0].author_name === null && list[0].user_id === null);
+ok('bob cannot read the base table for others', (await as('bob', `select * from prayer_requests`)).rows.length === 1);
+ok('admin (not pastor) cannot read private request', (await as('admin', `select * from prayer_requests where visibility='pastor'`)).rows.length === 0);
+ok('pastor reads all requests', (await as('pastor', `select * from prayer_requests`)).rows.length === 2);
+ok('unapproved eve sees empty prayer list', (await as('eve', `select * from prayer_list`)).rows.length === 0);
+ok('anon cannot read prayer list', await as(null, `select * from prayer_list`).then(() => false, () => true));
+await as('bob', `select pray_for($1)`, [list[0].id]);
+await as('bob', `select pray_for($1)`, [list[0].id]);
+ok('pray_for counts once per person', (await q(`select prayed_count from prayer_requests where id = $1`, [list[0].id])).rows[0].prayed_count === 1);
+ok('i_prayed for bob', (await as('bob', `select i_prayed from prayer_list`)).rows[0].i_prayed === true);
+const priv = (await q(`select id from prayer_requests where visibility='pastor'`)).rows[0].id;
+await expectFail('alice praying on private request', () => as('alice', `select pray_for($1)`, [priv]));
+
+// chat
+const dm = (await as('alice', `select start_direct_conversation($1) as id`, [U.bob])).rows[0].id;
+ok('start_direct reuses conversation', (await as('bob', `select start_direct_conversation($1) as id`, [U.alice])).rows[0].id === dm);
+await as('alice', `insert into messages (conversation_id, body) values ($1, 'Hi Bob')`, [dm]);
+ok('bob reads DM', (await as('bob', `select * from messages`)).rows.length === 1);
+ok('admin cannot read DM', (await as('admin', `select * from messages`)).rows.length === 0);
+await expectFail('admin posting into DM', () => as('admin', `insert into messages (conversation_id, body) values ($1, 'x')`, [dm]));
+await expectFail('member creating group', () => as('alice', `select create_group('X', null, true, '{}')`));
+const men = (await as('admin', `select create_group('Men', 'Iron', true, $1) as id`, [[U.bob]])).rows[0].id;
+const deacons = (await as('admin', `select create_group('Deacons', null, false, '{}') as id`)).rows[0].id;
+const join = (await as('alice', `select * from joinable_groups()`)).rows.map((r) => r.name);
+ok('alice can join Men, not Deacons', join.includes('Men') && !join.includes('Deacons'));
+await expectFail('joining invite-only group', () => as('alice', `select join_group($1)`, [deacons]));
+await as('alice', `select join_group($1)`, [men]);
+await as('bob', `insert into messages (conversation_id, body) values ($1, 'Breakfast Saturday')`, [men]);
+const convs = (await as('alice', `select * from my_conversations()`)).rows;
+ok('my_conversations lists DM + group with unread', convs.length === 2 && convs.find((c) => c.name === 'Men').unread === 1 && convs.find((c) => c.kind === 'direct').name === 'bob');
+await as('alice', `select mark_conversation_read($1)`, [men]);
+ok('mark read clears unread', (await as('alice', `select * from my_conversations()`)).rows.find((c) => c.name === 'Men').unread === 0);
+await expectFail('member adding others to group', () => as('alice', `insert into conversation_members (conversation_id, user_id) values ($1, $2)`, [men, U.eve]));
+ok('eve (unapproved) sees no conversations', (await as('eve', `select * from conversations`)).rows.length === 0);
+console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');
+process.exit(failures ? 1 : 0);

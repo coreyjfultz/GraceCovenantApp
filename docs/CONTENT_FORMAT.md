@@ -1,0 +1,150 @@
+# Content Format
+
+Everything a reader sees in the app's Bible, Library, Devotionals and Reading Plans
+lives in `content/` as plain JSON. To add a new public-domain book, drop a file in the
+right folder and run:
+
+```bash
+npm run content:index
+```
+
+That regenerates `content/registry.ts`, which lazily loads each file so the app only
+parses the books a person actually opens.
+
+## Shared conventions
+
+- **Book IDs** use the 3-letter USFM codes (the same codes API.Bible uses):
+  `GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV`
+- **Text blocks** (`blocks` arrays) are an array where each item is either:
+  - a plain string → a normal paragraph, or
+  - an object `{ "t": "h" | "q" | "v" | "sig", "text": "..." }`
+    - `h`   sub-heading inside a chapter
+    - `q`   block quote / indented quotation
+    - `v`   verse/poetry line (kept on its own line, not reflowed)
+    - `sig` scripture text shown as an epigraph (e.g. a sermon's text)
+- Text is UTF-8, typographic quotes are fine, no HTML. Italics/bold are not supported
+  (plain text only). Collapse OCR line breaks so a paragraph is one string.
+- Every content file carries a `source` (URL) and `license` (`"public-domain"`) field.
+
+## Bible translations — `content/bible/<translationId>/`
+
+```
+content/bible/kjv/meta.json
+content/bible/kjv/books/GEN.json … REV.json
+```
+
+`meta.json`
+```json
+{
+  "id": "kjv",
+  "name": "King James Version",
+  "abbreviation": "KJV",
+  "license": "public-domain",
+  "source": "https://…",
+  "books": [
+    { "id": "GEN", "name": "Genesis", "testament": "OT", "chapters": 50 }
+  ]
+}
+```
+
+`books/GEN.json`
+```json
+{ "id": "GEN", "name": "Genesis", "chapters": [ ["In the beginning…", "And the earth…"], [ … ] ] }
+```
+`chapters[c][v]` is chapter `c+1`, verse `v+1`. Verse text only — no numbers.
+
+## Reading plans — `content/plans/<planId>.json`
+
+```json
+{
+  "id": "mcheyne",
+  "title": "M'Cheyne Bible Reading Calendar",
+  "author": "Robert Murray M'Cheyne",
+  "description": "…",
+  "source": "…", "license": "public-domain",
+  "tracks": [
+    { "id": "family1", "label": "Family" },
+    { "id": "family2", "label": "Family" },
+    { "id": "secret1", "label": "Secret" },
+    { "id": "secret2", "label": "Secret" }
+  ],
+  "days": [
+    {
+      "day": 1, "month": 1, "date": 1,
+      "readings": [
+        { "track": "family1", "label": "Genesis 1", "book": "GEN", "chapter": 1 },
+        { "track": "secret2", "label": "Psalm 119:1-24", "book": "PSA", "chapter": 119, "startVerse": 1, "endVerse": 24 }
+      ]
+    }
+  ]
+}
+```
+A reading may span chapters: add `"endChapter"` (e.g. `"Ezra 9-10"` → chapter 9, endChapter 10).
+When both `endChapter` and `endVerse` are present, `endVerse` belongs to `endChapter`
+(`"Deuteronomy 27:1-28:19"`). Non-adjacent passages in one reading (`"Jeremiah 36, 45"`)
+list the additional passages in `"extra": [{ "book": "JER", "chapter": 45 }]`.
+365 days (Feb 29 is not in the plan; the app repeats Feb 28).
+
+## Devotionals — `content/devotionals/<devotionalId>/`
+
+```
+content/devotionals/jay/meta.json
+content/devotionals/jay/01.json … 12.json      (one file per month)
+```
+
+`meta.json`
+```json
+{
+  "id": "jay",
+  "title": "Morning and Evening Exercises",
+  "author": "William Jay",
+  "year": 1828,
+  "periods": ["morning", "evening"],
+  "description": "…", "source": "…", "license": "public-domain"
+}
+```
+
+`01.json` (January)
+```json
+{
+  "month": 1,
+  "entries": [
+    {
+      "month": 1, "day": 1, "period": "morning",
+      "scripture": "Thou crownest the year with thy goodness.",
+      "reference": "Psalm 65:11",
+      "blocks": ["First paragraph…", "Second paragraph…"]
+    }
+  ]
+}
+```
+`period` is `"morning"`, `"evening"`, or `"daily"` for single-reading devotionals.
+
+## Library books — `content/library/<bookId>.json`
+
+One file per book (or per sermon collection).
+
+```json
+{
+  "id": "pilgrims-progress",
+  "title": "The Pilgrim's Progress",
+  "author": "John Bunyan",
+  "year": 1678,
+  "category": "puritan",
+  "description": "One or two sentences for the library card.",
+  "source": "https://…", "license": "public-domain",
+  "chapters": [
+    { "title": "The First Stage", "blocks": ["…", { "t": "h", "text": "…" }] }
+  ]
+}
+```
+
+`category` is one of: `puritan`, `reformer`, `sermons`, `devotional`, `catechism`,
+`confession`, `hymns`, `biography`, `theology`.
+
+For sermon collections, each sermon is a chapter; put the sermon's text in the
+first block as `{ "t": "sig", "text": "“For God so loved…” — John 3:16" }`.
+
+## Hymnal — `content/hymnal/`
+
+See `docs/HYMNAL.md`.

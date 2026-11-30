@@ -1,0 +1,237 @@
+import * as Clipboard from 'expo-clipboard';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { ReaderSettings } from '@/components/reader/ReaderSettings';
+import { Icon, IconButton, Loading, Note } from '@/components/ui';
+import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
+import { getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
+import { HIGHLIGHT_COLORS, registerBibleNavigator, useBiblePosition, useBookmarks, useHighlights, type HighlightColor } from '@/lib/bible/state';
+import { usePrefs } from '@/lib/prefs';
+import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
+
+export default function BibleScreen() {
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ book?: string; chapter?: string; verse?: string; endVerse?: string }>();
+  const { colors: app, isDark } = useTheme();
+  const { colors, fontSize, lineHeight } = useReaderTheme();
+  const { prefs, setPref } = usePrefs();
+  const [pos, setPos] = useBiblePosition();
+  const [highlights, setHighlights] = useHighlights();
+  const [, setBookmarks] = useBookmarks();
+  const [chapter, setChapter] = useState<Chapter | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const verseY = useRef<Record<number, number>>({});
+
+  useEffect(() => registerBibleNavigator(setPos), [setPos]);
+
+  // Navigation from other screens arrives as route params.
+  useEffect(() => {
+    if (params.book && params.chapter) {
+      setPos({ book: params.book, chapter: Number(params.chapter), verse: params.verse ? Number(params.verse) : undefined, endVerse: params.endVerse ? Number(params.endVerse) : undefined });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.book, params.chapter, params.verse, params.endVerse]);
+
+  const wanted: TranslationId = prefs.translation;
+  const translation: TranslationId = isTranslationAvailable(wanted) ? wanted : 'kjv';
+  const book = getBook(pos.book);
+
+  useEffect(() => {
+    let alive = true;
+    setChapter(null);
+    setError(null);
+    setSelected([]);
+    verseY.current = {};
+    getChapter(translation, pos.book, pos.chapter)
+      .then((c) => alive && setChapter(c))
+      .catch((e) => alive && setError(e.message));
+    return () => {
+      alive = false;
+    };
+  }, [translation, pos.book, pos.chapter]);
+
+  // Scroll to a requested verse once it has been laid out.
+  useEffect(() => {
+    if (!chapter) return;
+    const target = pos.verse;
+    const t = setTimeout(() => {
+      const y = target ? verseY.current[target] : 0;
+      scrollRef.current?.scrollTo({ y: Math.max(0, (y ?? 0) - 24), animated: !!target });
+    }, 120);
+    return () => clearTimeout(t);
+  }, [chapter, pos.verse]);
+
+  const go = (dir: 1 | -1) => {
+    const next = adjacentChapter(pos.book, pos.chapter, dir);
+    if (next) setPos(next);
+  };
+
+  const key = (v: number) => `${pos.book}.${pos.chapter}.${v}`;
+  const toggle = (v: number) => setSelected((s) => (s.includes(v) ? s.filter((x) => x !== v) : [...s, v].sort((a, b) => a - b)));
+  const focusRange = pos.verse ? [pos.verse, pos.endVerse ?? pos.verse] : null;
+  const abbrev = TRANSLATIONS.find((t) => t.id === translation)!.abbreviation;
+
+  const selectionText = useMemo(() => {
+    if (!chapter || !selected.length) return '';
+    const ranges: string[] = [];
+    let start = selected[0];
+    let prev = start;
+    for (const v of [...selected.slice(1), Infinity]) {
+      if (v !== prev + 1) {
+        ranges.push(start === prev ? `${start}` : `${start}–${prev}`);
+        start = v;
+      }
+      prev = v;
+    }
+    const ref = `${book?.name === 'Psalms' ? 'Psalm' : book?.name} ${pos.chapter}:${ranges.join(', ')}`;
+    const body = selected.map((v) => (selected.length > 1 ? `${v} ` : '') + chapter.verses[v - 1]).join(' ');
+    return `“${body}”\n— ${ref} (${abbrev})`;
+  }, [selected, chapter, book, pos.chapter, abbrev]);
+
+  const highlight = (c: HighlightColor | null) => {
+    setHighlights((h) => {
+      const n = { ...h };
+      selected.forEach((v) => (c ? (n[key(v)] = c) : delete n[key(v)]));
+      return n;
+    });
+    setSelected([]);
+  };
+  const bookmark = () => {
+    const v = selected[0];
+    setBookmarks((b) => [{ book: pos.book, chapter: pos.chapter, verse: v, createdAt: new Date().toISOString() }, ...b.filter((x) => !(x.book === pos.book && x.chapter === pos.chapter && x.verse === v))]);
+    setSelected([]);
+  };
+
+  const verseNum = (v: number) =>
+    prefs.showVerseNumbers ? (
+      <Text style={{ fontSize: fontSize * 0.62, color: colors.verseNum, fontWeight: '700', fontFamily: fonts.sans }}>{v}{' '}</Text>
+    ) : null;
+
+  const verseStyle = (v: number) => {
+    const hl = highlights[key(v)];
+    const inFocus = focusRange && v >= focusRange[0] && v <= focusRange[1];
+    return {
+      backgroundColor: selected.includes(v) ? colors.selection : hl ? HIGHLIGHT_COLORS[hl][isDark ? 'dark' : 'light'] : inFocus ? colors.selection + '88' : 'transparent',
+      textDecorationLine: selected.includes(v) ? ('underline' as const) : ('none' as const),
+      textDecorationColor: colors.verseNum,
+    };
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top }}>
+      {/* Top bar */}
+      <View style={[styles.topBar, { borderBottomColor: app.border, backgroundColor: colors.background }]}>
+        <Pressable onPress={() => router.push('/bible/picker')} style={styles.refButton} accessibilityLabel="Choose book and chapter">
+          <Text style={[styles.refText, { color: colors.text }]}>{book?.name} {pos.chapter}</Text>
+          <Icon name="chevron-down" size={16} color={colors.muted} />
+        </Pressable>
+        <Pressable
+          onPress={() => setPref('translation', prefs.translation === 'kjv' ? 'nasb1995' : 'kjv')}
+          style={[styles.transChip, { borderColor: app.border }]}
+          accessibilityLabel="Switch translation">
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{wanted === 'kjv' ? 'KJV' : 'NASB95'}</Text>
+        </Pressable>
+        <View style={{ flex: 1 }} />
+        <IconButton name="search" label="Search the Bible" color={colors.text} onPress={() => router.push('/bible/search')} />
+        <IconButton name="bookmarks-outline" label="Bookmarks and highlights" color={colors.text} onPress={() => router.push('/bible/bookmarks')} />
+        <Pressable onPress={() => setSettingsOpen(true)} style={{ padding: 6 }} accessibilityLabel="Reading settings">
+          <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.text }}>Aa</Text>
+        </Pressable>
+      </View>
+
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.page}>
+        <View style={styles.column}>
+          {wanted !== translation ? (
+            <Note>The NASB 1995 will appear here once the church’s license with The Lockman Foundation is in place. Showing the KJV for now.</Note>
+          ) : null}
+          <Text style={[styles.bookName, { color: colors.muted }]}>{book?.name}</Text>
+          <Text style={[styles.chapterNum, { color: colors.text }]}>{pos.chapter}</Text>
+
+          {error ? <Note icon="alert-circle-outline">{error}</Note> : null}
+          {!chapter && !error ? <Loading /> : null}
+
+          {chapter && prefs.paragraphMode ? (
+            <Text style={{ fontFamily: fonts.serif, fontSize, lineHeight, color: colors.text }}>
+              {chapter.verses.map((t, i) => (
+                <Text key={i} onPress={() => toggle(i + 1)} style={verseStyle(i + 1)}>
+                  {verseNum(i + 1)}
+                  {t}{' '}
+                </Text>
+              ))}
+            </Text>
+          ) : null}
+
+          {chapter && !prefs.paragraphMode
+            ? chapter.verses.map((t, i) => (
+                <Pressable key={i} onPress={() => toggle(i + 1)} onLayout={(e) => (verseY.current[i + 1] = e.nativeEvent.layout.y)}>
+                  <Text style={[{ fontFamily: fonts.serif, fontSize, lineHeight, color: colors.text, marginBottom: fontSize * 0.35, borderRadius: 4 }, verseStyle(i + 1)]}>
+                    {verseNum(i + 1)}
+                    {t}
+                  </Text>
+                </Pressable>
+              ))
+            : null}
+
+          {chapter?.copyright ? <Text style={[styles.copyright, { color: colors.muted }]}>{chapter.copyright}</Text> : null}
+          {chapter ? (
+            <View style={styles.chapterNav}>
+              <Pressable onPress={() => go(-1)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Previous chapter">
+                <Icon name="chevron-back" size={18} color={colors.text} />
+                <Text style={{ color: colors.text }}>Previous</Text>
+              </Pressable>
+              <Pressable onPress={() => go(1)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Next chapter">
+                <Text style={{ color: colors.text }}>Next</Text>
+                <Icon name="chevron-forward" size={18} color={colors.text} />
+              </Pressable>
+            </View>
+          ) : null}
+        </View>
+      </ScrollView>
+
+      {/* Selection actions */}
+      {selected.length ? (
+        <View style={[styles.actionBar, { backgroundColor: app.card, borderColor: app.border, bottom: space.md }]}>
+          <Text style={{ color: app.text, fontWeight: '700', marginRight: 4 }}>
+            {formatReference({ book: pos.book, chapter: pos.chapter, verse: selected[0], endVerse: selected[selected.length - 1] })}
+          </Text>
+          <View style={{ flex: 1 }} />
+          {(Object.keys(HIGHLIGHT_COLORS) as HighlightColor[]).map((c) => (
+            <Pressable key={c} onPress={() => highlight(c)} accessibilityLabel={`Highlight ${c}`} style={[styles.swatch, { backgroundColor: HIGHLIGHT_COLORS[c][isDark ? 'dark' : 'light'] }]} />
+          ))}
+          <IconButton name="close-circle-outline" label="Remove highlight" onPress={() => highlight(null)} />
+          <IconButton name="bookmark-outline" label="Bookmark" onPress={bookmark} />
+          <IconButton name="copy-outline" label="Copy" onPress={async () => { await Clipboard.setStringAsync(selectionText); setSelected([]); }} />
+          <IconButton
+            name={Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline'}
+            label="Share"
+            onPress={() => Share.share({ message: selectionText }).catch(() => {})}
+          />
+        </View>
+      ) : null}
+
+      <ReaderSettings visible={settingsOpen} onClose={() => setSettingsOpen(false)} bible />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth, gap: 4 },
+  refButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingRight: 6 },
+  refText: { fontFamily: fonts.serif, fontSize: 19, fontWeight: '600' },
+  transChip: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
+  page: { paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: 140 },
+  column: { width: '100%', maxWidth: 680, alignSelf: 'center' },
+  bookName: { fontFamily: fonts.serif, fontSize: 15, textAlign: 'center', letterSpacing: 2, textTransform: 'uppercase' },
+  chapterNum: { fontFamily: fonts.serif, fontSize: 52, textAlign: 'center', marginBottom: space.lg, fontWeight: '300' },
+  copyright: { fontSize: 11, marginTop: space.xl, lineHeight: 15 },
+  chapterNav: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xxl },
+  navBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: radius.pill, paddingVertical: 10, paddingHorizontal: 16 },
+  actionBar: { position: 'absolute', left: space.md, right: space.md, flexDirection: 'row', alignItems: 'center', gap: 2, padding: space.sm, paddingLeft: space.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6, maxWidth: 680, alignSelf: 'center' },
+  swatch: { width: 22, height: 22, borderRadius: 11, marginHorizontal: 3, borderWidth: 1, borderColor: 'rgba(0,0,0,0.1)' },
+});

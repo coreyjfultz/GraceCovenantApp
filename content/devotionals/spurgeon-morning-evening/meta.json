@@ -1,0 +1,13 @@
+{
+  "id": "spurgeon-morning-evening",
+  "title": "Morning and Evening",
+  "author": "C. H. Spurgeon",
+  "year": 1866,
+  "periods": [
+    "morning",
+    "evening"
+  ],
+  "description": "Charles Haddon Spurgeon's classic daily readings: a short meditation on a verse of Scripture for every morning and evening of the year.",
+  "source": "https://www.ccel.org/ccel/spurgeon/morneve",
+  "license": "public-domain"
+}

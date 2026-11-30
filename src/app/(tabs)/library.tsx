@@ -1,0 +1,124 @@
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Card, Chip, Empty, Field, Group, Icon, ListItem, Row, Screen, Section, Txt } from '@/components/ui';
+import { hymnal } from '../../../content/registry';
+import { availableDevotionals } from '@/lib/devotionals';
+import { CATEGORY_LABELS, catalog, readingMinutes, useBookProgress } from '@/lib/library';
+import { availablePlans } from '@/lib/plans';
+import { fonts, radius, space, useTheme } from '@/lib/theme';
+
+export default function LibraryScreen() {
+  const { colors } = useTheme();
+  const [progress] = useBookProgress();
+  const [category, setCategory] = useState<string | null>(null);
+  const [q, setQ] = useState('');
+  const devotionals = availableDevotionals();
+  const plans = availablePlans();
+
+  const recent = Object.entries(progress)
+    .sort((a, b) => b[1].updatedAt.localeCompare(a[1].updatedAt))
+    .map(([id, p]) => ({ book: catalog.find((b) => b.id === id), p }))
+    .filter((x) => x.book)
+    .slice(0, 3);
+
+  const categories = Array.from(new Set(catalog.map((b) => b.category)));
+  const books = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return catalog.filter((b) => (!category || b.category === category) && (!s || `${b.title} ${b.author}`.toLowerCase().includes(s)));
+  }, [category, q]);
+
+  return (
+    <Screen>
+      {recent.length ? (
+        <Section title="Continue reading" style={{ marginTop: 0 }}>
+          <Group>
+            {recent.map(({ book, p }, i) => (
+              <ListItem
+                key={book!.id}
+                icon="bookmark"
+                iconColor={colors.accent}
+                title={book!.title}
+                subtitle={`${book!.chapters[p.chapter]?.title ?? ''} · ${Math.round(((p.chapter + 1) / book!.chapters.length) * 100)}%`}
+                onPress={() => router.push({ pathname: '/library/[id]/[chapter]', params: { id: book!.id, chapter: String(p.chapter) } })}
+                last={i === recent.length - 1}
+              />
+            ))}
+          </Group>
+        </Section>
+      ) : null}
+
+      <Section title="Daily devotionals" style={recent.length ? undefined : { marginTop: 0 }}>
+        <View style={styles.devGrid}>
+          {devotionals.map((d) => (
+            <Card key={d.id} style={styles.devCard} onPress={() => router.push({ pathname: '/devotional/[id]', params: { id: d.id } })}>
+              <Icon name="sunny-outline" size={22} color={colors.accent} />
+              <Txt variant="h3" style={{ marginTop: space.sm, fontFamily: fonts.serif }} numberOfLines={2}>{d.title}</Txt>
+              <Txt variant="small">{d.author}</Txt>
+            </Card>
+          ))}
+          {plans.map((p) => (
+            <Card key={p.id} style={styles.devCard} onPress={() => router.push({ pathname: '/plan/[id]', params: { id: p.id } })}>
+              <Icon name="calendar-outline" size={22} color={colors.accent} />
+              <Txt variant="h3" style={{ marginTop: space.sm, fontFamily: fonts.serif }} numberOfLines={2}>{p.title}</Txt>
+              <Txt variant="small">Reading plan</Txt>
+            </Card>
+          ))}
+          {hymnal ? (
+            <Card style={styles.devCard} onPress={() => router.push('/hymnal')}>
+              <Icon name="musical-notes-outline" size={22} color={colors.accent} />
+              <Txt variant="h3" style={{ marginTop: space.sm, fontFamily: fonts.serif }} numberOfLines={2}>{hymnal.title}</Txt>
+              <Txt variant="small">Hymnal with accompaniment</Txt>
+            </Card>
+          ) : null}
+        </View>
+      </Section>
+
+      <Section title={`Books (${catalog.length})`}>
+        <Field value={q} onChangeText={setQ} placeholder="Search titles and authors" autoCorrect={false} />
+        <Row wrap style={{ marginBottom: space.md }}>
+          <Chip label="All" selected={!category} onPress={() => setCategory(null)} />
+          {categories.map((c) => (
+            <Chip key={c} label={CATEGORY_LABELS[c] ?? c} selected={category === c} onPress={() => setCategory(category === c ? null : c)} />
+          ))}
+        </Row>
+        {books.length ? (
+          <View style={{ gap: space.md }}>
+            {books.map((b) => (
+              <Card key={b.id} onPress={() => router.push({ pathname: '/library/[id]', params: { id: b.id } })} style={styles.bookCard}>
+                <View style={[styles.spine, { backgroundColor: SPINES[b.category] ?? colors.primary }]}>
+                  <Txt variant="title" color="#fff" style={{ fontFamily: fonts.serif, fontSize: 30 }}>{b.title.replace(/^(The|A|An)\s+/i, '')[0]}</Txt>
+                  <View style={styles.spineRule} />
+                  <Txt variant="small" color="#ffffffcc" style={{ fontSize: 10, textAlign: 'center' }} numberOfLines={1}>{b.author.split(/\s+/).pop()}</Txt>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Txt variant="h3" style={{ fontFamily: fonts.serif, fontSize: 17 }}>{b.title}</Txt>
+                  <Txt variant="small">{b.author}{b.year ? ` · ${b.year}` : ''}</Txt>
+                  <Txt variant="muted" numberOfLines={2} style={{ marginTop: 4, fontSize: 14 }}>{b.description}</Txt>
+                  <Txt variant="small" style={{ marginTop: 4 }}>
+                    {b.chapters.length} {b.category === 'sermons' ? 'sermons' : 'chapters'} · about {Math.round(readingMinutes(b.words) / 60) || '<1'} hr
+                  </Txt>
+                </View>
+              </Card>
+            ))}
+          </View>
+        ) : (
+          <Empty icon="library-outline" title={catalog.length ? 'No matching books' : 'Library is empty'} message={catalog.length ? undefined : 'Add books to content/library and run npm run content:index.'} />
+        )}
+      </Section>
+    </Screen>
+  );
+}
+
+const SPINES: Record<string, string> = {
+  puritan: '#1E3A5F', sermons: '#6B2E3B', catechism: '#2E5A4B', confession: '#4A3B6B', devotional: '#7A5A2E', biography: '#3E5266', theology: '#2F3E5C', reformer: '#5C3A1E',
+};
+
+const styles = StyleSheet.create({
+  devGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  devCard: { flexBasis: '46%', flexGrow: 1, minHeight: 120 },
+  spineRule: { width: 20, height: 1, backgroundColor: '#ffffff88', marginVertical: 4 },
+  bookCard: { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' },
+  spine: { width: 62, height: 88, borderRadius: radius.sm, padding: 6, alignItems: 'center', justifyContent: 'center' },
+});

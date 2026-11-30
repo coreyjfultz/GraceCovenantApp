@@ -1,0 +1,438 @@
+{
+  "title": "Grace Covenant Hymnal",
+  "subtitle": "Sample edition — replace with your hymnal",
+  "editor": "",
+  "description": "Hymns for worship at home and in the congregation. Tap play to sing along with the accompaniment; the words follow the music line by line.",
+  "hymns": [
+    {
+      "id": "1",
+      "number": 1,
+      "title": "All People That on Earth Do Dwell",
+      "author": "William Kethe, 1561 (Psalm 100)",
+      "composer": "Genevan Psalter, 1551",
+      "tune": "OLD HUNDREDTH",
+      "meter": "L.M. (8.8.8.8)",
+      "scripture": "Psalm 100",
+      "topics": [
+        "Praise",
+        "Psalms",
+        "Worship"
+      ],
+      "copyright": "Public domain",
+      "audio": "001-old-hundredth.mp3",
+      "audioNote": "Demo organ accompaniment (melody), generated for this sample.",
+      "stanzas": [
+        {
+          "label": "1",
+          "lines": [
+            "All people that on earth do dwell,",
+            "Sing to the Lord with cheerful voice;",
+            "Him serve with fear, His praise forth tell;",
+            "Come ye before Him and rejoice."
+          ]
+        },
+        {
+          "label": "2",
+          "lines": [
+            "The Lord, ye know, is God indeed;",
+            "Without our aid He did us make;",
+            "We are His folk, He doth us feed,",
+            "And for His sheep He doth us take."
+          ]
+        },
+        {
+          "label": "3",
+          "lines": [
+            "O enter then His gates with praise;",
+            "Approach with joy His courts unto;",
+            "Praise, laud, and bless His name always,",
+            "For it is seemly so to do."
+          ]
+        },
+        {
+          "label": "4",
+          "lines": [
+            "For why? the Lord our God is good;",
+            "His mercy is for ever sure;",
+            "His truth at all times firmly stood,",
+            "And shall from age to age endure."
+          ]
+        }
+      ],
+      "sync": {
+        "intro": 7.22,
+        "lines": [
+          7.84,
+          14.66,
+          21.48,
+          28.3,
+          35.74,
+          42.56,
+          49.38,
+          56.2,
+          63.64,
+          70.46,
+          77.28,
+          84.1,
+          91.54,
+          98.36,
+          105.18,
+          112
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "number": 2,
+      "title": "Doxology",
+      "author": "Thomas Ken, 1674",
+      "composer": "Genevan Psalter, 1551",
+      "tune": "OLD HUNDREDTH",
+      "meter": "L.M. (8.8.8.8)",
+      "scripture": "Psalm 150:6",
+      "topics": [
+        "Praise",
+        "Trinity"
+      ],
+      "copyright": "Public domain",
+      "audio": "002-doxology.mp3",
+      "audioNote": "Demo organ accompaniment (melody), generated for this sample.",
+      "stanzas": [
+        {
+          "label": "1",
+          "lines": [
+            "Praise God, from whom all blessings flow;",
+            "Praise Him, all creatures here below;",
+            "Praise Him above, ye heavenly host;",
+            "Praise Father, Son, and Holy Ghost. Amen."
+          ]
+        }
+      ],
+      "sync": {
+        "intro": 7.22,
+        "lines": [
+          7.84,
+          14.66,
+          21.48,
+          28.3
+        ]
+      }
+    },
+    {
+      "id": "3",
+      "number": 3,
+      "title": "O God, Our Help in Ages Past",
+      "author": "Isaac Watts, 1719 (Psalm 90)",
+      "composer": "William Croft, 1708",
+      "tune": "ST. ANNE",
+      "meter": "C.M. (8.6.8.6)",
+      "scripture": "Psalm 90",
+      "topics": [
+        "Faithfulness of God",
+        "Psalms",
+        "New Year"
+      ],
+      "copyright": "Public domain",
+      "stanzas": [
+        {
+          "label": "1",
+          "lines": [
+            "O God, our help in ages past,",
+            "Our hope for years to come,",
+            "Our shelter from the stormy blast,",
+            "And our eternal home!"
+          ]
+        },
+        {
+          "label": "2",
+          "lines": [
+            "Under the shadow of Thy throne",
+            "Thy saints have dwelt secure;",
+            "Sufficient is Thine arm alone,",
+            "And our defense is sure."
+          ]
+        },
+        {
+          "label": "3",
+          "lines": [
+            "Before the hills in order stood,",
+            "Or earth received her frame,",
+            "From everlasting Thou art God,",
+            "To endless years the same."
+          ]
+        },
+        {
+          "label": "4",
+          "lines": [
+            "A thousand ages in Thy sight",
+            "Are like an evening gone;",
+            "Short as the watch that ends the night",
+            "Before the rising sun."
+          ]
+        },
+        {
+          "label": "5",
+          "lines": [
+            "Time, like an ever-rolling stream,",
+            "Bears all its sons away;",
+            "They fly, forgotten, as a dream",
+            "Dies at the opening day."
+          ]
+        },
+        {
+          "label": "6",
+          "lines": [
+            "O God, our help in ages past,",
+            "Our hope for years to come,",
+            "Be Thou our guard while troubles last,",
+            "And our eternal home!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "number": 4,
+      "title": "Amazing Grace",
+      "author": "John Newton, 1779",
+      "composer": "American folk melody",
+      "tune": "NEW BRITAIN",
+      "meter": "C.M. (8.6.8.6)",
+      "scripture": "Ephesians 2:8",
+      "topics": [
+        "Grace",
+        "Salvation",
+        "Assurance"
+      ],
+      "copyright": "Public domain",
+      "stanzas": [
+        {
+          "label": "1",
+          "lines": [
+            "Amazing grace! how sweet the sound,",
+            "That saved a wretch like me!",
+            "I once was lost, but now am found,",
+            "Was blind, but now I see."
+          ]
+        },
+        {
+          "label": "2",
+          "lines": [
+            "’Twas grace that taught my heart to fear,",
+            "And grace my fears relieved;",
+            "How precious did that grace appear",
+            "The hour I first believed!"
+          ]
+        },
+        {
+          "label": "3",
+          "lines": [
+            "Through many dangers, toils, and snares,",
+            "I have already come;",
+            "’Tis grace hath brought me safe thus far,",
+            "And grace will lead me home."
+          ]
+        },
+        {
+          "label": "4",
+          "lines": [
+            "The Lord has promised good to me,",
+            "His word my hope secures;",
+            "He will my shield and portion be",
+            "As long as life endures."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "number": 5,
+      "title": "Holy, Holy, Holy",
+      "author": "Reginald Heber, 1826",
+      "composer": "John B. Dykes, 1861",
+      "tune": "NICAEA",
+      "meter": "11.12.12.10",
+      "scripture": "Revelation 4:8–11",
+      "topics": [
+        "Trinity",
+        "Holiness of God",
+        "Morning"
+      ],
+      "copyright": "Public domain",
+      "stanzas": [
+        {
+          "label": "1",
+          "lines": [
+            "Holy, holy, holy! Lord God Almighty!",
+            "Early in the morning our song shall rise to Thee;",
+            "Holy, holy, holy, merciful and mighty!",
+            "God in three Persons, blessed Trinity!"
+          ]
+        },
+        {
+          "label": "2",
+          "lines": [
+            "Holy, holy, holy! all the saints adore Thee,",
+            "Casting down their golden crowns around the glassy sea;",
+            "Cherubim and seraphim falling down before Thee,",
+            "Which wert, and art, and evermore shalt be."
+          ]
+        },
+        {
+          "label": "3",
+          "lines": [
+            "Holy, holy, holy! though the darkness hide Thee,",
+            "Though the eye of sinful man Thy glory may not see,",
+            "Only Thou art holy; there is none beside Thee,",
+            "Perfect in power, in love, and purity."
+          ]
+        },
+        {
+          "label": "4",
+          "lines": [
+            "Holy, holy, holy! Lord God Almighty!",
+            "All Thy works shall praise Thy name, in earth, and sky, and sea;",
+            "Holy, holy, holy, merciful and mighty!",
+            "God in three Persons, blessed Trinity!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "number": 6,
+      "title": "Rock of Ages",
+      "author": "Augustus M. Toplady, 1776",
+      "composer": "Thomas Hastings, 1830",
+      "tune": "TOPLADY",
+      "meter": "7.7.7.7.7.7",
+      "scripture": "1 Corinthians 10:4",
+      "topics": [
+        "Atonement",
+        "Christ",
+        "Salvation"
+      ],
+      "copyright": "Public domain",
+      "stanzas": [
+        {
+          "label": "1",
+          "lines": [
+            "Rock of Ages, cleft for me,",
+            "Let me hide myself in Thee;",
+            "Let the water and the blood,",
+            "From Thy wounded side which flowed,",
+            "Be of sin the double cure,",
+            "Save from wrath and make me pure."
+          ]
+        },
+        {
+          "label": "2",
+          "lines": [
+            "Not the labors of my hands",
+            "Can fulfill Thy law’s demands;",
+            "Could my zeal no respite know,",
+            "Could my tears forever flow,",
+            "All for sin could not atone;",
+            "Thou must save, and Thou alone."
+          ]
+        },
+        {
+          "label": "3",
+          "lines": [
+            "Nothing in my hand I bring,",
+            "Simply to Thy cross I cling;",
+            "Naked, come to Thee for dress;",
+            "Helpless, look to Thee for grace;",
+            "Foul, I to the fountain fly;",
+            "Wash me, Savior, or I die."
+          ]
+        },
+        {
+          "label": "4",
+          "lines": [
+            "While I draw this fleeting breath,",
+            "When mine eyes shall close in death,",
+            "When I soar to worlds unknown,",
+            "See Thee on Thy judgment throne,",
+            "Rock of Ages, cleft for me,",
+            "Let me hide myself in Thee."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "number": 7,
+      "title": "A Mighty Fortress Is Our God",
+      "author": "Martin Luther, 1529; tr. Frederick H. Hedge, 1853",
+      "composer": "Martin Luther, 1529",
+      "tune": "EIN’ FESTE BURG",
+      "meter": "8.7.8.7.6.6.6.6.7",
+      "scripture": "Psalm 46",
+      "topics": [
+        "Reformation",
+        "Psalms",
+        "Spiritual Warfare"
+      ],
+      "copyright": "Public domain",
+      "stanzas": [
+        {
+          "label": "1",
+          "lines": [
+            "A mighty fortress is our God,",
+            "A bulwark never failing;",
+            "Our helper He amid the flood",
+            "Of mortal ills prevailing:",
+            "For still our ancient foe",
+            "Doth seek to work us woe;",
+            "His craft and power are great,",
+            "And, armed with cruel hate,",
+            "On earth is not his equal."
+          ]
+        },
+        {
+          "label": "2",
+          "lines": [
+            "Did we in our own strength confide,",
+            "Our striving would be losing;",
+            "Were not the right Man on our side,",
+            "The Man of God’s own choosing:",
+            "Dost ask who that may be?",
+            "Christ Jesus, it is He;",
+            "Lord Sabaoth His name,",
+            "From age to age the same,",
+            "And He must win the battle."
+          ]
+        },
+        {
+          "label": "3",
+          "lines": [
+            "And though this world, with devils filled,",
+            "Should threaten to undo us,",
+            "We will not fear, for God hath willed",
+            "His truth to triumph through us:",
+            "The prince of darkness grim,",
+            "We tremble not for him;",
+            "His rage we can endure,",
+            "For lo, his doom is sure,",
+            "One little word shall fell him."
+          ]
+        },
+        {
+          "label": "4",
+          "lines": [
+            "That word above all earthly powers,",
+            "No thanks to them, abideth;",
+            "The Spirit and the gifts are ours",
+            "Through Him who with us sideth:",
+            "Let goods and kindred go,",
+            "This mortal life also;",
+            "The body they may kill:",
+            "God’s truth abideth still,",
+            "His kingdom is forever."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,453 @@
+/**
+ * Demo backend — the whole app works with sample data until Supabase is connected.
+ * Anything you add while trying the app is saved on this device only.
+ */
+import { getJSON, setJSON } from '../storage';
+import type {
+  Backend, ChurchEvent, Conversation, EventSignup, Message, PrayerRequest, Profile, Resource, Role, Sermon, VolunteerOpportunity,
+} from './types';
+
+const ME = 'demo-me';
+const uid = () => Math.random().toString(36).slice(2, 10);
+const now = () => new Date().toISOString();
+
+function at(daysFromToday: number, hh: number, mm = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  d.setHours(hh, mm, 0, 0);
+  return d.toISOString();
+}
+function nextWeekday(day: number, hh: number, mm = 0, weeksAhead = 0) {
+  const d = new Date();
+  const diff = (day - d.getDay() + 7) % 7 + weeksAhead * 7;
+  return at(diff, hh, mm);
+}
+const ymd = (iso: string) => iso.slice(0, 10);
+
+type DB = {
+  role: Role;
+  profiles: Profile[];
+  sermons: Sermon[];
+  events: (ChurchEvent & { signups: EventSignup[] })[];
+  opportunities: (VolunteerOpportunity & { signups: string[] })[];
+  prayers: (PrayerRequest & { prayedBy: string[] })[];
+  conversations: (Conversation & { members: string[]; created_by: string })[];
+  messages: Message[];
+  reads: Record<string, string>;
+  resources: Resource[];
+};
+
+function seed(): DB {
+  const profiles: Profile[] = [
+    { id: ME, full_name: 'You (demo)', role: 'pastor', approved: true, email: 'you@example.org' },
+    { id: 'p-pastor', full_name: 'Pastor Daniel Hughes', role: 'pastor', approved: true },
+    { id: 'p-admin', full_name: 'Sarah Whitfield', role: 'admin', approved: true },
+    { id: 'p-1', full_name: 'Thomas Reed', role: 'member', approved: true },
+    { id: 'p-2', full_name: 'Margaret Ellis', role: 'member', approved: true },
+    { id: 'p-3', full_name: 'James Carter', role: 'member', approved: true },
+    { id: 'p-4', full_name: 'Ruth Bennett', role: 'member', approved: true },
+    { id: 'p-5', full_name: 'Samuel Price', role: 'member', approved: false },
+  ];
+  const lastSunday = (weeksBack: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - d.getDay() - weeksBack * 7);
+    return ymd(d.toISOString());
+  };
+  const sermons: Sermon[] = [
+    { id: 's1', title: 'The Lord Is My Shepherd', preacher: 'Pastor Daniel Hughes', preached_on: lastSunday(0), series: 'Psalms of Comfort', scripture: 'Psalm 23', description: 'The tender care of the Good Shepherd for His flock.', notes: 'I. The Shepherd’s provision (vv. 1–3)\n\nII. The Shepherd’s presence (v. 4)\n\nIII. The Shepherd’s promise (vv. 5–6)' },
+    { id: 's0', title: 'Spurgeon Sermon No. 192 (sample recording)', preacher: 'C. H. Spurgeon', preached_on: '1858-05-09', series: 'Classic Sermons', description: 'A public-domain LibriVox recording of one of Spurgeon’s May 1858 sermons, included so you can try the sermon player. Your own sermons will appear here once uploaded.', audio_url: 'https://archive.org/download/spurgeons_sermons_librivox/sermon_0192_spurgeon_64kb.mp3' },
+    { id: 's2', title: 'Justified by Faith', preacher: 'Pastor Daniel Hughes', preached_on: lastSunday(1), series: 'Romans', scripture: 'Romans 5:1–11', description: 'Peace with God through our Lord Jesus Christ.' },
+    { id: 's3', title: 'A Mighty Fortress', preacher: 'Elder Thomas Reed', preached_on: lastSunday(2), series: 'Psalms of Comfort', scripture: 'Psalm 46', description: 'God our refuge and strength.' },
+    { id: 's4', title: 'No Condemnation', preacher: 'Pastor Daniel Hughes', preached_on: lastSunday(3), series: 'Romans', scripture: 'Romans 8:1–4' },
+  ];
+  const events: DB['events'] = [
+    { id: 'e1', title: 'Church Fellowship Meal', description: 'Bring a dish to share after morning worship. All are welcome!', location: 'Fellowship Hall', category: 'Fellowship', starts_at: nextWeekday(0, 12, 30, 1), ends_at: nextWeekday(0, 14, 0, 1), signup_enabled: true, capacity: 120, signups: [] },
+    { id: 'e2', title: "Men's Breakfast", description: 'Breakfast and a study in Proverbs.', location: 'Fellowship Hall', category: "Men's Ministry", starts_at: nextWeekday(6, 8, 0), ends_at: nextWeekday(6, 9, 30), signup_enabled: true, capacity: 40, signups: [] },
+    { id: 'e3', title: "Ladies' Bible Study", description: 'Studying the book of Ruth.', location: 'Room 4', category: "Women's Ministry", starts_at: nextWeekday(2, 10, 0), signup_enabled: false, signups: [] },
+    { id: 'e4', title: 'Hymn Sing', description: 'An evening of congregational singing from the church hymnal.', location: 'Sanctuary', category: 'Worship', starts_at: nextWeekday(5, 18, 30, 1), signup_enabled: false, signups: [] },
+    { id: 'e5', title: "Members' Meeting", location: 'Sanctuary', category: 'Church Business', starts_at: nextWeekday(0, 18, 0, 2), signup_enabled: false, signups: [] },
+  ];
+  const opportunities: DB['opportunities'] = [
+    { id: 'v1', title: 'Nursery (Morning Worship)', ministry: 'Children', description: 'Care for infants and toddlers during the service.', starts_at: nextWeekday(0, 10, 30), slots: 2, signups: ['p-4'] },
+    { id: 'v2', title: 'Greeter', ministry: 'Hospitality', starts_at: nextWeekday(0, 10, 15), slots: 3, signups: [] },
+    { id: 'v3', title: 'Fellowship Meal Setup', ministry: 'Hospitality', starts_at: nextWeekday(0, 12, 0, 1), slots: 6, signups: ['p-1', 'p-2'] },
+    { id: 'v4', title: 'Building Clean-up Day', ministry: 'Facilities', description: 'Bring gloves! Lunch provided.', starts_at: nextWeekday(6, 9, 0, 1), slots: 12, signups: ['p-3'] },
+  ];
+  const prayers: DB['prayers'] = [
+    { id: 'pr1', user_id: 'p-2', author_name: 'Margaret Ellis', body: 'Please pray for my mother who is recovering from surgery.', visibility: 'public', is_anonymous: false, status: 'open', hidden: false, prayed_count: 7, prayedBy: [], created_at: at(-1, 9) },
+    { id: 'pr2', user_id: 'p-1', author_name: null, body: 'Pray for wisdom in a difficult decision at work.', visibility: 'public', is_anonymous: true, status: 'open', hidden: false, prayed_count: 3, prayedBy: [], created_at: at(-2, 15) },
+    { id: 'pr3', user_id: 'p-3', author_name: 'James Carter', body: 'Praise God — my brother came to faith this week!', visibility: 'public', is_anonymous: false, status: 'answered', answer_note: 'He will be baptized next month.', hidden: false, prayed_count: 12, prayedBy: [], created_at: at(-6, 11) },
+    { id: 'pr4', user_id: 'p-4', author_name: 'Ruth Bennett', body: 'A private family matter — would appreciate a call from the pastor.', visibility: 'pastor', is_anonymous: false, status: 'open', hidden: false, prayed_count: 0, prayedBy: [], created_at: at(0, 8) },
+  ];
+  const conversations: DB['conversations'] = [
+    { id: 'g-men', kind: 'group', name: "Men's Group", description: 'Iron sharpens iron (Proverbs 27:17).', is_public: true, members: [ME, 'p-pastor', 'p-1', 'p-3'], created_by: 'p-admin' },
+    { id: 'g-women', kind: 'group', name: "Women's Group", description: 'Titus 2 fellowship and study.', is_public: true, members: ['p-admin', 'p-2', 'p-4'], created_by: 'p-admin' },
+    { id: 'g-choir', kind: 'group', name: 'Choir & Music', description: 'Rehearsal times and music for Sunday.', is_public: true, members: [ME, 'p-2'], created_by: 'p-admin' },
+    { id: 'g-deacons', kind: 'group', name: 'Deacons', description: 'Private group for the diaconate.', is_public: false, members: ['p-pastor', 'p-1'], created_by: 'p-pastor' },
+    { id: 'd-1', kind: 'direct', name: '', members: [ME, 'p-pastor'], created_by: 'p-pastor' },
+  ];
+  const messages: Message[] = [
+    { id: uid(), conversation_id: 'g-men', sender_id: 'p-pastor', body: 'Brothers — breakfast is Saturday at 8. We will be in Proverbs 3.', created_at: at(-1, 19) },
+    { id: uid(), conversation_id: 'g-men', sender_id: 'p-1', body: "I'll bring the coffee.", created_at: at(-1, 19, 20) },
+    { id: uid(), conversation_id: 'g-choir', sender_id: 'p-2', body: 'We are singing hymn 1 (Old Hundredth) on Sunday. Practice with the app accompaniment!', created_at: at(-2, 12) },
+    { id: uid(), conversation_id: 'd-1', sender_id: 'p-pastor', body: 'Welcome to the new church app! Let me know if you need anything.', created_at: at(-3, 10) },
+  ];
+  const resources: Resource[] = [
+    { id: 'r1', title: 'Statement of Faith', category: 'About Our Church', url: 'https://example.org/beliefs', description: 'What we believe and teach.' },
+    { id: 'r2', title: 'New Members Class', category: 'About Our Church', url: 'https://example.org/membership' },
+    { id: 'r3', title: 'Blue Letter Bible', category: 'Bible Study Tools', url: 'https://www.blueletterbible.org', description: 'Concordance, lexicons and commentaries.' },
+    { id: 'r4', title: 'Christian Classics Ethereal Library', category: 'Bible Study Tools', url: 'https://www.ccel.org', description: 'Thousands of public-domain Christian books.' },
+    { id: 'r5', title: 'The Spurgeon Center', category: 'Sermons & Teaching', url: 'https://www.spurgeon.org', description: "Spurgeon's sermons, with search." },
+    { id: 'r6', title: 'Monergism', category: 'Sermons & Teaching', url: 'https://www.monergism.com', description: 'Reformed books, articles and Puritan works.' },
+    { id: 'r7', title: 'Family Worship Guide', category: 'Family Worship', url: 'https://example.org/family-worship' },
+  ];
+  return { role: 'pastor', profiles, sermons, events, opportunities, prayers, conversations, messages, reads: {}, resources };
+}
+
+const KEY = 'demo-db-v2';
+
+export function createDemoBackend(): Backend {
+  let db: DB | null = null;
+  const msgListeners = new Map<string, Set<(m: Message) => void>>();
+  const authListeners = new Set<() => void>();
+  let signedIn = true;
+
+  const load = async () => {
+    if (!db) {
+      const saved = await getJSON<DB | null>(KEY, null);
+      db = saved ?? seed();
+      signedIn = await getJSON('demo-signed-in', true);
+    }
+    return db;
+  };
+  const save = () => db && setJSON(KEY, db);
+  const name = (id: string) => db?.profiles.find((p) => p.id === id)?.full_name ?? 'Member';
+  const me = () => db!.profiles.find((p) => p.id === ME)!;
+  const isAdmin = () => me().role !== 'member';
+  const requireAdmin = () => {
+    if (!isAdmin()) throw new Error('Only church admins can do that.');
+  };
+
+  const convView = (c: DB['conversations'][number]): Conversation => {
+    const msgs = db!.messages.filter((m) => m.conversation_id === c.id);
+    const last = msgs[msgs.length - 1];
+    const read = db!.reads[c.id] ?? '';
+    const other = c.kind === 'direct' ? c.members.find((m) => m !== ME) : undefined;
+    return {
+      id: c.id, kind: c.kind, description: c.description, is_public: c.is_public,
+      name: c.kind === 'direct' ? name(other ?? ME) : c.name,
+      member_count: c.members.length, is_member: c.members.includes(ME),
+      last_message: last ? { body: last.body, created_at: last.created_at, sender_name: name(last.sender_id) } : null,
+      unread: msgs.filter((m) => m.created_at > read && m.sender_id !== ME).length,
+    };
+  };
+
+  return {
+    mode: 'demo',
+
+    async currentProfile() {
+      await load();
+      return signedIn ? { ...me() } : null;
+    },
+    async signIn() {
+      await load();
+      signedIn = true;
+      setJSON('demo-signed-in', true);
+      authListeners.forEach((l) => l());
+    },
+    async signUp(_e, _p, fullName) {
+      await load();
+      me().full_name = fullName || me().full_name;
+      signedIn = true;
+      save();
+      setJSON('demo-signed-in', true);
+      authListeners.forEach((l) => l());
+      return { needsConfirmation: false };
+    },
+    async signOut() {
+      signedIn = false;
+      setJSON('demo-signed-in', false);
+      authListeners.forEach((l) => l());
+    },
+    onAuthChange(cb) {
+      authListeners.add(cb);
+      return () => authListeners.delete(cb);
+    },
+    async updateMyProfile(patch) {
+      await load();
+      Object.assign(me(), patch);
+      save();
+      authListeners.forEach((l) => l());
+    },
+
+    async listMembers() {
+      await load();
+      return [...db!.profiles].sort((a, b) => a.full_name.localeCompare(b.full_name));
+    },
+    async setMemberRole(id, role) {
+      await load();
+      if (id !== ME) requireAdmin(); // the demo lets you switch your own role to try each view
+      const p = db!.profiles.find((x) => x.id === id);
+      if (p) p.role = role;
+      save();
+      if (id === ME) authListeners.forEach((l) => l());
+    },
+    async setMemberApproved(id, approved) {
+      await load();
+      requireAdmin();
+      const p = db!.profiles.find((x) => x.id === id);
+      if (p) p.approved = approved;
+      save();
+    },
+
+    async listSermons() {
+      await load();
+      return [...db!.sermons].sort((a, b) => b.preached_on.localeCompare(a.preached_on));
+    },
+    async getSermon(id) {
+      await load();
+      return db!.sermons.find((s) => s.id === id) ?? null;
+    },
+    async saveSermon(s) {
+      await load();
+      requireAdmin();
+      if (s.id) Object.assign(db!.sermons.find((x) => x.id === s.id) ?? {}, s);
+      else db!.sermons.push({ ...s, id: uid() });
+      save();
+    },
+    async deleteSermon(id) {
+      await load();
+      requireAdmin();
+      db!.sermons = db!.sermons.filter((s) => s.id !== id);
+      save();
+    },
+
+    async listEvents(from, to) {
+      await load();
+      return db!.events
+        .filter((e) => e.starts_at >= from && e.starts_at <= to)
+        .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+        .map(({ signups, ...e }) => ({
+          ...e,
+          signup_count: signups.reduce((n, s) => n + 1 + s.guests, 0),
+          my_signup: signups.find((s) => s.user_id === ME) ?? null,
+        }));
+    },
+    async getEvent(id) {
+      await load();
+      const e = db!.events.find((x) => x.id === id);
+      if (!e) return null;
+      const { signups, ...rest } = e;
+      return { ...rest, signup_count: signups.reduce((n, s) => n + 1 + s.guests, 0), my_signup: signups.find((s) => s.user_id === ME) ?? null };
+    },
+    async saveEvent(e) {
+      await load();
+      requireAdmin();
+      if (e.id) Object.assign(db!.events.find((x) => x.id === e.id) ?? {}, e);
+      else db!.events.push({ ...e, id: uid(), signups: [] });
+      save();
+    },
+    async deleteEvent(id) {
+      await load();
+      requireAdmin();
+      db!.events = db!.events.filter((e) => e.id !== id);
+      save();
+    },
+    async signUpForEvent(eventId, guests, note) {
+      await load();
+      const e = db!.events.find((x) => x.id === eventId);
+      if (!e) return;
+      e.signups = e.signups.filter((s) => s.user_id !== ME);
+      e.signups.push({ id: uid(), event_id: eventId, user_id: ME, guests, note });
+      save();
+    },
+    async cancelEventSignup(eventId) {
+      await load();
+      const e = db!.events.find((x) => x.id === eventId);
+      if (e) e.signups = e.signups.filter((s) => s.user_id !== ME);
+      save();
+    },
+    async listEventSignups(eventId) {
+      await load();
+      return (db!.events.find((x) => x.id === eventId)?.signups ?? []).map((s) => ({ ...s, profile: { full_name: name(s.user_id) } }));
+    },
+
+    async listOpportunities() {
+      await load();
+      return db!.opportunities
+        .filter((o) => o.starts_at >= at(-1, 0))
+        .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+        .map(({ signups, ...o }) => ({ ...o, filled: signups.length, i_signed_up: signups.includes(ME), volunteers: signups.map(name) }));
+    },
+    async saveOpportunity(o) {
+      await load();
+      requireAdmin();
+      if (o.id) Object.assign(db!.opportunities.find((x) => x.id === o.id) ?? {}, o);
+      else db!.opportunities.push({ ...o, id: uid(), signups: [] });
+      save();
+    },
+    async deleteOpportunity(id) {
+      await load();
+      requireAdmin();
+      db!.opportunities = db!.opportunities.filter((o) => o.id !== id);
+      save();
+    },
+    async volunteer(id) {
+      await load();
+      const o = db!.opportunities.find((x) => x.id === id);
+      if (!o) return;
+      if (o.signups.length >= o.slots) throw new Error('This spot is already full.');
+      if (!o.signups.includes(ME)) o.signups.push(ME);
+      save();
+    },
+    async unvolunteer(id) {
+      await load();
+      const o = db!.opportunities.find((x) => x.id === id);
+      if (o) o.signups = o.signups.filter((s) => s !== ME);
+      save();
+    },
+
+    async listPrayerRequests(scope) {
+      await load();
+      const list = db!.prayers.filter((p) => {
+        if (scope === 'mine') return p.user_id === ME;
+        if (scope === 'pastor') return true;
+        return p.visibility === 'public' && !p.hidden;
+      });
+      if (scope === 'pastor' && me().role !== 'pastor') throw new Error('Only the pastor can see all prayer requests.');
+      return list
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map(({ prayedBy, ...p }) => ({ ...p, author_name: p.is_anonymous && scope !== 'pastor' ? null : name(p.user_id), i_prayed: prayedBy.includes(ME) }));
+    },
+    async submitPrayerRequest(r) {
+      await load();
+      db!.prayers.push({ ...r, id: uid(), user_id: ME, author_name: name(ME), status: 'open', hidden: false, prayed_count: 0, prayedBy: [], created_at: now() });
+      save();
+    },
+    async markPrayed(id) {
+      await load();
+      const p = db!.prayers.find((x) => x.id === id);
+      if (p && !p.prayedBy.includes(ME)) {
+        p.prayedBy.push(ME);
+        p.prayed_count++;
+      }
+      save();
+    },
+    async markAnswered(id, note) {
+      await load();
+      const p = db!.prayers.find((x) => x.id === id);
+      if (p) Object.assign(p, { status: 'answered', answer_note: note ?? null });
+      save();
+    },
+    async setPrayerHidden(id, hidden) {
+      await load();
+      requireAdmin();
+      const p = db!.prayers.find((x) => x.id === id);
+      if (p) p.hidden = hidden;
+      save();
+    },
+
+    async listConversations() {
+      await load();
+      return db!.conversations
+        .filter((c) => c.members.includes(ME))
+        .map(convView)
+        .sort((a, b) => (b.last_message?.created_at ?? '').localeCompare(a.last_message?.created_at ?? ''));
+    },
+    async listJoinableGroups() {
+      await load();
+      return db!.conversations.filter((c) => c.kind === 'group' && (c.is_public || isAdmin()) && !c.members.includes(ME)).map(convView);
+    },
+    async getConversation(id) {
+      await load();
+      const c = db!.conversations.find((x) => x.id === id);
+      return c ? convView(c) : null;
+    },
+    async listMessages(id) {
+      await load();
+      return db!.messages.filter((m) => m.conversation_id === id).map((m) => ({ ...m, sender_name: name(m.sender_id) }));
+    },
+    async sendMessage(id, body) {
+      await load();
+      const m: Message = { id: uid(), conversation_id: id, sender_id: ME, body, created_at: now() };
+      db!.messages.push(m);
+      db!.reads[id] = m.created_at;
+      save();
+      msgListeners.get(id)?.forEach((l) => l({ ...m, sender_name: name(ME) }));
+    },
+    subscribeMessages(id, cb) {
+      const set = msgListeners.get(id) ?? new Set();
+      set.add(cb);
+      msgListeners.set(id, set);
+      return () => set.delete(cb);
+    },
+    async startDirectConversation(userId) {
+      await load();
+      const existing = db!.conversations.find((c) => c.kind === 'direct' && c.members.includes(ME) && c.members.includes(userId) && c.members.length === 2);
+      if (existing) return existing.id;
+      const c = { id: uid(), kind: 'direct' as const, name: '', members: [ME, userId], created_by: ME };
+      db!.conversations.push(c);
+      save();
+      return c.id;
+    },
+    async createGroup(g) {
+      await load();
+      requireAdmin();
+      const c = { id: uid(), kind: 'group' as const, name: g.name, description: g.description, is_public: g.is_public, members: Array.from(new Set([ME, ...g.memberIds])), created_by: ME };
+      db!.conversations.push(c);
+      save();
+      return c.id;
+    },
+    async joinGroup(id) {
+      await load();
+      const c = db!.conversations.find((x) => x.id === id);
+      if (!c) return;
+      if (!c.is_public && !isAdmin()) throw new Error('This group is invite-only.');
+      if (!c.members.includes(ME)) c.members.push(ME);
+      save();
+    },
+    async leaveGroup(id) {
+      await load();
+      const c = db!.conversations.find((x) => x.id === id);
+      if (c) c.members = c.members.filter((m) => m !== ME);
+      save();
+    },
+    async listGroupMembers(id) {
+      await load();
+      const c = db!.conversations.find((x) => x.id === id);
+      return (c?.members ?? []).map((m) => db!.profiles.find((p) => p.id === m)!).filter(Boolean);
+    },
+    async addGroupMembers(id, userIds) {
+      await load();
+      requireAdmin();
+      const c = db!.conversations.find((x) => x.id === id);
+      if (c) c.members = Array.from(new Set([...c.members, ...userIds]));
+      save();
+    },
+    async markRead(id) {
+      await load();
+      db!.reads[id] = now();
+      save();
+    },
+
+    async listResources() {
+      await load();
+      return db!.resources;
+    },
+    async saveResource(r) {
+      await load();
+      requireAdmin();
+      if (r.id) Object.assign(db!.resources.find((x) => x.id === r.id) ?? {}, r);
+      else db!.resources.push({ ...r, id: uid() });
+      save();
+    },
+    async deleteResource(id) {
+      await load();
+      requireAdmin();
+      db!.resources = db!.resources.filter((r) => r.id !== id);
+      save();
+    },
+
+    async registerPushToken() {},
+  };
+}

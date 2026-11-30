@@ -1,0 +1,81 @@
+import { router, type Href } from 'expo-router';
+import { Linking } from 'react-native';
+
+import { Avatar, Group, ListItem, Note, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
+import { church } from '@/church.config';
+import { api } from '@/lib/data';
+import { useSession } from '@/lib/session';
+import { space, useTheme } from '@/lib/theme';
+
+type Item = { title: string; subtitle?: string; icon: IconName; href: Href };
+
+const CHURCH: Item[] = [
+  { title: 'Sermons', subtitle: 'Listen and watch', icon: 'headset-outline', href: '/sermons' },
+  { title: 'Events & Sign-ups', icon: 'calendar-outline', href: '/events' },
+  { title: 'Calendar', icon: 'today-outline', href: '/calendar' },
+  { title: 'Volunteer', subtitle: 'Serve the body', icon: 'people-outline', href: '/volunteer' },
+  { title: 'Prayer Requests', icon: 'hand-left-outline', href: '/prayer' },
+  { title: 'Giving', icon: 'heart-outline', href: '/giving' },
+];
+const STUDY: Item[] = [
+  { title: 'Hymnal', subtitle: 'With accompaniment', icon: 'musical-notes-outline', href: '/hymnal' },
+  { title: 'M’Cheyne Reading Plan', icon: 'list-outline', href: { pathname: '/plan/[id]', params: { id: 'mcheyne' } } },
+  { title: 'Bookmarks & Highlights', icon: 'bookmarks-outline', href: '/bible/bookmarks' },
+  { title: 'Resources', icon: 'link-outline', href: '/resources' },
+];
+
+export default function More() {
+  const { profile, isAdmin, isPastor } = useSession();
+  const { colors } = useTheme();
+  const list = (items: Item[]) => (
+    <Group>
+      {items.map((it, i) => (
+        <ListItem key={it.title} title={it.title} subtitle={it.subtitle} icon={it.icon} onPress={() => router.push(it.href)} last={i === items.length - 1} />
+      ))}
+    </Group>
+  );
+
+  return (
+    <Screen>
+      {api.mode === 'demo' ? (
+        <Note icon="flask-outline">Demo mode: community features use sample data stored on this device. Connect Supabase to go live (see SETUP.md).</Note>
+      ) : null}
+      <Group style={{ marginTop: space.sm }}>
+        {profile ? (
+          <ListItem
+            title={profile.full_name || 'My profile'}
+            subtitle={`${profile.role === 'member' ? 'Member' : profile.role === 'pastor' ? 'Pastor' : 'Administrator'}${profile.approved ? '' : ' · awaiting approval'}`}
+            right={<Avatar name={profile.full_name || '?'} size={36} />}
+            onPress={() => router.push('/profile')}
+            last
+          />
+        ) : (
+          <ListItem title="Sign in" subtitle="Members can message, sign up and share prayer requests" icon="log-in-outline" onPress={() => router.push('/sign-in')} last />
+        )}
+      </Group>
+
+      <Section title="Church life">{list(CHURCH)}</Section>
+      <Section title="Study & worship">{list(STUDY)}</Section>
+
+      {isAdmin ? (
+        <Section title="Administration">
+          <Group>
+            <ListItem title="Admin dashboard" subtitle="Sermons, events, volunteers, groups, members" icon="shield-checkmark-outline" iconColor={colors.accent} onPress={() => router.push('/admin')} last={!isPastor} />
+            {isPastor ? <ListItem title="Pastor’s prayer inbox" subtitle="Every prayer request, including private ones" icon="mail-unread-outline" iconColor={colors.accent} onPress={() => router.push('/admin/prayer')} last /> : null}
+          </Group>
+        </Section>
+      ) : null}
+
+      <Section title="App">
+        <Group>
+          <ListItem title="Settings" subtitle="Appearance, Bible translation, daily verse reminder" icon="settings-outline" onPress={() => router.push('/settings')} />
+          <ListItem title={`Contact ${church.shortName}`} subtitle={church.email} icon="mail-outline" onPress={() => Linking.openURL(`mailto:${church.email}`)} last />
+        </Group>
+      </Section>
+
+      <Row style={{ justifyContent: 'center', marginTop: space.xl }}>
+        <Txt variant="small" style={{ textAlign: 'center' }}>{church.name}{'\n'}{church.address}</Txt>
+      </Row>
+    </Screen>
+  );
+}

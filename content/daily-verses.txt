@@ -1,0 +1,369 @@
+# Daily verse rotation. One verse (or short passage) per line:  BOOK|chapter:verse[-verse]|Label
+# The text is filled in from the KJV by `npm run content:index`. Day 1 of the year uses line 1, etc.
+# Add, remove or reorder lines freely — the list simply repeats if it is shorter than a year.
+LAM|3:22-23|Lamentations 3:22–23
+PSA|65:11|Psalm 65:11
+ISA|40:31|Isaiah 40:31
+JHN|3:16|John 3:16
+ROM|8:28|Romans 8:28
+PRO|3:5-6|Proverbs 3:5–6
+PSA|23:1|Psalm 23:1
+EPH|2:8-9|Ephesians 2:8–9
+PHP|4:6-7|Philippians 4:6–7
+JOS|1:9|Joshua 1:9
+ROM|5:8|Romans 5:8
+PSA|46:1|Psalm 46:1
+MAT|11:28-30|Matthew 11:28–30
+2CO|5:17|2 Corinthians 5:17
+HEB|4:16|Hebrews 4:16
+ISA|26:3|Isaiah 26:3
+PSA|119:105|Psalm 119:105
+GAL|2:20|Galatians 2:20
+ROM|12:1-2|Romans 12:1–2
+1JN|1:9|1 John 1:9
+PSA|37:4-5|Psalm 37:4–5
+JHN|14:6|John 14:6
+2TI|3:16-17|2 Timothy 3:16–17
+ISA|53:5|Isaiah 53:5
+PSA|27:1|Psalm 27:1
+ROM|8:1|Romans 8:1
+HEB|11:1|Hebrews 11:1
+MAT|6:33|Matthew 6:33
+1PE|5:7|1 Peter 5:7
+PSA|121:1-2|Psalm 121:1–2
+JHN|10:27-28|John 10:27–28
+EPH|1:3|Ephesians 1:3
+DEU|31:6|Deuteronomy 31:6
+PSA|51:10|Psalm 51:10
+ROM|8:38-39|Romans 8:38–39
+JHN|1:1|John 1:1
+JHN|1:14|John 1:14
+ISA|9:6|Isaiah 9:6
+COL|3:23|Colossians 3:23
+MIC|6:8|Micah 6:8
+PSA|19:1|Psalm 19:1
+2CO|12:9|2 Corinthians 12:9
+JAS|1:5|James 1:5
+PSA|34:8|Psalm 34:8
+ROM|10:9|Romans 10:9
+HEB|12:1-2|Hebrews 12:1–2
+JHN|11:25|John 11:25
+PSA|90:12|Psalm 90:12
+PHP|1:6|Philippians 1:6
+ISA|41:10|Isaiah 41:10
+1CO|10:13|1 Corinthians 10:13
+PSA|16:11|Psalm 16:11
+EPH|2:10|Ephesians 2:10
+JHN|15:5|John 15:5
+ROM|3:23-24|Romans 3:23–24
+PSA|103:1-2|Psalm 103:1–2
+TIT|2:11-13|Titus 2:11–13
+ZEP|3:17|Zephaniah 3:17
+MAT|5:16|Matthew 5:16
+PSA|139:23-24|Psalm 139:23–24
+1TH|5:16-18|1 Thessalonians 5:16–18
+JER|29:11|Jeremiah 29:11
+PSA|62:1-2|Psalm 62:1–2
+JHN|6:37|John 6:37
+ROM|15:13|Romans 15:13
+HEB|13:5|Hebrews 13:5
+PSA|73:25-26|Psalm 73:25–26
+2CO|4:17-18|2 Corinthians 4:17–18
+ISA|55:6-7|Isaiah 55:6–7
+1JN|4:19|1 John 4:19
+PSA|84:11|Psalm 84:11
+EPH|3:20-21|Ephesians 3:20–21
+JHN|8:36|John 8:36
+PRO|4:23|Proverbs 4:23
+ROM|6:23|Romans 6:23
+PSA|32:1|Psalm 32:1
+GAL|5:22-23|Galatians 5:22–23
+HEB|7:25|Hebrews 7:25
+PSA|145:18|Psalm 145:18
+1CO|15:57-58|1 Corinthians 15:57–58
+ISA|43:1|Isaiah 43:1
+JHN|14:27|John 14:27
+PSA|40:1-2|Psalm 40:1–2
+COL|3:1-2|Colossians 3:1–2
+NAM|1:7|Nahum 1:7
+PSA|91:1-2|Psalm 91:1–2
+1PE|1:3|1 Peter 1:3
+ROM|8:31|Romans 8:31
+JHN|17:3|John 17:3
+PSA|118:24|Psalm 118:24
+2CO|5:21|2 Corinthians 5:21
+MAT|28:19-20|Matthew 28:19–20
+PSA|130:3-4|Psalm 130:3–4
+HAB|3:17-18|Habakkuk 3:17–18
+EPH|4:32|Ephesians 4:32
+JHN|6:35|John 6:35
+PSA|42:11|Psalm 42:11
+ROM|11:36|Romans 11:36
+1TI|1:15|1 Timothy 1:15
+ISA|1:18|Isaiah 1:18
+PSA|36:7|Psalm 36:7
+JHN|3:30|John 3:30
+HEB|10:23|Hebrews 10:23
+PSA|100:4-5|Psalm 100:4–5
+2TI|1:7|2 Timothy 1:7
+PHP|4:13|Philippians 4:13
+PSA|55:22|Psalm 55:22
+ROM|5:1|Romans 5:1
+JUD|1:24-25|Jude 24–25
+PSA|86:5|Psalm 86:5
+1CO|2:9|1 Corinthians 2:9
+JHN|5:24|John 5:24
+PRO|18:10|Proverbs 18:10
+PSA|125:1-2|Psalm 125:1–2
+EPH|6:10-11|Ephesians 6:10–11
+ISA|40:8|Isaiah 40:8
+PSA|4:8|Psalm 4:8
+COL|1:13-14|Colossians 1:13–14
+JHN|16:33|John 16:33
+PSA|31:24|Psalm 31:24
+1JN|3:1|1 John 3:1
+ROM|1:16|Romans 1:16
+PSA|56:3-4|Psalm 56:3–4
+MAT|5:3-6|Matthew 5:3–6
+HEB|4:12|Hebrews 4:12
+PSA|63:1|Psalm 63:1
+2PE|1:3|2 Peter 1:3
+ISA|30:15|Isaiah 30:15
+PSA|119:11|Psalm 119:11
+GAL|6:9|Galatians 6:9
+JHN|13:34-35|John 13:34–35
+PSA|18:2|Psalm 18:2
+ROM|8:18|Romans 8:18
+1PE|2:9|1 Peter 2:9
+PSA|27:14|Psalm 27:14
+EPH|1:7|Ephesians 1:7
+JER|17:7|Jeremiah 17:7
+PSA|33:12|Psalm 33:12
+PHP|3:13-14|Philippians 3:13–14
+JHN|20:31|John 20:31
+PSA|46:10|Psalm 46:10
+COL|2:6-7|Colossians 2:6–7
+ISA|12:2|Isaiah 12:2
+PSA|73:28|Psalm 73:28
+HEB|12:28-29|Hebrews 12:28–29
+1JN|4:10|1 John 4:10
+PSA|34:18|Psalm 34:18
+ROM|12:12|Romans 12:12
+JHN|10:11|John 10:11
+PSA|28:7|Psalm 28:7
+2CO|9:8|2 Corinthians 9:8
+ISA|61:10|Isaiah 61:10
+PSA|94:19|Psalm 94:19
+EPH|5:1-2|Ephesians 5:1–2
+JAS|4:8|James 4:8
+PSA|147:3|Psalm 147:3
+1TH|4:16-17|1 Thessalonians 4:16–17
+JHN|4:14|John 4:14
+PSA|25:4-5|Psalm 25:4–5
+ROM|14:8|Romans 14:8
+DEU|33:27|Deuteronomy 33:27
+PSA|116:1-2|Psalm 116:1–2
+PHP|2:5-8|Philippians 2:5–8
+HEB|2:18|Hebrews 2:18
+PSA|9:10|Psalm 9:10
+1CO|1:30|1 Corinthians 1:30
+ISA|57:15|Isaiah 57:15
+PSA|112:7|Psalm 112:7
+JHN|12:32|John 12:32
+COL|3:16|Colossians 3:16
+PSA|30:5|Psalm 30:5
+ROM|4:20-21|Romans 4:20–21
+1PE|1:18-19|1 Peter 1:18–19
+PSA|5:3|Psalm 5:3
+EPH|2:4-5|Ephesians 2:4–5
+JHN|14:1-3|John 14:1–3
+PSA|143:8|Psalm 143:8
+2TH|3:3|2 Thessalonians 3:3
+ISA|46:4|Isaiah 46:4
+PSA|138:8|Psalm 138:8
+HEB|6:19|Hebrews 6:19
+MAT|16:24|Matthew 16:24
+PSA|119:71|Psalm 119:71
+ROM|13:14|Romans 13:14
+JHN|15:13|John 15:13
+PSA|17:15|Psalm 17:15
+1JN|5:4|1 John 5:4
+GAL|3:13|Galatians 3:13
+PSA|146:5|Psalm 146:5
+ISA|64:8|Isaiah 64:8
+JHN|6:68|John 6:68
+PSA|61:2|Psalm 61:2
+TIT|3:5|Titus 3:5
+1CO|6:19-20|1 Corinthians 6:19–20
+PSA|71:5|Psalm 71:5
+EXO|15:2|Exodus 15:2
+HEB|13:8|Hebrews 13:8
+PSA|85:10|Psalm 85:10
+ROM|8:15|Romans 8:15
+JHN|1:12|John 1:12
+PSA|119:18|Psalm 119:18
+1PE|3:15|1 Peter 3:15
+NUM|6:24-26|Numbers 6:24–26
+PSA|48:14|Psalm 48:14
+2CO|3:18|2 Corinthians 3:18
+JHN|8:12|John 8:12
+PSA|57:1|Psalm 57:1
+EPH|3:17-19|Ephesians 3:17–19
+ISA|25:8|Isaiah 25:8
+PSA|68:19|Psalm 68:19
+REV|21:4|Revelation 21:4
+JHN|10:9|John 10:9
+PSA|89:1|Psalm 89:1
+ROM|8:32|Romans 8:32
+HEB|9:28|Hebrews 9:28
+PSA|103:12|Psalm 103:12
+1CO|13:4-7|1 Corinthians 13:4–7
+JAS|1:17|James 1:17
+PSA|107:1|Psalm 107:1
+JHN|3:36|John 3:36
+ISA|45:22|Isaiah 45:22
+PSA|119:165|Psalm 119:165
+GAL|4:4-5|Galatians 4:4–5
+2CO|1:3-4|2 Corinthians 1:3–4
+PSA|136:1|Psalm 136:1
+1TH|5:23-24|1 Thessalonians 5:23–24
+JHN|17:17|John 17:17
+PSA|8:3-4|Psalm 8:3–4
+ROM|10:17|Romans 10:17
+PHP|4:19|Philippians 4:19
+PSA|20:7|Psalm 20:7
+HEB|10:14|Hebrews 10:14
+ISA|35:10|Isaiah 35:10
+PSA|37:23-24|Psalm 37:23–24
+1JN|2:1-2|1 John 2:1–2
+EPH|4:1-3|Ephesians 4:1–3
+JHN|11:35|John 11:35
+PSA|92:1-2|Psalm 92:1–2
+ROM|6:4|Romans 6:4
+2TI|4:7-8|2 Timothy 4:7–8
+PSA|119:97|Psalm 119:97
+REV|5:12|Revelation 5:12
+JHN|19:30|John 19:30
+PSA|22:1|Psalm 22:1
+ISA|53:6|Isaiah 53:6
+1CO|15:3-4|1 Corinthians 15:3–4
+PSA|16:10|Psalm 16:10
+MAT|28:6|Matthew 28:6
+ROM|4:25|Romans 4:25
+PSA|110:1|Psalm 110:1
+ACT|1:11|Acts 1:11
+HEB|1:3|Hebrews 1:3
+PSA|2:12|Psalm 2:12
+ACT|2:38-39|Acts 2:38–39
+ACT|4:12|Acts 4:12
+PSA|115:1|Psalm 115:1
+ROM|11:33|Romans 11:33
+EPH|1:4-5|Ephesians 1:4–5
+PSA|95:6-7|Psalm 95:6–7
+JHN|6:44|John 6:44
+ISA|42:8|Isaiah 42:8
+PSA|96:9|Psalm 96:9
+REV|4:11|Revelation 4:11
+1CO|10:31|1 Corinthians 10:31
+PSA|29:2|Psalm 29:2
+ISA|6:3|Isaiah 6:3
+ROM|9:16|Romans 9:16
+PSA|145:3|Psalm 145:3
+JHN|3:3|John 3:3
+EZK|36:26|Ezekiel 36:26
+PSA|80:19|Psalm 80:19
+DEU|6:4-5|Deuteronomy 6:4–5
+MAT|22:37-39|Matthew 22:37–39
+PSA|1:1-2|Psalm 1:1–2
+JOS|24:15|Joshua 24:15
+PRO|9:10|Proverbs 9:10
+PSA|127:1|Psalm 127:1
+ECC|12:13|Ecclesiastes 12:13
+PRO|22:6|Proverbs 22:6
+PSA|128:1|Psalm 128:1
+EPH|5:25|Ephesians 5:25
+COL|3:12-13|Colossians 3:12–13
+PSA|133:1|Psalm 133:1
+HEB|10:24-25|Hebrews 10:24–25
+ACT|2:42|Acts 2:42
+PSA|122:1|Psalm 122:1
+1PE|4:10|1 Peter 4:10
+ROM|12:10|Romans 12:10
+PSA|141:3|Psalm 141:3
+JAS|1:19|James 1:19
+PRO|15:1|Proverbs 15:1
+PSA|19:14|Psalm 19:14
+EPH|4:29|Ephesians 4:29
+JAS|5:16|James 5:16
+PSA|66:18-19|Psalm 66:18–19
+MAT|6:9-13|Matthew 6:9–13
+LUK|18:1|Luke 18:1
+PSA|102:17|Psalm 102:17
+1TI|2:5|1 Timothy 2:5
+JER|33:3|Jeremiah 33:3
+PSA|50:15|Psalm 50:15
+ISA|65:24|Isaiah 65:24
+PHP|4:4|Philippians 4:4
+PSA|126:5-6|Psalm 126:5–6
+NEH|8:10|Nehemiah 8:10
+ROM|5:3-5|Romans 5:3–5
+PSA|119:67|Psalm 119:67
+JAS|1:2-3|James 1:2–3
+1PE|1:6-7|1 Peter 1:6–7
+PSA|66:10|Psalm 66:10
+JOB|23:10|Job 23:10
+JOB|19:25|Job 19:25
+PSA|23:4|Psalm 23:4
+ISA|43:2|Isaiah 43:2
+2CO|4:8-9|2 Corinthians 4:8–9
+PSA|73:23-24|Psalm 73:23–24
+ROM|8:26|Romans 8:26
+HEB|12:11|Hebrews 12:11
+PSA|119:50|Psalm 119:50
+1CO|15:55|1 Corinthians 15:55
+PHP|1:21|Philippians 1:21
+PSA|116:15|Psalm 116:15
+REV|14:13|Revelation 14:13
+2CO|5:1|2 Corinthians 5:1
+PSA|39:4|Psalm 39:4
+JAS|4:14|James 4:14
+ISA|40:28-29|Isaiah 40:28–29
+PSA|90:1-2|Psalm 90:1–2
+MAL|3:6|Malachi 3:6
+NUM|23:19|Numbers 23:19
+PSA|33:11|Psalm 33:11
+ISA|46:9-10|Isaiah 46:9–10
+DAN|4:35|Daniel 4:35
+PSA|135:6|Psalm 135:6
+PRO|16:9|Proverbs 16:9
+PRO|21:1|Proverbs 21:1
+PSA|31:15|Psalm 31:15
+MAT|10:29-31|Matthew 10:29–31
+LUK|12:32|Luke 12:32
+PSA|103:13-14|Psalm 103:13–14
+ISA|49:15-16|Isaiah 49:15–16
+HOS|11:4|Hosea 11:4
+PSA|147:11|Psalm 147:11
+JER|31:3|Jeremiah 31:3
+SNG|2:4|Song of Solomon 2:4
+PSA|45:2|Psalm 45:2
+REV|22:20|Revelation 22:20
+REV|22:17|Revelation 22:17
+PSA|72:19|Psalm 72:19
+HAB|2:14|Habakkuk 2:14
+ISA|11:9|Isaiah 11:9
+PSA|67:1-2|Psalm 67:1–2
+ROM|16:20|Romans 16:20
+2CO|13:14|2 Corinthians 13:14
+PSA|150:6|Psalm 150:6
+PSA|24:1|Psalm 24:1
+ISA|52:7|Isaiah 52:7
+LUK|2:10-11|Luke 2:10–11
+LUK|2:14|Luke 2:14
+MAT|1:21|Matthew 1:21
+GAL|4:6|Galatians 4:6
+ISA|7:14|Isaiah 7:14
+JHN|1:29|John 1:29
+PSA|98:1|Psalm 98:1
+1TI|3:16|1 Timothy 3:16
+2CO|9:15|2 Corinthians 9:15

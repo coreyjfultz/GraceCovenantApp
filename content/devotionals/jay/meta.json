@@ -1,0 +1,21 @@
+{
+  "id": "jay",
+  "title": "Morning and Evening Exercises",
+  "author": "William Jay",
+  "year": 1828,
+  "periods": [
+    "morning",
+    "evening"
+  ],
+  "description": "William Jay of Bath's \"Morning Exercises for the Closet\" and \"Evening Exercises for the Closet\": a meditation on a text of Scripture for every morning and evening of the year.",
+  "source": "https://archive.org/details/morningexercises00jay",
+  "sources": [
+    "https://archive.org/details/morningexercises00jay",
+    "https://archive.org/details/morningexercisesdy00jayw",
+    "https://archive.org/details/eveningexercises01jayw",
+    "https://archive.org/details/eveningexercisesrc01jayw",
+    "https://archive.org/details/eveningexercises02jayw",
+    "https://archive.org/details/eveningexercisesrc02jayw"
+  ],
+  "license": "public-domain"
+}

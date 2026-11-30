@@ -1,0 +1,9 @@
+# Minimal Supabase CLI config. Run `supabase init` to generate the full file if you
+# want to run Supabase locally; `supabase link` + `supabase db push` works with this.
+project_id = "grace-covenant-app"
+
+[functions.daily-verse]
+verify_jwt = false   # called by the scheduler with x-cron-secret
+
+[functions.notify]
+verify_jwt = false   # called by database webhooks with x-webhook-secret

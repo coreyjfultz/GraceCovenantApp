@@ -1,0 +1,249 @@
+import 'react-native-url-polyfill/auto';
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { Platform } from 'react-native';
+
+import type { Backend, ChurchEvent, Conversation, Message, PrayerRequest, Profile, VolunteerOpportunity } from './types';
+
+const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+
+let client: SupabaseClient | null = null;
+export function getSupabase() {
+  if (!url || !anonKey) return null;
+  if (!client) {
+    client = createClient(url, anonKey, {
+      auth: {
+        storage: Platform.OS === 'web' && typeof window === 'undefined' ? undefined : AsyncStorage,
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: false,
+      },
+    });
+  }
+  return client;
+}
+
+function check(res: { data: any; error: { message: string } | null }): any {
+  if (res.error) throw new Error(res.error.message);
+  return res.data;
+}
+
+export function createSupabaseBackend(sb: SupabaseClient): Backend {
+  const uid = async () => (await sb.auth.getSession()).data.session?.user.id ?? null;
+  const requireUid = async () => {
+    const id = await uid();
+    if (!id) throw new Error('Please sign in first.');
+    return id;
+  };
+
+  return {
+    mode: 'supabase',
+
+    async currentProfile() {
+      const id = await uid();
+      if (!id) return null;
+      const { data } = await sb.from('profiles').select('*').eq('id', id).maybeSingle();
+      return (data as Profile) ?? null;
+    },
+    async signIn(email, password) {
+      check(await sb.auth.signInWithPassword({ email, password }));
+    },
+    async signUp(email, password, fullName) {
+      const data = check(await sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } }));
+      return { needsConfirmation: !data.session };
+    },
+    async signOut() {
+      await sb.auth.signOut();
+    },
+    onAuthChange(cb) {
+      const { data } = sb.auth.onAuthStateChange(() => cb());
+      return () => data.subscription.unsubscribe();
+    },
+    async updateMyProfile(patch) {
+      const id = await requireUid();
+      check(await sb.from('profiles').update(patch).eq('id', id));
+    },
+
+    async listMembers() {
+      return check(await sb.from('profiles').select('*').order('full_name')) as Profile[];
+    },
+    async setMemberRole(userId, role) {
+      check(await sb.from('profiles').update({ role }).eq('id', userId));
+    },
+    async setMemberApproved(userId, approved) {
+      check(await sb.from('profiles').update({ approved }).eq('id', userId));
+    },
+
+    async listSermons() {
+      return check(await sb.from('sermons').select('*').order('preached_on', { ascending: false }).limit(500));
+    },
+    async getSermon(id) {
+      return check(await sb.from('sermons').select('*').eq('id', id).maybeSingle());
+    },
+    async saveSermon({ id, ...s }) {
+      check(id ? await sb.from('sermons').update(s).eq('id', id) : await sb.from('sermons').insert(s));
+    },
+    async deleteSermon(id) {
+      check(await sb.from('sermons').delete().eq('id', id));
+    },
+
+    async listEvents(from, to) {
+      const me = await uid();
+      const events = check(await sb.from('events').select('*').gte('starts_at', from).lte('starts_at', to).order('starts_at')) as ChurchEvent[];
+      if (!me || !events.length) return events;
+      const mine = check(await sb.from('event_signups').select('event_id, guests, note').eq('user_id', me).in('event_id', events.map((e) => e.id))) as { event_id: string; guests: number; note: string | null }[];
+      return events.map((e) => ({ ...e, my_signup: mine.find((m) => m.event_id === e.id) ?? null }));
+    },
+    async getEvent(id) {
+      const me = await uid();
+      const e = check(await sb.from('events').select('*').eq('id', id).maybeSingle()) as ChurchEvent | null;
+      if (!e || !me) return e;
+      const { data } = await sb.from('event_signups').select('guests, note').eq('event_id', id).eq('user_id', me).maybeSingle();
+      return { ...e, my_signup: data ?? null };
+    },
+    async saveEvent({ id, signup_count: _c, my_signup: _m, ...e }: any) {
+      check(id ? await sb.from('events').update(e).eq('id', id) : await sb.from('events').insert(e));
+    },
+    async deleteEvent(id) {
+      check(await sb.from('events').delete().eq('id', id));
+    },
+    async signUpForEvent(eventId, guests, note) {
+      const me = await requireUid();
+      check(await sb.from('event_signups').upsert({ event_id: eventId, user_id: me, guests, note: note ?? null }, { onConflict: 'event_id,user_id' }));
+    },
+    async cancelEventSignup(eventId) {
+      const me = await requireUid();
+      check(await sb.from('event_signups').delete().eq('event_id', eventId).eq('user_id', me));
+    },
+    async listEventSignups(eventId) {
+      return check(await sb.from('event_signups').select('*, profile:profiles(full_name)').eq('event_id', eventId).order('created_at'));
+    },
+
+    async listOpportunities() {
+      const me = await uid();
+      const since = new Date(Date.now() - 86400000).toISOString();
+      const rows = check(
+        await sb.from('volunteer_opportunities').select('*, volunteer_signups(user_id, profile:profiles(full_name))').gte('starts_at', since).order('starts_at'),
+      ) as any[];
+      return rows.map(({ volunteer_signups: s = [], ...o }) => ({
+        ...o,
+        filled: s.length,
+        i_signed_up: s.some((x: any) => x.user_id === me),
+        volunteers: s.map((x: any) => x.profile?.full_name ?? 'Member'),
+      })) as VolunteerOpportunity[];
+    },
+    async saveOpportunity({ id, filled: _f, i_signed_up: _i, volunteers: _v, ...o }: any) {
+      check(id ? await sb.from('volunteer_opportunities').update(o).eq('id', id) : await sb.from('volunteer_opportunities').insert(o));
+    },
+    async deleteOpportunity(id) {
+      check(await sb.from('volunteer_opportunities').delete().eq('id', id));
+    },
+    async volunteer(id) {
+      check(await sb.rpc('volunteer_for', { opportunity: id }));
+    },
+    async unvolunteer(id) {
+      const me = await requireUid();
+      check(await sb.from('volunteer_signups').delete().eq('opportunity_id', id).eq('user_id', me));
+    },
+
+    async listPrayerRequests(scope) {
+      if (scope === 'public') return check(await sb.from('prayer_list').select('*').order('created_at', { ascending: false }).limit(300)) as PrayerRequest[];
+      const me = await requireUid();
+      let q = sb.from('prayer_requests').select('*, author:profiles(full_name)').order('created_at', { ascending: false }).limit(500);
+      if (scope === 'mine') q = q.eq('user_id', me);
+      const rows = check(await q) as any[];
+      return rows.map(({ author, ...r }) => ({ ...r, author_name: author?.full_name ?? null }));
+    },
+    async submitPrayerRequest(r) {
+      check(await sb.from('prayer_requests').insert(r));
+    },
+    async markPrayed(id) {
+      check(await sb.rpc('pray_for', { request: id }));
+    },
+    async markAnswered(id, note) {
+      check(await sb.from('prayer_requests').update({ status: 'answered', answer_note: note ?? null }).eq('id', id));
+    },
+    async setPrayerHidden(id, hidden) {
+      check(await sb.from('prayer_requests').update({ hidden }).eq('id', id));
+    },
+
+    async listConversations() {
+      return check(await sb.rpc('my_conversations')) as Conversation[];
+    },
+    async listJoinableGroups() {
+      return check(await sb.rpc('joinable_groups')) as Conversation[];
+    },
+    async getConversation(id) {
+      const rows = check(await sb.rpc('my_conversations')) as Conversation[];
+      const found = rows.find((c) => c.id === id);
+      if (found) return found;
+      const g = check(await sb.from('conversations').select('*').eq('id', id).maybeSingle()) as any;
+      return g ? { ...g, is_member: false } : null;
+    },
+    async listMessages(id) {
+      const rows = check(await sb.from('messages').select('*, sender:profiles(full_name)').eq('conversation_id', id).order('created_at', { ascending: false }).limit(200)) as any[];
+      return rows.reverse().map(({ sender, ...m }) => ({ ...m, sender_name: sender?.full_name ?? 'Member' }));
+    },
+    async sendMessage(id, body) {
+      check(await sb.from('messages').insert({ conversation_id: id, body }));
+    },
+    subscribeMessages(id, cb) {
+      const names = new Map<string, string>();
+      const channel = sb
+        .channel(`messages:${id}`)
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${id}` }, async (payload) => {
+          const m = payload.new as Message;
+          if (!names.has(m.sender_id)) {
+            const { data } = await sb.from('profiles').select('full_name').eq('id', m.sender_id).maybeSingle();
+            names.set(m.sender_id, data?.full_name ?? 'Member');
+          }
+          cb({ ...m, sender_name: names.get(m.sender_id) });
+        })
+        .subscribe();
+      return () => {
+        sb.removeChannel(channel);
+      };
+    },
+    async startDirectConversation(userId) {
+      return check(await sb.rpc('start_direct_conversation', { other: userId })) as string;
+    },
+    async createGroup(g) {
+      return check(await sb.rpc('create_group', { group_name: g.name, group_description: g.description ?? null, public_group: g.is_public, member_ids: g.memberIds })) as string;
+    },
+    async joinGroup(id) {
+      check(await sb.rpc('join_group', { conversation: id }));
+    },
+    async leaveGroup(id) {
+      const me = await requireUid();
+      check(await sb.from('conversation_members').delete().eq('conversation_id', id).eq('user_id', me));
+    },
+    async listGroupMembers(id) {
+      const rows = check(await sb.from('conversation_members').select('profile:profiles(*)').eq('conversation_id', id)) as any[];
+      return rows.map((r) => r.profile).filter(Boolean);
+    },
+    async addGroupMembers(id, userIds) {
+      check(await sb.from('conversation_members').upsert(userIds.map((u) => ({ conversation_id: id, user_id: u })), { onConflict: 'conversation_id,user_id' }));
+    },
+    async markRead(id) {
+      check(await sb.rpc('mark_conversation_read', { conversation: id }));
+    },
+
+    async listResources() {
+      return check(await sb.from('resources').select('*').order('category').order('sort').order('title'));
+    },
+    async saveResource({ id, ...r }) {
+      check(id ? await sb.from('resources').update(r).eq('id', id) : await sb.from('resources').insert(r));
+    },
+    async deleteResource(id) {
+      check(await sb.from('resources').delete().eq('id', id));
+    },
+
+    async registerPushToken(token, platform) {
+      const me = await uid();
+      if (!me) return;
+      await sb.from('push_tokens').upsert({ token, user_id: me, platform, updated_at: new Date().toISOString() }, { onConflict: 'token' });
+    },
+  };
+}

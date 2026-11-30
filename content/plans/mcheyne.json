@@ -1,0 +1,11575 @@
+{
+ "id": "mcheyne",
+ "title": "M'Cheyne Bible Reading Calendar",
+ "author": "Robert Murray M'Cheyne",
+ "description": "Robert Murray M'Cheyne's 1842 calendar for daily reading of the Scriptures: four chapters a day, two for family worship and two for private (\"secret\") reading, taking the reader through the Old Testament once and the New Testament and Psalms twice in a year.",
+ "source": "https://www.biblegateway.com/reading-plans/mcheyne/",
+ "sources": [
+  "https://raw.githubusercontent.com/AndBible/and-bible/HEAD/app/src/main/assets/readingplan/y1ot1nt2_mcheyne.properties",
+  "https://raw.githubusercontent.com/sillsdev/ptx2pdf/HEAD/resources/modules/mcheyne.sfm",
+  "https://www.biblegateway.com/reading-plans/mcheyne/"
+ ],
+ "license": "public-domain",
+ "tracks": [
+  {
+   "id": "family1",
+   "label": "Family"
+  },
+  {
+   "id": "family2",
+   "label": "Family"
+  },
+  {
+   "id": "secret1",
+   "label": "Secret"
+  },
+  {
+   "id": "secret2",
+   "label": "Secret"
+  }
+ ],
+ "days": [
+  {
+   "day": 1,
+   "month": 1,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 1",
+     "book": "GEN",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 1",
+     "book": "MAT",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 1",
+     "book": "EZR",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 1",
+     "book": "ACT",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 2,
+   "month": 1,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 2",
+     "book": "GEN",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 2",
+     "book": "MAT",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 2",
+     "book": "EZR",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 2",
+     "book": "ACT",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 3,
+   "month": 1,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 3",
+     "book": "GEN",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 3",
+     "book": "MAT",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 3",
+     "book": "EZR",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 3",
+     "book": "ACT",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 4,
+   "month": 1,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 4",
+     "book": "GEN",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 4",
+     "book": "MAT",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 4",
+     "book": "EZR",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 4",
+     "book": "ACT",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 5,
+   "month": 1,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 5",
+     "book": "GEN",
+     "chapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 5",
+     "book": "MAT",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 5",
+     "book": "EZR",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 5",
+     "book": "ACT",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 6,
+   "month": 1,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 6",
+     "book": "GEN",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 6",
+     "book": "MAT",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 6",
+     "book": "EZR",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 6",
+     "book": "ACT",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 7,
+   "month": 1,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 7",
+     "book": "GEN",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 7",
+     "book": "MAT",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 7",
+     "book": "EZR",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 7",
+     "book": "ACT",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 8,
+   "month": 1,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 8",
+     "book": "GEN",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 8",
+     "book": "MAT",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 8",
+     "book": "EZR",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 8",
+     "book": "ACT",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 9,
+   "month": 1,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 9-10",
+     "book": "GEN",
+     "chapter": 9,
+     "endChapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 9",
+     "book": "MAT",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 9",
+     "book": "EZR",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 9",
+     "book": "ACT",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 10,
+   "month": 1,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 11",
+     "book": "GEN",
+     "chapter": 11
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 10",
+     "book": "MAT",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Ezra 10",
+     "book": "EZR",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 10",
+     "book": "ACT",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 11,
+   "month": 1,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 12",
+     "book": "GEN",
+     "chapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 11",
+     "book": "MAT",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 1",
+     "book": "NEH",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 11",
+     "book": "ACT",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 12,
+   "month": 1,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 13",
+     "book": "GEN",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 12",
+     "book": "MAT",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 2",
+     "book": "NEH",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 12",
+     "book": "ACT",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 13,
+   "month": 1,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 14",
+     "book": "GEN",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 13",
+     "book": "MAT",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 3",
+     "book": "NEH",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 13",
+     "book": "ACT",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 14,
+   "month": 1,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 15",
+     "book": "GEN",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 14",
+     "book": "MAT",
+     "chapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 4",
+     "book": "NEH",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 14",
+     "book": "ACT",
+     "chapter": 14
+    }
+   ]
+  },
+  {
+   "day": 15,
+   "month": 1,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 16",
+     "book": "GEN",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 15",
+     "book": "MAT",
+     "chapter": 15
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 5",
+     "book": "NEH",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 15",
+     "book": "ACT",
+     "chapter": 15
+    }
+   ]
+  },
+  {
+   "day": 16,
+   "month": 1,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 17",
+     "book": "GEN",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 16",
+     "book": "MAT",
+     "chapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 6",
+     "book": "NEH",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 16",
+     "book": "ACT",
+     "chapter": 16
+    }
+   ]
+  },
+  {
+   "day": 17,
+   "month": 1,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 18",
+     "book": "GEN",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 17",
+     "book": "MAT",
+     "chapter": 17
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 7",
+     "book": "NEH",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 17",
+     "book": "ACT",
+     "chapter": 17
+    }
+   ]
+  },
+  {
+   "day": 18,
+   "month": 1,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 19",
+     "book": "GEN",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 18",
+     "book": "MAT",
+     "chapter": 18
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 8",
+     "book": "NEH",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 18",
+     "book": "ACT",
+     "chapter": 18
+    }
+   ]
+  },
+  {
+   "day": 19,
+   "month": 1,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 20",
+     "book": "GEN",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 19",
+     "book": "MAT",
+     "chapter": 19
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 9",
+     "book": "NEH",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 19",
+     "book": "ACT",
+     "chapter": 19
+    }
+   ]
+  },
+  {
+   "day": 20,
+   "month": 1,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 21",
+     "book": "GEN",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 20",
+     "book": "MAT",
+     "chapter": 20
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 10",
+     "book": "NEH",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 20",
+     "book": "ACT",
+     "chapter": 20
+    }
+   ]
+  },
+  {
+   "day": 21,
+   "month": 1,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 22",
+     "book": "GEN",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 21",
+     "book": "MAT",
+     "chapter": 21
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 11",
+     "book": "NEH",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 21",
+     "book": "ACT",
+     "chapter": 21
+    }
+   ]
+  },
+  {
+   "day": 22,
+   "month": 1,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 23",
+     "book": "GEN",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 22",
+     "book": "MAT",
+     "chapter": 22
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 12",
+     "book": "NEH",
+     "chapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 22",
+     "book": "ACT",
+     "chapter": 22
+    }
+   ]
+  },
+  {
+   "day": 23,
+   "month": 1,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 24",
+     "book": "GEN",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 23",
+     "book": "MAT",
+     "chapter": 23
+    },
+    {
+     "track": "secret1",
+     "label": "Nehemiah 13",
+     "book": "NEH",
+     "chapter": 13
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 23",
+     "book": "ACT",
+     "chapter": 23
+    }
+   ]
+  },
+  {
+   "day": 24,
+   "month": 1,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 25",
+     "book": "GEN",
+     "chapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 24",
+     "book": "MAT",
+     "chapter": 24
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 1",
+     "book": "EST",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 24",
+     "book": "ACT",
+     "chapter": 24
+    }
+   ]
+  },
+  {
+   "day": 25,
+   "month": 1,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 26",
+     "book": "GEN",
+     "chapter": 26
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 25",
+     "book": "MAT",
+     "chapter": 25
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 2",
+     "book": "EST",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 25",
+     "book": "ACT",
+     "chapter": 25
+    }
+   ]
+  },
+  {
+   "day": 26,
+   "month": 1,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 27",
+     "book": "GEN",
+     "chapter": 27
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 26",
+     "book": "MAT",
+     "chapter": 26
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 3",
+     "book": "EST",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 26",
+     "book": "ACT",
+     "chapter": 26
+    }
+   ]
+  },
+  {
+   "day": 27,
+   "month": 1,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 28",
+     "book": "GEN",
+     "chapter": 28
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 27",
+     "book": "MAT",
+     "chapter": 27
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 4",
+     "book": "EST",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 27",
+     "book": "ACT",
+     "chapter": 27
+    }
+   ]
+  },
+  {
+   "day": 28,
+   "month": 1,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 29",
+     "book": "GEN",
+     "chapter": 29
+    },
+    {
+     "track": "family2",
+     "label": "Matthew 28",
+     "book": "MAT",
+     "chapter": 28
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 5",
+     "book": "EST",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Acts 28",
+     "book": "ACT",
+     "chapter": 28
+    }
+   ]
+  },
+  {
+   "day": 29,
+   "month": 1,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 30",
+     "book": "GEN",
+     "chapter": 30
+    },
+    {
+     "track": "family2",
+     "label": "Mark 1",
+     "book": "MRK",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 6",
+     "book": "EST",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 1",
+     "book": "ROM",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 30,
+   "month": 1,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 31",
+     "book": "GEN",
+     "chapter": 31
+    },
+    {
+     "track": "family2",
+     "label": "Mark 2",
+     "book": "MRK",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 7",
+     "book": "EST",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 2",
+     "book": "ROM",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 31,
+   "month": 1,
+   "date": 31,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 32",
+     "book": "GEN",
+     "chapter": 32
+    },
+    {
+     "track": "family2",
+     "label": "Mark 3",
+     "book": "MRK",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 8",
+     "book": "EST",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 3",
+     "book": "ROM",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 32,
+   "month": 2,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 33",
+     "book": "GEN",
+     "chapter": 33
+    },
+    {
+     "track": "family2",
+     "label": "Mark 4",
+     "book": "MRK",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Esther 9-10",
+     "book": "EST",
+     "chapter": 9,
+     "endChapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 4",
+     "book": "ROM",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 33,
+   "month": 2,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 34",
+     "book": "GEN",
+     "chapter": 34
+    },
+    {
+     "track": "family2",
+     "label": "Mark 5",
+     "book": "MRK",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Job 1",
+     "book": "JOB",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 5",
+     "book": "ROM",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 34,
+   "month": 2,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 35-36",
+     "book": "GEN",
+     "chapter": 35,
+     "endChapter": 36
+    },
+    {
+     "track": "family2",
+     "label": "Mark 6",
+     "book": "MRK",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Job 2",
+     "book": "JOB",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 6",
+     "book": "ROM",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 35,
+   "month": 2,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 37",
+     "book": "GEN",
+     "chapter": 37
+    },
+    {
+     "track": "family2",
+     "label": "Mark 7",
+     "book": "MRK",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Job 3",
+     "book": "JOB",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 7",
+     "book": "ROM",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 36,
+   "month": 2,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 38",
+     "book": "GEN",
+     "chapter": 38
+    },
+    {
+     "track": "family2",
+     "label": "Mark 8",
+     "book": "MRK",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Job 4",
+     "book": "JOB",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 8",
+     "book": "ROM",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 37,
+   "month": 2,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 39",
+     "book": "GEN",
+     "chapter": 39
+    },
+    {
+     "track": "family2",
+     "label": "Mark 9",
+     "book": "MRK",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Job 5",
+     "book": "JOB",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 9",
+     "book": "ROM",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 38,
+   "month": 2,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 40",
+     "book": "GEN",
+     "chapter": 40
+    },
+    {
+     "track": "family2",
+     "label": "Mark 10",
+     "book": "MRK",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Job 6",
+     "book": "JOB",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 10",
+     "book": "ROM",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 39,
+   "month": 2,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 41",
+     "book": "GEN",
+     "chapter": 41
+    },
+    {
+     "track": "family2",
+     "label": "Mark 11",
+     "book": "MRK",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Job 7",
+     "book": "JOB",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 11",
+     "book": "ROM",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 40,
+   "month": 2,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 42",
+     "book": "GEN",
+     "chapter": 42
+    },
+    {
+     "track": "family2",
+     "label": "Mark 12",
+     "book": "MRK",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Job 8",
+     "book": "JOB",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 12",
+     "book": "ROM",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 41,
+   "month": 2,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 43",
+     "book": "GEN",
+     "chapter": 43
+    },
+    {
+     "track": "family2",
+     "label": "Mark 13",
+     "book": "MRK",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Job 9",
+     "book": "JOB",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 13",
+     "book": "ROM",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 42,
+   "month": 2,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 44",
+     "book": "GEN",
+     "chapter": 44
+    },
+    {
+     "track": "family2",
+     "label": "Mark 14",
+     "book": "MRK",
+     "chapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Job 10",
+     "book": "JOB",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 14",
+     "book": "ROM",
+     "chapter": 14
+    }
+   ]
+  },
+  {
+   "day": 43,
+   "month": 2,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 45",
+     "book": "GEN",
+     "chapter": 45
+    },
+    {
+     "track": "family2",
+     "label": "Mark 15",
+     "book": "MRK",
+     "chapter": 15
+    },
+    {
+     "track": "secret1",
+     "label": "Job 11",
+     "book": "JOB",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 15",
+     "book": "ROM",
+     "chapter": 15
+    }
+   ]
+  },
+  {
+   "day": 44,
+   "month": 2,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 46",
+     "book": "GEN",
+     "chapter": 46
+    },
+    {
+     "track": "family2",
+     "label": "Mark 16",
+     "book": "MRK",
+     "chapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Job 12",
+     "book": "JOB",
+     "chapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "Romans 16",
+     "book": "ROM",
+     "chapter": 16
+    }
+   ]
+  },
+  {
+   "day": 45,
+   "month": 2,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 47",
+     "book": "GEN",
+     "chapter": 47
+    },
+    {
+     "track": "family2",
+     "label": "Luke 1:1-38",
+     "book": "LUK",
+     "chapter": 1,
+     "startVerse": 1,
+     "endVerse": 38
+    },
+    {
+     "track": "secret1",
+     "label": "Job 13",
+     "book": "JOB",
+     "chapter": 13
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 1",
+     "book": "1CO",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 46,
+   "month": 2,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 48",
+     "book": "GEN",
+     "chapter": 48
+    },
+    {
+     "track": "family2",
+     "label": "Luke 1:39-80",
+     "book": "LUK",
+     "chapter": 1,
+     "startVerse": 39,
+     "endVerse": 80
+    },
+    {
+     "track": "secret1",
+     "label": "Job 14",
+     "book": "JOB",
+     "chapter": 14
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 2",
+     "book": "1CO",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 47,
+   "month": 2,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 49",
+     "book": "GEN",
+     "chapter": 49
+    },
+    {
+     "track": "family2",
+     "label": "Luke 2",
+     "book": "LUK",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Job 15",
+     "book": "JOB",
+     "chapter": 15
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 3",
+     "book": "1CO",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 48,
+   "month": 2,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Genesis 50",
+     "book": "GEN",
+     "chapter": 50
+    },
+    {
+     "track": "family2",
+     "label": "Luke 3",
+     "book": "LUK",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Job 16-17",
+     "book": "JOB",
+     "chapter": 16,
+     "endChapter": 17
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 4",
+     "book": "1CO",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 49,
+   "month": 2,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 1",
+     "book": "EXO",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Luke 4",
+     "book": "LUK",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Job 18",
+     "book": "JOB",
+     "chapter": 18
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 5",
+     "book": "1CO",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 50,
+   "month": 2,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 2",
+     "book": "EXO",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Luke 5",
+     "book": "LUK",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Job 19",
+     "book": "JOB",
+     "chapter": 19
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 6",
+     "book": "1CO",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 51,
+   "month": 2,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 3",
+     "book": "EXO",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "Luke 6",
+     "book": "LUK",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Job 20",
+     "book": "JOB",
+     "chapter": 20
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 7",
+     "book": "1CO",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 52,
+   "month": 2,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 4",
+     "book": "EXO",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Luke 7",
+     "book": "LUK",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Job 21",
+     "book": "JOB",
+     "chapter": 21
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 8",
+     "book": "1CO",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 53,
+   "month": 2,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 5",
+     "book": "EXO",
+     "chapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "Luke 8",
+     "book": "LUK",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Job 22",
+     "book": "JOB",
+     "chapter": 22
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 9",
+     "book": "1CO",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 54,
+   "month": 2,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 6",
+     "book": "EXO",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Luke 9",
+     "book": "LUK",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Job 23",
+     "book": "JOB",
+     "chapter": 23
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 10",
+     "book": "1CO",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 55,
+   "month": 2,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 7",
+     "book": "EXO",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "Luke 10",
+     "book": "LUK",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Job 24",
+     "book": "JOB",
+     "chapter": 24
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 11",
+     "book": "1CO",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 56,
+   "month": 2,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 8",
+     "book": "EXO",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Luke 11",
+     "book": "LUK",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Job 25-26",
+     "book": "JOB",
+     "chapter": 25,
+     "endChapter": 26
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 12",
+     "book": "1CO",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 57,
+   "month": 2,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 9",
+     "book": "EXO",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Luke 12",
+     "book": "LUK",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Job 27",
+     "book": "JOB",
+     "chapter": 27
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 13",
+     "book": "1CO",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 58,
+   "month": 2,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 10",
+     "book": "EXO",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Luke 13",
+     "book": "LUK",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Job 28",
+     "book": "JOB",
+     "chapter": 28
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 14",
+     "book": "1CO",
+     "chapter": 14
+    }
+   ]
+  },
+  {
+   "day": 59,
+   "month": 2,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 11:1-12:21",
+     "book": "EXO",
+     "chapter": 11,
+     "startVerse": 1,
+     "endChapter": 12,
+     "endVerse": 21
+    },
+    {
+     "track": "family2",
+     "label": "Luke 14",
+     "book": "LUK",
+     "chapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Job 29",
+     "book": "JOB",
+     "chapter": 29
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 15",
+     "book": "1CO",
+     "chapter": 15
+    }
+   ]
+  },
+  {
+   "day": 60,
+   "month": 3,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 12:22-51",
+     "book": "EXO",
+     "chapter": 12,
+     "startVerse": 22,
+     "endVerse": 51
+    },
+    {
+     "track": "family2",
+     "label": "Luke 15",
+     "book": "LUK",
+     "chapter": 15
+    },
+    {
+     "track": "secret1",
+     "label": "Job 30",
+     "book": "JOB",
+     "chapter": 30
+    },
+    {
+     "track": "secret2",
+     "label": "1 Corinthians 16",
+     "book": "1CO",
+     "chapter": 16
+    }
+   ]
+  },
+  {
+   "day": 61,
+   "month": 3,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 13",
+     "book": "EXO",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Luke 16",
+     "book": "LUK",
+     "chapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Job 31",
+     "book": "JOB",
+     "chapter": 31
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 1",
+     "book": "2CO",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 62,
+   "month": 3,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 14",
+     "book": "EXO",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "Luke 17",
+     "book": "LUK",
+     "chapter": 17
+    },
+    {
+     "track": "secret1",
+     "label": "Job 32",
+     "book": "JOB",
+     "chapter": 32
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 2",
+     "book": "2CO",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 63,
+   "month": 3,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 15",
+     "book": "EXO",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Luke 18",
+     "book": "LUK",
+     "chapter": 18
+    },
+    {
+     "track": "secret1",
+     "label": "Job 33",
+     "book": "JOB",
+     "chapter": 33
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 3",
+     "book": "2CO",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 64,
+   "month": 3,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 16",
+     "book": "EXO",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Luke 19",
+     "book": "LUK",
+     "chapter": 19
+    },
+    {
+     "track": "secret1",
+     "label": "Job 34",
+     "book": "JOB",
+     "chapter": 34
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 4",
+     "book": "2CO",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 65,
+   "month": 3,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 17",
+     "book": "EXO",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Luke 20",
+     "book": "LUK",
+     "chapter": 20
+    },
+    {
+     "track": "secret1",
+     "label": "Job 35",
+     "book": "JOB",
+     "chapter": 35
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 5",
+     "book": "2CO",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 66,
+   "month": 3,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 18",
+     "book": "EXO",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Luke 21",
+     "book": "LUK",
+     "chapter": 21
+    },
+    {
+     "track": "secret1",
+     "label": "Job 36",
+     "book": "JOB",
+     "chapter": 36
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 6",
+     "book": "2CO",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 67,
+   "month": 3,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 19",
+     "book": "EXO",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "Luke 22",
+     "book": "LUK",
+     "chapter": 22
+    },
+    {
+     "track": "secret1",
+     "label": "Job 37",
+     "book": "JOB",
+     "chapter": 37
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 7",
+     "book": "2CO",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 68,
+   "month": 3,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 20",
+     "book": "EXO",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "Luke 23",
+     "book": "LUK",
+     "chapter": 23
+    },
+    {
+     "track": "secret1",
+     "label": "Job 38",
+     "book": "JOB",
+     "chapter": 38
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 8",
+     "book": "2CO",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 69,
+   "month": 3,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 21",
+     "book": "EXO",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Luke 24",
+     "book": "LUK",
+     "chapter": 24
+    },
+    {
+     "track": "secret1",
+     "label": "Job 39",
+     "book": "JOB",
+     "chapter": 39
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 9",
+     "book": "2CO",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 70,
+   "month": 3,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 22",
+     "book": "EXO",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "John 1",
+     "book": "JHN",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Job 40",
+     "book": "JOB",
+     "chapter": 40
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 10",
+     "book": "2CO",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 71,
+   "month": 3,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 23",
+     "book": "EXO",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "John 2",
+     "book": "JHN",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Job 41",
+     "book": "JOB",
+     "chapter": 41
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 11",
+     "book": "2CO",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 72,
+   "month": 3,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 24",
+     "book": "EXO",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "John 3",
+     "book": "JHN",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Job 42",
+     "book": "JOB",
+     "chapter": 42
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 12",
+     "book": "2CO",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 73,
+   "month": 3,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 25",
+     "book": "EXO",
+     "chapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "John 4",
+     "book": "JHN",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 1",
+     "book": "PRO",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "2 Corinthians 13",
+     "book": "2CO",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 74,
+   "month": 3,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 26",
+     "book": "EXO",
+     "chapter": 26
+    },
+    {
+     "track": "family2",
+     "label": "John 5",
+     "book": "JHN",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 2",
+     "book": "PRO",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Galatians 1",
+     "book": "GAL",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 75,
+   "month": 3,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 27",
+     "book": "EXO",
+     "chapter": 27
+    },
+    {
+     "track": "family2",
+     "label": "John 6",
+     "book": "JHN",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 3",
+     "book": "PRO",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Galatians 2",
+     "book": "GAL",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 76,
+   "month": 3,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 28",
+     "book": "EXO",
+     "chapter": 28
+    },
+    {
+     "track": "family2",
+     "label": "John 7",
+     "book": "JHN",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 4",
+     "book": "PRO",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Galatians 3",
+     "book": "GAL",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 77,
+   "month": 3,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 29",
+     "book": "EXO",
+     "chapter": 29
+    },
+    {
+     "track": "family2",
+     "label": "John 8",
+     "book": "JHN",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 5",
+     "book": "PRO",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Galatians 4",
+     "book": "GAL",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 78,
+   "month": 3,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 30",
+     "book": "EXO",
+     "chapter": 30
+    },
+    {
+     "track": "family2",
+     "label": "John 9",
+     "book": "JHN",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 6",
+     "book": "PRO",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Galatians 5",
+     "book": "GAL",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 79,
+   "month": 3,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 31",
+     "book": "EXO",
+     "chapter": 31
+    },
+    {
+     "track": "family2",
+     "label": "John 10",
+     "book": "JHN",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 7",
+     "book": "PRO",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Galatians 6",
+     "book": "GAL",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 80,
+   "month": 3,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 32",
+     "book": "EXO",
+     "chapter": 32
+    },
+    {
+     "track": "family2",
+     "label": "John 11",
+     "book": "JHN",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 8",
+     "book": "PRO",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Ephesians 1",
+     "book": "EPH",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 81,
+   "month": 3,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 33",
+     "book": "EXO",
+     "chapter": 33
+    },
+    {
+     "track": "family2",
+     "label": "John 12",
+     "book": "JHN",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 9",
+     "book": "PRO",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Ephesians 2",
+     "book": "EPH",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 82,
+   "month": 3,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 34",
+     "book": "EXO",
+     "chapter": 34
+    },
+    {
+     "track": "family2",
+     "label": "John 13",
+     "book": "JHN",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 10",
+     "book": "PRO",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Ephesians 3",
+     "book": "EPH",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 83,
+   "month": 3,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 35",
+     "book": "EXO",
+     "chapter": 35
+    },
+    {
+     "track": "family2",
+     "label": "John 14",
+     "book": "JHN",
+     "chapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 11",
+     "book": "PRO",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "Ephesians 4",
+     "book": "EPH",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 84,
+   "month": 3,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 36",
+     "book": "EXO",
+     "chapter": 36
+    },
+    {
+     "track": "family2",
+     "label": "John 15",
+     "book": "JHN",
+     "chapter": 15
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 12",
+     "book": "PRO",
+     "chapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "Ephesians 5",
+     "book": "EPH",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 85,
+   "month": 3,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 37",
+     "book": "EXO",
+     "chapter": 37
+    },
+    {
+     "track": "family2",
+     "label": "John 16",
+     "book": "JHN",
+     "chapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 13",
+     "book": "PRO",
+     "chapter": 13
+    },
+    {
+     "track": "secret2",
+     "label": "Ephesians 6",
+     "book": "EPH",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 86,
+   "month": 3,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 38",
+     "book": "EXO",
+     "chapter": 38
+    },
+    {
+     "track": "family2",
+     "label": "John 17",
+     "book": "JHN",
+     "chapter": 17
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 14",
+     "book": "PRO",
+     "chapter": 14
+    },
+    {
+     "track": "secret2",
+     "label": "Philippians 1",
+     "book": "PHP",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 87,
+   "month": 3,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 39",
+     "book": "EXO",
+     "chapter": 39
+    },
+    {
+     "track": "family2",
+     "label": "John 18",
+     "book": "JHN",
+     "chapter": 18
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 15",
+     "book": "PRO",
+     "chapter": 15
+    },
+    {
+     "track": "secret2",
+     "label": "Philippians 2",
+     "book": "PHP",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 88,
+   "month": 3,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Exodus 40",
+     "book": "EXO",
+     "chapter": 40
+    },
+    {
+     "track": "family2",
+     "label": "John 19",
+     "book": "JHN",
+     "chapter": 19
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 16",
+     "book": "PRO",
+     "chapter": 16
+    },
+    {
+     "track": "secret2",
+     "label": "Philippians 3",
+     "book": "PHP",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 89,
+   "month": 3,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 1",
+     "book": "LEV",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "John 20",
+     "book": "JHN",
+     "chapter": 20
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 17",
+     "book": "PRO",
+     "chapter": 17
+    },
+    {
+     "track": "secret2",
+     "label": "Philippians 4",
+     "book": "PHP",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 90,
+   "month": 3,
+   "date": 31,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 2-3",
+     "book": "LEV",
+     "chapter": 2,
+     "endChapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "John 21",
+     "book": "JHN",
+     "chapter": 21
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 18",
+     "book": "PRO",
+     "chapter": 18
+    },
+    {
+     "track": "secret2",
+     "label": "Colossians 1",
+     "book": "COL",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 91,
+   "month": 4,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 4",
+     "book": "LEV",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 1-2",
+     "book": "PSA",
+     "chapter": 1,
+     "endChapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 19",
+     "book": "PRO",
+     "chapter": 19
+    },
+    {
+     "track": "secret2",
+     "label": "Colossians 2",
+     "book": "COL",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 92,
+   "month": 4,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 5",
+     "book": "LEV",
+     "chapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 3-4",
+     "book": "PSA",
+     "chapter": 3,
+     "endChapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 20",
+     "book": "PRO",
+     "chapter": 20
+    },
+    {
+     "track": "secret2",
+     "label": "Colossians 3",
+     "book": "COL",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 93,
+   "month": 4,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 6",
+     "book": "LEV",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 5-6",
+     "book": "PSA",
+     "chapter": 5,
+     "endChapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 21",
+     "book": "PRO",
+     "chapter": 21
+    },
+    {
+     "track": "secret2",
+     "label": "Colossians 4",
+     "book": "COL",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 94,
+   "month": 4,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 7",
+     "book": "LEV",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 7-8",
+     "book": "PSA",
+     "chapter": 7,
+     "endChapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 22",
+     "book": "PRO",
+     "chapter": 22
+    },
+    {
+     "track": "secret2",
+     "label": "1 Thessalonians 1",
+     "book": "1TH",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 95,
+   "month": 4,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 8",
+     "book": "LEV",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 9",
+     "book": "PSA",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 23",
+     "book": "PRO",
+     "chapter": 23
+    },
+    {
+     "track": "secret2",
+     "label": "1 Thessalonians 2",
+     "book": "1TH",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 96,
+   "month": 4,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 9",
+     "book": "LEV",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 10",
+     "book": "PSA",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 24",
+     "book": "PRO",
+     "chapter": 24
+    },
+    {
+     "track": "secret2",
+     "label": "1 Thessalonians 3",
+     "book": "1TH",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 97,
+   "month": 4,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 10",
+     "book": "LEV",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 11-12",
+     "book": "PSA",
+     "chapter": 11,
+     "endChapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 25",
+     "book": "PRO",
+     "chapter": 25
+    },
+    {
+     "track": "secret2",
+     "label": "1 Thessalonians 4",
+     "book": "1TH",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 98,
+   "month": 4,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 11-12",
+     "book": "LEV",
+     "chapter": 11,
+     "endChapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 13-14",
+     "book": "PSA",
+     "chapter": 13,
+     "endChapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 26",
+     "book": "PRO",
+     "chapter": 26
+    },
+    {
+     "track": "secret2",
+     "label": "1 Thessalonians 5",
+     "book": "1TH",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 99,
+   "month": 4,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 13",
+     "book": "LEV",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 15-16",
+     "book": "PSA",
+     "chapter": 15,
+     "endChapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 27",
+     "book": "PRO",
+     "chapter": 27
+    },
+    {
+     "track": "secret2",
+     "label": "2 Thessalonians 1",
+     "book": "2TH",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 100,
+   "month": 4,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 14",
+     "book": "LEV",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 17",
+     "book": "PSA",
+     "chapter": 17
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 28",
+     "book": "PRO",
+     "chapter": 28
+    },
+    {
+     "track": "secret2",
+     "label": "2 Thessalonians 2",
+     "book": "2TH",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 101,
+   "month": 4,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 15",
+     "book": "LEV",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 18",
+     "book": "PSA",
+     "chapter": 18
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 29",
+     "book": "PRO",
+     "chapter": 29
+    },
+    {
+     "track": "secret2",
+     "label": "2 Thessalonians 3",
+     "book": "2TH",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 102,
+   "month": 4,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 16",
+     "book": "LEV",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 19",
+     "book": "PSA",
+     "chapter": 19
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 30",
+     "book": "PRO",
+     "chapter": 30
+    },
+    {
+     "track": "secret2",
+     "label": "1 Timothy 1",
+     "book": "1TI",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 103,
+   "month": 4,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 17",
+     "book": "LEV",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 20-21",
+     "book": "PSA",
+     "chapter": 20,
+     "endChapter": 21
+    },
+    {
+     "track": "secret1",
+     "label": "Proverbs 31",
+     "book": "PRO",
+     "chapter": 31
+    },
+    {
+     "track": "secret2",
+     "label": "1 Timothy 2",
+     "book": "1TI",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 104,
+   "month": 4,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 18",
+     "book": "LEV",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 22",
+     "book": "PSA",
+     "chapter": 22
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 1",
+     "book": "ECC",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "1 Timothy 3",
+     "book": "1TI",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 105,
+   "month": 4,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 19",
+     "book": "LEV",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 23-24",
+     "book": "PSA",
+     "chapter": 23,
+     "endChapter": 24
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 2",
+     "book": "ECC",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "1 Timothy 4",
+     "book": "1TI",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 106,
+   "month": 4,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 20",
+     "book": "LEV",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 25",
+     "book": "PSA",
+     "chapter": 25
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 3",
+     "book": "ECC",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "1 Timothy 5",
+     "book": "1TI",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 107,
+   "month": 4,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 21",
+     "book": "LEV",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 26-27",
+     "book": "PSA",
+     "chapter": 26,
+     "endChapter": 27
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 4",
+     "book": "ECC",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "1 Timothy 6",
+     "book": "1TI",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 108,
+   "month": 4,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 22",
+     "book": "LEV",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 28-29",
+     "book": "PSA",
+     "chapter": 28,
+     "endChapter": 29
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 5",
+     "book": "ECC",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "2 Timothy 1",
+     "book": "2TI",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 109,
+   "month": 4,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 23",
+     "book": "LEV",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 30",
+     "book": "PSA",
+     "chapter": 30
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 6",
+     "book": "ECC",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "2 Timothy 2",
+     "book": "2TI",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 110,
+   "month": 4,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 24",
+     "book": "LEV",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 31",
+     "book": "PSA",
+     "chapter": 31
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 7",
+     "book": "ECC",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "2 Timothy 3",
+     "book": "2TI",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 111,
+   "month": 4,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 25",
+     "book": "LEV",
+     "chapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 32",
+     "book": "PSA",
+     "chapter": 32
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 8",
+     "book": "ECC",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "2 Timothy 4",
+     "book": "2TI",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 112,
+   "month": 4,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 26",
+     "book": "LEV",
+     "chapter": 26
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 33",
+     "book": "PSA",
+     "chapter": 33
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 9",
+     "book": "ECC",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Titus 1",
+     "book": "TIT",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 113,
+   "month": 4,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Leviticus 27",
+     "book": "LEV",
+     "chapter": 27
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 34",
+     "book": "PSA",
+     "chapter": 34
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 10",
+     "book": "ECC",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Titus 2",
+     "book": "TIT",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 114,
+   "month": 4,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 1",
+     "book": "NUM",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 35",
+     "book": "PSA",
+     "chapter": 35
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 11",
+     "book": "ECC",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "Titus 3",
+     "book": "TIT",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 115,
+   "month": 4,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 2",
+     "book": "NUM",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 36",
+     "book": "PSA",
+     "chapter": 36
+    },
+    {
+     "track": "secret1",
+     "label": "Ecclesiastes 12",
+     "book": "ECC",
+     "chapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "Philemon 1",
+     "book": "PHM",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 116,
+   "month": 4,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 3",
+     "book": "NUM",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 37",
+     "book": "PSA",
+     "chapter": 37
+    },
+    {
+     "track": "secret1",
+     "label": "Song of Solomon 1",
+     "book": "SNG",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 1",
+     "book": "HEB",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 117,
+   "month": 4,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 4",
+     "book": "NUM",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 38",
+     "book": "PSA",
+     "chapter": 38
+    },
+    {
+     "track": "secret1",
+     "label": "Song of Solomon 2",
+     "book": "SNG",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 2",
+     "book": "HEB",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 118,
+   "month": 4,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 5",
+     "book": "NUM",
+     "chapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 39",
+     "book": "PSA",
+     "chapter": 39
+    },
+    {
+     "track": "secret1",
+     "label": "Song of Solomon 3",
+     "book": "SNG",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 3",
+     "book": "HEB",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 119,
+   "month": 4,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 6",
+     "book": "NUM",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 40-41",
+     "book": "PSA",
+     "chapter": 40,
+     "endChapter": 41
+    },
+    {
+     "track": "secret1",
+     "label": "Song of Solomon 4",
+     "book": "SNG",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 4",
+     "book": "HEB",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 120,
+   "month": 4,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 7",
+     "book": "NUM",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 42-43",
+     "book": "PSA",
+     "chapter": 42,
+     "endChapter": 43
+    },
+    {
+     "track": "secret1",
+     "label": "Song of Solomon 5",
+     "book": "SNG",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 5",
+     "book": "HEB",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 121,
+   "month": 5,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 8",
+     "book": "NUM",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 44",
+     "book": "PSA",
+     "chapter": 44
+    },
+    {
+     "track": "secret1",
+     "label": "Song of Solomon 6",
+     "book": "SNG",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 6",
+     "book": "HEB",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 122,
+   "month": 5,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 9",
+     "book": "NUM",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 45",
+     "book": "PSA",
+     "chapter": 45
+    },
+    {
+     "track": "secret1",
+     "label": "Song of Solomon 7",
+     "book": "SNG",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 7",
+     "book": "HEB",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 123,
+   "month": 5,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 10",
+     "book": "NUM",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 46-47",
+     "book": "PSA",
+     "chapter": 46,
+     "endChapter": 47
+    },
+    {
+     "track": "secret1",
+     "label": "Song of Solomon 8",
+     "book": "SNG",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 8",
+     "book": "HEB",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 124,
+   "month": 5,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 11",
+     "book": "NUM",
+     "chapter": 11
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 48",
+     "book": "PSA",
+     "chapter": 48
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 1",
+     "book": "ISA",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 9",
+     "book": "HEB",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 125,
+   "month": 5,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 12-13",
+     "book": "NUM",
+     "chapter": 12,
+     "endChapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 49",
+     "book": "PSA",
+     "chapter": 49
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 2",
+     "book": "ISA",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 10",
+     "book": "HEB",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 126,
+   "month": 5,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 14",
+     "book": "NUM",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 50",
+     "book": "PSA",
+     "chapter": 50
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 3-4",
+     "book": "ISA",
+     "chapter": 3,
+     "endChapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 11",
+     "book": "HEB",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 127,
+   "month": 5,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 15",
+     "book": "NUM",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 51",
+     "book": "PSA",
+     "chapter": 51
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 5",
+     "book": "ISA",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 12",
+     "book": "HEB",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 128,
+   "month": 5,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 16",
+     "book": "NUM",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 52-54",
+     "book": "PSA",
+     "chapter": 52,
+     "endChapter": 54
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 6",
+     "book": "ISA",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Hebrews 13",
+     "book": "HEB",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 129,
+   "month": 5,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 17-18",
+     "book": "NUM",
+     "chapter": 17,
+     "endChapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 55",
+     "book": "PSA",
+     "chapter": 55
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 7",
+     "book": "ISA",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "James 1",
+     "book": "JAS",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 130,
+   "month": 5,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 19",
+     "book": "NUM",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 56-57",
+     "book": "PSA",
+     "chapter": 56,
+     "endChapter": 57
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 8:1-9:7",
+     "book": "ISA",
+     "chapter": 8,
+     "startVerse": 1,
+     "endChapter": 9,
+     "endVerse": 7
+    },
+    {
+     "track": "secret2",
+     "label": "James 2",
+     "book": "JAS",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 131,
+   "month": 5,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 20",
+     "book": "NUM",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 58-59",
+     "book": "PSA",
+     "chapter": 58,
+     "endChapter": 59
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 9:8-10:4",
+     "book": "ISA",
+     "chapter": 9,
+     "startVerse": 8,
+     "endChapter": 10,
+     "endVerse": 4
+    },
+    {
+     "track": "secret2",
+     "label": "James 3",
+     "book": "JAS",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 132,
+   "month": 5,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 21",
+     "book": "NUM",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 60-61",
+     "book": "PSA",
+     "chapter": 60,
+     "endChapter": 61
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 10:5-34",
+     "book": "ISA",
+     "chapter": 10,
+     "startVerse": 5,
+     "endVerse": 34
+    },
+    {
+     "track": "secret2",
+     "label": "James 4",
+     "book": "JAS",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 133,
+   "month": 5,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 22",
+     "book": "NUM",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 62-63",
+     "book": "PSA",
+     "chapter": 62,
+     "endChapter": 63
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 11-12",
+     "book": "ISA",
+     "chapter": 11,
+     "endChapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "James 5",
+     "book": "JAS",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 134,
+   "month": 5,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 23",
+     "book": "NUM",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 64-65",
+     "book": "PSA",
+     "chapter": 64,
+     "endChapter": 65
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 13",
+     "book": "ISA",
+     "chapter": 13
+    },
+    {
+     "track": "secret2",
+     "label": "1 Peter 1",
+     "book": "1PE",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 135,
+   "month": 5,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 24",
+     "book": "NUM",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 66-67",
+     "book": "PSA",
+     "chapter": 66,
+     "endChapter": 67
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 14",
+     "book": "ISA",
+     "chapter": 14
+    },
+    {
+     "track": "secret2",
+     "label": "1 Peter 2",
+     "book": "1PE",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 136,
+   "month": 5,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 25",
+     "book": "NUM",
+     "chapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 68",
+     "book": "PSA",
+     "chapter": 68
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 15",
+     "book": "ISA",
+     "chapter": 15
+    },
+    {
+     "track": "secret2",
+     "label": "1 Peter 3",
+     "book": "1PE",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 137,
+   "month": 5,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 26",
+     "book": "NUM",
+     "chapter": 26
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 69",
+     "book": "PSA",
+     "chapter": 69
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 16",
+     "book": "ISA",
+     "chapter": 16
+    },
+    {
+     "track": "secret2",
+     "label": "1 Peter 4",
+     "book": "1PE",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 138,
+   "month": 5,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 27",
+     "book": "NUM",
+     "chapter": 27
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 70-71",
+     "book": "PSA",
+     "chapter": 70,
+     "endChapter": 71
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 17-18",
+     "book": "ISA",
+     "chapter": 17,
+     "endChapter": 18
+    },
+    {
+     "track": "secret2",
+     "label": "1 Peter 5",
+     "book": "1PE",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 139,
+   "month": 5,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 28",
+     "book": "NUM",
+     "chapter": 28
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 72",
+     "book": "PSA",
+     "chapter": 72
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 19-20",
+     "book": "ISA",
+     "chapter": 19,
+     "endChapter": 20
+    },
+    {
+     "track": "secret2",
+     "label": "2 Peter 1",
+     "book": "2PE",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 140,
+   "month": 5,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 29",
+     "book": "NUM",
+     "chapter": 29
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 73",
+     "book": "PSA",
+     "chapter": 73
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 21",
+     "book": "ISA",
+     "chapter": 21
+    },
+    {
+     "track": "secret2",
+     "label": "2 Peter 2",
+     "book": "2PE",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 141,
+   "month": 5,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 30",
+     "book": "NUM",
+     "chapter": 30
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 74",
+     "book": "PSA",
+     "chapter": 74
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 22",
+     "book": "ISA",
+     "chapter": 22
+    },
+    {
+     "track": "secret2",
+     "label": "2 Peter 3",
+     "book": "2PE",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 142,
+   "month": 5,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 31",
+     "book": "NUM",
+     "chapter": 31
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 75-76",
+     "book": "PSA",
+     "chapter": 75,
+     "endChapter": 76
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 23",
+     "book": "ISA",
+     "chapter": 23
+    },
+    {
+     "track": "secret2",
+     "label": "1 John 1",
+     "book": "1JN",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 143,
+   "month": 5,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 32",
+     "book": "NUM",
+     "chapter": 32
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 77",
+     "book": "PSA",
+     "chapter": 77
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 24",
+     "book": "ISA",
+     "chapter": 24
+    },
+    {
+     "track": "secret2",
+     "label": "1 John 2",
+     "book": "1JN",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 144,
+   "month": 5,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 33",
+     "book": "NUM",
+     "chapter": 33
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 78:1-37",
+     "book": "PSA",
+     "chapter": 78,
+     "startVerse": 1,
+     "endVerse": 37
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 25",
+     "book": "ISA",
+     "chapter": 25
+    },
+    {
+     "track": "secret2",
+     "label": "1 John 3",
+     "book": "1JN",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 145,
+   "month": 5,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 34",
+     "book": "NUM",
+     "chapter": 34
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 78:38-72",
+     "book": "PSA",
+     "chapter": 78,
+     "startVerse": 38,
+     "endVerse": 72
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 26",
+     "book": "ISA",
+     "chapter": 26
+    },
+    {
+     "track": "secret2",
+     "label": "1 John 4",
+     "book": "1JN",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 146,
+   "month": 5,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 35",
+     "book": "NUM",
+     "chapter": 35
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 79",
+     "book": "PSA",
+     "chapter": 79
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 27",
+     "book": "ISA",
+     "chapter": 27
+    },
+    {
+     "track": "secret2",
+     "label": "1 John 5",
+     "book": "1JN",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 147,
+   "month": 5,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Numbers 36",
+     "book": "NUM",
+     "chapter": 36
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 80",
+     "book": "PSA",
+     "chapter": 80
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 28",
+     "book": "ISA",
+     "chapter": 28
+    },
+    {
+     "track": "secret2",
+     "label": "2 John 1",
+     "book": "2JN",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 148,
+   "month": 5,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 1",
+     "book": "DEU",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 81-82",
+     "book": "PSA",
+     "chapter": 81,
+     "endChapter": 82
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 29",
+     "book": "ISA",
+     "chapter": 29
+    },
+    {
+     "track": "secret2",
+     "label": "3 John 1",
+     "book": "3JN",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 149,
+   "month": 5,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 2",
+     "book": "DEU",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 83-84",
+     "book": "PSA",
+     "chapter": 83,
+     "endChapter": 84
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 30",
+     "book": "ISA",
+     "chapter": 30
+    },
+    {
+     "track": "secret2",
+     "label": "Jude 1",
+     "book": "JUD",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 150,
+   "month": 5,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 3",
+     "book": "DEU",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 85",
+     "book": "PSA",
+     "chapter": 85
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 31",
+     "book": "ISA",
+     "chapter": 31
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 1",
+     "book": "REV",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 151,
+   "month": 5,
+   "date": 31,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 4",
+     "book": "DEU",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 86-87",
+     "book": "PSA",
+     "chapter": 86,
+     "endChapter": 87
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 32",
+     "book": "ISA",
+     "chapter": 32
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 2",
+     "book": "REV",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 152,
+   "month": 6,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 5",
+     "book": "DEU",
+     "chapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 88",
+     "book": "PSA",
+     "chapter": 88
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 33",
+     "book": "ISA",
+     "chapter": 33
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 3",
+     "book": "REV",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 153,
+   "month": 6,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 6",
+     "book": "DEU",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 89",
+     "book": "PSA",
+     "chapter": 89
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 34",
+     "book": "ISA",
+     "chapter": 34
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 4",
+     "book": "REV",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 154,
+   "month": 6,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 7",
+     "book": "DEU",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 90",
+     "book": "PSA",
+     "chapter": 90
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 35",
+     "book": "ISA",
+     "chapter": 35
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 5",
+     "book": "REV",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 155,
+   "month": 6,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 8",
+     "book": "DEU",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 91",
+     "book": "PSA",
+     "chapter": 91
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 36",
+     "book": "ISA",
+     "chapter": 36
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 6",
+     "book": "REV",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 156,
+   "month": 6,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 9",
+     "book": "DEU",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 92-93",
+     "book": "PSA",
+     "chapter": 92,
+     "endChapter": 93
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 37",
+     "book": "ISA",
+     "chapter": 37
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 7",
+     "book": "REV",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 157,
+   "month": 6,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 10",
+     "book": "DEU",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 94",
+     "book": "PSA",
+     "chapter": 94
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 38",
+     "book": "ISA",
+     "chapter": 38
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 8",
+     "book": "REV",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 158,
+   "month": 6,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 11",
+     "book": "DEU",
+     "chapter": 11
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 95-96",
+     "book": "PSA",
+     "chapter": 95,
+     "endChapter": 96
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 39",
+     "book": "ISA",
+     "chapter": 39
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 9",
+     "book": "REV",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 159,
+   "month": 6,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 12",
+     "book": "DEU",
+     "chapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 97-98",
+     "book": "PSA",
+     "chapter": 97,
+     "endChapter": 98
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 40",
+     "book": "ISA",
+     "chapter": 40
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 10",
+     "book": "REV",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 160,
+   "month": 6,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 13-14",
+     "book": "DEU",
+     "chapter": 13,
+     "endChapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 99-101",
+     "book": "PSA",
+     "chapter": 99,
+     "endChapter": 101
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 41",
+     "book": "ISA",
+     "chapter": 41
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 11",
+     "book": "REV",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 161,
+   "month": 6,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 15",
+     "book": "DEU",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 102",
+     "book": "PSA",
+     "chapter": 102
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 42",
+     "book": "ISA",
+     "chapter": 42
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 12",
+     "book": "REV",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 162,
+   "month": 6,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 16",
+     "book": "DEU",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 103",
+     "book": "PSA",
+     "chapter": 103
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 43",
+     "book": "ISA",
+     "chapter": 43
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 13",
+     "book": "REV",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 163,
+   "month": 6,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 17",
+     "book": "DEU",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 104",
+     "book": "PSA",
+     "chapter": 104
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 44",
+     "book": "ISA",
+     "chapter": 44
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 14",
+     "book": "REV",
+     "chapter": 14
+    }
+   ]
+  },
+  {
+   "day": 164,
+   "month": 6,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 18",
+     "book": "DEU",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 105",
+     "book": "PSA",
+     "chapter": 105
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 45",
+     "book": "ISA",
+     "chapter": 45
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 15",
+     "book": "REV",
+     "chapter": 15
+    }
+   ]
+  },
+  {
+   "day": 165,
+   "month": 6,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 19",
+     "book": "DEU",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 106",
+     "book": "PSA",
+     "chapter": 106
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 46",
+     "book": "ISA",
+     "chapter": 46
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 16",
+     "book": "REV",
+     "chapter": 16
+    }
+   ]
+  },
+  {
+   "day": 166,
+   "month": 6,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 20",
+     "book": "DEU",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 107",
+     "book": "PSA",
+     "chapter": 107
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 47",
+     "book": "ISA",
+     "chapter": 47
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 17",
+     "book": "REV",
+     "chapter": 17
+    }
+   ]
+  },
+  {
+   "day": 167,
+   "month": 6,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 21",
+     "book": "DEU",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 108-109",
+     "book": "PSA",
+     "chapter": 108,
+     "endChapter": 109
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 48",
+     "book": "ISA",
+     "chapter": 48
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 18",
+     "book": "REV",
+     "chapter": 18
+    }
+   ]
+  },
+  {
+   "day": 168,
+   "month": 6,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 22",
+     "book": "DEU",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 110-111",
+     "book": "PSA",
+     "chapter": 110,
+     "endChapter": 111
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 49",
+     "book": "ISA",
+     "chapter": 49
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 19",
+     "book": "REV",
+     "chapter": 19
+    }
+   ]
+  },
+  {
+   "day": 169,
+   "month": 6,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 23",
+     "book": "DEU",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 112-113",
+     "book": "PSA",
+     "chapter": 112,
+     "endChapter": 113
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 50",
+     "book": "ISA",
+     "chapter": 50
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 20",
+     "book": "REV",
+     "chapter": 20
+    }
+   ]
+  },
+  {
+   "day": 170,
+   "month": 6,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 24",
+     "book": "DEU",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 114-115",
+     "book": "PSA",
+     "chapter": 114,
+     "endChapter": 115
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 51",
+     "book": "ISA",
+     "chapter": 51
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 21",
+     "book": "REV",
+     "chapter": 21
+    }
+   ]
+  },
+  {
+   "day": 171,
+   "month": 6,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 25",
+     "book": "DEU",
+     "chapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 116",
+     "book": "PSA",
+     "chapter": 116
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 52",
+     "book": "ISA",
+     "chapter": 52
+    },
+    {
+     "track": "secret2",
+     "label": "Revelation 22",
+     "book": "REV",
+     "chapter": 22
+    }
+   ]
+  },
+  {
+   "day": 172,
+   "month": 6,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 26",
+     "book": "DEU",
+     "chapter": 26
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 117-118",
+     "book": "PSA",
+     "chapter": 117,
+     "endChapter": 118
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 53",
+     "book": "ISA",
+     "chapter": 53
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 1",
+     "book": "MAT",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 173,
+   "month": 6,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 27:1-28:19",
+     "book": "DEU",
+     "chapter": 27,
+     "startVerse": 1,
+     "endChapter": 28,
+     "endVerse": 19
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 119:1-24",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 1,
+     "endVerse": 24
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 54",
+     "book": "ISA",
+     "chapter": 54
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 2",
+     "book": "MAT",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 174,
+   "month": 6,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 28:20-68",
+     "book": "DEU",
+     "chapter": 28,
+     "startVerse": 20,
+     "endVerse": 68
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 119:25-48",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 25,
+     "endVerse": 48
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 55",
+     "book": "ISA",
+     "chapter": 55
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 3",
+     "book": "MAT",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 175,
+   "month": 6,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 29",
+     "book": "DEU",
+     "chapter": 29
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 119:49-72",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 49,
+     "endVerse": 72
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 56",
+     "book": "ISA",
+     "chapter": 56
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 4",
+     "book": "MAT",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 176,
+   "month": 6,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 30",
+     "book": "DEU",
+     "chapter": 30
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 119:73-96",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 73,
+     "endVerse": 96
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 57",
+     "book": "ISA",
+     "chapter": 57
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 5",
+     "book": "MAT",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 177,
+   "month": 6,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 31",
+     "book": "DEU",
+     "chapter": 31
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 119:97-120",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 97,
+     "endVerse": 120
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 58",
+     "book": "ISA",
+     "chapter": 58
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 6",
+     "book": "MAT",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 178,
+   "month": 6,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 32",
+     "book": "DEU",
+     "chapter": 32
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 119:121-144",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 121,
+     "endVerse": 144
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 59",
+     "book": "ISA",
+     "chapter": 59
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 7",
+     "book": "MAT",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 179,
+   "month": 6,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Deuteronomy 33-34",
+     "book": "DEU",
+     "chapter": 33,
+     "endChapter": 34
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 119:145-176",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 145,
+     "endVerse": 176
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 60",
+     "book": "ISA",
+     "chapter": 60
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 8",
+     "book": "MAT",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 180,
+   "month": 6,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 1",
+     "book": "JOS",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 120-122",
+     "book": "PSA",
+     "chapter": 120,
+     "endChapter": 122
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 61",
+     "book": "ISA",
+     "chapter": 61
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 9",
+     "book": "MAT",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 181,
+   "month": 6,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 2",
+     "book": "JOS",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 123-125",
+     "book": "PSA",
+     "chapter": 123,
+     "endChapter": 125
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 62",
+     "book": "ISA",
+     "chapter": 62
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 10",
+     "book": "MAT",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 182,
+   "month": 7,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 3",
+     "book": "JOS",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 126-128",
+     "book": "PSA",
+     "chapter": 126,
+     "endChapter": 128
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 63",
+     "book": "ISA",
+     "chapter": 63
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 11",
+     "book": "MAT",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 183,
+   "month": 7,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 4",
+     "book": "JOS",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 129-131",
+     "book": "PSA",
+     "chapter": 129,
+     "endChapter": 131
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 64",
+     "book": "ISA",
+     "chapter": 64
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 12",
+     "book": "MAT",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 184,
+   "month": 7,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 5:1-6:5",
+     "book": "JOS",
+     "chapter": 5,
+     "startVerse": 1,
+     "endChapter": 6,
+     "endVerse": 5
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 132-134",
+     "book": "PSA",
+     "chapter": 132,
+     "endChapter": 134
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 65",
+     "book": "ISA",
+     "chapter": 65
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 13",
+     "book": "MAT",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 185,
+   "month": 7,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 6:6-27",
+     "book": "JOS",
+     "chapter": 6,
+     "startVerse": 6,
+     "endVerse": 27
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 135-136",
+     "book": "PSA",
+     "chapter": 135,
+     "endChapter": 136
+    },
+    {
+     "track": "secret1",
+     "label": "Isaiah 66",
+     "book": "ISA",
+     "chapter": 66
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 14",
+     "book": "MAT",
+     "chapter": 14
+    }
+   ]
+  },
+  {
+   "day": 186,
+   "month": 7,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 7",
+     "book": "JOS",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 137-138",
+     "book": "PSA",
+     "chapter": 137,
+     "endChapter": 138
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 1",
+     "book": "JER",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 15",
+     "book": "MAT",
+     "chapter": 15
+    }
+   ]
+  },
+  {
+   "day": 187,
+   "month": 7,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 8",
+     "book": "JOS",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 139",
+     "book": "PSA",
+     "chapter": 139
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 2",
+     "book": "JER",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 16",
+     "book": "MAT",
+     "chapter": 16
+    }
+   ]
+  },
+  {
+   "day": 188,
+   "month": 7,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 9",
+     "book": "JOS",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 140-141",
+     "book": "PSA",
+     "chapter": 140,
+     "endChapter": 141
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 3",
+     "book": "JER",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 17",
+     "book": "MAT",
+     "chapter": 17
+    }
+   ]
+  },
+  {
+   "day": 189,
+   "month": 7,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 10",
+     "book": "JOS",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 142-143",
+     "book": "PSA",
+     "chapter": 142,
+     "endChapter": 143
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 4",
+     "book": "JER",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 18",
+     "book": "MAT",
+     "chapter": 18
+    }
+   ]
+  },
+  {
+   "day": 190,
+   "month": 7,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 11",
+     "book": "JOS",
+     "chapter": 11
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 144",
+     "book": "PSA",
+     "chapter": 144
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 5",
+     "book": "JER",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 19",
+     "book": "MAT",
+     "chapter": 19
+    }
+   ]
+  },
+  {
+   "day": 191,
+   "month": 7,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 12-13",
+     "book": "JOS",
+     "chapter": 12,
+     "endChapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 145",
+     "book": "PSA",
+     "chapter": 145
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 6",
+     "book": "JER",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 20",
+     "book": "MAT",
+     "chapter": 20
+    }
+   ]
+  },
+  {
+   "day": 192,
+   "month": 7,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 14-15",
+     "book": "JOS",
+     "chapter": 14,
+     "endChapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 146-147",
+     "book": "PSA",
+     "chapter": 146,
+     "endChapter": 147
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 7",
+     "book": "JER",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 21",
+     "book": "MAT",
+     "chapter": 21
+    }
+   ]
+  },
+  {
+   "day": 193,
+   "month": 7,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 16-17",
+     "book": "JOS",
+     "chapter": 16,
+     "endChapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Psalm 148",
+     "book": "PSA",
+     "chapter": 148
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 8",
+     "book": "JER",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 22",
+     "book": "MAT",
+     "chapter": 22
+    }
+   ]
+  },
+  {
+   "day": 194,
+   "month": 7,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 18-19",
+     "book": "JOS",
+     "chapter": 18,
+     "endChapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "Psalms 149-150",
+     "book": "PSA",
+     "chapter": 149,
+     "endChapter": 150
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 9",
+     "book": "JER",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 23",
+     "book": "MAT",
+     "chapter": 23
+    }
+   ]
+  },
+  {
+   "day": 195,
+   "month": 7,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 20-21",
+     "book": "JOS",
+     "chapter": 20,
+     "endChapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Acts 1",
+     "book": "ACT",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 10",
+     "book": "JER",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 24",
+     "book": "MAT",
+     "chapter": 24
+    }
+   ]
+  },
+  {
+   "day": 196,
+   "month": 7,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 22",
+     "book": "JOS",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "Acts 2",
+     "book": "ACT",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 11",
+     "book": "JER",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 25",
+     "book": "MAT",
+     "chapter": 25
+    }
+   ]
+  },
+  {
+   "day": 197,
+   "month": 7,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 23",
+     "book": "JOS",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "Acts 3",
+     "book": "ACT",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 12",
+     "book": "JER",
+     "chapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 26",
+     "book": "MAT",
+     "chapter": 26
+    }
+   ]
+  },
+  {
+   "day": 198,
+   "month": 7,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Joshua 24",
+     "book": "JOS",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "Acts 4",
+     "book": "ACT",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 13",
+     "book": "JER",
+     "chapter": 13
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 27",
+     "book": "MAT",
+     "chapter": 27
+    }
+   ]
+  },
+  {
+   "day": 199,
+   "month": 7,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 1",
+     "book": "JDG",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Acts 5",
+     "book": "ACT",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 14",
+     "book": "JER",
+     "chapter": 14
+    },
+    {
+     "track": "secret2",
+     "label": "Matthew 28",
+     "book": "MAT",
+     "chapter": 28
+    }
+   ]
+  },
+  {
+   "day": 200,
+   "month": 7,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 2",
+     "book": "JDG",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Acts 6",
+     "book": "ACT",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 15",
+     "book": "JER",
+     "chapter": 15
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 1",
+     "book": "MRK",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 201,
+   "month": 7,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 3",
+     "book": "JDG",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "Acts 7",
+     "book": "ACT",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 16",
+     "book": "JER",
+     "chapter": 16
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 2",
+     "book": "MRK",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 202,
+   "month": 7,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 4",
+     "book": "JDG",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Acts 8",
+     "book": "ACT",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 17",
+     "book": "JER",
+     "chapter": 17
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 3",
+     "book": "MRK",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 203,
+   "month": 7,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 5",
+     "book": "JDG",
+     "chapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "Acts 9",
+     "book": "ACT",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 18",
+     "book": "JER",
+     "chapter": 18
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 4",
+     "book": "MRK",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 204,
+   "month": 7,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 6",
+     "book": "JDG",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Acts 10",
+     "book": "ACT",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 19",
+     "book": "JER",
+     "chapter": 19
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 5",
+     "book": "MRK",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 205,
+   "month": 7,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 7",
+     "book": "JDG",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "Acts 11",
+     "book": "ACT",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 20",
+     "book": "JER",
+     "chapter": 20
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 6",
+     "book": "MRK",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 206,
+   "month": 7,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 8",
+     "book": "JDG",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Acts 12",
+     "book": "ACT",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 21",
+     "book": "JER",
+     "chapter": 21
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 7",
+     "book": "MRK",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 207,
+   "month": 7,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 9",
+     "book": "JDG",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Acts 13",
+     "book": "ACT",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 22",
+     "book": "JER",
+     "chapter": 22
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 8",
+     "book": "MRK",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 208,
+   "month": 7,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 10:1-11:11",
+     "book": "JDG",
+     "chapter": 10,
+     "startVerse": 1,
+     "endChapter": 11,
+     "endVerse": 11
+    },
+    {
+     "track": "family2",
+     "label": "Acts 14",
+     "book": "ACT",
+     "chapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 23",
+     "book": "JER",
+     "chapter": 23
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 9",
+     "book": "MRK",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 209,
+   "month": 7,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 11:12-40",
+     "book": "JDG",
+     "chapter": 11,
+     "startVerse": 12,
+     "endVerse": 40
+    },
+    {
+     "track": "family2",
+     "label": "Acts 15",
+     "book": "ACT",
+     "chapter": 15
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 24",
+     "book": "JER",
+     "chapter": 24
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 10",
+     "book": "MRK",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 210,
+   "month": 7,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 12",
+     "book": "JDG",
+     "chapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "Acts 16",
+     "book": "ACT",
+     "chapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 25",
+     "book": "JER",
+     "chapter": 25
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 11",
+     "book": "MRK",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 211,
+   "month": 7,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 13",
+     "book": "JDG",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Acts 17",
+     "book": "ACT",
+     "chapter": 17
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 26",
+     "book": "JER",
+     "chapter": 26
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 12",
+     "book": "MRK",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 212,
+   "month": 7,
+   "date": 31,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 14",
+     "book": "JDG",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "Acts 18",
+     "book": "ACT",
+     "chapter": 18
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 27",
+     "book": "JER",
+     "chapter": 27
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 13",
+     "book": "MRK",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 213,
+   "month": 8,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 15",
+     "book": "JDG",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Acts 19",
+     "book": "ACT",
+     "chapter": 19
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 28",
+     "book": "JER",
+     "chapter": 28
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 14",
+     "book": "MRK",
+     "chapter": 14
+    }
+   ]
+  },
+  {
+   "day": 214,
+   "month": 8,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 16",
+     "book": "JDG",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Acts 20",
+     "book": "ACT",
+     "chapter": 20
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 29",
+     "book": "JER",
+     "chapter": 29
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 15",
+     "book": "MRK",
+     "chapter": 15
+    }
+   ]
+  },
+  {
+   "day": 215,
+   "month": 8,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 17",
+     "book": "JDG",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Acts 21",
+     "book": "ACT",
+     "chapter": 21
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 30-31",
+     "book": "JER",
+     "chapter": 30,
+     "endChapter": 31
+    },
+    {
+     "track": "secret2",
+     "label": "Mark 16",
+     "book": "MRK",
+     "chapter": 16
+    }
+   ]
+  },
+  {
+   "day": 216,
+   "month": 8,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 18",
+     "book": "JDG",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Acts 22",
+     "book": "ACT",
+     "chapter": 22
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 32",
+     "book": "JER",
+     "chapter": 32
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 1-2",
+     "book": "PSA",
+     "chapter": 1,
+     "endChapter": 2
+    }
+   ]
+  },
+  {
+   "day": 217,
+   "month": 8,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 19",
+     "book": "JDG",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "Acts 23",
+     "book": "ACT",
+     "chapter": 23
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 33",
+     "book": "JER",
+     "chapter": 33
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 3-4",
+     "book": "PSA",
+     "chapter": 3,
+     "endChapter": 4
+    }
+   ]
+  },
+  {
+   "day": 218,
+   "month": 8,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 20",
+     "book": "JDG",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "Acts 24",
+     "book": "ACT",
+     "chapter": 24
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 34",
+     "book": "JER",
+     "chapter": 34
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 5-6",
+     "book": "PSA",
+     "chapter": 5,
+     "endChapter": 6
+    }
+   ]
+  },
+  {
+   "day": 219,
+   "month": 8,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Judges 21",
+     "book": "JDG",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Acts 25",
+     "book": "ACT",
+     "chapter": 25
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 35",
+     "book": "JER",
+     "chapter": 35
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 7-8",
+     "book": "PSA",
+     "chapter": 7,
+     "endChapter": 8
+    }
+   ]
+  },
+  {
+   "day": 220,
+   "month": 8,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Ruth 1",
+     "book": "RUT",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Acts 26",
+     "book": "ACT",
+     "chapter": 26
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 36, 45",
+     "book": "JER",
+     "chapter": 36,
+     "extra": [
+      {
+       "book": "JER",
+       "chapter": 45
+      }
+     ]
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 9",
+     "book": "PSA",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 221,
+   "month": 8,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Ruth 2",
+     "book": "RUT",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Acts 27",
+     "book": "ACT",
+     "chapter": 27
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 37",
+     "book": "JER",
+     "chapter": 37
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 10",
+     "book": "PSA",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 222,
+   "month": 8,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "Ruth 3-4",
+     "book": "RUT",
+     "chapter": 3,
+     "endChapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Acts 28",
+     "book": "ACT",
+     "chapter": 28
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 38",
+     "book": "JER",
+     "chapter": 38
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 11-12",
+     "book": "PSA",
+     "chapter": 11,
+     "endChapter": 12
+    }
+   ]
+  },
+  {
+   "day": 223,
+   "month": 8,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 1",
+     "book": "1SA",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Romans 1",
+     "book": "ROM",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 39",
+     "book": "JER",
+     "chapter": 39
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 13-14",
+     "book": "PSA",
+     "chapter": 13,
+     "endChapter": 14
+    }
+   ]
+  },
+  {
+   "day": 224,
+   "month": 8,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 2",
+     "book": "1SA",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Romans 2",
+     "book": "ROM",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 40",
+     "book": "JER",
+     "chapter": 40
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 15-16",
+     "book": "PSA",
+     "chapter": 15,
+     "endChapter": 16
+    }
+   ]
+  },
+  {
+   "day": 225,
+   "month": 8,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 3",
+     "book": "1SA",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "Romans 3",
+     "book": "ROM",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 41",
+     "book": "JER",
+     "chapter": 41
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 17",
+     "book": "PSA",
+     "chapter": 17
+    }
+   ]
+  },
+  {
+   "day": 226,
+   "month": 8,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 4",
+     "book": "1SA",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Romans 4",
+     "book": "ROM",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 42",
+     "book": "JER",
+     "chapter": 42
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 18",
+     "book": "PSA",
+     "chapter": 18
+    }
+   ]
+  },
+  {
+   "day": 227,
+   "month": 8,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 5-6",
+     "book": "1SA",
+     "chapter": 5,
+     "endChapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Romans 5",
+     "book": "ROM",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 43",
+     "book": "JER",
+     "chapter": 43
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 19",
+     "book": "PSA",
+     "chapter": 19
+    }
+   ]
+  },
+  {
+   "day": 228,
+   "month": 8,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 7-8",
+     "book": "1SA",
+     "chapter": 7,
+     "endChapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Romans 6",
+     "book": "ROM",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 44",
+     "book": "JER",
+     "chapter": 44
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 20-21",
+     "book": "PSA",
+     "chapter": 20,
+     "endChapter": 21
+    }
+   ]
+  },
+  {
+   "day": 229,
+   "month": 8,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 9",
+     "book": "1SA",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Romans 7",
+     "book": "ROM",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 46",
+     "book": "JER",
+     "chapter": 46
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 22",
+     "book": "PSA",
+     "chapter": 22
+    }
+   ]
+  },
+  {
+   "day": 230,
+   "month": 8,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 10",
+     "book": "1SA",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Romans 8",
+     "book": "ROM",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 47",
+     "book": "JER",
+     "chapter": 47
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 23-24",
+     "book": "PSA",
+     "chapter": 23,
+     "endChapter": 24
+    }
+   ]
+  },
+  {
+   "day": 231,
+   "month": 8,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 11",
+     "book": "1SA",
+     "chapter": 11
+    },
+    {
+     "track": "family2",
+     "label": "Romans 9",
+     "book": "ROM",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 48",
+     "book": "JER",
+     "chapter": 48
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 25",
+     "book": "PSA",
+     "chapter": 25
+    }
+   ]
+  },
+  {
+   "day": 232,
+   "month": 8,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 12",
+     "book": "1SA",
+     "chapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "Romans 10",
+     "book": "ROM",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 49",
+     "book": "JER",
+     "chapter": 49
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 26-27",
+     "book": "PSA",
+     "chapter": 26,
+     "endChapter": 27
+    }
+   ]
+  },
+  {
+   "day": 233,
+   "month": 8,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 13",
+     "book": "1SA",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Romans 11",
+     "book": "ROM",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 50",
+     "book": "JER",
+     "chapter": 50
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 28-29",
+     "book": "PSA",
+     "chapter": 28,
+     "endChapter": 29
+    }
+   ]
+  },
+  {
+   "day": 234,
+   "month": 8,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 14",
+     "book": "1SA",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "Romans 12",
+     "book": "ROM",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 51",
+     "book": "JER",
+     "chapter": 51
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 30",
+     "book": "PSA",
+     "chapter": 30
+    }
+   ]
+  },
+  {
+   "day": 235,
+   "month": 8,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 15",
+     "book": "1SA",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Romans 13",
+     "book": "ROM",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Jeremiah 52",
+     "book": "JER",
+     "chapter": 52
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 31",
+     "book": "PSA",
+     "chapter": 31
+    }
+   ]
+  },
+  {
+   "day": 236,
+   "month": 8,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 16",
+     "book": "1SA",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Romans 14",
+     "book": "ROM",
+     "chapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Lamentations 1",
+     "book": "LAM",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 32",
+     "book": "PSA",
+     "chapter": 32
+    }
+   ]
+  },
+  {
+   "day": 237,
+   "month": 8,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 17",
+     "book": "1SA",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Romans 15",
+     "book": "ROM",
+     "chapter": 15
+    },
+    {
+     "track": "secret1",
+     "label": "Lamentations 2",
+     "book": "LAM",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 33",
+     "book": "PSA",
+     "chapter": 33
+    }
+   ]
+  },
+  {
+   "day": 238,
+   "month": 8,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 18",
+     "book": "1SA",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Romans 16",
+     "book": "ROM",
+     "chapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Lamentations 3",
+     "book": "LAM",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 34",
+     "book": "PSA",
+     "chapter": 34
+    }
+   ]
+  },
+  {
+   "day": 239,
+   "month": 8,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 19",
+     "book": "1SA",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 1",
+     "book": "1CO",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Lamentations 4",
+     "book": "LAM",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 35",
+     "book": "PSA",
+     "chapter": 35
+    }
+   ]
+  },
+  {
+   "day": 240,
+   "month": 8,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 20",
+     "book": "1SA",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 2",
+     "book": "1CO",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Lamentations 5",
+     "book": "LAM",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 36",
+     "book": "PSA",
+     "chapter": 36
+    }
+   ]
+  },
+  {
+   "day": 241,
+   "month": 8,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 21-22",
+     "book": "1SA",
+     "chapter": 21,
+     "endChapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 3",
+     "book": "1CO",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 1",
+     "book": "EZK",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 37",
+     "book": "PSA",
+     "chapter": 37
+    }
+   ]
+  },
+  {
+   "day": 242,
+   "month": 8,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 23",
+     "book": "1SA",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 4",
+     "book": "1CO",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 2",
+     "book": "EZK",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 38",
+     "book": "PSA",
+     "chapter": 38
+    }
+   ]
+  },
+  {
+   "day": 243,
+   "month": 8,
+   "date": 31,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 24",
+     "book": "1SA",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 5",
+     "book": "1CO",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 3",
+     "book": "EZK",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 39",
+     "book": "PSA",
+     "chapter": 39
+    }
+   ]
+  },
+  {
+   "day": 244,
+   "month": 9,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 25",
+     "book": "1SA",
+     "chapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 6",
+     "book": "1CO",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 4",
+     "book": "EZK",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 40-41",
+     "book": "PSA",
+     "chapter": 40,
+     "endChapter": 41
+    }
+   ]
+  },
+  {
+   "day": 245,
+   "month": 9,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 26",
+     "book": "1SA",
+     "chapter": 26
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 7",
+     "book": "1CO",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 5",
+     "book": "EZK",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 42-43",
+     "book": "PSA",
+     "chapter": 42,
+     "endChapter": 43
+    }
+   ]
+  },
+  {
+   "day": 246,
+   "month": 9,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 27",
+     "book": "1SA",
+     "chapter": 27
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 8",
+     "book": "1CO",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 6",
+     "book": "EZK",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 44",
+     "book": "PSA",
+     "chapter": 44
+    }
+   ]
+  },
+  {
+   "day": 247,
+   "month": 9,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 28",
+     "book": "1SA",
+     "chapter": 28
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 9",
+     "book": "1CO",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 7",
+     "book": "EZK",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 45",
+     "book": "PSA",
+     "chapter": 45
+    }
+   ]
+  },
+  {
+   "day": 248,
+   "month": 9,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 29-30",
+     "book": "1SA",
+     "chapter": 29,
+     "endChapter": 30
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 10",
+     "book": "1CO",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 8",
+     "book": "EZK",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 46-47",
+     "book": "PSA",
+     "chapter": 46,
+     "endChapter": 47
+    }
+   ]
+  },
+  {
+   "day": 249,
+   "month": 9,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Samuel 31",
+     "book": "1SA",
+     "chapter": 31
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 11",
+     "book": "1CO",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 9",
+     "book": "EZK",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 48",
+     "book": "PSA",
+     "chapter": 48
+    }
+   ]
+  },
+  {
+   "day": 250,
+   "month": 9,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 1",
+     "book": "2SA",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 12",
+     "book": "1CO",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 10",
+     "book": "EZK",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 49",
+     "book": "PSA",
+     "chapter": 49
+    }
+   ]
+  },
+  {
+   "day": 251,
+   "month": 9,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 2",
+     "book": "2SA",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 13",
+     "book": "1CO",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 11",
+     "book": "EZK",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 50",
+     "book": "PSA",
+     "chapter": 50
+    }
+   ]
+  },
+  {
+   "day": 252,
+   "month": 9,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 3",
+     "book": "2SA",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 14",
+     "book": "1CO",
+     "chapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 12",
+     "book": "EZK",
+     "chapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 51",
+     "book": "PSA",
+     "chapter": 51
+    }
+   ]
+  },
+  {
+   "day": 253,
+   "month": 9,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 4-5",
+     "book": "2SA",
+     "chapter": 4,
+     "endChapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 15",
+     "book": "1CO",
+     "chapter": 15
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 13",
+     "book": "EZK",
+     "chapter": 13
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 52-54",
+     "book": "PSA",
+     "chapter": 52,
+     "endChapter": 54
+    }
+   ]
+  },
+  {
+   "day": 254,
+   "month": 9,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 6",
+     "book": "2SA",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "1 Corinthians 16",
+     "book": "1CO",
+     "chapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 14",
+     "book": "EZK",
+     "chapter": 14
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 55",
+     "book": "PSA",
+     "chapter": 55
+    }
+   ]
+  },
+  {
+   "day": 255,
+   "month": 9,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 7",
+     "book": "2SA",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 1",
+     "book": "2CO",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 15",
+     "book": "EZK",
+     "chapter": 15
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 56-57",
+     "book": "PSA",
+     "chapter": 56,
+     "endChapter": 57
+    }
+   ]
+  },
+  {
+   "day": 256,
+   "month": 9,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 8-9",
+     "book": "2SA",
+     "chapter": 8,
+     "endChapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 2",
+     "book": "2CO",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 16",
+     "book": "EZK",
+     "chapter": 16
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 58-59",
+     "book": "PSA",
+     "chapter": 58,
+     "endChapter": 59
+    }
+   ]
+  },
+  {
+   "day": 257,
+   "month": 9,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 10",
+     "book": "2SA",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 3",
+     "book": "2CO",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 17",
+     "book": "EZK",
+     "chapter": 17
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 60-61",
+     "book": "PSA",
+     "chapter": 60,
+     "endChapter": 61
+    }
+   ]
+  },
+  {
+   "day": 258,
+   "month": 9,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 11",
+     "book": "2SA",
+     "chapter": 11
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 4",
+     "book": "2CO",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 18",
+     "book": "EZK",
+     "chapter": 18
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 62-63",
+     "book": "PSA",
+     "chapter": 62,
+     "endChapter": 63
+    }
+   ]
+  },
+  {
+   "day": 259,
+   "month": 9,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 12",
+     "book": "2SA",
+     "chapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 5",
+     "book": "2CO",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 19",
+     "book": "EZK",
+     "chapter": 19
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 64-65",
+     "book": "PSA",
+     "chapter": 64,
+     "endChapter": 65
+    }
+   ]
+  },
+  {
+   "day": 260,
+   "month": 9,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 13",
+     "book": "2SA",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 6",
+     "book": "2CO",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 20",
+     "book": "EZK",
+     "chapter": 20
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 66-67",
+     "book": "PSA",
+     "chapter": 66,
+     "endChapter": 67
+    }
+   ]
+  },
+  {
+   "day": 261,
+   "month": 9,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 14",
+     "book": "2SA",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 7",
+     "book": "2CO",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 21",
+     "book": "EZK",
+     "chapter": 21
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 68",
+     "book": "PSA",
+     "chapter": 68
+    }
+   ]
+  },
+  {
+   "day": 262,
+   "month": 9,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 15",
+     "book": "2SA",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 8",
+     "book": "2CO",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 22",
+     "book": "EZK",
+     "chapter": 22
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 69",
+     "book": "PSA",
+     "chapter": 69
+    }
+   ]
+  },
+  {
+   "day": 263,
+   "month": 9,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 16",
+     "book": "2SA",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 9",
+     "book": "2CO",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 23",
+     "book": "EZK",
+     "chapter": 23
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 70-71",
+     "book": "PSA",
+     "chapter": 70,
+     "endChapter": 71
+    }
+   ]
+  },
+  {
+   "day": 264,
+   "month": 9,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 17",
+     "book": "2SA",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 10",
+     "book": "2CO",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 24",
+     "book": "EZK",
+     "chapter": 24
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 72",
+     "book": "PSA",
+     "chapter": 72
+    }
+   ]
+  },
+  {
+   "day": 265,
+   "month": 9,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 18",
+     "book": "2SA",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 11",
+     "book": "2CO",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 25",
+     "book": "EZK",
+     "chapter": 25
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 73",
+     "book": "PSA",
+     "chapter": 73
+    }
+   ]
+  },
+  {
+   "day": 266,
+   "month": 9,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 19",
+     "book": "2SA",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 12",
+     "book": "2CO",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 26",
+     "book": "EZK",
+     "chapter": 26
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 74",
+     "book": "PSA",
+     "chapter": 74
+    }
+   ]
+  },
+  {
+   "day": 267,
+   "month": 9,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 20",
+     "book": "2SA",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "2 Corinthians 13",
+     "book": "2CO",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 27",
+     "book": "EZK",
+     "chapter": 27
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 75-76",
+     "book": "PSA",
+     "chapter": 75,
+     "endChapter": 76
+    }
+   ]
+  },
+  {
+   "day": 268,
+   "month": 9,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 21",
+     "book": "2SA",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Galatians 1",
+     "book": "GAL",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 28",
+     "book": "EZK",
+     "chapter": 28
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 77",
+     "book": "PSA",
+     "chapter": 77
+    }
+   ]
+  },
+  {
+   "day": 269,
+   "month": 9,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 22",
+     "book": "2SA",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "Galatians 2",
+     "book": "GAL",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 29",
+     "book": "EZK",
+     "chapter": 29
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 78:1-37",
+     "book": "PSA",
+     "chapter": 78,
+     "startVerse": 1,
+     "endVerse": 37
+    }
+   ]
+  },
+  {
+   "day": 270,
+   "month": 9,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 23",
+     "book": "2SA",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "Galatians 3",
+     "book": "GAL",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 30",
+     "book": "EZK",
+     "chapter": 30
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 78:38-72",
+     "book": "PSA",
+     "chapter": 78,
+     "startVerse": 38,
+     "endVerse": 72
+    }
+   ]
+  },
+  {
+   "day": 271,
+   "month": 9,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Samuel 24",
+     "book": "2SA",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "Galatians 4",
+     "book": "GAL",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 31",
+     "book": "EZK",
+     "chapter": 31
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 79",
+     "book": "PSA",
+     "chapter": 79
+    }
+   ]
+  },
+  {
+   "day": 272,
+   "month": 9,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 1",
+     "book": "1KI",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "Galatians 5",
+     "book": "GAL",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 32",
+     "book": "EZK",
+     "chapter": 32
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 80",
+     "book": "PSA",
+     "chapter": 80
+    }
+   ]
+  },
+  {
+   "day": 273,
+   "month": 9,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 2",
+     "book": "1KI",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Galatians 6",
+     "book": "GAL",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 33",
+     "book": "EZK",
+     "chapter": 33
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 81-82",
+     "book": "PSA",
+     "chapter": 81,
+     "endChapter": 82
+    }
+   ]
+  },
+  {
+   "day": 274,
+   "month": 10,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 3",
+     "book": "1KI",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "Ephesians 1",
+     "book": "EPH",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 34",
+     "book": "EZK",
+     "chapter": 34
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 83-84",
+     "book": "PSA",
+     "chapter": 83,
+     "endChapter": 84
+    }
+   ]
+  },
+  {
+   "day": 275,
+   "month": 10,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 4-5",
+     "book": "1KI",
+     "chapter": 4,
+     "endChapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "Ephesians 2",
+     "book": "EPH",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 35",
+     "book": "EZK",
+     "chapter": 35
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 85",
+     "book": "PSA",
+     "chapter": 85
+    }
+   ]
+  },
+  {
+   "day": 276,
+   "month": 10,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 6",
+     "book": "1KI",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Ephesians 3",
+     "book": "EPH",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 36",
+     "book": "EZK",
+     "chapter": 36
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 86",
+     "book": "PSA",
+     "chapter": 86
+    }
+   ]
+  },
+  {
+   "day": 277,
+   "month": 10,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 7",
+     "book": "1KI",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "Ephesians 4",
+     "book": "EPH",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 37",
+     "book": "EZK",
+     "chapter": 37
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 87-88",
+     "book": "PSA",
+     "chapter": 87,
+     "endChapter": 88
+    }
+   ]
+  },
+  {
+   "day": 278,
+   "month": 10,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 8",
+     "book": "1KI",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Ephesians 5",
+     "book": "EPH",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 38",
+     "book": "EZK",
+     "chapter": 38
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 89",
+     "book": "PSA",
+     "chapter": 89
+    }
+   ]
+  },
+  {
+   "day": 279,
+   "month": 10,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 9",
+     "book": "1KI",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Ephesians 6",
+     "book": "EPH",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 39",
+     "book": "EZK",
+     "chapter": 39
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 90",
+     "book": "PSA",
+     "chapter": 90
+    }
+   ]
+  },
+  {
+   "day": 280,
+   "month": 10,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 10",
+     "book": "1KI",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Philippians 1",
+     "book": "PHP",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 40",
+     "book": "EZK",
+     "chapter": 40
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 91",
+     "book": "PSA",
+     "chapter": 91
+    }
+   ]
+  },
+  {
+   "day": 281,
+   "month": 10,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 11",
+     "book": "1KI",
+     "chapter": 11
+    },
+    {
+     "track": "family2",
+     "label": "Philippians 2",
+     "book": "PHP",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 41",
+     "book": "EZK",
+     "chapter": 41
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 92-93",
+     "book": "PSA",
+     "chapter": 92,
+     "endChapter": 93
+    }
+   ]
+  },
+  {
+   "day": 282,
+   "month": 10,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 12",
+     "book": "1KI",
+     "chapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "Philippians 3",
+     "book": "PHP",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 42",
+     "book": "EZK",
+     "chapter": 42
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 94",
+     "book": "PSA",
+     "chapter": 94
+    }
+   ]
+  },
+  {
+   "day": 283,
+   "month": 10,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 13",
+     "book": "1KI",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Philippians 4",
+     "book": "PHP",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 43",
+     "book": "EZK",
+     "chapter": 43
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 95-96",
+     "book": "PSA",
+     "chapter": 95,
+     "endChapter": 96
+    }
+   ]
+  },
+  {
+   "day": 284,
+   "month": 10,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 14",
+     "book": "1KI",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "Colossians 1",
+     "book": "COL",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 44",
+     "book": "EZK",
+     "chapter": 44
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 97-98",
+     "book": "PSA",
+     "chapter": 97,
+     "endChapter": 98
+    }
+   ]
+  },
+  {
+   "day": 285,
+   "month": 10,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 15",
+     "book": "1KI",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Colossians 2",
+     "book": "COL",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 45",
+     "book": "EZK",
+     "chapter": 45
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 99-101",
+     "book": "PSA",
+     "chapter": 99,
+     "endChapter": 101
+    }
+   ]
+  },
+  {
+   "day": 286,
+   "month": 10,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 16",
+     "book": "1KI",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Colossians 3",
+     "book": "COL",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 46",
+     "book": "EZK",
+     "chapter": 46
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 102",
+     "book": "PSA",
+     "chapter": 102
+    }
+   ]
+  },
+  {
+   "day": 287,
+   "month": 10,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 17",
+     "book": "1KI",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Colossians 4",
+     "book": "COL",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 47",
+     "book": "EZK",
+     "chapter": 47
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 103",
+     "book": "PSA",
+     "chapter": 103
+    }
+   ]
+  },
+  {
+   "day": 288,
+   "month": 10,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 18",
+     "book": "1KI",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "1 Thessalonians 1",
+     "book": "1TH",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Ezekiel 48",
+     "book": "EZK",
+     "chapter": 48
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 104",
+     "book": "PSA",
+     "chapter": 104
+    }
+   ]
+  },
+  {
+   "day": 289,
+   "month": 10,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 19",
+     "book": "1KI",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "1 Thessalonians 2",
+     "book": "1TH",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 1",
+     "book": "DAN",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 105",
+     "book": "PSA",
+     "chapter": 105
+    }
+   ]
+  },
+  {
+   "day": 290,
+   "month": 10,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 20",
+     "book": "1KI",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "1 Thessalonians 3",
+     "book": "1TH",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 2",
+     "book": "DAN",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 106",
+     "book": "PSA",
+     "chapter": 106
+    }
+   ]
+  },
+  {
+   "day": 291,
+   "month": 10,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 21",
+     "book": "1KI",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "1 Thessalonians 4",
+     "book": "1TH",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 3",
+     "book": "DAN",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 107",
+     "book": "PSA",
+     "chapter": 107
+    }
+   ]
+  },
+  {
+   "day": 292,
+   "month": 10,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Kings 22",
+     "book": "1KI",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "1 Thessalonians 5",
+     "book": "1TH",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 4",
+     "book": "DAN",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 108-109",
+     "book": "PSA",
+     "chapter": 108,
+     "endChapter": 109
+    }
+   ]
+  },
+  {
+   "day": 293,
+   "month": 10,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 1",
+     "book": "2KI",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "2 Thessalonians 1",
+     "book": "2TH",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 5",
+     "book": "DAN",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 110-111",
+     "book": "PSA",
+     "chapter": 110,
+     "endChapter": 111
+    }
+   ]
+  },
+  {
+   "day": 294,
+   "month": 10,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 2",
+     "book": "2KI",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "2 Thessalonians 2",
+     "book": "2TH",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 6",
+     "book": "DAN",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 112-113",
+     "book": "PSA",
+     "chapter": 112,
+     "endChapter": 113
+    }
+   ]
+  },
+  {
+   "day": 295,
+   "month": 10,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 3",
+     "book": "2KI",
+     "chapter": 3
+    },
+    {
+     "track": "family2",
+     "label": "2 Thessalonians 3",
+     "book": "2TH",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 7",
+     "book": "DAN",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 114-115",
+     "book": "PSA",
+     "chapter": 114,
+     "endChapter": 115
+    }
+   ]
+  },
+  {
+   "day": 296,
+   "month": 10,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 4",
+     "book": "2KI",
+     "chapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "1 Timothy 1",
+     "book": "1TI",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 8",
+     "book": "DAN",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 116",
+     "book": "PSA",
+     "chapter": 116
+    }
+   ]
+  },
+  {
+   "day": 297,
+   "month": 10,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 5",
+     "book": "2KI",
+     "chapter": 5
+    },
+    {
+     "track": "family2",
+     "label": "1 Timothy 2",
+     "book": "1TI",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 9",
+     "book": "DAN",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 117-118",
+     "book": "PSA",
+     "chapter": 117,
+     "endChapter": 118
+    }
+   ]
+  },
+  {
+   "day": 298,
+   "month": 10,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 6",
+     "book": "2KI",
+     "chapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "1 Timothy 3",
+     "book": "1TI",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 10",
+     "book": "DAN",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 119:1-24",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 1,
+     "endVerse": 24
+    }
+   ]
+  },
+  {
+   "day": 299,
+   "month": 10,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 7",
+     "book": "2KI",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "1 Timothy 4",
+     "book": "1TI",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 11",
+     "book": "DAN",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 119:25-48",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 25,
+     "endVerse": 48
+    }
+   ]
+  },
+  {
+   "day": 300,
+   "month": 10,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 8",
+     "book": "2KI",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "1 Timothy 5",
+     "book": "1TI",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Daniel 12",
+     "book": "DAN",
+     "chapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 119:49-72",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 49,
+     "endVerse": 72
+    }
+   ]
+  },
+  {
+   "day": 301,
+   "month": 10,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 9",
+     "book": "2KI",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "1 Timothy 6",
+     "book": "1TI",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 1",
+     "book": "HOS",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 119:73-96",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 73,
+     "endVerse": 96
+    }
+   ]
+  },
+  {
+   "day": 302,
+   "month": 10,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 10",
+     "book": "2KI",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "2 Timothy 1",
+     "book": "2TI",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 2",
+     "book": "HOS",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 119:97-120",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 97,
+     "endVerse": 120
+    }
+   ]
+  },
+  {
+   "day": 303,
+   "month": 10,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 11-12",
+     "book": "2KI",
+     "chapter": 11,
+     "endChapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "2 Timothy 2",
+     "book": "2TI",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 3-4",
+     "book": "HOS",
+     "chapter": 3,
+     "endChapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 119:121-144",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 121,
+     "endVerse": 144
+    }
+   ]
+  },
+  {
+   "day": 304,
+   "month": 10,
+   "date": 31,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 13",
+     "book": "2KI",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "2 Timothy 3",
+     "book": "2TI",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 5-6",
+     "book": "HOS",
+     "chapter": 5,
+     "endChapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 119:145-176",
+     "book": "PSA",
+     "chapter": 119,
+     "startVerse": 145,
+     "endVerse": 176
+    }
+   ]
+  },
+  {
+   "day": 305,
+   "month": 11,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 14",
+     "book": "2KI",
+     "chapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "2 Timothy 4",
+     "book": "2TI",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 7",
+     "book": "HOS",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 120-122",
+     "book": "PSA",
+     "chapter": 120,
+     "endChapter": 122
+    }
+   ]
+  },
+  {
+   "day": 306,
+   "month": 11,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 15",
+     "book": "2KI",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Titus 1",
+     "book": "TIT",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 8",
+     "book": "HOS",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 123-125",
+     "book": "PSA",
+     "chapter": 123,
+     "endChapter": 125
+    }
+   ]
+  },
+  {
+   "day": 307,
+   "month": 11,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 16",
+     "book": "2KI",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Titus 2",
+     "book": "TIT",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 9",
+     "book": "HOS",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 126-128",
+     "book": "PSA",
+     "chapter": 126,
+     "endChapter": 128
+    }
+   ]
+  },
+  {
+   "day": 308,
+   "month": 11,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 17",
+     "book": "2KI",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Titus 3",
+     "book": "TIT",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 10",
+     "book": "HOS",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 129-131",
+     "book": "PSA",
+     "chapter": 129,
+     "endChapter": 131
+    }
+   ]
+  },
+  {
+   "day": 309,
+   "month": 11,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 18",
+     "book": "2KI",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Philemon 1",
+     "book": "PHM",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 11",
+     "book": "HOS",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 132-134",
+     "book": "PSA",
+     "chapter": 132,
+     "endChapter": 134
+    }
+   ]
+  },
+  {
+   "day": 310,
+   "month": 11,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 19",
+     "book": "2KI",
+     "chapter": 19
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 1",
+     "book": "HEB",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 12",
+     "book": "HOS",
+     "chapter": 12
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 135-136",
+     "book": "PSA",
+     "chapter": 135,
+     "endChapter": 136
+    }
+   ]
+  },
+  {
+   "day": 311,
+   "month": 11,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 20",
+     "book": "2KI",
+     "chapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 2",
+     "book": "HEB",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 13",
+     "book": "HOS",
+     "chapter": 13
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 137-138",
+     "book": "PSA",
+     "chapter": 137,
+     "endChapter": 138
+    }
+   ]
+  },
+  {
+   "day": 312,
+   "month": 11,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 21",
+     "book": "2KI",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 3",
+     "book": "HEB",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Hosea 14",
+     "book": "HOS",
+     "chapter": 14
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 139",
+     "book": "PSA",
+     "chapter": 139
+    }
+   ]
+  },
+  {
+   "day": 313,
+   "month": 11,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 22",
+     "book": "2KI",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 4",
+     "book": "HEB",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Joel 1",
+     "book": "JOL",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 140-141",
+     "book": "PSA",
+     "chapter": 140,
+     "endChapter": 141
+    }
+   ]
+  },
+  {
+   "day": 314,
+   "month": 11,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 23",
+     "book": "2KI",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 5",
+     "book": "HEB",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Joel 2",
+     "book": "JOL",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 142",
+     "book": "PSA",
+     "chapter": 142
+    }
+   ]
+  },
+  {
+   "day": 315,
+   "month": 11,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 24",
+     "book": "2KI",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 6",
+     "book": "HEB",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Joel 3",
+     "book": "JOL",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 143",
+     "book": "PSA",
+     "chapter": 143
+    }
+   ]
+  },
+  {
+   "day": 316,
+   "month": 11,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Kings 25",
+     "book": "2KI",
+     "chapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 7",
+     "book": "HEB",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 1",
+     "book": "AMO",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 144",
+     "book": "PSA",
+     "chapter": 144
+    }
+   ]
+  },
+  {
+   "day": 317,
+   "month": 11,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 1-2",
+     "book": "1CH",
+     "chapter": 1,
+     "endChapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 8",
+     "book": "HEB",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 2",
+     "book": "AMO",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Psalm 145",
+     "book": "PSA",
+     "chapter": 145
+    }
+   ]
+  },
+  {
+   "day": 318,
+   "month": 11,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 3-4",
+     "book": "1CH",
+     "chapter": 3,
+     "endChapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 9",
+     "book": "HEB",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 3",
+     "book": "AMO",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 146-147",
+     "book": "PSA",
+     "chapter": 146,
+     "endChapter": 147
+    }
+   ]
+  },
+  {
+   "day": 319,
+   "month": 11,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 5-6",
+     "book": "1CH",
+     "chapter": 5,
+     "endChapter": 6
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 10",
+     "book": "HEB",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 4",
+     "book": "AMO",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Psalms 148-150",
+     "book": "PSA",
+     "chapter": 148,
+     "endChapter": 150
+    }
+   ]
+  },
+  {
+   "day": 320,
+   "month": 11,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 7-8",
+     "book": "1CH",
+     "chapter": 7,
+     "endChapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 11",
+     "book": "HEB",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 5",
+     "book": "AMO",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 1:1-38",
+     "book": "LUK",
+     "chapter": 1,
+     "startVerse": 1,
+     "endVerse": 38
+    }
+   ]
+  },
+  {
+   "day": 321,
+   "month": 11,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 9-10",
+     "book": "1CH",
+     "chapter": 9,
+     "endChapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 12",
+     "book": "HEB",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 6",
+     "book": "AMO",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 1:39-80",
+     "book": "LUK",
+     "chapter": 1,
+     "startVerse": 39,
+     "endVerse": 80
+    }
+   ]
+  },
+  {
+   "day": 322,
+   "month": 11,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 11-12",
+     "book": "1CH",
+     "chapter": 11,
+     "endChapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "Hebrews 13",
+     "book": "HEB",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 7",
+     "book": "AMO",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 2",
+     "book": "LUK",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 323,
+   "month": 11,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 13-14",
+     "book": "1CH",
+     "chapter": 13,
+     "endChapter": 14
+    },
+    {
+     "track": "family2",
+     "label": "James 1",
+     "book": "JAS",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 8",
+     "book": "AMO",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 3",
+     "book": "LUK",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 324,
+   "month": 11,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 15",
+     "book": "1CH",
+     "chapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "James 2",
+     "book": "JAS",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Amos 9",
+     "book": "AMO",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 4",
+     "book": "LUK",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 325,
+   "month": 11,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 16",
+     "book": "1CH",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "James 3",
+     "book": "JAS",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Obadiah 1",
+     "book": "OBA",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 5",
+     "book": "LUK",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 326,
+   "month": 11,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 17",
+     "book": "1CH",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "James 4",
+     "book": "JAS",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Jonah 1",
+     "book": "JON",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 6",
+     "book": "LUK",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 327,
+   "month": 11,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 18",
+     "book": "1CH",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "James 5",
+     "book": "JAS",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Jonah 2",
+     "book": "JON",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 7",
+     "book": "LUK",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 328,
+   "month": 11,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 19-20",
+     "book": "1CH",
+     "chapter": 19,
+     "endChapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "1 Peter 1",
+     "book": "1PE",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Jonah 3",
+     "book": "JON",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 8",
+     "book": "LUK",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 329,
+   "month": 11,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 21",
+     "book": "1CH",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "1 Peter 2",
+     "book": "1PE",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Jonah 4",
+     "book": "JON",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 9",
+     "book": "LUK",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 330,
+   "month": 11,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 22",
+     "book": "1CH",
+     "chapter": 22
+    },
+    {
+     "track": "family2",
+     "label": "1 Peter 3",
+     "book": "1PE",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Micah 1",
+     "book": "MIC",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 10",
+     "book": "LUK",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 331,
+   "month": 11,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 23",
+     "book": "1CH",
+     "chapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "1 Peter 4",
+     "book": "1PE",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Micah 2",
+     "book": "MIC",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 11",
+     "book": "LUK",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 332,
+   "month": 11,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 24-25",
+     "book": "1CH",
+     "chapter": 24,
+     "endChapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "1 Peter 5",
+     "book": "1PE",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Micah 3",
+     "book": "MIC",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 12",
+     "book": "LUK",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 333,
+   "month": 11,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 26-27",
+     "book": "1CH",
+     "chapter": 26,
+     "endChapter": 27
+    },
+    {
+     "track": "family2",
+     "label": "2 Peter 1",
+     "book": "2PE",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Micah 4",
+     "book": "MIC",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 13",
+     "book": "LUK",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 334,
+   "month": 11,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 28",
+     "book": "1CH",
+     "chapter": 28
+    },
+    {
+     "track": "family2",
+     "label": "2 Peter 2",
+     "book": "2PE",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Micah 5",
+     "book": "MIC",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 14",
+     "book": "LUK",
+     "chapter": 14
+    }
+   ]
+  },
+  {
+   "day": 335,
+   "month": 12,
+   "date": 1,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "1 Chronicles 29",
+     "book": "1CH",
+     "chapter": 29
+    },
+    {
+     "track": "family2",
+     "label": "2 Peter 3",
+     "book": "2PE",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Micah 6",
+     "book": "MIC",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 15",
+     "book": "LUK",
+     "chapter": 15
+    }
+   ]
+  },
+  {
+   "day": 336,
+   "month": 12,
+   "date": 2,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 1",
+     "book": "2CH",
+     "chapter": 1
+    },
+    {
+     "track": "family2",
+     "label": "1 John 1",
+     "book": "1JN",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Micah 7",
+     "book": "MIC",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 16",
+     "book": "LUK",
+     "chapter": 16
+    }
+   ]
+  },
+  {
+   "day": 337,
+   "month": 12,
+   "date": 3,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 2",
+     "book": "2CH",
+     "chapter": 2
+    },
+    {
+     "track": "family2",
+     "label": "1 John 2",
+     "book": "1JN",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Nahum 1",
+     "book": "NAM",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 17",
+     "book": "LUK",
+     "chapter": 17
+    }
+   ]
+  },
+  {
+   "day": 338,
+   "month": 12,
+   "date": 4,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 3-4",
+     "book": "2CH",
+     "chapter": 3,
+     "endChapter": 4
+    },
+    {
+     "track": "family2",
+     "label": "1 John 3",
+     "book": "1JN",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Nahum 2",
+     "book": "NAM",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 18",
+     "book": "LUK",
+     "chapter": 18
+    }
+   ]
+  },
+  {
+   "day": 339,
+   "month": 12,
+   "date": 5,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 5:1-6:11",
+     "book": "2CH",
+     "chapter": 5,
+     "startVerse": 1,
+     "endChapter": 6,
+     "endVerse": 11
+    },
+    {
+     "track": "family2",
+     "label": "1 John 4",
+     "book": "1JN",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Nahum 3",
+     "book": "NAM",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 19",
+     "book": "LUK",
+     "chapter": 19
+    }
+   ]
+  },
+  {
+   "day": 340,
+   "month": 12,
+   "date": 6,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 6:12-42",
+     "book": "2CH",
+     "chapter": 6,
+     "startVerse": 12,
+     "endVerse": 42
+    },
+    {
+     "track": "family2",
+     "label": "1 John 5",
+     "book": "1JN",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Habakkuk 1",
+     "book": "HAB",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 20",
+     "book": "LUK",
+     "chapter": 20
+    }
+   ]
+  },
+  {
+   "day": 341,
+   "month": 12,
+   "date": 7,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 7",
+     "book": "2CH",
+     "chapter": 7
+    },
+    {
+     "track": "family2",
+     "label": "2 John 1",
+     "book": "2JN",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Habakkuk 2",
+     "book": "HAB",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 21",
+     "book": "LUK",
+     "chapter": 21
+    }
+   ]
+  },
+  {
+   "day": 342,
+   "month": 12,
+   "date": 8,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 8",
+     "book": "2CH",
+     "chapter": 8
+    },
+    {
+     "track": "family2",
+     "label": "3 John 1",
+     "book": "3JN",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Habakkuk 3",
+     "book": "HAB",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 22",
+     "book": "LUK",
+     "chapter": 22
+    }
+   ]
+  },
+  {
+   "day": 343,
+   "month": 12,
+   "date": 9,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 9",
+     "book": "2CH",
+     "chapter": 9
+    },
+    {
+     "track": "family2",
+     "label": "Jude 1",
+     "book": "JUD",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Zephaniah 1",
+     "book": "ZEP",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 23",
+     "book": "LUK",
+     "chapter": 23
+    }
+   ]
+  },
+  {
+   "day": 344,
+   "month": 12,
+   "date": 10,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 10",
+     "book": "2CH",
+     "chapter": 10
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 1",
+     "book": "REV",
+     "chapter": 1
+    },
+    {
+     "track": "secret1",
+     "label": "Zephaniah 2",
+     "book": "ZEP",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "Luke 24",
+     "book": "LUK",
+     "chapter": 24
+    }
+   ]
+  },
+  {
+   "day": 345,
+   "month": 12,
+   "date": 11,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 11-12",
+     "book": "2CH",
+     "chapter": 11,
+     "endChapter": 12
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 2",
+     "book": "REV",
+     "chapter": 2
+    },
+    {
+     "track": "secret1",
+     "label": "Zephaniah 3",
+     "book": "ZEP",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "John 1",
+     "book": "JHN",
+     "chapter": 1
+    }
+   ]
+  },
+  {
+   "day": 346,
+   "month": 12,
+   "date": 12,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 13",
+     "book": "2CH",
+     "chapter": 13
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 3",
+     "book": "REV",
+     "chapter": 3
+    },
+    {
+     "track": "secret1",
+     "label": "Haggai 1",
+     "book": "HAG",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "John 2",
+     "book": "JHN",
+     "chapter": 2
+    }
+   ]
+  },
+  {
+   "day": 347,
+   "month": 12,
+   "date": 13,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 14-15",
+     "book": "2CH",
+     "chapter": 14,
+     "endChapter": 15
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 4",
+     "book": "REV",
+     "chapter": 4
+    },
+    {
+     "track": "secret1",
+     "label": "Haggai 2",
+     "book": "HAG",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "John 3",
+     "book": "JHN",
+     "chapter": 3
+    }
+   ]
+  },
+  {
+   "day": 348,
+   "month": 12,
+   "date": 14,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 16",
+     "book": "2CH",
+     "chapter": 16
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 5",
+     "book": "REV",
+     "chapter": 5
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 1",
+     "book": "ZEC",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "John 4",
+     "book": "JHN",
+     "chapter": 4
+    }
+   ]
+  },
+  {
+   "day": 349,
+   "month": 12,
+   "date": 15,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 17",
+     "book": "2CH",
+     "chapter": 17
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 6",
+     "book": "REV",
+     "chapter": 6
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 2",
+     "book": "ZEC",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "John 5",
+     "book": "JHN",
+     "chapter": 5
+    }
+   ]
+  },
+  {
+   "day": 350,
+   "month": 12,
+   "date": 16,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 18",
+     "book": "2CH",
+     "chapter": 18
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 7",
+     "book": "REV",
+     "chapter": 7
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 3",
+     "book": "ZEC",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "John 6",
+     "book": "JHN",
+     "chapter": 6
+    }
+   ]
+  },
+  {
+   "day": 351,
+   "month": 12,
+   "date": 17,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 19-20",
+     "book": "2CH",
+     "chapter": 19,
+     "endChapter": 20
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 8",
+     "book": "REV",
+     "chapter": 8
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 4",
+     "book": "ZEC",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "John 7",
+     "book": "JHN",
+     "chapter": 7
+    }
+   ]
+  },
+  {
+   "day": 352,
+   "month": 12,
+   "date": 18,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 21",
+     "book": "2CH",
+     "chapter": 21
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 9",
+     "book": "REV",
+     "chapter": 9
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 5",
+     "book": "ZEC",
+     "chapter": 5
+    },
+    {
+     "track": "secret2",
+     "label": "John 8",
+     "book": "JHN",
+     "chapter": 8
+    }
+   ]
+  },
+  {
+   "day": 353,
+   "month": 12,
+   "date": 19,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 22-23",
+     "book": "2CH",
+     "chapter": 22,
+     "endChapter": 23
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 10",
+     "book": "REV",
+     "chapter": 10
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 6",
+     "book": "ZEC",
+     "chapter": 6
+    },
+    {
+     "track": "secret2",
+     "label": "John 9",
+     "book": "JHN",
+     "chapter": 9
+    }
+   ]
+  },
+  {
+   "day": 354,
+   "month": 12,
+   "date": 20,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 24",
+     "book": "2CH",
+     "chapter": 24
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 11",
+     "book": "REV",
+     "chapter": 11
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 7",
+     "book": "ZEC",
+     "chapter": 7
+    },
+    {
+     "track": "secret2",
+     "label": "John 10",
+     "book": "JHN",
+     "chapter": 10
+    }
+   ]
+  },
+  {
+   "day": 355,
+   "month": 12,
+   "date": 21,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 25",
+     "book": "2CH",
+     "chapter": 25
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 12",
+     "book": "REV",
+     "chapter": 12
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 8",
+     "book": "ZEC",
+     "chapter": 8
+    },
+    {
+     "track": "secret2",
+     "label": "John 11",
+     "book": "JHN",
+     "chapter": 11
+    }
+   ]
+  },
+  {
+   "day": 356,
+   "month": 12,
+   "date": 22,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 26",
+     "book": "2CH",
+     "chapter": 26
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 13",
+     "book": "REV",
+     "chapter": 13
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 9",
+     "book": "ZEC",
+     "chapter": 9
+    },
+    {
+     "track": "secret2",
+     "label": "John 12",
+     "book": "JHN",
+     "chapter": 12
+    }
+   ]
+  },
+  {
+   "day": 357,
+   "month": 12,
+   "date": 23,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 27-28",
+     "book": "2CH",
+     "chapter": 27,
+     "endChapter": 28
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 14",
+     "book": "REV",
+     "chapter": 14
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 10",
+     "book": "ZEC",
+     "chapter": 10
+    },
+    {
+     "track": "secret2",
+     "label": "John 13",
+     "book": "JHN",
+     "chapter": 13
+    }
+   ]
+  },
+  {
+   "day": 358,
+   "month": 12,
+   "date": 24,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 29",
+     "book": "2CH",
+     "chapter": 29
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 15",
+     "book": "REV",
+     "chapter": 15
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 11",
+     "book": "ZEC",
+     "chapter": 11
+    },
+    {
+     "track": "secret2",
+     "label": "John 14",
+     "book": "JHN",
+     "chapter": 14
+    }
+   ]
+  },
+  {
+   "day": 359,
+   "month": 12,
+   "date": 25,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 30",
+     "book": "2CH",
+     "chapter": 30
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 16",
+     "book": "REV",
+     "chapter": 16
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 12:1-13:1",
+     "book": "ZEC",
+     "chapter": 12,
+     "startVerse": 1,
+     "endChapter": 13,
+     "endVerse": 1
+    },
+    {
+     "track": "secret2",
+     "label": "John 15",
+     "book": "JHN",
+     "chapter": 15
+    }
+   ]
+  },
+  {
+   "day": 360,
+   "month": 12,
+   "date": 26,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 31",
+     "book": "2CH",
+     "chapter": 31
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 17",
+     "book": "REV",
+     "chapter": 17
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 13:2-9",
+     "book": "ZEC",
+     "chapter": 13,
+     "startVerse": 2,
+     "endVerse": 9
+    },
+    {
+     "track": "secret2",
+     "label": "John 16",
+     "book": "JHN",
+     "chapter": 16
+    }
+   ]
+  },
+  {
+   "day": 361,
+   "month": 12,
+   "date": 27,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 32",
+     "book": "2CH",
+     "chapter": 32
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 18",
+     "book": "REV",
+     "chapter": 18
+    },
+    {
+     "track": "secret1",
+     "label": "Zechariah 14",
+     "book": "ZEC",
+     "chapter": 14
+    },
+    {
+     "track": "secret2",
+     "label": "John 17",
+     "book": "JHN",
+     "chapter": 17
+    }
+   ]
+  },
+  {
+   "day": 362,
+   "month": 12,
+   "date": 28,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 33",
+     "book": "2CH",
+     "chapter": 33
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 19",
+     "book": "REV",
+     "chapter": 19
+    },
+    {
+     "track": "secret1",
+     "label": "Malachi 1",
+     "book": "MAL",
+     "chapter": 1
+    },
+    {
+     "track": "secret2",
+     "label": "John 18",
+     "book": "JHN",
+     "chapter": 18
+    }
+   ]
+  },
+  {
+   "day": 363,
+   "month": 12,
+   "date": 29,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 34",
+     "book": "2CH",
+     "chapter": 34
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 20",
+     "book": "REV",
+     "chapter": 20
+    },
+    {
+     "track": "secret1",
+     "label": "Malachi 2",
+     "book": "MAL",
+     "chapter": 2
+    },
+    {
+     "track": "secret2",
+     "label": "John 19",
+     "book": "JHN",
+     "chapter": 19
+    }
+   ]
+  },
+  {
+   "day": 364,
+   "month": 12,
+   "date": 30,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 35",
+     "book": "2CH",
+     "chapter": 35
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 21",
+     "book": "REV",
+     "chapter": 21
+    },
+    {
+     "track": "secret1",
+     "label": "Malachi 3",
+     "book": "MAL",
+     "chapter": 3
+    },
+    {
+     "track": "secret2",
+     "label": "John 20",
+     "book": "JHN",
+     "chapter": 20
+    }
+   ]
+  },
+  {
+   "day": 365,
+   "month": 12,
+   "date": 31,
+   "readings": [
+    {
+     "track": "family1",
+     "label": "2 Chronicles 36",
+     "book": "2CH",
+     "chapter": 36
+    },
+    {
+     "track": "family2",
+     "label": "Revelation 22",
+     "book": "REV",
+     "chapter": 22
+    },
+    {
+     "track": "secret1",
+     "label": "Malachi 4",
+     "book": "MAL",
+     "chapter": 4
+    },
+    {
+     "track": "secret2",
+     "label": "John 21",
+     "book": "JHN",
+     "chapter": 21
+    }
+   ]
+  }
+ ]
+}
