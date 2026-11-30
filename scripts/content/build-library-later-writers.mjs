@@ -189,7 +189,11 @@ function editDistance(a, b) {
 function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
   let lines = readFileSync(src, encoding).replace(/\r/g, '').split('\n');
   if (spec.from) { const i = lines.findIndex((l) => new RegExp(spec.from).test(l.trim())); if (i < 0) throw new Error(`${spec.id}: --from not found`); lines = lines.slice(i); }
-  if (spec.to) { const re = new RegExp(spec.to); const i = lines.findIndex((l, k) => k > 0 && re.test(l.trim())); if (i > 0) lines = lines.slice(0, i); }
+  if (spec.to) {
+    // spec.toAfter: look for the end only after this line (e.g. past a table of contents)
+    const s0 = spec.toAfter ? Math.max(1, lines.findIndex((l) => new RegExp(spec.toAfter).test(l.trim()))) : 1;
+    const re = new RegExp(spec.to); const i = lines.findIndex((l, k) => k >= s0 && re.test(l.trim())); if (i > 0) lines = lines.slice(0, i);
+  }
   // chapter anchors
   let pos = 0;
   const titles = [];
@@ -202,7 +206,7 @@ function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
       // a heading may run over two lines; a contents line (dots, page number) is not a heading
       if (!ch.re && /\.\s*\.|\d\s*$/.test(lines[i].trim())) continue;
       const one = headNorm(lines[i]);
-      if (!one) continue;
+      if (!one && !ch.re) continue;
       const two = one + headNorm(lines[i + 1]) + headNorm(lines[i + 2]);
       if (lines[i].trim().length >= 120 || (/[a-z]{3}/.test(lines[i]) && !ch.lower && !ch.mixed)) continue;
       if (ch.re ? new RegExp(ch.re).test(lines[i].trim()) : (one.startsWith(want) || (two.startsWith(want) && want.startsWith(one)) || (want.length >= 5 && one.length >= 3 && two.length >= want.length - 2 && editDistance(two.slice(0, want.length), want) <= Math.max(1, Math.floor(want.length / 8)) && editDistance(one.slice(0, want.length), want.slice(0, one.length)) <= Math.max(1, Math.floor(Math.min(one.length, want.length) / 5))))) { at = i; break; }
@@ -329,8 +333,8 @@ function crossCorrect(book, witnesses, vocab, label = 'cross-check') {
 
 /** A second pass of OCR word repair: one confusable-letter substitution that turns an unknown
  *  word into a common one (tvhich → which, quiclcened → quickened, hy → by). */
-const OCR_SHORT = { hy: 'by', aud: 'and', iu: 'in', tbe: 'the', tlie: 'the', thai: 'that', lor: 'for', bv: 'by', ihey: 'they', tne: 'the', tjie: 'the', thej: 'they', ivliat: 'what', foi: 'for', ot: 'of', oi: 'of', ol: 'of', oj: 'of', bnt: 'but', tbat: 'that', wbich: 'which', bim: 'him', bis: 'his', liis: 'his', liim: 'him', aiid: 'and', anil: 'and', thau: 'than', tliat: 'that', tliis: 'this', tbis: 'this', witb: 'with', wliich: 'which', wlio: 'who', wliat: 'what', liave: 'have', bave: 'have', bo: null };
-const OCR_SUBS = [['tv', 'w'], ['iv', 'w'], ['vv', 'w'], ['li', 'h'], ['J', 'h'], ['ii', 'u'], ['ii', 'n'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['1', 'l'], ['l', 't'], ['t', 'l'], ['0', 'o'], ['y', 'v'], ['v', 'y'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['k', 'h'], ['lc', 'k'], ['ni', 'm'], ['fi', 'h'], ['j', 'g'], ['g', 'q'], ['x', 'z'], ['I', 'l'], ['3', 's'], ['5', 's'], ['2', 'z']];
+const OCR_SHORT = { hy: 'by', aud: 'and', iu: 'in', tbe: 'the', tlie: 'the', thai: 'that', lor: 'for', bv: 'by', ihey: 'they', tne: 'the', tjie: 'the', thej: 'they', ivliat: 'what', foi: 'for', ot: 'of', oi: 'of', ol: 'of', oj: 'of', bnt: 'but', tbat: 'that', wbich: 'which', bim: 'him', bis: 'his', liis: 'his', liim: 'him', aiid: 'and', anil: 'and', thau: 'than', tliat: 'that', tliis: 'this', tbis: 'this', witb: 'with', wliich: 'which', wlio: 'who', wliat: 'what', liave: 'have', bave: 'have', bo: null, istew: 'new', jstow: 'now', jsto: 'no', eomans: 'romans', uithout: 'without', shoion: 'shown', heejp: 'keep', sjpirit: 'spirit', fowrth: 'fourth', tlic: 'the', wliicli: 'which', tliem: 'them', tlie: 'the' };
+const OCR_SUBS = [['tv', 'w'], ['iv', 'w'], ['vv', 'w'], ['li', 'h'], ['J', 'h'], ['ii', 'u'], ['ii', 'n'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['1', 'l'], ['l', 't'], ['t', 'l'], ['0', 'o'], ['y', 'v'], ['v', 'y'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['k', 'h'], ['lc', 'k'], ['ni', 'm'], ['fi', 'h'], ['j', 'g'], ['g', 'q'], ['x', 'z'], ['I', 'l'], ['3', 's'], ['5', 's'], ['2', 'z'], ['j3', 'p'], ['23', 'p'], ['jp', 'p'], ['7n', 'm'], ['7i', 'n'], ['¥', 'W'], ['tl', 'd'], ['E', 'R'], ['IV', 'W'], ['rp', 'T'], ['Tv', 'W'], ['av', 'w'], ['h', 'li'], ['7n', 'n'], ['7i', 'n']];
 function ocrRepairWords(book, vocab) {
   const count = (w) => vocab.get(w) || 0;
   let fixed = 0;
@@ -366,6 +370,8 @@ function ocrTidy(s) {
     .replace(/(^|\s)''\s?(?=[A-Za-z])/g, '$1“')
     .replace(/\b(am|have|had|was|that|if|when|as|so|and|but|which|shall|will|may|can|could|would|should|did|do) 1 (?=[a-z]{2,})/g, '$1 I ')
     .replace(/(^|\s)_(?=\s)/g, '')
+    .replace(/(\s)”(?=[A-Za-z])/g, '$1“').replace(/([,.;:!?])“(?=[A-Za-z])/g, '$1” ')
+    .replace(/\s*[«»±]\s*/g, ' ').replace(/(?<=[a-z])¥/g, 'f').replace(/€\s?/g, '‘').replace(/\b([aA])v(ere|as|hich|ould|ith|ill|hen|hat|here|ho|hom|hose|ay|ays|ell|ork|orks|ord|ords|orld|ithout|ithin|hole|hether|orship|ants|ise|isdom)\b/g, (m, a, r) => (a === 'A' ? 'W' : 'w') + r).replace(/\b([wW])[tT7]([hiaeo][a-z]+)/g, (m, w, r) => (/^(?:[hi][a-z]+|ords?|as|ere|ere|ay|ays|e)$/.test(r) ? w + r : m))
     .replace(/\s+([,;:!?])/g, '$1')
     .replace(/,(?=[A-Za-z])/g, ', ')
     .replace(/\s*—\s*/g, '—')
@@ -743,6 +749,9 @@ function capsEpigraph(c) {
 }
 BOOKS.push(
   {
+    // Not built: the 1860 and 1861 scans both read poorly (about 3% misread words, chapter
+    // epigraphs garbled), and cross-checking them leaves too many errors.
+    skip: true,
     id: 'phelps-still-hour', kind: 'ocr', title: 'The Still Hour', author: 'Austin Phelps', year: 1859, category: 'devotional',
     description: `"Or, Communion with God": the Andover professor's short, searching meditations on why prayer is so often joyless and how the secret hour with God may be recovered — the absence of God in prayer, unhallowed prayer, faith, intensity, the aid of the Holy Spirit and the reality of Christ in prayer. ${SCAN} the 1860 Boston edition, checked against an 1861 printing.`,
     source: 'https://archive.org/details/stillhourorcommu00phel', ia: 'stillhourorcommu00phel', witness: ['thestillhourorco00pheluoft'],
@@ -755,6 +764,201 @@ BOOKS.push(
     fix: (b) => { for (const c of b.chapters) capsEpigraph(c); },
   },
 );
+
+/** Remove running heads: short capital-letter lines that recur (allowing for misreadings). */
+function dropRunningHeads(text, min = 3) {
+  const lines = text.split('\n');
+  const capsNorm = (l) => { const t = l.trim(); const L = t.replace(/[^A-Za-z]/g, ''); return t.length < 80 && L.length >= 4 && t.replace(/[^A-Z]/g, '').length / L.length > 0.8 ? L.toUpperCase() : null; };
+  const count = new Map();
+  for (const l of lines) { const n = capsNorm(l); if (n) count.set(n, (count.get(n) || 0) + 1); }
+  const freq = [...count].filter(([, c]) => c >= min).map(([n]) => n);
+  const near = (n) => freq.some((f) => Math.abs(f.length - n.length) <= 3 && editDistance(f, n) <= Math.max(2, Math.floor(f.length / 6)));
+  return lines.filter((l) => { const n = capsNorm(l); return !n || l.startsWith('@@') || !(count.get(n) >= min || near(n)); }).join('\n');
+}
+/** Common clean-ups for scanned books: drop-capital misreadings, "**" for an opening quote,
+ *  running heads left as headings. */
+function scanTidy(b) {
+  for (const c of b.chapters) {
+    c.blocks = c.blocks.filter((x) => !(x.t === 'h' && /^(preface|introduction|advertisement|contents)\b/i.test(x.text) && x.text.length < 30));
+    while (c.blocks[0] && (c.blocks[0].t === 'h' || isCaps(textOf(c.blocks[0])))) c.blocks.shift();
+  }
+  mapBlocks(b, (x) => {
+    let t = unshout(textOf(x))
+      .replace(/^rr?i(?=HE)/, 'T').replace(/^r (?=[A-Z])/, '').replace(/^([A-Z])\s(?=[A-Z]{2,}\b)/, '$1')
+      .replace(/^rpH/, 'TH').replace(/\s*-\*-\s*/g, ' ')
+      // misread drop capitals
+      .replace(/^Tt(?= )/, 'It').replace(/^(?:rP|np|rp)HE/, 'THE').replace(/^(?:Ttte|TXrE|Txre) /, 'We ').replace(/^Ttthen /, 'When ')
+      .replace(/^[“"]?Tpropose\b/, 'I propose').replace(/^Tt(?=aving )/, 'H').replace(/^THEKE /, 'THERE ')
+      .replace(/(^|\s)(?:\*\*|['‘]\*|\*['‘]?)\s?(?=[A-Za-z])/g, '$1“')
+      .replace(/(?<=[a-z])&(?=[a-z])/g, '').replace(/\bwhichoccurs\b/, 'which occurs');
+    t = unshout(t);
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+}
+const lectures = (list, after) => list.map(([n, t], i) => ({ find: '', re: `^LECTU[RKE][EK]\\s+${n.replace(/I$/, '[IL1l]')}\\.?\\s*$`, title: `Lecture ${n}. ${t}`, after: i === 0 ? after : undefined }));
+BOOKS.push(
+  {
+    id: 'edwards-charity-and-its-fruits', kind: 'ocr', title: 'Charity and Its Fruits', author: 'Jonathan Edwards', year: 1738, category: 'theology',
+    description: `Edwards's sixteen lectures on 1 Corinthians 13, preached at Northampton in 1738 and first published from his manuscripts in 1852: Christian love as the sum of all grace, its fruits in the heart and life, and heaven as a world of love. ${SCAN} the 1852 New York edition, checked against a second copy.`,
+    source: 'https://archive.org/details/charityitsfruits00edw', ia: 'charityitsfruits00edw', witness: ['charityanditsfr01edwagoog'],
+    from: '^LECTURE\\s+XVI\\.', to: '^\\s*THE\\s+END', prep: (t) => dropRunningHeads(t),
+    chapters: lectures([
+      ['I', 'Charity, or Love, the Sum of All Virtue'], ['II', 'Charity More Excellent than the Extraordinary Gifts of the Spirit'], ['III', 'All that Can Be Done or Suffered Is in Vain without Charity'],
+      ['IV', 'Charity Meek in Bearing Evil and Injuries'], ['V', 'Charity Cheerful and Free in Doing Good'], ['VI', 'The Spirit of Charity the Opposite of an Envious Spirit'],
+      ['VII', 'The Spirit of Charity an Humble Spirit'], ['VIII', 'The Spirit of Charity the Opposite of a Selfish Spirit'], ['IX', 'The Spirit of Charity the Opposite of an Angry or Wrathful Spirit'],
+      ['X', 'The Spirit of Charity the Opposite of a Censorious Spirit'], ['XI', 'All True Grace in the Heart Tends to Holy Practice in the Life'], ['XII', 'Charity Willing to Undergo All Sufferings for Christ'],
+      ['XIII', 'All the Christian Graces Connected and Mutually Dependent'], ['XIV', 'Charity, or True Grace, Not to Be Overthrown by Opposition'], ['XV', 'The Holy Spirit Forever to Be Communicated to the Saints, in Charity or Love'],
+      ['XVI', 'Heaven a World of Charity or Love'],
+    ]),
+    fix: (b) => {
+      for (const c of b.chapters) {
+        // the lecture's title in capitals, then the text
+        while (c.blocks[0] && (c.blocks[0].t === 'h' || isCaps(textOf(c.blocks[0])))) c.blocks.shift();
+        sigFirst(c); mendSig(c);
+      }
+      mapBlocks(b, (x) => { const t = textOf(x).replace(/^Havingshown/, 'Having shown').replace(/^Havtng/, 'Having'); return typeof x === 'string' ? t : { ...x, text: t }; });
+    },
+  },
+);
+
+/** Roman numeral as OCR may read it (VI → VL, VII → Vn, XI → XL …) */
+const romanOcr = (n) => n.replace(/II$/, '(?:II|n|U|ll|Il|1I|I1|IL|lL|il)').replace(/(?<!\(\?:)I(?![I|1nUl)])/g, '[IlL1]');
+/** Chapters headed "CHAPTER I." etc.; list = [title, …] in order */
+const chapterSpecs = (list, { word = 'CHAP[A-Z]*', after, numbered = true } = {}) => list.map((t, i) => ({ find: '', re: `^${word}\\.?\\s+${romanOcr(roman(i + 1))}\\.?\\s*$`, title: numbered ? `Chapter ${roman(i + 1)}. ${t}` : t, after: i === 0 ? after : undefined }));
+BOOKS.push(
+  {
+    id: 'james-anxious-inquirer', kind: 'ocr', title: 'The Anxious Inquirer after Salvation Directed and Encouraged', author: 'John Angell James', year: 1834, category: 'devotional',
+    description: `The Birmingham pastor's tender and plain guide for those awakened to concern about their souls: the reasonableness of that concern, repentance, faith, common mistakes, perplexities and discouragements, cautions and encouragements. ${SCAN} the American Tract Society edition (revised with the author's sanction), checked against a second copy.`,
+    source: 'https://archive.org/details/anxiousinquirera01jame', ia: 'anxiousinquirera01jame', witness: ['anxiousinquirera00jamerich'],
+    from: '^INTRODUCTION\\.$', to: '^PUBLICATIONS\\s+OF\\s+AMERICAN|^LIBRARY\\s+OF\\s+CONGRESS', prep: (t) => dropRunningHeads(t),
+    chapters: [
+      { find: 'INTRODUCTION', title: 'Introduction: Directions for the Profitable Reading of This Treatise' },
+      ...chapterSpecs(['Deep Solicitude about Salvation Reasonable and Necessary', 'Religious Impressions, and the Importance of Retaining and Deepening Them', 'On the Importance of Gaining Scriptural Knowledge and Clear Views of Divine Truth', 'On Repentance', 'On Faith', 'Mistakes into Which Inquirers Are Apt to Fall', 'Perplexities Which Are Often Felt by Inquirers', 'Discouragements at the Commencement of a Religious Course', 'Cautions', 'Encouragements']),
+    ],
+    fix: scanTidy,
+  },
+  {
+    id: 'alexander-religious-experience', kind: 'ocr', title: 'Thoughts on Religious Experience', author: 'Archibald Alexander', year: 1841, category: 'devotional',
+    description: `The first professor of Princeton Seminary on the work of grace in the soul, drawn from fifty years of pastoral observation: early impressions, conviction and the new birth, melancholy, assurance, the spiritual conflict, growth in grace, backsliding, and the deathbeds of believers. ${SCAN} the 1844 Philadelphia edition, checked against a second copy.`,
+    source: 'https://archive.org/details/thoughtsonreligi00alexuoft', ia: 'thoughtsonreligi00alexuoft', witness: ['thoughtsonreligi1844alex'],
+    from: '^PREFACE\\.$', to: '^\\s*THE\\s+END', prep: (t) => dropRunningHeads(t),
+    chapters: [
+      { find: '', re: '^PREFACE\\.$', title: 'Preface' },
+      { find: 'ADVERTISEMENT', title: 'Advertisement' },
+      ...chapterSpecs(['Early Religious Impressions', 'Piety in Children; the Progress of Conviction', 'The New Birth and Its Evidences; Diversities of Experience', 'Temperament and Melancholy', 'The Effect of Sympathy', 'Erroneous and Correct Views of Regeneration; the Operations of Faith', 'Dreams and Visions; the Conversion of a Blind Infidel', 'Religious Conversation; the Experience of Halyburton', 'Christian Experience of R. C.; Sir Richard Hill', 'Imperfect Sanctification; the Spiritual Warfare', 'Narratives of a Clergyman and a Young Officer', "The Spiritual Conflict; Satan's Temptations; Evil Thoughts", 'Growth in Grace', 'Backsliding; the Backslider Restored', 'The Rich Man and the Poor; the Trials of Believers', 'The Deathbed of the Believer', 'Deathbed Exercises of Andrew Rivet', 'Deathbed Exercises of Thomas Halyburton', 'Dying Experiences of John Janeway, Edward Payson and Samuel Finley', 'Remarks on Deathbed Exercises', 'Deathbed Exercises of Baxter and Thomas Scott', 'Preparation for Death; the State of the Soul after Death']),
+      { find: '', re: '^PRAYER$', title: 'A Prayer for One Who Feels That He Is Approaching the Borders of Another World' },
+      { find: 'COUNSELS OF THE AGED TO THE YOUNG', title: 'Counsels of the Aged to the Young' },
+    ],
+    fix: (b) => {
+      scanTidy(b);
+      // each chapter opens with its summary from the table of contents: keep it as a heading
+      for (const c of b.chapters) if (/^Chapter/.test(c.title) && typeof c.blocks[0] === 'string' && (/—/.test(c.blocks[0]) || c.blocks[0].length < 120) && c.blocks[0].length < 400) c.blocks[0] = { t: 'h', text: c.blocks[0].replace(/^IVexperiences/, 'Dying experiences').replace(/Hinderancea/, 'Hinderances').replace(/- Narrative/, '—Narrative') };
+      mapBlocks(b, (x) => (typeof x === 'string' ? x.replace(/^Tpropose\b/, 'I propose') : x));
+    },
+  },
+);
+
+BOOKS.push({
+  id: 'spurgeon-soul-winner', kind: 'ocr', title: 'The Soul-Winner', author: 'C. H. Spurgeon', year: 1895, category: 'theology',
+  description: `"How to lead sinners to the Saviour": Spurgeon's lectures to the students of the Pastors' College on winning souls — what it is, the qualifications Godward and manward, sermons likely to win souls, obstacles — with his addresses to Sunday-school teachers and sermons on the same theme, published after his death. ${SCAN} the 1895 New York edition, checked against a second copy.`,
+  source: 'https://archive.org/details/soulwinnerorhowt00spur', ia: 'soulwinnerorhowt00spur', witness: ['soulwinner0000chsp'],
+  from: '^PREFATORY\\s+NOTE\\.?$', to: '^\\s*THE\\s+END|^Books\\s+by|^BY\\s+THE\\s+SAME|^FLEMING\\s+H', prep: (t) => dropRunningHeads(t),
+  chapters: [
+    { find: 'PREFATORY NOTE', title: 'Prefatory Note' },
+    ...[['^WHAT\\s+IS\\s+IT\\s+TO\\s+WIN', 'I. What Is It to Win a Soul?'], ['^QUALIFICATIONS\\s+FOR\\s+SOUL-W[lI]NN[lI]NG\\s*$', 'II. Qualifications for Soul-Winning—Godward'], ['^QUALIFICATIONS\\s+FOR\\s+SOUL-W[lI]NN[lI]NG\\s*$', 'III. Qualifications for Soul-Winning—Manward'],
+      ['^SERMONS\\s+LIKELY\\s+TO\\s+WIN\\s+SOULS', 'IV. Sermons Likely to Win Souls'], ['^OBSTACLES\\s+TO\\s+SOUL', 'V. Obstacles to Soul-Winning'], ['^HOW\\s+TO\\s+INDUCE', 'VI. How to Induce Our People to Win Souls'],
+      ['^HOW\\s+TO\\s+RAISE\\s+THE\\s+DEAD', 'VII. How to Raise the Dead'], ['^HOW\\s+TO\\s+WIN\\s+SOULS\\s+FOR', 'VIII. How to Win Souls for Christ'], ['^THE\\s+COST\\s+OF\\s+BEING', 'IX. The Cost of Being a Soul-Winner'],
+      ["^THE\\s+SOUL-WINNER'S\\s+REWARD", "X. The Soul-Winner's Reward"], ["^THE\\s+SOUL-WINNER'S\\s+LIFE", "XI. The Soul-Winner's Life and Work"], ['^SOUL[\\s-]+WINNING\\s+EXPLAINED', 'XII. Soul-Winning Explained'],
+      ['^SOUL-SAVING\\s+OUR\\s+ONE', 'XIII. Soul-Saving Our One Business'], ['^INSTRUCTION\\s+IN\\s+SOUL', 'XIV. Instruction in Soul-Winning'], ['^ENCOURAGEMENT\\s+TO\\s+SOUL', 'XV. Encouragement to Soul-Winners']]
+      .map(([re, title]) => ({ find: '', re, title })),
+  ],
+  fix: (b) => { scanTidy(b); for (const c of b.chapters) { sigFirst(c); mendSig(c); } },
+});
+
+BOOKS.push({
+  id: 'bonar-memoir-of-mcheyne', kind: 'ocr', title: "Memoir of the Rev. Robert Murray M'Cheyne", author: 'Andrew A. Bonar', year: 1844, category: 'biography',
+  description: `Andrew Bonar's life of his friend, the young minister of St Peter's, Dundee (1813–1843), drawn largely from M'Cheyne's own diary and letters: his conversion and preparation, his ministry, the mission of inquiry to the Jews of Palestine, the revival of 1839 and his early death. ${SCAN} the 1848 Dundee edition of the Memoir and Remains (the Memoir only), checked against a second copy.`,
+  source: 'https://archive.org/details/memoirremainsofr00mche_0', ia: 'memoirremainsofr00mche_0', witness: ['memoirremainsofr00mche'],
+  from: '^PREFACE\\s+TO\\s+THE\\s+FIRST', to: '^LETTERS\\.?$', toAfter: '^CHAPTER\\s+VI\\.$', prep: (t) => dropRunningHeads(t),
+  chapters: [
+    { find: 'PREFACE TO THE FIRST EDITION', title: 'Preface to the First Edition' },
+    { find: 'PREFACE TO THE SECOND EDITION', title: 'Preface to the Second Edition' },
+    ...chapterSpecs(['His Youth, and Preparation for the Ministry', 'His Labours in the Vineyard before Ordination', 'First Years of Labour in Dundee', 'His Mission to Palestine and the Jews', 'Days of Revival', 'The Latter Days of His Ministry'], { after: '^MEMOIR\\.?$' }),
+  ],
+  fix: (b) => {
+    scanTidy(b);
+    // the contents page sits between the second preface and the Memoir
+    const p2 = b.chapters[1]; const k = p2.blocks.findIndex((x) => /^(CONTENTS|Page|MEMOIR)\.?$/i.test(textOf(x).trim())); if (k > 0) p2.blocks.length = k;
+    mapBlocks(b, (x) => {
+      const t = textOf(x).replace(/\bM[f'’]?[Cc]heyne\b/g, 'M’Cheyne').replace(/\b(?<![A-Za-z])esus\b/g, 'Jesus').replace(/\b(?<![A-Za-z])erusalem\b/g, 'Jerusalem').replace(/\bwras\b/g, 'was')
+        .replace(/^M Ye know, (.*?) 1 have /, '“Ye know, $1 I have ').replace(/^Ills MISSION TO PALESTINE AND THE JEWS\. /, '“').replace(/spring1 up/, 'spring up').replace(/courses\/'—/, 'courses.’—')
+        .replace(/(his work\.”—John)$/, '$1 iv. 34.')
+        .replace(/^Collage, March/, 'Collace, March').replace(/^Fils people/, 'His people').replace(/^7 meat is/, '“My meat is').replace(/\bw7as\b/g, 'was').replace(/\bhi9\b/g, 'his');
+      return typeof x === 'string' ? t : { ...x, text: t };
+    });
+    for (const c of b.chapters) { const f = c.blocks[0]; if (typeof f === 'string' && /^[“"‘]/.test(f) && /—\s*(\d\s*)?[A-Z][a-z]+[.,]?\s*[ivxlc\d]+/.test(f) && f.length < 300) c.blocks[0] = { t: 'q', text: f }; }
+  },
+});
+
+BOOKS.push({
+  id: 'alexander-family-worship', kind: 'ocr', title: 'Thoughts on Family-Worship', author: 'James W. Alexander', year: 1847, category: 'devotional',
+  description: `J. W. Alexander's warm and practical case for daily worship in the home: its warrant and history, its influence on parents, children, servants, guests, the church, the nation and posterity, with directions for Scripture reading, psalmody and prayer, and answers to objections. ${SCAN} the 1847 Philadelphia edition, checked against a second copy.`,
+  source: 'https://archive.org/details/thoughtsonfamily00alex', ia: 'thoughtsonfamily00alex', witness: ['thoughtsonfamily00alexuoft'],
+  from: '^PREFACE\\.$', to: '^\\s*THE\\s+END', prep: (t) => dropRunningHeads(t),
+  chapters: [
+    { find: '', re: '^PREFACE\\.$', title: 'Preface' },
+    ...chapterSpecs(['The Nature, Warrant and History of Family-Worship', 'The Influence of Family-Worship on Individual Piety', 'The Influence of Family-Worship on Parents', 'The Influence of Family-Worship on Children', 'The Influence of Family-Worship on Domestics', 'Family-Worship as a Means of Intellectual Improvement', 'The Influence of Family-Worship on Domestic Harmony and Love', 'The Influence of Family-Worship on a Household in Affliction', 'The Influence of Family-Worship on Visitors, Guests and Neighbours', 'The Influence of Family-Worship in Perpetuating Sound Doctrine', 'The Influence of Family-Worship on the Church', 'The Influence of Family-Worship on the Commonwealth', 'The Influence of Family-Worship on Posterity', 'Practical Directions as to the Mode of Conducting Family-Worship', 'The Reading of Scripture as a Part of Family-Worship', 'Psalmody as a Part of Family-Worship', 'The Householder Exhorted to the Duty of Family-Worship', 'Difficulties and Objections; Conclusion'], { after: '^FAMILY-WO' }),
+  ],
+  fix: (b) => {
+    scanTidy(b);
+    const pre = b.chapters[0]; const k = pre.blocks.findIndex((x) => /^(CONTENTS|Page|Pa.?[nrs]?)\.?$/i.test(textOf(x).trim()) || (x.t === 'h' && /^Chapter/i.test(x.text)) || /Family-?\s?Worship.{0,40}\d+$/.test(textOf(x))); if (k > 0) pre.blocks.length = k;
+    mapBlocks(b, (x) => { const t = textOf(x).replace(/\b([Ff])amily-?\s?([Ww])orship/g, (m, f, w) => `${f}amily-${w}orship`).replace(/\b([Ff])amily(prayer|religion)\b/g, '$1amily-$2'); return typeof x === 'string' ? t : { ...x, text: t }; });
+  },
+});
+
+BOOKS.push({
+  id: 'miller-public-prayer', kind: 'ocr', title: 'Thoughts on Public Prayer', author: 'Samuel Miller', year: 1849, category: 'theology',
+  description: `The Princeton professor's counsel to young ministers on leading the congregation in prayer: the history of public prayer, the claims of liturgies, the frequent faults of public prayer, the marks of a good public prayer, and the best means of attaining excellence in it. ${SCAN} the 1849 Philadelphia edition, checked against a second copy.`,
+  source: 'https://archive.org/details/thoughtsonpublic00milluoft', ia: 'thoughtsonpublic00milluoft', witness: ['thoughtsonpublicp00mill'],
+  from: '^DEDICATION\\.$', to: '^THE\\s+EN[DU]', prep: (t) => dropRunningHeads(t),
+  chapters: [
+    { find: '', re: '^DEDICATION\\.$', title: 'Dedication: To the Younger Ministers and Candidates for the Ministry' },
+    { find: '', re: '^CHAPTER\\s+I\\.$', title: 'Chapter I. Introductory Remarks', after: '^THOUGHTS\\s+ON\\s+PUBLIC\\s+PRAYER' },
+    { find: '', re: '^CHA[PrR]TER\\s+II\\.$', title: 'Chapter II. History of Public Prayer' },
+    { find: '', re: '^CHA[PrR]TER\\s+III\\.$', title: 'Chapter III. The Claims of Liturgies' },
+    { find: '', re: '^CHA[PrR]TER\\s+[Il][VYy]\\.$', title: 'Chapter IV. Frequent Faults of Public Prayer' },
+    { find: '', re: '^CHA[PrR]TER\\s+V\\.$', title: 'Chapter V. Characteristics of a Good Public Prayer' },
+    { find: '', re: '^C[HI]+A[PrR]TER\\s+V[Il1]\\.$', title: 'Chapter VI. The Best Means of Attaining Excellence in Conducting Public Prayer' },
+  ],
+  fix: (b) => {
+    scanTidy(b);
+    const d = b.chapters[0]; const k = d.blocks.findIndex((x) => /^CONTENTS/i.test(textOf(x)) || (x.t === 'h' && /^Chapter/i.test(x.text))); if (k > 0) d.blocks.length = k;
+    if (/^to the younger ministers/i.test(textOf(d.blocks[0]))) d.blocks.shift();
+    const last = b.chapters[b.chapters.length - 1]; if (/BEST MEANS OF ATTAINING/.test(textOf(last.blocks[0]))) last.blocks.shift();
+    mapBlocks(b, (x) => { const t = textOf(x).replace(/\bbest washes\b/, 'best wishes').replace(/\barc willing\b/, 'are willing').replace(/\s*\S{0,3}\s?THOUGHTS ON PUBLIC PRAYER\.?/g, '').replace(/\bCHArTER\b/g, 'CHAPTER'); return typeof x === 'string' ? t : { ...x, text: t }; });
+  },
+});
+
+BOOKS.push({
+  id: 'winslow-personal-declension', kind: 'ocr', title: 'Personal Declension and Revival of Religion in the Soul', author: 'Octavius Winslow', year: 1841, category: 'devotional',
+  description: `Winslow's searching and tender treatment of the believer's spiritual decline — incipient declension, declension in love, faith and prayer, through doctrinal error, grieving the Spirit — and of the Lord as the restorer and keeper of his people. ${SCAN} the 1847 New York edition, checked against a second copy.`,
+  source: 'https://archive.org/details/personaldeclensi1847wins', ia: 'personaldeclensi1847wins', witness: ['personaldeclens00winsgoog'],
+  from: '^PREFACE\\.?$', to: '^VALUABLE\\s+BOOKS', toAfter: '^CHAPTER\\s+IX\\.$', prep: (t) => dropRunningHeads(t),
+  chapters: [
+    { find: '', re: '^PREFACE\\.?$', title: 'Preface' },
+    ...chapterSpecs(['Incipient Declension', 'Declension in Love', 'Declension in Faith', 'Declension in Prayer', 'Declension in Connexion with Doctrinal Error', 'On Grieving the Spirit', 'The Fruitless and the Fruitful Professor', 'The Lord, the Restorer of His People', 'The Lord, the Keeper of His People']),
+  ],
+  fix: (b) => {
+    scanTidy(b);
+    for (const c of b.chapters) { sigFirst(c); mendSig(c); c.blocks = c.blocks.filter((x) => !/^\S{0,3}\s?PREFACE\.?$/.test(textOf(x))); }
+    // the chapter texts (misread in the scan), as printed: KJV wording
+    const sigs = ['“The backslider in heart.” — Proverbs 14:14', '“The love of many shall wax cold.” — Matthew 24:12', '“Lord, increase our faith.” — Luke 17:5', '“Thou restrainest prayer before God.” — Job 15:4', '“Sanctify them through thy truth.” — John 17:17', '“Grieve not the holy Spirit of God.” — Ephesians 4:30', null, '“He restoreth my soul.” — Psalm 23:3', '“The LORD is thy keeper.” — Psalm 121:5'];
+    sigs.forEach((t, i) => { const c = b.chapters[i + 1]; if (t && (c.blocks[0].t === 'sig' || /^[,\s“"]*[“"]/.test(textOf(c.blocks[0])))) c.blocks[0] = { t: 'sig', text: t }; });
+    const c7 = b.chapters[7]; if (typeof c7.blocks[0] === 'string' && /^“Every branch in me/.test(c7.blocks[0])) c7.blocks[0] = { t: 'sig', text: '“Every branch in me that beareth not fruit he taketh away: and every branch that beareth fruit, he purgeth it, that it may bring forth more fruit.” — John 15:2' };
+    const last = b.chapters[b.chapters.length - 1].blocks; if (/^"Now UNTO HIM THAT IS ABLE/.test(textOf(last[last.length - 1]))) last[last.length - 1] = { t: 'q', text: '“Now unto him that is able to keep you from falling, and to present you faultless before the presence of his glory with exceeding joy, to the only wise God our Saviour, be glory and majesty, dominion and power, both now and ever. Amen.”' };
+    mapBlocks(b, (x) => { const t = textOf(x).replace(/\bsoUl\b/g, 'soul'); return typeof x === 'string' ? t : { ...x, text: t }; });
+  },
+});
 
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 function buildOne(spec) {

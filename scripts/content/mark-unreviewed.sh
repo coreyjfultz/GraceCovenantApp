@@ -1,11 +1,18 @@
 #!/usr/bin/env bash
-# Add every library book that isn't committed yet to content/.pending, except the ids passed
-# as arguments (the ones just reviewed). Run right before `npm run content:index` while
-# conversion jobs are still writing new books.
+# Keep newly converted library books out of the app until they are checked.
+# Every content/library/*.book that is not in the current catalog (the books
+# already reviewed and indexed) is added to content/.pending, except the ids
+# given as arguments — the books you have just reviewed.
+#   scripts/content/mark-unreviewed.sh [reviewed-id …]
+set -euo pipefail
 cd "$(dirname "$0")/../.."
-for f in $(git ls-files --others --exclude-standard content/library | grep '\.book$' | sed 's#content/library/##; s#\.book$##'); do
-  keep=0; for id in "$@"; do [ "$id" = "$f" ] && keep=1; done
+indexed=$(node -e 'for (const b of require("./content/library/catalog.json")) console.log(b.id)')
+for f in content/library/*.book; do
+  id=$(basename "$f" .book)
+  keep=0
+  for r in "$@"; do [ "$r" = "$id" ] && keep=1; done
+  grep -qxF "$id" <<<"$indexed" && keep=1
   [ $keep = 1 ] && continue
-  line="^${f}\\.book\$"
-  grep -qxF "$line" content/.pending || { echo "$line" >> content/.pending; echo "pending: $f"; }
+  line="^${id}\\.book\$"
+  grep -qxF "$line" content/.pending || { echo "$line" >> content/.pending; echo "pending: $id"; }
 done
