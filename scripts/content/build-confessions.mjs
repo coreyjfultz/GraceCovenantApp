@@ -2,9 +2,9 @@
 /**
  * build-confessions.mjs — build the two Baptist standards that are not on CCEL:
  *
- *   • content/library/london-baptist-confession-1689.json
+ *   • content/library/london-baptist-confession-1689.book
  *       from https://www.the1689confession.com (one page per chapter, proofs per paragraph)
- *   • content/library/keachs-catechism.json
+ *   • content/library/keachs-catechism.book
  *       from https://www.reformedreader.org/ccc/keachcat.htm
  *
  *   node scripts/content/build-confessions.mjs [rawDir]
@@ -32,7 +32,7 @@ function fetchCached(url, name) {
   return readFileSync(file, 'utf8');
 }
 function write(book) {
-  const path = join(ROOT, 'content', 'library', `${book.id}.json`);
+  const path = join(ROOT, 'content', 'library', `${book.id}.book`);
   writeFileSync(path, JSON.stringify(book) + '\n');
   console.log(`Wrote ${path} — ${book.chapters.length} chapters, ${(Buffer.byteLength(JSON.stringify(book)) / 1024).toFixed(0)} KB`);
 }

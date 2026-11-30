@@ -33,7 +33,7 @@ function NoteCard({ n, sermon }: { n: Note; sermon?: Sermon | null }) {
     : kind === 'book' ? where!.sub
     : kind === 'bible' ? passages.join(' · ')
     : 'Note';
-  const icon = kind === 'sermon' ? 'headset-outline' : kind === 'book' ? (n.location?.type === 'devotional' ? 'sunny-outline' : 'library-outline') : kind === 'bible' ? 'book-outline' : 'document-text-outline';
+  const icon = kind === 'sermon' ? 'headset-outline' : kind === 'book' ? (n.location?.type === 'devotional' ? 'sunny-outline' : n.location?.type === 'commentary' ? 'reader-outline' : 'library-outline') : kind === 'bible' ? 'book-outline' : 'document-text-outline';
   return (
     <Card style={{ marginBottom: space.md }} onPress={() => openNote(n)}>
       <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
@@ -54,7 +54,7 @@ function NoteCard({ n, sermon }: { n: Note; sermon?: Sermon | null }) {
           small
           variant="ghost"
           icon="arrow-forward-circle-outline"
-          title={n.location.type === 'book' ? 'Open in the book' : 'Open the reading'}
+          title={n.location.type === 'book' ? 'Open in the book' : n.location.type === 'commentary' ? 'Open in the commentary' : 'Open the reading'}
           style={{ alignSelf: 'flex-start', marginTop: 4, paddingHorizontal: 0 }}
           onPress={() => router.push(locationHref(n.location!))}
         />
@@ -90,9 +90,9 @@ export default function NotesTab() {
     const m = new Map<string, { title: string; sub: string; notes: Note[] }>();
     for (const n of list) {
       if (!n.location) continue;
-      const key = n.location.type === 'book' ? n.location.bookId : `dev:${n.location.devotionalId}`;
+      const key = n.location.type === 'book' ? n.location.bookId : n.location.type === 'commentary' ? `cmt:${n.location.commentaryId}` : `dev:${n.location.devotionalId}`;
       const d = describeLocation(n.location);
-      const g = m.get(key) ?? { title: d.title, sub: n.location.author, notes: [] };
+      const g = m.get(key) ?? { title: n.location.type === 'commentary' ? n.location.title : d.title, sub: n.location.author, notes: [] };
       g.notes.push(n);
       m.set(key, g);
     }

@@ -16,7 +16,7 @@ const NAMES = Array.from(
 
 const NUM = String.raw`\d{1,3}`;
 const FULL = String.raw`\b(?:${NAMES.join('|')})\.?\s*${NUM}(?:\s*[:.]\s*${NUM}(?:\s*[-–—]\s*${NUM}(?:\s*:\s*${NUM})?)?|\s*[-–—]\s*${NUM}(?!\s*:))?`;
-const REL = String.raw`\b(?:vv?\.|verses?)\s*(${NUM})(?:\s*[-–—]\s*(${NUM}))?`;
+const REL = String.raw`\b(?:vv?\.|vers?\.|verses?)\s*(${NUM})(?:\s*[-–—]\s*(${NUM}))?`;
 const RE = new RegExp(`(${FULL})|${REL}`, 'gi');
 
 export type FoundRef = BibleRef & { text: string; index: number };

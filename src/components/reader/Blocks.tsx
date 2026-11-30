@@ -1,5 +1,8 @@
+import { useMemo } from 'react';
 import { Text, View, type TextStyle } from 'react-native';
 
+import { cleanRef, findReferences } from '@/lib/bible/refs';
+import { openBible } from '@/lib/bible/state';
 import { fonts, useReaderTheme } from '@/lib/theme';
 
 import { Icon } from '../ui';
@@ -20,11 +23,39 @@ type Props = {
   onBlockLayout?: (index: number, y: number) => void;
   /** A paragraph to highlight briefly (e.g. arriving from a note). */
   flash?: number | null;
+  /** Make Scripture references in the text tappable (default on). */
+  linkScripture?: boolean;
+  /** The passage being expounded, so "ver. 4" / "v. 4" link to its verses (commentaries). */
+  context?: { book: string; chapter: number } | null;
 };
 
+type Piece = string | { text: string; ref: ReturnType<typeof cleanRef> };
+
+/** Split text into plain runs and Scripture references. */
+function linkify(text: string, context?: { book: string; chapter: number } | null): Piece[] {
+  const refs = findReferences(text, context);
+  if (!refs.length) return [text];
+  const out: Piece[] = [];
+  let at = 0;
+  for (const r of refs) {
+    if (r.index < at) continue;
+    if (r.index > at) out.push(text.slice(at, r.index));
+    out.push({ text: r.text, ref: cleanRef(r) });
+    at = r.index + r.text.length;
+  }
+  if (at < text.length) out.push(text.slice(at));
+  return out;
+}
+
 /** Renders book/devotional text blocks in the reader's font, size and colours. */
-export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onBlockLayout, flash }: Props) {
+export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onBlockLayout, flash, linkScripture = true, context }: Props) {
   const { colors, fontSize, lineHeight } = useReaderTheme();
+  const ctxBook = context?.book;
+  const ctxChapter = context?.chapter;
+  const pieces = useMemo(
+    () => blocks.map((b) => (linkScripture ? linkify(blockText(b), ctxBook ? { book: ctxBook, chapter: ctxChapter ?? 1 } : null) : [blockText(b)])),
+    [blocks, linkScripture, ctxBook, ctxChapter],
+  );
 
   const style = (b: Block): TextStyle => {
     const base: TextStyle = { fontFamily: fonts.serif, fontSize, lineHeight, color: colors.text };
@@ -56,7 +87,19 @@ export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onB
                 on && { backgroundColor: colors.selection, borderRadius: 4 },
                 selected === i && { textDecorationLine: 'underline', textDecorationColor: colors.verseNum },
               ]}>
-              {blockText(b)}
+              {pieces[i].map((p, k) =>
+                typeof p === 'string' ? (
+                  p
+                ) : (
+                  <Text
+                    key={k}
+                    onPress={() => openBible(p.ref)}
+                    accessibilityRole="link"
+                    style={{ color: colors.verseNum, textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.verseNum }}>
+                    {p.text}
+                  </Text>
+                ),
+              )}
               {count ? (
                 <Text onPress={onPressMark ? () => onPressMark(i) : undefined} accessibilityLabel={`${count} note${count > 1 ? 's' : ''} on this paragraph`}>
                   {'  '}

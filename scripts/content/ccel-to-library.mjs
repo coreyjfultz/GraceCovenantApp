@@ -16,7 +16,7 @@
  *          --year 1663 --category puritan \
  *          --description "Watson's comforting exposition of Romans 8:28." \
  *          --source https://www.ccel.org/ccel/watson/cordial.html
- *      → writes content/library/all-things-for-good.json and prints a summary.
+ *      → writes content/library/all-things-for-good.book and prints a summary.
  *   4. Run `npm run content:index` so the app picks it up.
  *
  *   The input may be a local .xml file or an http(s) URL (downloaded with fetch).
@@ -26,7 +26,7 @@
  *   --title, --author, --year, --category, --description, --source
  *                          metadata (title/author default to the ThML header;
  *                          source defaults to the CCEL page for the book)
- *   --out <path>           output path (default content/library/<id>.json)
+ *   --out <path>           output path (default content/library/<id>.book)
  *   --outline              print the book's division tree (ids, titles, sizes) and exit
  *   --level <n|auto>       which division level becomes a chapter. 1 = top-level divs,
  *                          2 = their children, …  "auto" (default) splits a division into
@@ -717,7 +717,7 @@ async function main() {
     chapters: chapters.map((c) => ({ title: c.title, blocks: c.blocks })),
   };
   const json = JSON.stringify(book, null, opts.pretty ? 2 : 0);
-  const outPath = resolve(opts.out || resolve(REPO_ROOT, 'content', 'library', `${opts.id}.json`));
+  const outPath = resolve(opts.out || resolve(REPO_ROOT, 'content', 'library', `${opts.id}.book`));
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, json + '\n');
 

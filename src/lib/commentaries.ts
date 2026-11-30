@@ -1,8 +1,6 @@
-import { Asset } from 'expo-asset';
-import { Platform } from 'react-native';
-
 import { commentarySources, devotionalsByVerse } from '../../content/registry';
 import type { Block } from '@/components/reader/Blocks';
+import { readAssetJSON } from './assets';
 import { loadOnce, useContent } from './content';
 
 export type CommentaryMeta = {
@@ -16,19 +14,10 @@ export const commentaries: CommentaryMeta[] = Object.values(commentarySources).m
 export const getCommentary = (id: string) => commentaries.find((c) => c.id === id) ?? null;
 export const commentariesFor = (book: string) => commentaries.filter((c) => c.books.includes(book));
 
-/** Commentary files ship as data assets; read one Bible book's worth when needed. */
-async function readAsset(mod: number): Promise<string> {
-  const asset = Asset.fromModule(mod);
-  if (Platform.OS === 'web') return (await fetch(asset.uri)).text();
-  await asset.downloadAsync();
-  const { File } = await import('expo-file-system');
-  return new File(asset.localUri ?? asset.uri).text();
-}
-
 export function loadCommentaryBook(id: string, book: string): Promise<CommentaryBook | null> {
   const mod = commentarySources[id]?.books[book];
   if (mod == null) return Promise.resolve(null);
-  return loadOnce<CommentaryBook>(`cmt:${id}:${book}`, async () => JSON.parse(await readAsset(mod)));
+  return loadOnce<CommentaryBook>(`cmt:${id}:${book}`, () => readAssetJSON(mod));
 }
 
 export function useCommentaryBook(id: string | null, book: string | null) {

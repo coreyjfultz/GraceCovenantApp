@@ -45,10 +45,10 @@ for (const id of ls(path.join(C, 'devotionals'))) {
 
 // ---- Library --------------------------------------------------------------
 const catalog = [];
-for (const f of ls(path.join(C, 'library')).filter((f) => f.endsWith('.json') && f !== 'catalog.json')) {
+for (const f of ls(path.join(C, 'library')).filter((f) => f.endsWith('.book'))) {
   try {
     const b = readJSON(path.join(C, 'library', f));
-    const id = f.replace('.json', '');
+    const id = f.replace('.book', '');
     if (b.id && b.id !== id) warn.push(`library/${f}: id "${b.id}" differs from filename; using "${id}"`);
     let words = 0;
     const chapters = (b.chapters ?? []).map((c) => {
@@ -102,6 +102,42 @@ if (exists(refsFile) && bibles.find((b) => b.id === 'kjv')) {
 }
 const hasDaily = exists(path.join(C, 'daily-verses.json'));
 
+// ---- Confession & catechism proof texts, indexed by verse ----------------------------
+// So the Bible's Study sheet can show "Cited in the 1689 Confession, chapter 1".
+// Runs the app's own reference finder (src/lib/bible/refs.ts) — hence `tsx` in package.json.
+let citations = 0;
+try {
+  const { findReferences } = await import('../src/lib/bible/refs.ts');
+  const cited = {};
+  const isProof = (t) => /^\s*(scripture\s+)?proofs?\b|^\s*ref(erence)?s?:/i.test(t);
+  for (const b of catalog.filter((x) => x.category === 'confession' || x.category === 'catechism')) {
+    const book = readJSON(path.join(C, 'library', `${b.id}.book`));
+    book.chapters.forEach((ch, ci) => {
+      let heading = '';
+      let statement = { i: 0, text: '' };
+      ch.blocks.forEach((bl, bi) => {
+        const text = typeof bl === 'string' ? bl : bl.text;
+        if (typeof bl !== 'string' && bl.t === 'h') heading = text;
+        const proof = isProof(text);
+        if (!proof) statement = { i: bi, text };
+        for (const r of findReferences(text)) {
+          (cited[r.book] ??= []).push({
+            c: r.chapter, v: r.verse ?? 0, e: r.endVerse, ec: r.endChapter,
+            bk: b.id, ch: ci, bl: proof ? statement.i : bi,
+            label: [b.title, ch.title, heading && heading !== ch.title ? heading : ''].filter(Boolean).join(' · '),
+            q: (proof ? statement.text : text).replace(/\s+/g, ' ').slice(0, 220),
+          });
+          citations++;
+        }
+      });
+    });
+  }
+  fs.writeFileSync(path.join(C, 'library', 'cited-by-verse.json'), JSON.stringify(cited));
+} catch (e) {
+  warn.push(`proof-text index skipped (${e.message}) — run with: npm run content:index`);
+}
+const hasCited = exists(path.join(C, 'library', 'cited-by-verse.json'));
+
 // ---- Commentaries -----------------------------------------------------------
 const commentaries = [];
 for (const id of ls(path.join(C, 'commentaries'))) {
@@ -149,6 +185,11 @@ if (devotionals.length) {
   if (unparsed) warn.push(`devotionals: ${unparsed} references could not be read for the verse index`);
 }
 
+// ---- Cross-references & Strong's ---------------------------------------------------
+const xrefBooks = ls(path.join(C, 'crossrefs')).filter((f) => f.endsWith('.dat')).map((f) => f.replace('.dat', ''));
+const strongsBooks = ls(path.join(C, 'strongs', 'kjv')).filter((f) => f.endsWith('.dat')).map((f) => f.replace('.dat', ''));
+const strongsFile = (f) => (exists(path.join(C, 'strongs', f)) ? `require(${q(`./strongs/${f}`)})` : 'null');
+
 // ---- Write registry ---------------------------------------------------------
 // Large files are loaded on demand with import(), so the web app only downloads
 // the book a person opens. Small metadata is embedded directly.
@@ -171,12 +212,19 @@ for (const d of devotionals) {
   for (const m of d.months) ts += `      ${m}: ${imp(`./devotionals/${d.id}/${String(m).padStart(2, '0')}.json`)},\n`;
   ts += `    },\n  },\n`;
 }
-ts += `};\n\nexport const libraryCatalog: any[] = require('./library/catalog.json');\n\nexport const libraryBooks: Record<string, Loader> = {\n`;
-for (const b of catalog) ts += `  ${q(b.id)}: ${imp(`./library/${b.id}.json`)},\n`;
+ts += `};\n\nexport const libraryCatalog: any[] = require('./library/catalog.json');\n\n// Library books are data files (assets), read when opened — see src/lib/assets.ts.\nexport const libraryBooks: Record<string, number> = {\n`;
+for (const b of catalog) ts += `  ${q(b.id)}: require(${q(`./library/${b.id}.book`)}),\n`;
 ts += `};\n\nexport const hymnal: any = ${hasHymnal ? `require('./hymnal/hymnal.json')` : 'null'};\n\nexport const hymnAudio: Record<string, any> = {\n`;
 for (const a of audio) ts += `  ${q(a)}: require(${q(`./hymnal/audio/${a}`)}),\n`;
 ts += `};\n\nexport const dailyVerses: any[] = ${hasDaily ? `require('./daily-verses.json')` : '[]'};\n`;
+ts += `\nexport const citedByVerse: Loader | null = ${hasCited ? `() => import('./library/cited-by-verse.json')` : 'null'};\n`;
 ts += `\nexport const devotionalsByVerse: Loader | null = ${devotionals.length ? `() => import('./devotionals/by-verse.json')` : 'null'};\n`;
+ts += `\n// Cross-references (Treasury of Scripture Knowledge), one data file per Bible book.\n`;
+ts += `export const crossrefSources: Record<string, number> = {\n${xrefBooks.map((b) => `  ${q(b)}: require(${q(`./crossrefs/${b}.dat`)}),\n`).join('')}};\n`;
+ts += `\n// Strong's: KJV tagged with Strong's numbers, the dictionaries, and the concordance index.\n`;
+ts += `export const strongsKJV: Record<string, number> = {\n${strongsBooks.map((b) => `  ${q(b)}: require(${q(`./strongs/kjv/${b}.dat`)}),\n`).join('')}};\n`;
+ts += `export const strongsLexicon: { H: number | null; G: number | null } = { H: ${strongsFile('hebrew.dat')}, G: ${strongsFile('greek.dat')} };\n`;
+ts += `export const strongsIndex: { H: number | null; G: number | null } = { H: ${strongsFile('index/H.dat')}, G: ${strongsFile('index/G.dat')} };\n`;
 ts += `\n// Commentary books are data files (assets), read on demand — see src/lib/commentaries.ts.\n`;
 ts += `export const commentarySources: Record<string, { meta: any; books: Record<string, number> }> = {\n`;
 for (const c of commentaries) {
@@ -193,5 +241,7 @@ console.log(`devotionals: ${devotionals.map((d) => `${d.id}(${d.months.length} m
 console.log(`library: ${catalog.length} books`);
 console.log(`hymnal: ${hasHymnal ? 'yes' : 'no'}, audio files: ${audio.length}`);
 console.log(`commentaries: ${commentaries.map((c) => `${c.id}(${c.books.length} books, ${c.mb} MB)`).join(', ') || 'none'}`);
+console.log(`cross-references: ${xrefBooks.length} books; Strong's tagged KJV: ${strongsBooks.length} books, lexicons: ${['hebrew.dat', 'greek.dat'].filter((f) => exists(path.join(C, 'strongs', f))).length}/2`);
+console.log(`confession & catechism proof texts: ${citations}`);
 console.log(`devotional verse index: ${Object.values(byVerse).reduce((n, l) => n + l.length, 0)} readings`);
 if (warn.length) console.warn('\nWarnings:\n  ' + warn.join('\n  '));

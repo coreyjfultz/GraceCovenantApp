@@ -4,8 +4,9 @@ const { getDefaultConfig } = require('expo/metro-config');
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
 
-// Commentaries are large, so they ship as data files (.cmt = JSON) that the app reads one
-// Bible book at a time, instead of being compiled into the JavaScript bundle.
-config.resolver.assetExts.push('cmt');
+// Large content ships as data files (all JSON inside) that the app reads when needed, instead
+// of being compiled into the JavaScript bundle — keeps the app quick to start and app updates
+// small. .book = library book, .cmt = commentary (one Bible book), .dat = other large data.
+config.resolver.assetExts.push('book', 'cmt', 'dat');
 
 module.exports = config;

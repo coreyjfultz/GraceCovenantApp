@@ -76,7 +76,7 @@ for (const bk of BOOKS) {
     '--source', `https://archive.org/details/${bk.archive}`, ...bk.args], { encoding: 'utf8' });
   console.log(out.split('\n')[0]);
   // the abridger's preface to an American edition is not Brooks's; keep the English preface onwards
-  const path = join(ROOT, 'content', 'library', `${bk.id}.json`);
+  const path = join(ROOT, 'content', 'library', `${bk.id}.book`);
   const book = JSON.parse(readFileSync(path, 'utf8'));
   if (bk.id === 'precious-remedies') {
     book.chapters = book.chapters.filter((c) => c.title !== 'Preface to the First American Edition');

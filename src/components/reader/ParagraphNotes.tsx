@@ -11,7 +11,9 @@ import { IconButton } from '../ui';
 import { blockText, type Block } from './Blocks';
 
 type Options = {
-  blocks: Block[] | undefined;
+  blocks?: Block[] | undefined;
+  /** Instead of `blocks`: the text of paragraph `i` (for pages built from several sections). */
+  textOf?: (index: number) => string;
   /** Is this saved location on the page being read? */
   match: (loc: NoteLocation) => boolean;
   /** Describe paragraph `block` as a note location. */
@@ -28,7 +30,7 @@ type Options = {
  * copy or share it; paragraphs with notes show ✎; arriving from a note scrolls to and
  * highlights its paragraph.
  */
-export function useParagraphNotes({ blocks, match, locate, citation, scrollRef, initialBlock }: Options) {
+export function useParagraphNotes({ blocks, textOf, match, locate, citation, scrollRef, initialBlock }: Options) {
   const { colors } = useTheme();
   const { notes } = useNotes();
   const [selected, setSelected] = useState<number | null>(null);
@@ -54,7 +56,7 @@ export function useParagraphNotes({ blocks, match, locate, citation, scrollRef, 
     return () => clearTimeout(t);
   }, [flash]);
 
-  const quoteOf = (i: number) => (blocks ? blockText(blocks[i]) : '');
+  const quoteOf = (i: number) => (textOf ? textOf(i) : blocks?.[i] ? blockText(blocks[i]) : '');
   const write = (i: number) => {
     const quote = quoteOf(i);
     router.push({ pathname: '/notes/[id]', params: { id: 'new', location: JSON.stringify(locate(i, quote.length > 400 ? quote.slice(0, 400) + '…' : quote)) } });

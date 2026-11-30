@@ -121,26 +121,27 @@ export const devotionalSources: Record<string, { meta: any; months: Record<numbe
 
 export const libraryCatalog: any[] = require('./library/catalog.json');
 
-export const libraryBooks: Record<string, Loader> = {
-  "keachs-catechism": () => import("./library/keachs-catechism.json"),
-  "spurgeon-puritan-catechism": () => import("./library/spurgeon-puritan-catechism.json"),
-  "all-of-grace": () => import("./library/all-of-grace.json"),
-  "spurgeon-sermons-vol-1": () => import("./library/spurgeon-sermons-vol-1.json"),
-  "spurgeon-sermons-vol-2": () => import("./library/spurgeon-sermons-vol-2.json"),
-  "spurgeon-sermons-vol-3": () => import("./library/spurgeon-sermons-vol-3.json"),
-  "grace-abounding": () => import("./library/grace-abounding.json"),
-  "pilgrims-progress": () => import("./library/pilgrims-progress.json"),
-  "mortification-of-sin": () => import("./library/mortification-of-sin.json"),
-  "london-baptist-confession-1689": () => import("./library/london-baptist-confession-1689.json"),
-  "call-to-the-unconverted": () => import("./library/call-to-the-unconverted.json"),
-  "reformed-pastor": () => import("./library/reformed-pastor.json"),
-  "saints-everlasting-rest": () => import("./library/saints-everlasting-rest.json"),
-  "precious-remedies": () => import("./library/precious-remedies.json"),
-  "body-of-divinity": () => import("./library/body-of-divinity.json"),
-  "all-things-for-good": () => import("./library/all-things-for-good.json"),
-  "art-of-divine-contentment": () => import("./library/art-of-divine-contentment.json"),
-  "ten-commandments": () => import("./library/ten-commandments.json"),
-  "westminster-shorter-catechism": () => import("./library/westminster-shorter-catechism.json"),
+// Library books are data files (assets), read when opened — see src/lib/assets.ts.
+export const libraryBooks: Record<string, number> = {
+  "keachs-catechism": require("./library/keachs-catechism.book"),
+  "spurgeon-puritan-catechism": require("./library/spurgeon-puritan-catechism.book"),
+  "all-of-grace": require("./library/all-of-grace.book"),
+  "spurgeon-sermons-vol-1": require("./library/spurgeon-sermons-vol-1.book"),
+  "spurgeon-sermons-vol-2": require("./library/spurgeon-sermons-vol-2.book"),
+  "spurgeon-sermons-vol-3": require("./library/spurgeon-sermons-vol-3.book"),
+  "grace-abounding": require("./library/grace-abounding.book"),
+  "pilgrims-progress": require("./library/pilgrims-progress.book"),
+  "mortification-of-sin": require("./library/mortification-of-sin.book"),
+  "london-baptist-confession-1689": require("./library/london-baptist-confession-1689.book"),
+  "call-to-the-unconverted": require("./library/call-to-the-unconverted.book"),
+  "reformed-pastor": require("./library/reformed-pastor.book"),
+  "saints-everlasting-rest": require("./library/saints-everlasting-rest.book"),
+  "precious-remedies": require("./library/precious-remedies.book"),
+  "body-of-divinity": require("./library/body-of-divinity.book"),
+  "all-things-for-good": require("./library/all-things-for-good.book"),
+  "art-of-divine-contentment": require("./library/art-of-divine-contentment.book"),
+  "ten-commandments": require("./library/ten-commandments.book"),
+  "westminster-shorter-catechism": require("./library/westminster-shorter-catechism.book"),
 };
 
 export const hymnal: any = require('./hymnal/hymnal.json');
@@ -152,7 +153,85 @@ export const hymnAudio: Record<string, any> = {
 
 export const dailyVerses: any[] = require('./daily-verses.json');
 
+export const citedByVerse: Loader | null = () => import('./library/cited-by-verse.json');
+
 export const devotionalsByVerse: Loader | null = () => import('./devotionals/by-verse.json');
+
+// Cross-references (Treasury of Scripture Knowledge), one data file per Bible book.
+export const crossrefSources: Record<string, number> = {
+  "1CH": require("./crossrefs/1CH.dat"),
+  "1CO": require("./crossrefs/1CO.dat"),
+  "1JN": require("./crossrefs/1JN.dat"),
+  "1KI": require("./crossrefs/1KI.dat"),
+  "1PE": require("./crossrefs/1PE.dat"),
+  "1SA": require("./crossrefs/1SA.dat"),
+  "1TH": require("./crossrefs/1TH.dat"),
+  "1TI": require("./crossrefs/1TI.dat"),
+  "2CH": require("./crossrefs/2CH.dat"),
+  "2CO": require("./crossrefs/2CO.dat"),
+  "2JN": require("./crossrefs/2JN.dat"),
+  "2KI": require("./crossrefs/2KI.dat"),
+  "2PE": require("./crossrefs/2PE.dat"),
+  "2SA": require("./crossrefs/2SA.dat"),
+  "2TH": require("./crossrefs/2TH.dat"),
+  "2TI": require("./crossrefs/2TI.dat"),
+  "3JN": require("./crossrefs/3JN.dat"),
+  "ACT": require("./crossrefs/ACT.dat"),
+  "AMO": require("./crossrefs/AMO.dat"),
+  "COL": require("./crossrefs/COL.dat"),
+  "DAN": require("./crossrefs/DAN.dat"),
+  "DEU": require("./crossrefs/DEU.dat"),
+  "ECC": require("./crossrefs/ECC.dat"),
+  "EPH": require("./crossrefs/EPH.dat"),
+  "EST": require("./crossrefs/EST.dat"),
+  "EXO": require("./crossrefs/EXO.dat"),
+  "EZK": require("./crossrefs/EZK.dat"),
+  "EZR": require("./crossrefs/EZR.dat"),
+  "GAL": require("./crossrefs/GAL.dat"),
+  "GEN": require("./crossrefs/GEN.dat"),
+  "HAB": require("./crossrefs/HAB.dat"),
+  "HAG": require("./crossrefs/HAG.dat"),
+  "HEB": require("./crossrefs/HEB.dat"),
+  "HOS": require("./crossrefs/HOS.dat"),
+  "ISA": require("./crossrefs/ISA.dat"),
+  "JAS": require("./crossrefs/JAS.dat"),
+  "JDG": require("./crossrefs/JDG.dat"),
+  "JER": require("./crossrefs/JER.dat"),
+  "JHN": require("./crossrefs/JHN.dat"),
+  "JOB": require("./crossrefs/JOB.dat"),
+  "JOL": require("./crossrefs/JOL.dat"),
+  "JON": require("./crossrefs/JON.dat"),
+  "JOS": require("./crossrefs/JOS.dat"),
+  "JUD": require("./crossrefs/JUD.dat"),
+  "LAM": require("./crossrefs/LAM.dat"),
+  "LEV": require("./crossrefs/LEV.dat"),
+  "LUK": require("./crossrefs/LUK.dat"),
+  "MAL": require("./crossrefs/MAL.dat"),
+  "MAT": require("./crossrefs/MAT.dat"),
+  "MIC": require("./crossrefs/MIC.dat"),
+  "MRK": require("./crossrefs/MRK.dat"),
+  "NAM": require("./crossrefs/NAM.dat"),
+  "NEH": require("./crossrefs/NEH.dat"),
+  "NUM": require("./crossrefs/NUM.dat"),
+  "OBA": require("./crossrefs/OBA.dat"),
+  "PHM": require("./crossrefs/PHM.dat"),
+  "PHP": require("./crossrefs/PHP.dat"),
+  "PRO": require("./crossrefs/PRO.dat"),
+  "PSA": require("./crossrefs/PSA.dat"),
+  "REV": require("./crossrefs/REV.dat"),
+  "ROM": require("./crossrefs/ROM.dat"),
+  "RUT": require("./crossrefs/RUT.dat"),
+  "SNG": require("./crossrefs/SNG.dat"),
+  "TIT": require("./crossrefs/TIT.dat"),
+  "ZEC": require("./crossrefs/ZEC.dat"),
+  "ZEP": require("./crossrefs/ZEP.dat"),
+};
+
+// Strong's: KJV tagged with Strong's numbers, the dictionaries, and the concordance index.
+export const strongsKJV: Record<string, number> = {
+};
+export const strongsLexicon: { H: number | null; G: number | null } = { H: null, G: null };
+export const strongsIndex: { H: number | null; G: number | null } = { H: null, G: null };
 
 // Commentary books are data files (assets), read on demand — see src/lib/commentaries.ts.
 export const commentarySources: Record<string, { meta: any; books: Record<string, number> }> = {

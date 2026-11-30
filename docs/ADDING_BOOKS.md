@@ -61,7 +61,7 @@ Most Puritan and Reformed classics are on **https://www.ccel.org**. Every book t
      `confession`, `hymns`, `biography`, `theology`.
    - `--description` is the one or two sentences shown on the library card.
 
-   It writes `content/library/communion-with-god.json` and lists the chapters it made.
+   It writes `content/library/communion-with-god.book` and lists the chapters it made.
 5. **Read it.** Open the book in the app (after `npm run content:index`) and look at the
    first chapter, a middle one and the last one. Check that the chapter names make sense,
    that there are no stray page numbers, and that nothing modern crept in (a "Publisher's
@@ -109,7 +109,7 @@ scan. See the top of `scripts/content/text-to-library.mjs` for all options.
 ## 4. Writing the file by hand
 
 For something short (a confession, a catechism, a single sermon) you can simply type or
-paste it into a new file, `content/library/<id>.json`:
+paste it into a new file, `content/library/<id>.book`:
 
 ```json
 {

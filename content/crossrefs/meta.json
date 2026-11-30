@@ -1,0 +1,12 @@
+{
+  "id": "tsk",
+  "title": "Treasury of Scripture Knowledge",
+  "shortTitle": "TSK",
+  "author": "Canne, Browne, Blayney, Scott and others (R. A. Torrey edition)",
+  "year": 1880,
+  "description": "The Treasury of Scripture Knowledge: cross-references and parallel passages for nearly every verse of the Bible, arranged by key word or phrase of each verse.",
+  "source": "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=TSK",
+  "license": "public-domain",
+  "verses": 29361,
+  "refs": 336227
+}

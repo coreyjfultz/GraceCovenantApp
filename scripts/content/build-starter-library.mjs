@@ -7,7 +7,7 @@
  * For each book below, the CCEL ThML file is read from <rawDir>/<author>_<work>.xml
  * (downloaded there first if it is missing), converted with ccel-to-library.mjs, and
  * then given any small per-book fix-ups. The list doubles as a set of worked examples
- * of converter options. Output: content/library/<id>.json
+ * of converter options. Output: content/library/<id>.book
  *
  * The confession and Keach's Catechism (not on CCEL) are built by build-confessions.mjs.
  */
@@ -232,7 +232,7 @@ for (const bk of BOOKS) {
   const out = execFileSync(process.execPath, argv, { encoding: 'utf8' });
   console.log(out.split('\n')[0]);
   if (bk.fix) {
-    const path = join(ROOT, 'content', 'library', `${bk.id}.json`);
+    const path = join(ROOT, 'content', 'library', `${bk.id}.book`);
     const book = JSON.parse(readFileSync(path, 'utf8'));
     bk.fix(book);
     writeFileSync(path, JSON.stringify(book) + '\n');

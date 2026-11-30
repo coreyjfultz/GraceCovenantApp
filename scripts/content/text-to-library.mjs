@@ -22,7 +22,7 @@
  *     against the vocabulary of the books already in content/library.
  *   • --drop <regex>: also drop lines matching this, ignoring case (e.g. a running head).
  *   • Short ALL-CAPS paragraphs become {t:"h"} headings; --min-chars merges tiny chapters.
- *   • --pretty indents the JSON; --out <path> overrides content/library/<id>.json.
+ *   • --pretty indents the JSON; --out <path> overrides content/library/<id>.book.
  *
  * Always open the result and read a few chapters: OCR text needs a human check.
  */
@@ -71,7 +71,7 @@ function vocab() {
   if (VOCAB) return VOCAB;
   VOCAB = new Map();
   for (const f of readdirSync(LIB)) {
-    if (!f.endsWith('.json') || f === 'catalog.json') continue;
+    if (!f.endsWith('.book')) continue;
     try {
       const b = JSON.parse(readFileSync(join(LIB, f), 'utf8'));
       if (/archive\.org/.test(b.source || '')) continue; // learn only from transcribed (non-OCR) books
@@ -221,7 +221,7 @@ function main() {
     chapters: out.map((c) => ({ title: c.title, blocks: c.blocks })),
   };
   const json = JSON.stringify(book, null, o.pretty ? 2 : 0);
-  const path = resolve(o.out || join(LIB, `${o.id}.json`));
+  const path = resolve(o.out || join(LIB, `${o.id}.book`));
   writeFileSync(path, json + '\n');
   console.log(`Wrote ${path} — ${book.chapters.length} chapters, ${(Buffer.byteLength(json) / 1024).toFixed(0)} KB`);
   for (const c of book.chapters) console.log(`  • ${c.title}  (${c.blocks.length} blocks)`);

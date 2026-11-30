@@ -32,7 +32,9 @@ export default function NoteScreen() {
         if (params.ref) refs = [JSON.parse(params.ref)];
         if (params.location) location = JSON.parse(params.location);
       } catch {}
-      const title = location ? (location.type === 'book' ? location.bookTitle : location.title) : refs[0] ? formatReference(refs[0]) : '';
+      const title = location
+        ? location.type === 'book' ? location.bookTitle : location.type === 'commentary' ? `${location.author} on ${location.ref}` : location.title
+        : refs[0] ? formatReference(refs[0]) : '';
       setDraft(blankNote({ sermon_id: params.sermon ?? null, refs, location, title }));
     }
   }, [ready, existing, draft, params.ref, params.sermon, params.location]);
@@ -87,7 +89,7 @@ export default function NoteScreen() {
     const parts: string[] = [];
     if (sermon.data) parts.push(`${sermon.data.title} — ${sermon.data.preacher}${sermon.data.scripture ? ` (${sermon.data.scripture})` : ''}`);
     else if (draft.title) parts.push(draft.title);
-    if (draft.location) parts.push(`“${draft.location.quote}”\n— ${draft.location.type === 'book' ? `${draft.location.author}, ${draft.location.bookTitle}` : `${draft.location.author}, ${draft.location.title}`}`);
+    if (draft.location) parts.push(`“${draft.location.quote}”\n— ${draft.location.type === 'book' ? `${draft.location.author}, ${draft.location.bookTitle}` : draft.location.type === 'commentary' ? `${draft.location.author} on ${draft.location.ref}` : `${draft.location.author}, ${draft.location.title}`}`);
     outline.sections.forEach((s, i) => {
       const n = draft.point_notes[String(i)]?.trim();
       if (isSermon) parts.push(`${s.marker} ${s.heading}${n ? `\n   ${n}` : ''}`);
@@ -145,7 +147,7 @@ export default function NoteScreen() {
       {draft.location ? (
         <Card style={{ marginBottom: space.md }}>
           <Row gap={6}>
-            <Icon name={draft.location.type === 'book' ? 'library-outline' : 'sunny-outline'} size={14} color={colors.accent} />
+            <Icon name={draft.location.type === 'book' ? 'library-outline' : draft.location.type === 'commentary' ? 'reader-outline' : 'sunny-outline'} size={14} color={colors.accent} />
             <Txt variant="label" color={colors.accent} style={{ flex: 1 }}>{describeLocation(draft.location).sub}</Txt>
           </Row>
           <Txt variant="serif" style={{ fontStyle: 'italic', marginTop: space.sm, fontSize: 16, lineHeight: 24 }} numberOfLines={6}>“{draft.location.quote}”</Txt>
@@ -153,7 +155,7 @@ export default function NoteScreen() {
             small
             variant="secondary"
             icon="arrow-forward-circle-outline"
-            title={draft.location.type === 'book' ? 'Go to this place in the book' : 'Go to this reading'}
+            title={draft.location.type === 'book' ? 'Go to this place in the book' : draft.location.type === 'commentary' ? 'Go to this place in the commentary' : 'Go to this reading'}
             style={{ alignSelf: 'flex-start', marginTop: space.md }}
             onPress={async () => {
               await flush();

@@ -120,9 +120,10 @@ content/devotionals/jay/01.json … 12.json      (one file per month)
 ```
 `period` is `"morning"`, `"evening"`, or `"daily"` for single-reading devotionals.
 
-## Library books — `content/library/<bookId>.json`
+## Library books — `content/library/<bookId>.book`
 
-One file per book (or per sermon collection).
+One file per book (or per sermon collection). The file is JSON, with the `.book` extension so
+the app ships it as a data file read when the book is opened (not compiled into the app code).
 
 ```json
 {
@@ -195,3 +196,41 @@ books the commentary actually covers.
 - `blocks` uses the shared block format (paragraph strings, `{t:"h"|"q"|"v"|"sig"}`).
 - Entries are sorted by chapter, then verse. KJV versification (chapter/verse numbers as in
   `content/bible/kjv`). Psalm titles (verse "0" in some sources) go in the chapter introduction.
+
+## Cross-references — `content/crossrefs/`
+
+```
+content/crossrefs/meta.json          { "id": "tsk", "title": "Treasury of Scripture Knowledge", "source": "…", "license": "public-domain" }
+content/crossrefs/GEN.dat … REV.dat  (JSON)
+```
+
+`JHN.dat` maps "chapter:verse" to a list of references, most relevant first, each written
+`BOOK.chapter.verse` or `BOOK.chapter.verse-endVerse` (or `BOOK.chapter` for a whole chapter):
+
+```json
+{ "3:16": ["ROM.5.8", "1JN.4.9-10", "JHN.1.14"], "3:17": ["…"] }
+```
+
+## Strong's word study — `content/strongs/`
+
+```
+content/strongs/meta.json                   sources, licence notes
+content/strongs/kjv/GEN.dat … REV.dat       KJV text tagged with Strong's numbers (JSON)
+content/strongs/hebrew.dat, greek.dat       Strong's dictionaries (JSON)
+content/strongs/index/H.dat, G.dat          concordance: where each number occurs (JSON)
+```
+
+`kjv/JHN.dat`: `{ "book": "JHN", "chapters": [ [ verse, verse, … ], … ] }` where each verse is
+an array of segments. A segment is a plain string (text with no Strong's number, including
+spaces and punctuation) or `[text, "G2316"]` (or several numbers: `"H853 H8064"`). Joining the
+segments' text must reproduce the verse exactly as it reads in `content/bible/kjv`.
+
+```json
+[["In", "H7225"], " ", ["the beginning", "H7225"], " ", ["God", "H430"], " ", ["created", "H1254 H853"], …]
+```
+
+`hebrew.dat` / `greek.dat`: `{ "H430": { "lemma": "אֱלֹהִים", "translit": "ʼĕlôhîym", "pron": "el-o-heem'",
+"def": "…", "kjv": "angels, ×exceeding, God (gods)…", "derivation": "…" } }`.
+
+`index/G.dat`: `{ "G26": { "n": 116, "refs": ["MAT.24.12", "LUK.11.42", …] } }`. Every occurrence
+in the KJV, in Bible order (a verse appears once even if the word occurs twice).

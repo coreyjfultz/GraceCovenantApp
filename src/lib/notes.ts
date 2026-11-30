@@ -21,7 +21,8 @@ export type NoteLink = { ref: BibleRef; label?: string; text: string; scope?: 'p
 /** A place in a library book or a devotional reading, down to the paragraph. */
 export type NoteLocation =
   | { type: 'book'; bookId: string; bookTitle: string; author: string; chapter: number; chapterTitle: string; block: number; quote: string }
-  | { type: 'devotional'; devotionalId: string; title: string; author: string; month: number; day: number; period: string; block: number; quote: string };
+  | { type: 'devotional'; devotionalId: string; title: string; author: string; month: number; day: number; period: string; block: number; quote: string }
+  | { type: 'commentary'; commentaryId: string; title: string; author: string; book: string; chapter: number; ref: string; block: number; quote: string };
 
 export type Note = Omit<NoteRecord, 'refs' | 'links' | 'location'> & { refs: BibleRef[]; links: NoteLink[]; location?: NoteLocation | null; dirty?: boolean };
 
@@ -30,12 +31,15 @@ export const noteKind = (n: Note): NoteKind => (n.sermon_id ? 'sermon' : n.locat
 
 /** Route that takes you back to where a book or devotional note was made. */
 export function locationHref(loc: NoteLocation) {
+  if (loc.type === 'commentary')
+    return { pathname: '/commentary/[id]' as const, params: { id: loc.commentaryId, book: loc.book, chapter: String(loc.chapter), block: String(loc.block) } };
   if (loc.type === 'book') return { pathname: '/library/[id]/[chapter]' as const, params: { id: loc.bookId, chapter: String(loc.chapter), block: String(loc.block) } };
   const date = `${new Date().getFullYear()}-${String(loc.month).padStart(2, '0')}-${String(loc.day).padStart(2, '0')}`;
   return { pathname: '/devotional/[id]' as const, params: { id: loc.devotionalId, date, period: loc.period, block: String(loc.block) } };
 }
 
 export function describeLocation(loc: NoteLocation) {
+  if (loc.type === 'commentary') return { title: `${loc.author} — ${loc.title}`, sub: `${loc.author} on ${loc.ref}` };
   if (loc.type === 'book') return { title: loc.bookTitle, sub: `${loc.author} · ${loc.chapterTitle}` };
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return { title: loc.title, sub: `${loc.author} · ${months[loc.month - 1]} ${loc.day}, ${loc.period}` };
