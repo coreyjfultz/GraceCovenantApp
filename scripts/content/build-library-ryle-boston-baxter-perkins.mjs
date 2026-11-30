@@ -1230,7 +1230,13 @@ BOOKS.push({
   description: '“Protestant facts and men”: Ryle’s portraits of Wycliffe, the martyred Reformers Rogers, Hooper, Taylor, Latimer, Bradford and Ridley, and of Samuel Ward, Laud, Baxter and Gurnall, with his paper on why our Reformers were burned. From a scan of the 1902 edition, checked against an 1891 printing.',
   source: 'https://archive.org/details/lightfromoldtime00ryleuoft', ia: 'lightfromoldtime00ryleuoft', chunk: 45000,
   witness: ['bwb_T3-CBR-749'],
-  chapters: chaps([['INTRODUCTION', 'Introduction for Our Own Days'], ['JOHN WYCLIF', 'John Wycliffe', '^LIGHT\\s+F[RE]+OM\\s+OLD\\s+TIMES\\.$'], ['WHY WERE OUR REFORMERS BURNED', 'Why Were Our Reformers Burned?'], ['JOHN ROGERS', 'John Rogers: Martyr'], ['JOHN HOOPER', 'John Hooper: Bishop and Martyr'], ['ROWLAND TAYLOR', 'Rowland Taylor: Martyr'], ['HUGH LATIMER', 'Hugh Latimer: Bishop and Martyr'], ['JOHN BRADFORD', 'John Bradford: Martyr'], ['NICHOLAS RIDLEY', 'Nicholas Ridley: Bishop and Martyr'], ['SAMUEL WARD', 'Samuel Ward'], ['ARCHBISHOP LAUD', 'Archbishop Laud'], ['RICHARD BAXTER', 'Richard Baxter'], ['WILLIAM GURNALL', 'William Gurnall'], ['JAMES II. AND THE SEVEN BISHOPS', 'James II and the Seven Bishops']]),
+  chapters: chaps([['INTRODUCTION', 'Introduction for Our Own Days'], ['JOHN WYCLIF', 'John Wycliffe', '^LIGHT\\s+F[RE]+OM\\s+OLD\\s+TIMES\\.$'], ['WHY WERE OUR REFORMERS BURNED', 'Why Were Our Reformers Burned?'], ['JOHN ROGERS', 'John Rogers: Martyr'], ['JOHN HOOPER', 'John Hooper: Bishop and Martyr'], ['ROWLAND TAYLOR', 'Rowland Taylor: Martyr'], ['HUGH LATIMER', 'Hugh Latimer: Bishop and Martyr'], ['JOHN BRADFORD', 'John Bradford: Martyr'], ['NICHOLAS RIDLEY', 'Nicholas Ridley: Bishop and Martyr'], ['SAMUEL WARD', 'Samuel Ward'], ['ARCHBISHOP LAUD', 'Archbishop Laud'], ['RICHARD BAXTER', 'Richard Baxter'], ['WILLIAM GURNALL', 'William Gurnall'], ['JAMES II. AND THE SEVEN BISHOPS', 'James II and the Seven Bishops']]).map((c) => ({ ...c, ...({
+    'John Bradford: Martyr': { re: '^JOHN\\s+B[RK]ADFO[RB]D:' },
+    'Samuel Ward': { re: '^SAMUEL\\s+WARD,\\s+an eminent', lower: true },
+    'Richard Baxter': { re: '^RICHARD\\s+BAXTER\\.$' },
+    'William Gurnall': { re: '^WILLIAM\\s+GURNALL,\\s+Rector', lower: true },
+    'James II and the Seven Bishops': { re: '^JAMES\\s+I[IT]\\.\\s+AND\\s+THE\\s+SEVEN' },
+  })[c.title] })),
 });
 
 // ═════════════════════════════ main ═════════════════════════════

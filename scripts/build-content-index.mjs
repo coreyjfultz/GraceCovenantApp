@@ -18,7 +18,8 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const ls = (p) => (exists(p) ? fs.readdirSync(p).sort() : []);
 const q = (s) => JSON.stringify(s);
 const warn = [];
-// Leave out library books still being prepared: CONTENT_INDEX_EXCLUDE='^(perkins|ryle)-'
+// Leave out content still being prepared — library books by file name, commentaries by id:
+//   CONTENT_INDEX_EXCLUDE='^(perkins|ryle)-|^gill$'
 const exclude = process.env.CONTENT_INDEX_EXCLUDE ? new RegExp(process.env.CONTENT_INDEX_EXCLUDE) : null;
 
 // ---- Bibles ---------------------------------------------------------------
@@ -144,7 +145,7 @@ const hasCited = exists(path.join(C, 'library', 'cited-by-verse.json'));
 const commentaries = [];
 for (const id of ls(path.join(C, 'commentaries'))) {
   const dir = path.join(C, 'commentaries', id);
-  if (!exists(path.join(dir, 'meta.json'))) continue;
+  if (!exists(path.join(dir, 'meta.json')) || (exclude && exclude.test(id))) continue;
   const meta = readJSON(path.join(dir, 'meta.json'));
   const books = ls(dir).filter((f) => f.endsWith('.cmt')).map((f) => f.replace('.cmt', ''));
   let bytes = 0;
