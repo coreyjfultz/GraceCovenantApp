@@ -179,19 +179,21 @@ def page_lines(pg):
     words = [w for w in words if w[2] > lm - 0.5 * H and w[0] < rm + 0.5 * H]
     if not twocol:
         return {'H': H, 'items': [('M', L) for L in cluster(words)]}
-    span = [w for w in words if w[0] < gfun((w[1] + w[3]) / 2) - 0.02 * W
-            and w[2] > gfun((w[1] + w[3]) / 2) + 0.02 * W and ALPHA.search(w[5])]
-    x0s = sorted(w[0] for w in good); x1s = sorted(w[2] for w in good)
+    words = [w for w in words if (w[3] - w[1]) < 3 * H]          # drop tall smears (edge noise)
+    g2 = [w for w in good if (w[3] - w[1]) < 2 * H and len(w[5]) >= 3]
+    x0s = sorted(w[0] for w in g2); x1s = sorted(w[2] for w in g2)
     cl = x0s[len(x0s) // 20]; cr = x1s[-1 - len(x1s) // 20]
     spanY = []
-    for sw in span:
-        yc = (sw[1] + sw[3]) / 2
-        row = [w for w in words if abs((w[1] + w[3]) / 2 - yc) < 0.5 * H and ALPHA.search(w[5])]
-        if not row:
+    for row in cluster([w for w in words if len(ALPHA.findall(w[5])) >= 2 and w[4] >= 25]):
+        ws = row['ws']; yc = row['yc']; g = gfun(yc)
+        left = [w for w in ws if (w[0] + w[2]) / 2 < g]; right = [w for w in ws if (w[0] + w[2]) / 2 >= g]
+        cross = [w for w in ws if w[0] < g - 0.02 * W and w[2] > g + 0.02 * W]
+        if not cross and not (left and right):
             continue
-        rx0 = min(w[0] for w in row); rx1 = max(w[2] for w in row)
-        rh = med([w[3] - w[1] for w in row])
-        centered = abs((rx0 + rx1) / 2 - (cl + cr) / 2) < 2.5 * H and (rx1 - rx0) < 0.85 * (cr - cl)
+        rx0 = row['x0']; rx1 = row['x1']
+        rh = med([w[3] - w[1] for w in ws])
+        centered = abs((rx0 + rx1) / 2 - (cl + cr) / 2) < 2.5 * H and (rx1 - rx0) < 0.85 * (cr - cl) \
+            and rx0 > cl + 2 * H and rx1 < cr - 2 * H
         if rh > 1.35 * H or centered:
             spanY.append(yc)
     S = []; Lw = []; Rw = []
@@ -371,22 +373,44 @@ def variants(w, depth=2):
     out.discard(w)
     return out
 
-def build_lexicon(raw, streams):
+def clean_corpus(raw):
+    """Clean (non-OCR or modern-type) English text used for the lexicon and word-pair counts."""
     WORD = re.compile(r"[A-Za-z]+(?:'[a-z]+)?")
-    clean = collections.Counter()
-    def add(s): clean.update(w.lower() for w in WORD.findall(s.replace('ſ', 's').replace('’', "'")))
-    for f in glob.glob(os.path.join(ROOT, 'content', 'commentaries', '*', '*.cmt')):
-        if '/gill/' in f: continue
+    def toks(s): return [w.lower() for w in WORD.findall(s.replace('ſ', 's').replace('’', "'"))]
+    for f in sorted(glob.glob(os.path.join(ROOT, 'content', 'commentaries', '*', '*.cmt'))):
+        if os.sep + 'gill' + os.sep in f: continue
         d = json.load(open(f))
         for b in d.get('intro', []) + [b for e in d['entries'] for b in e['blocks']]:
-            add(b if isinstance(b, str) else b.get('text', ''))
-    for f in glob.glob(os.path.join(KJV_DIR, '*.json')):
+            yield toks(b if isinstance(b, str) else b.get('text', '')), 1
+    for f in sorted(glob.glob(os.path.join(KJV_DIR, '*.json'))):
         for ch in json.load(open(f))['chapters']:
-            for v in ch: add(v)
+            for v in ch: yield toks(v), 1
     for ident in CLEAN_LEX_EXTRA:
-        m = collections.Counter(w.lower() for w in WORD.findall(open(ensure_text(raw, ident)).read()))
-        for w, c in m.items():
-            if c >= 3: clean[w] += c
+        for line in open(ensure_text(raw, ident)).read().split('\n\n'):
+            yield toks(line), 0
+
+BIG = {}; CONFUSABLE = set()
+def sh_variants(w):
+    """forms a word may take when OCR reads long s as f and italic h as b"""
+    out = {w}
+    for a, b in (('s', 'f'), ('h', 'b')):
+        for x in list(out):
+            idx = [i for i, ch in enumerate(x) if ch == a]
+            for i in idx:
+                out.add(x[:i] + b + x[i + 1:])
+            if len(idx) >= 2:
+                y = x
+                for i in idx[:2]: y = y[:i] + b + y[i + 1:]
+                out.add(y)
+    return out
+
+def build_lexicon(raw, streams):
+    clean = collections.Counter(); m1811 = collections.Counter()
+    for ts, trusted in clean_corpus(raw):
+        if trusted: clean.update(ts)
+        else: m1811.update(ts)
+    for w, c in m1811.items():
+        if c >= 3: clean[w] += c
     # Gill's own vocabulary (archaic spellings, rabbinic names) from the scans themselves
     cnt = collections.Counter(); vols = collections.defaultdict(set)
     for si, st in enumerate(streams):
@@ -400,15 +424,32 @@ def build_lexicon(raw, streams):
         sp = [(w[:i], w[i:]) for i in range(len(w) + 1)]
         return set([a + b[1:] for a, b in sp if b] + [a + c + b[1:] for a, b in sp if b for c in letters] + [a + c + b for a, b in sp for c in letters])
     for w, c in cnt.items():
-        if c < 25 or w in clean or 'f' in w or not re.search('[aeiouy]', w) or len(vols[w]) < min(2, len(streams)):
+        if c < 25 or clean.get(w, 0) >= 3 or 'f' in w or not re.search('[aeiouy]', w) or len(vols[w]) < min(2, len(streams)):
             continue
         if re.search(r'rael|aelit', w) and not w.startswith('israel'): continue
-        bad = any(clean.get(v, 0) >= 3 * c or cnt.get(v, 0) >= 2 * c for v in variants(w, 1))
+        bad = any(clean.get(v, 0) >= 3 * c or (cnt.get(v, 0) >= 2 * c and v.count('f') <= w.count('f')) for v in variants(w, 1))
         if not bad:
             bad = any(clean.get(v, 0) >= 30 * c for v in edits1(w))
         if not bad:
-            lex[w] = c
+            lex[w] = c + clean.get(w, 0)
     return lex
+
+def build_pairs(raw, lex):
+    """word-pair counts (from clean text) for words that a misread long s / italic h turns into
+    other real words (sin/fin, same/fame, his/bis)"""
+    global BIG, CONFUSABLE
+    conf = set()
+    for w, c in lex.items():
+        if c < 3 or not re.search('[sh]', w): continue
+        for v in sh_variants(w):
+            if v != w and lex.get(v, 0) >= 3:
+                conf.add(w); conf.add(v)
+    big = collections.Counter()
+    for ts, _ in clean_corpus(raw):
+        for a, b in zip(ts, ts[1:]):
+            if a in conf or b in conf:
+                big[(a, b)] += 1
+    BIG = big; CONFUSABLE = conf
 
 # ----------------------------------------------------------------------------- alignment
 def lis(pairs):
@@ -450,11 +491,24 @@ def choose1(p, s):
 def segscore(seg):
     return sum((1 if valid(t[0]) else -1) for t in seg if core(t[0]))
 
-def merge(P, S, st, max_ins=250):
+def merge(P, S, st, max_ins=70):
     PK = [key(t[0]) for t in P]; SK = [key(t[0]) for t in S]
     ch = anchors(PK, SK)
     out = []
     bounds = [(0, 0)] + ch + [(len(P), len(S))]
+
+    def novel(j1, j2, i1):
+        """True when S[j1:j2] is not just text P already has nearby (a scan whose columns came
+        out in a different order would otherwise duplicate a passage)."""
+        g = set(tuple(SK[j:j + 3]) for j in range(j1, max(j1 + 1, j2 - 2)))
+        lo, hi = max(0, i1 - 2500), min(len(PK), i1 + 2500)
+        near = set(tuple(PK[i:i + 3]) for i in range(lo, hi - 2))
+        return len(g & near) <= 0.3 * len(g)
+
+    def similar(i1, i2, j1, j2):
+        a = set(PK[i1:i2]); b = set(SK[j1:j2])
+        return len(a & b) >= 0.3 * max(1, min(len(a), len(b)))
+
     for (pa, sa), (pb, sb) in zip(bounds, bounds[1:]):
         if pb < pa or sb < sa: continue
         if (pb - pa) > 3000 or (sb - sa) > 3000:
@@ -472,7 +526,9 @@ def merge(P, S, st, max_ins=250):
                         out.append(choose1(P[i], S[j])); st['tok'] += 1
                 else:
                     qp = segscore(P[i1:i2]); qs = segscore(S[j1:j2])
-                    if (pg and qs >= qp) or qs > qp + 1:
+                    ok = (pg and qs >= qp and (j2 - j1) <= (i2 - i1) + max_ins and novel(j1, j2, i1)) or \
+                         (qs > qp + 1 and (similar(i1, i2, j1, j2) or (i2 - i1) <= 3) and (j2 - j1) <= 2 * (i2 - i1) + 8)
+                    if ok:
                         seg = [[t[0], t[1], set()] for t in S[j1:j2]]
                         keep = set().union(*[P[i][2] for i in range(i1, i2)]) - {'<GAP>'}
                         if seg: seg[0][2] = keep
@@ -482,7 +538,7 @@ def merge(P, S, st, max_ins=250):
             elif op == 'delete':
                 out.extend(P[i1:i2]); st['del'] += 1
             elif op == 'insert':
-                if i1 < len(P) and '<GAP>' in P[i1][2] and (j2 - j1) <= max_ins and segscore(S[j1:j2]) > 0:
+                if i1 < len(P) and '<GAP>' in P[i1][2] and (j2 - j1) <= max_ins and segscore(S[j1:j2]) > 0 and novel(j1, j2, i1):
                     out.extend([[t[0], t[1], set()] for t in S[j1:j2]]); st['ins'] += 1
     return out
 
@@ -617,20 +673,23 @@ def find_headings(items, books):
         if m.group('n'):
             rest = [m.group('n')] + rest
         nums, used = parse_nums(rest)
-        hdr_end = i + 1 + used - (1 if m.group('n') else 0)
+        hdr_end = max(i + 1, i + 1 + used - (1 if m.group('n') else 0))
         le = lemma_end(items, hdr_end)
         ltoks = items[hdr_end:le] if le else items[hdr_end:hdr_end + 8]
         lk = [key(x[0]) for x in ltoks if key(x[0]) and not re.fullmatch(r'(&?c|8c|kc|sc|c)', key(x[0]))][:14]
         cnt = collections.Counter()
-        content = [x for x in lk[:6] if x not in STOP]
-        for w in set(content):
+        content = [x for x in lk[:6] if x not in STOP and x in vidx]
+        need = 2 if len(content) >= 2 else 1
+        content = sorted(set(content), key=lambda w: len(vidx[w]))
+        rare = [w for w in content if len(vidx[w]) <= 600] or content[:2]
+        if len(rare) < need: need = len(rare)
+        for w in rare:
             for loc in vidx.get(w, ()):
                 cnt[loc] += 1
-        need = 2 if len(content) >= 2 else 1
         cands = []
         cap = ver_cap(m)
-        for loc, k in cnt.items():
-            if k < need: continue
+        for loc, k in cnt.most_common(80):
+            if k < max(need, 1): continue
             sc = match_score(lk, *loc)
             if nums and nums[0] == loc[2]: sc += 0.3
             elif nums and len(nums) == 1: sc -= 0.05
@@ -677,7 +736,7 @@ def heading_at(items, i):
     rest = [x[0] for x in items[i + 1:i + 5]]
     if m.group('n'): rest = [m.group('n')] + rest
     nums, used = parse_nums(rest)
-    hdr_end = i + 1 + used - (1 if m.group('n') else 0)
+    hdr_end = max(i + 1, i + 1 + used - (1 if m.group('n') else 0))
     le = lemma_end(items, hdr_end)
     ltoks = items[hdr_end:le] if le else items[hdr_end:hdr_end + 8]
     lk = [key(x[0]) for x in ltoks if key(x[0]) and not re.fullmatch(r'(&?c|8c|kc|sc|c)', key(x[0]))][:14]
@@ -738,7 +797,9 @@ def lemma_search(items, heads, locs, ordinal, bpos):
             if len(ks) < 3: continue
             first = set(ks[:3])
             found = None
-            for p in range(last, len(K) - 2):
+            rng = range(last, len(K) - 2)
+            if loc[2] == 1: rng = reversed(rng)   # verse 1: skip quotations in the chapter summary
+            for p in rng:
                 if K[p] not in first: continue
                 win = K[p:p + 9]
                 mb = [x for x in SequenceMatcher(None, win, ks, autojunk=False).get_matching_blocks() if x.size]
@@ -757,26 +818,35 @@ def lemma_search(items, heads, locs, ordinal, bpos):
     return sorted(out, key=lambda h: h['pos'])
 
 INTRO_PAT = re.compile(r'^(in|this|the|these|here|having|after)$')
+INTRO_STARTS = [['in', 'this', 'chapter'], ['this', 'chapter'], ['his', 'chapter'], ['in', 'this', 'chap'], ['this', 'psalm'],
+                ['his', 'psalm'], ['the', 'contents', 'of'], ['the', 'title', 'of', 'this'], ['this', 'is', 'a', 'psalm'],
+                ['n', 'this', 'chapter'], ['the', 'subject', 'of', 'this']]
 def chapter_intro_start(items, lo, hi):
     """Search back from hi (first heading of a chapter) for the start of Gill's chapter summary."""
-    best = None
-    for k in range(hi - 1, max(lo, hi - 600), -1):
-        a = key(items[k][0])
+    lo = max(lo, hi - 900)
+    for k in range(hi - 1, lo, -1):
         if re.fullmatch(r'\W*PS[AL]{2,3}M?\W*', items[k][0].replace('ſ', 'S')) and k + 1 < hi and re.fullmatch(r'[IVXLC]+[.,]?', items[k + 1][0]) \
                 and not (k + 2 < hi and re.fullmatch(r'\d+.*', items[k + 2][0])):
             return k + 2
-        if a == 'chap' or re.fullmatch(r'c\W*h\W*a\W*p\W*', items[k][0].lower()):
-            # skip 'CHAP. XII.' itself
+        if re.fullmatch(r'\W*C\W?H\W?A\W?P\W*', items[k][0]):
             j = k + 1
             while j < hi and re.fullmatch(r'[IVXLCivxlc1]+[.,]?|\W+', items[j][0]): j += 1
             return j
-        if a in ('in', 'this', 'the', 'these'):
-            w = [key(x[0]) for x in items[k:k + 4]]
-            if (w[:3] == ['in', 'this', 'chapter'] or w[:2] == ['this', 'chapter'] or w[:3] == ['the', 'contents', 'of']
-                    or w[:3] == ['in', 'this', 'chap'] or w[:3] == ['the', 'apostle', 'in'] and False):
-                best = k
-                break
-    return best
+    # summary opening words: prefer the earliest one that starts a paragraph / is set in capitals
+    cands = []
+    for k in range(lo, hi):
+        w = [key(x[0]) for x in items[k:k + 4]]
+        if any(w[:len(p)] == p for p in INTRO_STARTS):
+            t = items[k][0]
+            prev = items[k - 1][0] if k > 0 else '.'
+            strong = (t.isupper() and len(t) > 1) or (items[k][2] & {'<P>', '<GAP>', '<PG>', '<H>'}) or w[0] in ('his', 'n')
+            weak = t[:1].isupper() and re.search(r'[.:;\]]$', prev)
+            if strong or weak:
+                cands.append((0 if strong else 1, k))
+    if not cands:
+        return None
+    strong = [k for r, k in cands if r == 0]
+    return strong[0] if strong else cands[0][1]
 
 TITLE_WORDS = re.compile(r'GOSPEL|GOSPEL|EPISTLE|ACCORDING|ACTS|APOSTLES|REVELATION|ROMANS|CORINTH|GALATIANS|EPHESIANS|PHILIPPIANS|'
                          r'COLOSSIANS|THESSALON|TIMOTHY|TITUS|PHILEMON|HEBREWS|JAMES|PETER|JOHN|JUDE|BOOK|GENESIS|EXODUS|PSALMS|PROVERBS|PROPHECY|ISAIAH', re.I)
@@ -810,9 +880,54 @@ def correct_word(w):
     return r
 
 PUNCT_ONLY = re.compile(r'^[.,;:!?)\]]+$')
+import math
+def context_fix(toks):
+    """choose between sin/fin, same/fame, his/bis ... using word-pair counts from clean text"""
+    cores = [core(t).lower() for t in toks]
+    out = list(toks)
+    for i, w in enumerate(cores):
+        if not w or not re.search('[fb]', w): continue
+        cands = set()
+        for v in sh_variants_rev(w):
+            if v == w or freq(v) >= 3: cands.add(v)
+        if len(cands) < 2 and (w in cands or not cands): continue
+        prev = cores[i - 1] if i > 0 else ''
+        nxt = cores[i + 1] if i + 1 < len(cores) else ''
+        def score(v):
+            return (0.3 * math.log(freq(v) + 1) + math.log(BIG.get((prev, v), 0) + 0.2) + math.log(BIG.get((v, nxt), 0) + 0.2)
+                    + (0.7 if v == w else 0) - (9 if v == w and freq(w) < 3 else 0))
+        best = max(cands, key=score)
+        if best != w:
+            t = toks[i]
+            # rebuild the token keeping punctuation and capitalisation
+            m = re.match(r'^(\W*)(.*?)(\W*)$', t)
+            body = m.group(2).replace('ſ', 's')
+            nb = best
+            if body[:1].isupper(): nb = nb[0].upper() + nb[1:]
+            if body.isupper() and len(body) > 1: nb = nb.upper()
+            out[i] = m.group(1) + nb + m.group(3)
+    return out
+
+_shr = {}
+def sh_variants_rev(w):
+    """possible true words behind an observed token: f->s, b->h (up to two changes)"""
+    if w in _shr: return _shr[w]
+    out = {w}
+    for a, b in (('f', 's'), ('b', 'h')):
+        for x in list(out):
+            idx = [i for i, ch in enumerate(x) if ch == a]
+            for i in idx: out.add(x[:i] + b + x[i + 1:])
+            if len(idx) >= 2:
+                y = x
+                for i in idx[:2]: y = y[:i] + b + y[i + 1:]
+                out.add(y)
+    _shr[w] = out
+    return out
+
 def clean_tokens(toks):
     """tokens (strings) -> cleaned text"""
     out = []
+    toks = context_fix([t.replace('ſ', 's') for t in toks])
     for t in toks:
         t = t.replace('ſ', 's').replace('ꝓ', 'p').replace('ﬁ', 'fi').replace('ﬂ', 'fl').replace('|', '')
         t = re.sub(r'^(?:&|8|K|S|E)c[.,]?(\]?)$', r'&c.\1', t) if re.fullmatch(r'(?:&|8|K|S|E)c[.,]?\]?', t) else t
@@ -859,23 +974,44 @@ def clean_tokens(toks):
     s = re.sub(r'^[^A-Za-z“"(\[0-9]+', '', s)
     return s
 
+REFPREV = re.compile(r"^([ivxlcIVXLC]+|\d+|ver|ch|chap|c|p|fol|v|vol|tom|l|sect|lib|col|psal|ps|ib)[.,]$|^\d+[,.]$|^[A-Z][a-z]{0,6}\.$")
 def debris_filter(items):
-    """drop runs of mostly-invalid tokens (OCR garbage) of length >= 4"""
-    n = len(items); bad = [bool(core(x[0])) and not valid(x[0]) for x in items]
+    """drop runs of mostly-invalid tokens (OCR garbage: Hebrew/Greek type, stains, margin notes)"""
+    n = len(items)
+    bad = []
+    for i, x in enumerate(items):
+        c = core(x[0])
+        if not c: bad.append(False); continue
+        if re.fullmatch(r'\d+', c):
+            p = items[i - 1][0] if i else ''
+            nx = items[i + 1][0] if i + 1 < n else ''
+            bad.append(not (REFPREV.match(p) or re.fullmatch(r'\d+[.,]?', nx) or re.fullmatch(r'[ivxlc]+\.', nx)))
+        else:
+            bad.append(not valid(x[0]))
     drop = [False] * n
-    w = 6
+    w = 5
     for i in range(0, max(0, n - w + 1)):
-        if sum(bad[i:i + w]) >= 4:
+        if sum(bad[i:i + w]) >= 3:
             for k in range(i, i + w):
                 if bad[k]: drop[k] = True
     return [x for x, d in zip(items, drop) if not d]
 
 def kjv_lemma(items, h):
     """Replace Gill's quoted lemma with the KJV words when it clearly matches."""
-    le = h['lemma_end']
+    le = h['lemma_end'] or lemma_end(items, h['body'], 70)
     toks = [x[0] for x in items[h['body']:le]] if le else []
-    if not toks or h['lscore'] < 0.5 or len(toks) > 30:
+    if not toks or len(toks) > 70:
         return None
+    if h['lscore'] < 0.5 or len(toks) > 30:
+        # a later printing's verse text (+ lemma) slipped in: accept when most of it is KJV
+        ks = [key(t) for t in toks if key(t)]
+        vk = kjv_keys(h['book'], h['ch'], h['v'])
+        hit = sum(b.size for b in SequenceMatcher(None, ks, vk, autojunk=False).get_matching_blocks())
+        if hit < 0.6 * len(ks):
+            return None
+        h['lemma_end'] = le
+        return ' '.join(kjv(h['book'])[h['ch'] - 1][h['v'] - 1].split()).rstrip(',.;:?!') + ']'
+    h['lemma_end'] = le
     words = kjv(h['book'])[h['ch'] - 1][h['v'] - 1].split()
     lw = [t for t in toks if key(t) and not re.fullmatch(r'(&?c|8c|kc|sc)', key(t))]
     lk = [key(t) for t in lw]
@@ -899,6 +1035,7 @@ def build_group(raw, group, only, report):
     if REUSE and os.path.exists(cache):
         d = json.load(open(cache))
         LEX = d['lex']; M = [[t, c, set(f)] for t, c, f in d['items']]
+        build_pairs(raw, LEX)
         return build_books(group, M, only, report), st
     print('tokenising', group['name'], file=sys.stderr)
     P = []
@@ -911,6 +1048,7 @@ def build_group(raw, group, only, report):
             S += to_items(volume_tokens(raw, ident, False))
         Ss.append(strip_kjv_blocks(S, group['books']))
     LEX = build_lexicon(raw, [P] + Ss)
+    build_pairs(raw, LEX)
     _corr.clear()
     M = P
     for S in Ss:
@@ -964,11 +1102,11 @@ def build_books(group, M, only, report):
                 cs = chapter_intro_start(M, h['body'], hs[k + 1]['pos'])
                 if cs:
                     entries.append({'chapter': hs[k + 1]['ch'], 'verse': 0, 'title': 'Chapter introduction',
-                                    'blocks': [x for x in [clean_tokens([y[0] for y in debris_filter(M[cs:hs[k + 1]['pos']])])] if x]})
+                                    'blocks': [x for x in [fix_dropcap(clean_tokens([y[0] for y in debris_filter(M[cs:hs[k + 1]['pos']])]))] if x]})
                     nxt = cs
             if k == 0 and cstart:
                 entries.append({'chapter': h['ch'], 'verse': 0, 'title': 'Chapter introduction',
-                                'blocks': [x for x in [clean_tokens([y[0] for y in debris_filter(M[cstart:first])])] if x]})
+                                'blocks': [x for x in [fix_dropcap(clean_tokens([y[0] for y in debris_filter(M[cstart:first])]))] if x]})
             lem = kjv_lemma(M, h)
             body_from = h['lemma_end'] if (lem and h['lemma_end']) else h['body']
             toks = [y[0] for y in debris_filter(M[body_from:nxt])]
@@ -992,8 +1130,9 @@ def strip_brackets(txt, lemma_done):
         return txt.replace(']', '')
     return txt[:i + 1] + txt[i + 1:].replace(']', '')
 
-DROPCAP = {'EE': 'The', 'HE': 'The', 'HB': 'The', 'TE': 'The', 'TIE': 'The', 'IHE': 'The', 'HIS': 'This', 'HIs': 'This', 'IIS': 'This'}
+DROPCAP = {'N': 'In', 'EE': 'The', 'HE': 'The', 'HB': 'The', 'TE': 'The', 'TIE': 'The', 'IHE': 'The', 'HIS': 'This', 'HIs': 'This', 'IIS': 'This'}
 def fix_dropcap(p):
+    p = re.sub(r'^(?:\S{1,6}\s){0,2}?(?:A\\?\s)?(T?HIS|IHIS)\s(?=(psalm|chapter|book|epistle|prophecy)\b)', 'This ', p)
     w = p.split(' ', 1)
     if len(w) == 2 and w[0] in DROPCAP:
         return DROPCAP[w[0]] + ' ' + w[1]
