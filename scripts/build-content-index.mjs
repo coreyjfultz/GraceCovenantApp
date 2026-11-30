@@ -161,6 +161,8 @@ for (const id of ls(path.join(C, 'commentaries'))) {
   for (const b of books) bytes += fs.statSync(path.join(dir, `${b}.cmt`)).size;
   commentaries.push({ id, meta: { ...meta, id, books }, books, mb: (bytes / 1e6).toFixed(1) });
 }
+// meta.json "order" (default 5) sets where a commentary is offered; then by id
+commentaries.sort((a, b) => (a.meta.order ?? 5) - (b.meta.order ?? 5) || a.id.localeCompare(b.id));
 
 // ---- Devotionals indexed by their Scripture text ---------------------------------
 // So the Bible can offer "Spurgeon wrote on this verse — Morning, Jan 3".

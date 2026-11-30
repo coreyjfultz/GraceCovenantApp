@@ -16,7 +16,13 @@ Sources (archive.org, public-domain scans; we use the OCR word boxes in *_djvu.x
     tertiary   expositionofnewt0003john (London: Mathews & Leigh 1809–11, vol. 3, Gal.–Rev.)
                bim_eighteenth-century_an-exposition-of-the-rev_1776 (Revelation, 1776)
 
-  Old Testament (see OT_GROUPS below)
+  Old Testament (see GROUPS below; all London printings for the author, sold by G. Keith)
+    Genesis–Kings, Chronicles–Song   bim_eighteenth-century_an-exposition-of-the-old_1765_1.._4 (1763–66)
+                                     + expositionofoldt0002gill / 0003gill (Graduate Theological Union copies)
+    Prophets                         expositionofbook0001gill / 0002gill (GTU copies, 1757–58) leading,
+                                     + bim_eighteenth-century_an-exposition-of-the-boo_1758_1 / _2
+    1 and 2 Chronicles are not written: Gill passes over many of their chapters with a reference to
+    Samuel and Kings, and the chapters cannot be told apart reliably.
 
 How it works
   1. Each scan's word boxes are re-flowed into reading order (two columns per page, skew
@@ -30,11 +36,16 @@ How it works
      the KJV (so OCR'd verse numbers like "Ver. 2g." still land on the right verse); the
      lemma itself is replaced by the KJV words. Chapter summaries become verse 0, book
      prefaces become `intro`.
-  4. Long s is printed as s; otherwise Gill's 18th-century spelling is kept. Footnotes
+     Where two scans of a volume exist the book is built twice, each scan leading in turn, and the
+     reading of each chapter that found more of Gill's verse notes is kept ('both').
+  4. A last pass fixes frequent misreadings that are never real words (italic J read as F: Fesus,
+     Fews; the ct ligature read as &; 'tlie'; Roman numerals with I for l).
+     Long s is printed as s; otherwise Gill's 18th-century spelling is kept. Footnotes
      (mostly rabbinic references) are dropped, as is OCR garbage from Hebrew/Greek type.
 
 Usage (python3 -I so nothing is imported from the download directory):
-  python3 -I scripts/content/build-gill.py [--raw DIR] [--only NT|OT|MAT,JHN,...]
+  python3 -I scripts/content/build-gill.py [--raw DIR] [--only NT|OT|MAT,JHN,...] [--reuse]
+  (--out/--write-all/--swap are for trial runs; --repolish GROUP:BOOK+BOOK re-runs the last pass)
 Downloads go to --raw (default: .cache/gill). OCR text always contains some errors.
 """
 import argparse, bisect, collections, glob, json, os, re, statistics, subprocess, sys

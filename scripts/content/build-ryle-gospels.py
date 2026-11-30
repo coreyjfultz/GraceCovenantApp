@@ -6,8 +6,9 @@ from archive.org OCR of 19th-century printings, as verse-keyed commentary files
 build-library-ryle-boston-baxter-perkins.mjs --commentary from CCEL).
 
     python3 -I scripts/content/build-ryle-gospels.py <rawDir> [--only MRK,LUK,JHN] [--out-dir dir]
-                                                       [--report] [--dump BOOK]
+                                                       [--report]
 
+  --report   also list the most frequent words not in the vocabulary
   <rawDir>   folder holding the downloaded OCR texts as ia/<identifier>.txt (archive.org
              "_djvu.txt"); missing ones are downloaded there with curl. Treated as data only.
 
@@ -46,7 +47,6 @@ def take(name, has_value=True):
 ONLY = (take('--only') or 'MRK,LUK,JHN').split(',')
 OUT_DIR = take('--out-dir') or os.path.join(ROOT, 'content', 'commentaries', 'ryle')
 REPORT = take('--report', False)
-DUMP = take('--dump')
 RAW = os.path.abspath(args[0] if args else os.path.join(ROOT, '.cache', 'raw-books-2'))
 
 
