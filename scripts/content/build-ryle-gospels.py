@@ -428,7 +428,7 @@ class Scan:
         end = len(self.lines)
         if self.passages:
             for li in range(self.passages[-1]['l1'], len(self.lines)):
-                if re.match(r'^\s*THE\s+E\s*N\s*D\b', self.lines[li]) or re.search(r'Date\s+Due|Princeton Theological|THEOLOGY LIBRARY|CATALOGUE|PUBLISHED\s+BY|STEAM\s+PRESS|TAVERN|IPSWICH|\bPRICE\b', self.lines[li]):
+                if re.match(r'^\s*THE\s+E\s*N\s*D\b', self.lines[li]) or re.search(r'Date\s+Due|Princeton Theological|THEOLOGY LIBRARY|In leaving the Gospel|CATALOGUE|PUBLISHED\s+BY|STEAM\s+PRESS|TAVERN|IPSWICH|\bPRICE\b', self.lines[li]):
                     end = li
                     break
         self.end = end
