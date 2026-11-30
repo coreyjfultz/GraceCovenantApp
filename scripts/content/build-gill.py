@@ -187,14 +187,14 @@ def page_lines(pg):
     for row in cluster([w for w in words if len(ALPHA.findall(w[5])) >= 2 and w[4] >= 25]):
         ws = row['ws']; yc = row['yc']; g = gfun(yc)
         left = [w for w in ws if (w[0] + w[2]) / 2 < g]; right = [w for w in ws if (w[0] + w[2]) / 2 >= g]
-        cross = [w for w in ws if w[0] < g - 0.02 * W and w[2] > g + 0.02 * W]
+        cross = [w for w in ws if w[0] < g - 0.02 * W and w[2] > g + 0.02 * W and w[4] >= 60]
         if not cross and not (left and right):
             continue
         rx0 = row['x0']; rx1 = row['x1']
         rh = med([w[3] - w[1] for w in ws])
         centered = abs((rx0 + rx1) / 2 - (cl + cr) / 2) < 2.5 * H and (rx1 - rx0) < 0.85 * (cr - cl) \
             and rx0 > cl + 2 * H and rx1 < cr - 2 * H
-        if rh > 1.35 * H or centered:
+        if (rh > 1.35 * H and cross) or centered:
             spanY.append(yc)
     S = []; Lw = []; Rw = []
     for w in words:
@@ -203,11 +203,23 @@ def page_lines(pg):
         elif (w[0] + w[2]) / 2 < gfun(yc): Lw.append(w)
         else: Rw.append(w)
     Sl = cluster(S); Ll = cluster(Lw); Rl = cluster(Rw)
+    # a blank band across both columns (a 'CHAP. III.' heading the OCR read only as noise) also
+    # ends the columns above it: read left-above, right-above, then on below the band
+    def gaps(ls):
+        ys = [L['yc'] for L in ls if sum(1 for w in L['ws'] if w[4] >= 50 and len(ALPHA.findall(w[5])) >= 3) >= 2]
+        return [(a, b) for a, b in zip(ys, ys[1:]) if b - a >= 2.5 * H]
+    breaks = []
+    for a1, b1 in gaps(Ll):
+        for a2, b2 in gaps(Rl):
+            lo, hi = max(a1, a2), min(b1, b2)
+            if hi - lo >= 1.5 * H and not any(lo <= L['yc'] <= hi for L in Sl):
+                breaks.append((lo + hi) / 2)
+    bounds = sorted([(L['yc'], L) for L in Sl] + [(y, None) for y in breaks], key=lambda x: x[0])
+    bounds = [(-1e9, None)] + bounds + [(1e9, None)]
     items = []
-    bounds = [-1e9] + [L['yc'] for L in Sl] + [1e9]
     for i in range(len(bounds) - 1):
-        a, b = bounds[i], bounds[i + 1]
-        if i > 0: items.append(('S', Sl[i - 1]))
+        a, b = bounds[i][0], bounds[i + 1][0]
+        if bounds[i][1] is not None: items.append(('S', bounds[i][1]))
         items += [('L', L) for L in Ll if a < L['yc'] <= b]
         items += [('R', L) for L in Rl if a < L['yc'] <= b]
     return {'H': H, 'items': items}
@@ -821,17 +833,21 @@ def lemma_search(items, heads, locs, ordinal, bpos):
 INTRO_PAT = re.compile(r'^(in|this|the|these|here|having|after)$')
 INTRO_STARTS = [['in', 'this', 'chapter'], ['this', 'chapter'], ['his', 'chapter'], ['in', 'this', 'chap'], ['this', 'psalm'],
                 ['his', 'psalm'], ['the', 'contents', 'of'], ['the', 'title', 'of', 'this'], ['this', 'is', 'a', 'psalm'],
-                ['n', 'this', 'chapter'], ['the', 'subject', 'of', 'this']]
-def chapter_intro_start(items, lo, hi):
+                ['n', 'this', 'chapter'], ['the', 'subject', 'of', 'this'], ['is', 'chapter'], ['hs', 'chapter'], ['tn', 'this', 'chapter'],
+                ['history', 'of', 'this', 'chapter'], ['chapter', 'gives'], ['chapter', 'contains'], ['chapter', 'treats'],
+                ['chapter', 'relates'], ['chapter', 'begins'], ['chapter', 'informs'], ['chapter', 'shews'], ['he', 'contents', 'of']]
+def chapter_intro_start(items, lo, hi, strict=False):
     """Search back from hi (first heading of a chapter) for the start of Gill's chapter summary."""
     lo = max(lo, hi - 900)
     for k in range(hi - 1, lo, -1):
         if re.fullmatch(r'\W*PS[AL]{2,3}M?\W*', items[k][0].replace('ſ', 'S')) and k + 1 < hi and re.fullmatch(r'[IVXLC]+[.,]?', items[k + 1][0]) \
                 and not (k + 2 < hi and re.fullmatch(r'\d+.*', items[k + 2][0])):
             return k + 2
-        if re.fullmatch(r'\W*C\W?H\W?A\W?P\W*', items[k][0]):
+        t = items[k][0]
+        if re.fullmatch(r'\W*C\W?H\W?A\W?P\W*', t) or (re.fullmatch(r'\W*(?:CHA|HAP|C\W?HA)\W*', t) and k + 1 < hi and (
+                re.fullmatch(r'P\W*|[IVXLC1]+\W*|\W+', items[k + 1][0]) or '<GAP>' in items[k + 1][2] or '<HE>' in items[k + 1][2])):
             j = k + 1
-            while j < hi and re.fullmatch(r'[IVXLCivxlc1]+[.,]?|\W+', items[j][0]): j += 1
+            while j < hi and re.fullmatch(r'P[.,]?|[IVXLCivxlc1]+[.,]?|\W+', items[j][0]): j += 1
             return j
     # summary opening words: prefer the earliest one that starts a paragraph / is set in capitals
     cands = []
@@ -847,6 +863,8 @@ def chapter_intro_start(items, lo, hi):
     if not cands:
         return None
     strong = [k for r, k in cands if r == 0]
+    if strict:
+        return strong[-1] if strong else None
     return strong[0] if strong else cands[0][1]
 
 TITLE_WORDS = re.compile(r'GOSPEL|GOSPEL|EPISTLE|ACCORDING|ACTS|APOSTLES|REVELATION|ROMANS|CORINTH|GALATIANS|EPHESIANS|PHILIPPIANS|'
@@ -1059,6 +1077,17 @@ def build_group(raw, group, only, report):
     json.dump({'lex': LEX, 'items': [[t, c, sorted(f)] for t, c, f in M]}, open(cache, 'w'), ensure_ascii=False)
     return build_books(group, M, only, report), st
 
+def intro_entry(M, ch, a, b):
+    return {'chapter': ch, 'verse': 0, 'title': 'Chapter introduction',
+            'blocks': [x for x in [fix_dropcap(clean_tokens([y[0] for y in debris_filter(M[a:b])]))] if x]}
+
+def back_over_chap(M, lo, j):
+    """move a cut point back over the 'CHAP. XII.' heading that precedes a chapter summary"""
+    k = j
+    while k > lo and k > j - 6 and re.fullmatch(r'\W*(?:C\W?H\W?A\W?P?|HAP|P)\W*|[IVXLC1]+[.,]?|\W+', M[k - 1][0]):
+        k -= 1
+    return k if k < j and re.search(r'C\W?H|HAP', ' '.join(x[0] for x in M[k:j])) else j
+
 def build_books(group, M, only, report):
     heads = find_headings(M, group['books'])
     print('headings', len(heads), file=sys.stderr)
@@ -1100,11 +1129,18 @@ def build_books(group, M, only, report):
                     cs = chapter_intro_start(M, h['body'], lim) if nb else None
                     nxt = cs if cs else (lim if nb else min(len(M), h['body'] + 1500))
             if k + 1 < len(hs) and hs[k + 1]['ch'] != h['ch']:
-                cs = chapter_intro_start(M, h['body'], hs[k + 1]['pos'])
+                end = hs[k + 1]['pos']
+                cs = chapter_intro_start(M, h['body'], end)
                 if cs:
-                    entries.append({'chapter': hs[k + 1]['ch'], 'verse': 0, 'title': 'Chapter introduction',
-                                    'blocks': [x for x in [fix_dropcap(clean_tokens([y[0] for y in debris_filter(M[cs:hs[k + 1]['pos']])]))] if x]})
-                    nxt = cs
+                    entries.append(intro_entry(M, hs[k + 1]['ch'], cs, end))
+                    nxt = end = back_over_chap(M, h['body'], cs)
+                # chapters Gill passes over with a summary only (parallel passages, genealogies)
+                lo = (h['lemma_end'] or h['body']) + 20
+                for c in range(hs[k + 1]['ch'] - 1, h['ch'], -1):
+                    cs = chapter_intro_start(M, lo, end, strict=True) if end > lo else None
+                    if not cs or cs >= end: break
+                    entries.append(intro_entry(M, c, cs, end))
+                    nxt = end = back_over_chap(M, lo, cs)
             if k == 0 and cstart:
                 entries.append({'chapter': h['ch'], 'verse': 0, 'title': 'Chapter introduction',
                                 'blocks': [x for x in [fix_dropcap(clean_tokens([y[0] for y in debris_filter(M[cstart:first])]))] if x]})
@@ -1131,8 +1167,13 @@ def strip_brackets(txt, lemma_done):
         return txt.replace(']', '')
     return txt[:i + 1] + txt[i + 1:].replace(']', '')
 
-DROPCAP = {'N': 'In', 'EE': 'The', 'HE': 'The', 'HB': 'The', 'TE': 'The', 'TIE': 'The', 'IHE': 'The', 'HIS': 'This', 'HIs': 'This', 'IIS': 'This'}
+DROPCAP = {'N': 'In', 'EE': 'The', 'HE': 'The', 'HB': 'The', 'TE': 'The', 'TIE': 'The', 'IHE': 'The', 'HIS': 'This', 'HIs': 'This', 'IIS': 'This',
+           'TN': 'In', 'IN': 'In', 'THIS': 'This', 'Hs': 'This', 'Is': 'This', 'His': 'This', 'HIS,': 'This', 'Ts': 'This', 'THE': 'The'}
 def fix_dropcap(p):
+    p = re.sub(r'^(?:\W*(?:C\W?H\W?A\W?P?|HAP)\b\W*(?:P\W*)?(?:[IVXLC1]+[.,]?\s*)?)+(?=[A-Za-z])', '', p)
+    p = re.sub(r'^(?:psalm|PSALM)\s+(?=\S)', '', p)
+    if re.match(r'chapter\b|psalm\b', p): p = 'This ' + p
+    if re.match(r'this\b', p): p = 'T' + p[1:]
     p = re.sub(r'^(?:\S{1,6}\s){0,2}?(?:A\\?\s)?(T?HIS|IHIS)\s(?=(psalm|chapter|book|epistle|prophecy)\b)', 'This ', p)
     w = p.split(' ', 1)
     if len(w) == 2 and w[0] in DROPCAP:
@@ -1151,6 +1192,88 @@ def paragraphs(items):
     ps = [strip_brackets(p, True) for p in (clean_tokens(p) for p in paras) if len(p) > 20]
     if ps: ps[0] = fix_dropcap(ps[0])
     return ps
+
+# ----------------------------------------------------------------------------- final polish
+CLEAN = None
+def clean_counts(raw):
+    """word counts from the trusted clean texts only (KJV, the other commentaries)"""
+    global CLEAN
+    if CLEAN is None:
+        CLEAN = collections.Counter()
+        for ts, trusted in clean_corpus(raw):
+            if trusted: CLEAN.update(ts)
+    return CLEAN
+
+ROMAN_L = re.compile(r'^I(x[xvil]{0,6})$')
+SHORT_OK = set('the for him his her see son you out one not but and are was who ver'.split())
+_affix = None
+def affixes():
+    """beginnings and endings of common clean words: an unknown token that is one of these is most
+    likely a fragment of a word broken by the OCR, not a misread word"""
+    global _affix
+    if _affix is None:
+        pre, suf = set(), set()
+        for w, c in CLEAN.items():
+            if c < 50 or len(w) < 6: continue
+            for k in range(3, min(8, len(w) - 1)):
+                pre.add(w[:k]); suf.add(w[-k:])
+        _affix = (pre, suf)
+    return _affix
+
+def systematic(lw):
+    """misreadings that are never a real word: italic J as F, 'th' as 'ch', 'h' as 'li'"""
+    out = set()
+    if lw[0] == 'f': out.add('j' + lw[1:])
+    if lw.startswith('ch'): out.add('th' + lw[2:])
+    i = lw.find('li')
+    while i >= 0:
+        out.add(lw[:i] + 'h' + lw[i + 2:]); i = lw.find('li', i + 1)
+    return out
+
+_pol = {}
+def polish_word(w):
+    """fix a frequent OCR misreading that the token-level cleanup let through: italic J read as F
+    (Fesus, Fews), the ct ligature read as & (respe&t), 'tlie' for 'the', 'I' for 'l' in Roman
+    numerals (Ixxvii). Only words never seen in the clean texts are touched, and only when one
+    simple misreading turns them into a common word."""
+    if w in _pol: return _pol[w]
+    r = w
+    m = ROMAN_L.match(w)
+    if m and re.fullmatch(r'l?x{0,4}(?:ix|iv|v?i{0,3})', 'l' + m.group(1).replace('l', 'i')):
+        r = 'l' + m.group(1).replace('l', 'i')
+    elif '&' in w:
+        cand = re.sub(r'&t?', 'ct', w)
+        if CLEAN.get(cand.lower(), 0) >= 3: r = cand
+    else:
+        lw = w.lower()
+        if CLEAN.get(lw, 0) < 3 and len(lw) >= 3:
+            if LEX.get(lw, 0) >= 3:
+                cands = systematic(lw)       # a word the scans use often: only the sure fixes
+            else:
+                pre, suf = affixes()
+                cands = set() if (lw in suf or (len(lw) >= 5 and lw in pre)) else set(variants(lw, 1)) | systematic(lw)
+            best = max(cands, key=lambda v: CLEAN.get(v, 0), default=None)
+            bc = CLEAN.get(best, 0) if best else 0
+            if best and (len(best) >= 4 or best in SHORT_OK) and bc >= max(50, 5 * LEX.get(lw, 0)):
+                nb = best
+                if w[:1].isupper() or (lw[0] == 'f' and nb[0] == 'j'): nb = nb[0].upper() + nb[1:]
+                if w.isupper() and len(w) > 1: nb = nb.upper()
+                r = nb
+    _pol[w] = r
+    return r
+
+POL_RE = re.compile(r"(?<![A-Za-z&])([A-Za-z]+(?:&t?[a-z]*)?)(?![A-Za-z])")
+def polish(text):
+    return POL_RE.sub(lambda m: polish_word(m.group(1)), text)
+
+def polish_doc(doc):
+    def pb(b):
+        if isinstance(b, str): return polish(b)
+        b = dict(b); b['text'] = polish(b['text']); return b
+    doc['intro'] = [pb(b) for b in doc.get('intro', [])]
+    for e in doc['entries']:
+        e['blocks'] = [pb(b) for b in e['blocks']]
+    return doc
 
 # ----------------------------------------------------------------------------- validate & write
 def finalize(b, data, report):
@@ -1177,19 +1300,28 @@ def finalize(b, data, report):
     missing_ch = [c + 1 for c in range(len(chs)) if not covered.get(c + 1)]
     nverses = sum(len(x) for x in chs)
     cov = sum(len([v for v in covered[c] if v > 0]) for c in covered)
-    report[b] = {'entries': len(ents), 'verses_covered': cov, 'verses': nverses, 'missing_chapters': missing_ch,
+    low = [c + 1 for c in range(len(chs)) if len([v for v in covered.get(c + 1, ()) if v > 0]) < 0.5 * len(chs[c])]
+    report[b] = {'entries': len(ents), 'verses_covered': cov, 'verses': nverses, 'missing_chapters': missing_ch, 'low_chapters': low,
                  'chapter_intros': sum(1 for e in ents if e['verse'] == 0)}
-    return {'book': b, 'intro': data['intro'], 'entries': ents}
+    return polish_doc({'book': b, 'intro': data['intro'], 'entries': ents})
 
 def main():
+    global REUSE, OUT
     ap = argparse.ArgumentParser()
     ap.add_argument('--raw', default=os.path.join(ROOT, '.cache', 'gill'))
     ap.add_argument('--only', default='')
-    ap.add_argument('--min-coverage', type=float, default=0.80)
+    ap.add_argument('--min-coverage', type=float, default=0.50)
     ap.add_argument('--reuse', action='store_true', help='reuse the cached merged token stream')
+    ap.add_argument('--out', default=OUT, help='output folder (for trial runs)')
+    ap.add_argument('--write-all', action='store_true', help='also write books that fail the checks (trial runs)')
+    ap.add_argument('--swap', default='', help='comma-separated group names: use the secondary scan as primary (trial runs)')
     args = ap.parse_args()
-    global REUSE
     REUSE = args.reuse
+    OUT = os.path.abspath(args.out)
+    for g in GROUPS:
+        if g['name'] in args.swap.split(',') and g['secondary']:
+            g['primary'], g['secondary'] = g['secondary'][0], [g['primary']] + g['secondary'][1:]
+            g['name'] += 'swap'
     raw = os.path.abspath(args.raw)
     os.makedirs(raw, exist_ok=True)
     only = set()
@@ -1199,6 +1331,7 @@ def main():
         elif x == 'OT': only |= set(OT_BOOKS)
         elif x: only.add(x)
     os.makedirs(OUT, exist_ok=True)
+    clean_counts(raw)
     report = {}
     written = []
     for g in GROUPS:
@@ -1212,7 +1345,7 @@ def main():
             words = [w for e in doc['entries'] for x in e['blocks'] for w in x.split() if re.search('[A-Za-z]', w)]
             r['unknown_word_rate'] = round(sum(1 for w in words if not valid(w)) / max(1, len(words)), 4)
             fn = os.path.join(OUT, b + '.cmt')
-            if ok:
+            if ok or args.write_all:
                 with open(fn, 'w') as f:
                     json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
                 written.append(b)

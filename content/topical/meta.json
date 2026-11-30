@@ -1,0 +1,13 @@
+{
+  "id": "nave",
+  "title": "Nave's Topical Bible",
+  "author": "Orville J. Nave",
+  "year": 1896,
+  "description": "Orville J. Nave's arrangement of the Scriptures by subject, \"the result of fourteen years of delightful and untiring study of the Word of God\": some 5,300 topics, 22,000 subtopics and 78,000 references (KJV).",
+  "source": "https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Nave",
+  "sources": [
+    "https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Nave.zip",
+    "https://ccel.org/ccel/n/nave/bible.xml"
+  ],
+  "license": "public-domain"
+}

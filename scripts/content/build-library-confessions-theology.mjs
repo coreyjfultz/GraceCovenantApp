@@ -1,0 +1,599 @@
+#!/usr/bin/env node
+/**
+ * build-library-confessions-theology.mjs — build the Library's Reformed confessions, catechisms,
+ * catechism expositions and works of systematic theology.
+ *
+ *   node scripts/content/build-library-confessions-theology.mjs [rawDir] [--only <id,id>]
+ *
+ * Downloads go to <rawDir> (default .cache/library-raw-confessions) and are reused when present;
+ * output is content/library/<id>.book. Every source is named in BOOKS at the bottom. Sources:
+ *
+ *  • CCEL ThML files, converted with ccel-to-library.mjs (Calvin's Institutes in Beveridge's
+ *    1845 translation; Boyce's Abstract) or read directly (the Heidelberg Catechism with its
+ *    proof texts; the Belgic Confession and Canons of Dort in the old translation of the
+ *    Reformed Dutch Church in America, from Schaff's Creeds of Christendom, vol. 3, 1877).
+ *    Modern material on those pages is left out: John Murray's 1953 introduction to the
+ *    Institutes, and CCEL's own "Canons of Dort" (a modern translation quoting the NIV).
+ *  • EEBO-TCP transcriptions (CC0) of 17th-century printings: the Westminster Confession and
+ *    Larger Catechism (London 1649, with the gaps the TCP could not read restored from the
+ *    Edinburgh 1671 and London 1658 printings), the Savoy Declaration (1659), the First London
+ *    Baptist Confession (1644), the Directory for Family Worship (1647) and Thomas Vincent's
+ *    Explicatory Catechism (1675). Original spelling is kept; only u/v, i/j, long s and the
+ *    printers' "vv" are regularised. The marginal proof texts are rewritten in modern
+ *    notation ("Pſal. 19. 1, 2▪ 3." → "Ps. 19:1-3") and checked against the KJV's verse counts.
+ *
+ * Grace Gems (rewritten texts), the Encyclopedia Puritannica Project (copyrighted
+ * transcriptions) and modern translations (e.g. the CRC/URC Heidelberg and Dort) are not used.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseXml, find, clean, cleanTitle, titleCase } from './ccel-to-library.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '..', '..');
+const LIB = process.env.LIB_OUT ? resolve(process.env.LIB_OUT) : join(ROOT, 'content', 'library');
+const CCEL = join(HERE, 'ccel-to-library.mjs');
+const args = process.argv.slice(2);
+const onlyIdx = args.indexOf('--only');
+const only = onlyIdx >= 0 ? args.splice(onlyIdx, 2)[1].split(',') : null;
+const RAW = resolve(args[0] || join(ROOT, '.cache', 'library-raw-confessions'));
+const MAX_BYTES = 6 * 1024 * 1024;
+
+// ════════════════════════════════ downloads ════════════════════════════════
+function download(url, rel) {
+  const file = join(RAW, rel);
+  if (existsSync(file) && statSync(file).size > 0) return file;
+  mkdirSync(dirname(file), { recursive: true });
+  console.log(`  downloading ${url}`);
+  execFileSync('curl', ['-sSL', '--fail', '--retry', '3', '-o', file, url], { stdio: ['ignore', 'inherit', 'inherit'] });
+  return file;
+}
+const ccelXml = (work) => download(`https://www.ccel.org/ccel/${work}.xml`, `ccel/${work.replace('/', '_')}.xml`);
+const tcpXml = (id) => download(`https://raw.githubusercontent.com/textcreationpartnership/${id}/master/${id}.xml`, `tcp/${id}.xml`);
+
+/** Run ccel-to-library.mjs on a ThML file and return the book object (not yet saved). */
+function convertCcel(xml, meta, flags = []) {
+  const out = join(RAW, 'tmp', `${meta.id}.json`);
+  mkdirSync(dirname(out), { recursive: true });
+  const m = ['--id', meta.id, '--title', meta.title, '--author', meta.author, '--year', String(meta.year),
+    '--category', meta.category, '--description', meta.description, '--source', meta.source];
+  execFileSync(process.execPath, [CCEL, xml, ...m, '--out', out, ...flags], { encoding: 'utf8' });
+  return JSON.parse(readFileSync(out, 'utf8'));
+}
+
+// ════════════════════════════════ output ════════════════════════════════
+const txt = (b) => (typeof b === 'string' ? b : b.text);
+function saveBook(book) {
+  const ordered = {
+    id: book.id, title: book.title, author: book.author, year: book.year, category: book.category,
+    description: book.description, source: book.source, license: 'public-domain',
+    chapters: book.chapters.map((c) => ({ title: c.title, blocks: c.blocks.filter((b) => txt(b).trim()) })).filter((c) => c.blocks.length),
+  };
+  const json = JSON.stringify(ordered);
+  if (Buffer.byteLength(json) > MAX_BYTES) throw new Error(`${book.id} is ${Buffer.byteLength(json)} bytes (> 6 MB)`);
+  // sanity: no markup, no TCP gap markers left behind
+  const bad = [];
+  for (const c of ordered.chapters) for (const b of c.blocks) {
+    const t = txt(b);
+    if (/<\/?[a-z][^>]*>|&[a-z]+;|[⟦⟧•◊]|〈|�/.test(t)) bad.push(`${c.title}: ${t.slice(0, 120)}`);
+  }
+  if (bad.length) console.warn(`  ! ${book.id}: ${bad.length} blocks with leftover markup, e.g.\n    ${bad.slice(0, 5).join('\n    ')}`);
+  writeFileSync(join(LIB, `${book.id}.book`), json);
+  const kb = (Buffer.byteLength(json) / 1024).toFixed(0);
+  console.log(`  ✓ ${book.id}.book — ${ordered.chapters.length} chapters, ${kb} KB`);
+}
+
+// ════════════════════════════════ Scripture references ════════════════════════════════
+const BOOK_ORDER = ['GEN', 'EXO', 'LEV', 'NUM', 'DEU', 'JOS', 'JDG', 'RUT', '1SA', '2SA', '1KI', '2KI', '1CH', '2CH', 'EZR', 'NEH', 'EST', 'JOB', 'PSA', 'PRO', 'ECC', 'SNG', 'ISA', 'JER', 'LAM', 'EZK', 'DAN', 'HOS', 'JOL', 'AMO', 'OBA', 'JON', 'MIC', 'NAM', 'HAB', 'ZEP', 'HAG', 'ZEC', 'MAL', 'MAT', 'MRK', 'LUK', 'JHN', 'ACT', 'ROM', '1CO', '2CO', 'GAL', 'EPH', 'PHP', 'COL', '1TH', '2TH', '1TI', '2TI', 'TIT', 'PHM', 'HEB', 'JAS', '1PE', '2PE', '1JN', '2JN', '3JN', 'JUD', 'REV'];
+// How a reference is written in the output (the app's reference finder knows all of these)
+const SHORT = {
+  GEN: 'Gen.', EXO: 'Exod.', LEV: 'Lev.', NUM: 'Num.', DEU: 'Deut.', JOS: 'Josh.', JDG: 'Judg.', RUT: 'Ruth', '1SA': '1 Sam.', '2SA': '2 Sam.',
+  '1KI': '1 Kgs.', '2KI': '2 Kgs.', '1CH': '1 Chr.', '2CH': '2 Chr.', EZR: 'Ezra', NEH: 'Neh.', EST: 'Esth.', JOB: 'Job', PSA: 'Ps.', PRO: 'Prov.',
+  ECC: 'Eccl.', SNG: 'Song', ISA: 'Isa.', JER: 'Jer.', LAM: 'Lam.', EZK: 'Ezek.', DAN: 'Dan.', HOS: 'Hos.', JOL: 'Joel', AMO: 'Amos', OBA: 'Obad.',
+  JON: 'Jonah', MIC: 'Mic.', NAM: 'Nah.', HAB: 'Hab.', ZEP: 'Zeph.', HAG: 'Hag.', ZEC: 'Zech.', MAL: 'Mal.', MAT: 'Matt.', MRK: 'Mark', LUK: 'Luke',
+  JHN: 'John', ACT: 'Acts', ROM: 'Rom.', '1CO': '1 Cor.', '2CO': '2 Cor.', GAL: 'Gal.', EPH: 'Eph.', PHP: 'Phil.', COL: 'Col.', '1TH': '1 Thess.',
+  '2TH': '2 Thess.', '1TI': '1 Tim.', '2TI': '2 Tim.', TIT: 'Titus', PHM: 'Philem.', HEB: 'Heb.', JAS: 'Jas.', '1PE': '1 Pet.', '2PE': '2 Pet.',
+  '1JN': '1 John', '2JN': '2 John', '3JN': '3 John', JUD: 'Jude', REV: 'Rev.',
+};
+let VERSES = null; // VERSES[id][chapter-1] = number of verses (KJV)
+function verseCounts() {
+  if (VERSES) return VERSES;
+  VERSES = {};
+  const dir = join(ROOT, 'content', 'bible', 'kjv', 'books');
+  for (const id of BOOK_ORDER) VERSES[id] = JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8')).chapters.map((c) => c.length);
+  return VERSES;
+}
+const validRef = (id, ch, v) => { const vc = verseCounts()[id]; return !!vc && ch >= 1 && ch <= vc.length && (v == null || (v >= 1 && v <= vc[ch - 1])); };
+
+// Book names and abbreviations as 17th–19th-century printers wrote them (after ſ→s), lower-case,
+// without the final period. Longest first when matching.
+const NAMES = {};
+{
+  const add = (id, ...ns) => { for (const n of ns) NAMES[n] = id; };
+  add('GEN', 'genesis', 'gen', 'gn'); add('EXO', 'exodus', 'exod', 'exo', 'ex'); add('LEV', 'leviticus', 'levit', 'lev'); add('NUM', 'numbers', 'numb', 'num');
+  add('DEU', 'deuteronomy', 'deuteronomie', 'deut', 'deu', 'dt'); add('JOS', 'joshua', 'josh', 'jos'); add('JDG', 'judges', 'judg', 'jud', 'judg'); add('RUT', 'ruth');
+  add('1SA', '1 samuel', '1 sam', 'i sam', '1 sa'); add('2SA', '2 samuel', '2 sam', 'ii sam', '2 sa'); add('1KI', '1 kings', '1 king', '1 kin', '1 kgs', 'i kings', '1 reg', '1 ki');
+  add('2KI', '2 kings', '2 king', '2 kin', '2 kgs', 'ii kings', '2 reg', '2 ki'); add('1CH', '1 chronicles', '1 chron', '1 chro', '1 chr', '1 ch');
+  add('2CH', '2 chronicles', '2 chron', '2 chro', '2 chr', '2 ch'); add('EZR', 'ezra', 'ezr'); add('NEH', 'nehemiah', 'nehem', 'neh'); add('EST', 'esther', 'esth', 'est');
+  add('JOB', 'job'); add('PSA', 'psalms', 'psalm', 'psal', 'psa', 'ps', 'pss'); add('PRO', 'proverbs', 'prov', 'pro', 'prv'); add('ECC', 'ecclesiastes', 'eccles', 'eccl', 'ecc', 'eccle');
+  add('SNG', 'song of solomon', 'song of songs', 'song', 'cant', 'canticles', 'cantic'); add('ISA', 'isaiah', 'isai', 'isa', 'esa', 'esay', 'esai');
+  add('JER', 'jeremiah', 'jerem', 'jer'); add('LAM', 'lamentations', 'lament', 'lam'); add('EZK', 'ezekiel', 'ezek', 'ezech', 'eze', 'ezk');
+  add('DAN', 'daniel', 'dan'); add('HOS', 'hosea', 'hos', 'hose'); add('JOL', 'joel'); add('AMO', 'amos'); add('OBA', 'obadiah', 'obad');
+  add('JON', 'jonah', 'jon', 'jonas'); add('MIC', 'micah', 'mic', 'mich'); add('NAM', 'nahum', 'nah'); add('HAB', 'habakkuk', 'habak', 'hab');
+  add('ZEP', 'zephaniah', 'zeph', 'zep'); add('HAG', 'haggai', 'hag'); add('ZEC', 'zechariah', 'zech', 'zach', 'zec', 'zac'); add('MAL', 'malachi', 'mal');
+  add('MAT', 'matthew', 'matth', 'matt', 'mat', 'mt'); add('MRK', 'mark', 'mar', 'mk', 'marc'); add('LUK', 'luke', 'luk', 'lk');
+  add('JHN', 'john', 'joh', 'jn'); add('ACT', 'acts', 'act'); add('ROM', 'romans', 'rom', 'ro');
+  add('1CO', '1 corinthians', '1 cor', '1 co', 'i cor'); add('2CO', '2 corinthians', '2 cor', '2 co', 'ii cor'); add('GAL', 'galatians', 'gal', 'galat');
+  add('EPH', 'ephesians', 'ephes', 'eph', 'ephe'); add('PHP', 'philippians', 'philip', 'phil', 'php', 'philipp'); add('COL', 'colossians', 'coloss', 'col');
+  add('1TH', '1 thessalonians', '1 thess', '1 thes', '1 th'); add('2TH', '2 thessalonians', '2 thess', '2 thes', '2 th'); add('1TI', '1 timothy', '1 tim', '1 ti');
+  add('2TI', '2 timothy', '2 tim', '2 ti'); add('TIT', 'titus', 'tit'); add('PHM', 'philemon', 'philem', 'phlm'); add('HEB', 'hebrews', 'hebr', 'heb');
+  add('JAS', 'james', 'jam', 'jas', 'jac'); add('1PE', '1 peter', '1 pet', '1 pe'); add('2PE', '2 peter', '2 pet', '2 pe'); add('1JN', '1 john', '1 joh', '1 jo', '1 jn');
+  add('2JN', '2 john', '2 joh', '2 jo'); add('3JN', '3 john', '3 joh', '3 jo'); add('JUD', 'jude'); add('REV', 'revelation', 'revel', 'rev', 'apoc', 'apocalypse');
+}
+const NAME_RE = new RegExp(`(?<![a-z])(${Object.keys(NAMES).sort((a, b) => b.length - a.length).map((n) => n.replace(/ /g, '\\s*')).join('|')})(?![a-z])\\.?`, 'gi');
+
+/** Collapse a verse list: [6,7,13] → "6-7, 13". */
+function verseList(vs) {
+  const s = [...new Set(vs)].sort((a, b) => a - b);
+  const parts = [];
+  for (let i = 0; i < s.length; i++) {
+    let j = i;
+    while (j + 1 < s.length && s[j + 1] === s[j] + 1) j++;
+    parts.push(j > i ? `${s[i]}-${s[j]}` : `${s[i]}`);
+    i = j;
+  }
+  return parts.join(', ');
+}
+/** {id, ch, vs, tail} → "Rom. 1:19-20, 22" */
+function fmtRef(r) {
+  let s = `${SHORT[r.id]} ${r.ch}`;
+  if (r.vs && r.vs.length) s += `:${verseList(r.vs)}`;
+  if (r.toEnd) s += ' to the end';
+  return s;
+}
+
+/**
+ * Parse a marginal proof note as printed in the 1640s–1670s ("Rom. 2 14. 15. Rom. 1. 19, 20.
+ * Pſal. 19. 1, 2▪ 3. with chap. 2, 1.") into references. After a book name the first number is
+ * the chapter and the following ones are verses, until "chap.", "&" or "and" starts a new
+ * chapter of the same book. Returns { refs, unsure } — unsure when an unreadable digit (•)
+ * or something unparseable or impossible (a verse the chapter doesn't have) was met.
+ */
+function parseProofNote(raw) {
+  let s = ' ' + raw.replace(/ſ/g, 's').replace(/[▪·]/g, '.').replace(/〈◊〉/g, ' • ').replace(/\b([Ii])(?=(oh|ohn|er|erem|am|ames|ob|ud|udg|ude|os|osh|oel|onah|on)\b)/g, (m, c) => (c === 'I' ? 'J' : 'j'))
+    .replace(/\b([1-3])\s*\.?\s*(?=[A-Za-z])/g, '$1 ')
+    .replace(/\bI\s+(?=(Sam|King|Kin|Chron|Cor|Thes|Tim|Pet|Joh|John)\b)/g, '1 ').replace(/\bII\s+(?=(Sam|King|Kin|Chron|Cor|Thes|Tim|Pet|Joh|John)\b)/g, '2 ') + ' ';
+  const refs = [];
+  let unsure = false;
+  let cur = null; // {id, ch, vs}
+  let expect = 'none'; // 'ch' | 'v'
+  const tokens = [];
+  // tokenise: book names, numbers (possibly with •), keywords
+  let i = 0;
+  const lower = s.toLowerCase();
+  NAME_RE.lastIndex = 0;
+  const books = [];
+  for (const m of s.matchAll(NAME_RE)) books.push({ at: m.index, end: m.index + m[0].length, id: NAMES[m[1].toLowerCase().replace(/\s+/g, ' ')] });
+  let bi = 0;
+  while (i < s.length) {
+    if (bi < books.length && books[bi].at === i) { tokens.push({ t: 'book', id: books[bi].id }); i = books[bi].end; bi++; continue; }
+    const rest = s.slice(i);
+    let m;
+    if ((m = rest.match(/^[0-9•]+/))) { tokens.push({ t: 'num', v: m[0] }); i += m[0].length; continue; }
+    if ((m = lower.slice(i).match(/^(chap|ch|cap|c)\.?(?![a-z])/))) { tokens.push({ t: 'chap' }); i += m[0].length; continue; }
+    if ((m = lower.slice(i).match(/^(ver|vers|v|vs|verse)\.?(?![a-z])/))) { tokens.push({ t: 'ver' }); i += m[0].length; continue; }
+    if ((m = lower.slice(i).match(/^(&|and|with|compared with|compared|cum|item)(?![a-z])/))) { tokens.push({ t: 'and' }); i += m[0].length; continue; }
+    if ((m = lower.slice(i).match(/^to the end( of the chap(ter)?)?\.?/))) { tokens.push({ t: 'end' }); i += m[0].length; continue; }
+    if ((m = lower.slice(i).match(/^(to|-|–)(?![a-z])/))) { tokens.push({ t: 'to' }); i += m[0].length; continue; }
+    if ((m = lower.slice(i).match(/^(throughout|per totum|the whole chapter|whole chap(ter)?|at large|see|also|ibid|throughout the chapter|in the margin|etc|&c)\.?/))) { i += m[0].length; continue; }
+    if ((m = rest.match(/^[\s.,;:()\[\]]+/))) { tokens.push({ t: 'sep', v: m[0] }); i += m[0].length; continue; }
+    if ((m = rest.match(/^[A-Za-z]+/))) { tokens.push({ t: 'word', v: m[0] }); i += m[0].length; continue; }
+    i++;
+  }
+  const flush = () => { if (cur && cur.ch) refs.push(cur); cur = null; };
+  let pendingRange = false;
+  for (let k = 0; k < tokens.length; k++) {
+    const tk = tokens[k];
+    if (tk.t === 'book') { flush(); cur = { id: tk.id, ch: 0, vs: [] }; expect = 'ch'; continue; }
+    if (tk.t === 'word') { unsure = true; continue; }
+    if (!cur) { if (tk.t === 'num') unsure = true; continue; }
+    if (tk.t === 'chap' || tk.t === 'and') { const id = cur.id; if (cur.ch) { flush(); cur = { id, ch: 0, vs: [] }; } expect = 'ch'; continue; }
+    if (tk.t === 'ver') { if (cur.ch) expect = 'v'; continue; }
+    if (tk.t === 'end') { cur.toEnd = true; continue; }
+    if (tk.t === 'to') { pendingRange = true; continue; }
+    if (tk.t === 'num') {
+      if (tk.v.includes('•')) { unsure = true; if (expect === 'ch') { cur.ch = -1; expect = 'v'; } continue; }
+      const n = Number(tk.v);
+      if (expect === 'ch') { cur.ch = n; expect = 'v'; pendingRange = false; continue; }
+      if (cur.ch < 0) continue;
+      if (pendingRange && cur.vs.length) { const a = cur.vs[cur.vs.length - 1]; for (let v = a + 1; v <= n && v - a < 60; v++) cur.vs.push(v); pendingRange = false; continue; }
+      cur.vs.push(n);
+    }
+  }
+  flush();
+  const out = [];
+  for (const r of refs) {
+    if (r.ch < 0) { unsure = true; continue; }
+    if (!validRef(r.id, r.ch)) { unsure = true; continue; }
+    const ok = r.vs.filter((v) => validRef(r.id, r.ch, v));
+    if (ok.length !== r.vs.length) unsure = true;
+    r.vs = ok;
+    out.push(r);
+  }
+  if (!out.length) unsure = true;
+  return { refs: out, unsure };
+}
+const fmtRefs = (refs) => refs.map(fmtRef).join('; ');
+
+/** CCEL scripRef parsed="|Rom|14|7|0|0" → {id, ch, vs} */
+const OSIS = { Gen: 'GEN', Exod: 'EXO', Lev: 'LEV', Num: 'NUM', Deut: 'DEU', Josh: 'JOS', Judg: 'JDG', Ruth: 'RUT', '1Sam': '1SA', '2Sam': '2SA', '1Kgs': '1KI', '2Kgs': '2KI', '1Chr': '1CH', '2Chr': '2CH', Ezra: 'EZR', Neh: 'NEH', Esth: 'EST', Job: 'JOB', Ps: 'PSA', Prov: 'PRO', Eccl: 'ECC', Song: 'SNG', Isa: 'ISA', Jer: 'JER', Lam: 'LAM', Ezek: 'EZK', Dan: 'DAN', Hos: 'HOS', Joel: 'JOL', Amos: 'AMO', Obad: 'OBA', Jonah: 'JON', Mic: 'MIC', Nah: 'NAM', Hab: 'HAB', Zeph: 'ZEP', Hag: 'HAG', Zech: 'ZEC', Mal: 'MAL', Matt: 'MAT', Mark: 'MRK', Luke: 'LUK', John: 'JHN', Acts: 'ACT', Rom: 'ROM', '1Cor': '1CO', '2Cor': '2CO', Gal: 'GAL', Eph: 'EPH', Phil: 'PHP', Col: 'COL', '1Thess': '1TH', '2Thess': '2TH', '1Tim': '1TI', '2Tim': '2TI', Titus: 'TIT', Phlm: 'PHM', Heb: 'HEB', Jas: 'JAS', '1Pet': '1PE', '2Pet': '2PE', '1John': '1JN', '2John': '2JN', '3John': '3JN', Jude: 'JUD', Rev: 'REV' };
+function parsedRef(p) {
+  const [, b, c1, v1, c2, v2] = p.split('|');
+  const id = OSIS[b];
+  if (!id) return null;
+  const ch = Number(c1), v = Number(v1), ec = Number(c2), ev = Number(v2);
+  const r = { id, ch, vs: [] };
+  if (v) {
+    if (ec && ec !== ch) return { ...r, vs: [v], cross: { ch: ec, v: ev } };
+    r.vs.push(v);
+    if (ev && ev > v) for (let x = v + 1; x <= ev; x++) r.vs.push(x);
+  }
+  return r;
+}
+/** Merge consecutive refs to the same chapter: [Rom 14:7][Rom 14:8] → Rom 14:7-8 */
+function mergeRefs(refs) {
+  const out = [];
+  for (const r of refs) {
+    const last = out[out.length - 1];
+    if (last && last.id === r.id && last.ch === r.ch && !last.cross && !r.cross && last.vs.length && r.vs.length) last.vs.push(...r.vs);
+    else out.push({ ...r, vs: [...r.vs] });
+  }
+  return out;
+}
+const fmtAnyRef = (r) => (r.cross ? `${SHORT[r.id]} ${r.ch}:${r.vs[0]}-${r.cross.ch}:${r.cross.v}` : fmtRef(r));
+
+const SUP = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+const sup = (n) => String(n).split('').map((d) => SUP[+d]).join('');
+
+// ════════════════════════════════ EEBO-TCP texts ════════════════════════════════
+let VOCAB = null; // word → count, from the KJV and the (transcribed, not scanned) books already in the library
+function vocab() {
+  if (VOCAB) return VOCAB;
+  VOCAB = new Map();
+  const addText = (t) => { for (const w of t.toLowerCase().match(/[a-z]+/g) || []) VOCAB.set(w, (VOCAB.get(w) || 0) + 1); };
+  const kjv = join(ROOT, 'content', 'bible', 'kjv', 'books');
+  for (const f of readdirSync(kjv)) for (const c of JSON.parse(readFileSync(join(kjv, f), 'utf8')).chapters) for (const v of c) addText(v);
+  const lib = join(ROOT, 'content', 'library');
+  const mine = new Set(BOOKS.map((b) => `${b.id}.book`));
+  for (const f of readdirSync(lib)) {
+    if (!f.endsWith('.book') || mine.has(f)) continue;
+    try {
+      const b = JSON.parse(readFileSync(join(lib, f), 'utf8'));
+      if (/archive\.org/.test(b.source || '')) continue;
+      for (const c of b.chapters || []) for (const x of c.blocks) addText(txt(x));
+    } catch { /* a book another script is writing right now */ }
+  }
+  return VOCAB;
+}
+const known = (w) => vocab().has(w.toLowerCase());
+
+/**
+ * Regularise the printer's letter forms only: long s, "vv"/"VV" for w, u/v and i/j used by
+ * position ("vnto", "haue", "Iesus"). A swap is made only when the result is a known word and
+ * the original is not, so the original spelling ("shew", "Sathan", "woorks") is untouched.
+ */
+function regularise(s) {
+  s = s.replace(/ſ/g, 's').replace(/VV/g, 'W').replace(/vv/g, 'w').replace(/Vv/g, 'W');
+  return s.replace(/[A-Za-z]+/g, (w) => {
+    if (known(w) || !/[uvijUVIJ]/.test(w)) return w;
+    const cands = new Set();
+    if (/^[IJ][a-z]/.test(w)) cands.add('J' + w.slice(1));
+    if (/^[ij][a-z]/.test(w)) cands.add('j' + w.slice(1));
+    if (/^[VU]/.test(w)) cands.add('U' + w.slice(1));
+    if (/^v/.test(w)) cands.add('u' + w.slice(1));
+    const swapped = w.replace(/(?<=.)v/g, 'u').replace(/^([A-Za-z])/, '$1');
+    for (const base of [w, ...cands]) {
+      if (known(base)) return base;
+      // inner u→v / v→u swaps, one at a time and all at once
+      const inner = [base.replace(/(?<=.)u(?=[aeiou])/g, 'v'), base.replace(/(?<=.)v(?![aeiou])/g, 'u'), base.replace(/(?<=.)v/g, 'u')];
+      for (const c of inner) if (known(c)) return c;
+    }
+    void swapped;
+    return [...cands].find(known) || w;
+  });
+}
+
+/** Undo TCP markup that isn't structure: hyphenation, glyphs, abbreviation strokes, gaps. */
+function tcpPrep(xml) {
+  return xml
+    .replace(/<g ref="char:EOL(?:un)?hyphen"\/>\s*(?:<pb[^>]*\/>\s*)*/g, '')
+    .replace(/<g ref="char:punc">([^<]*)<\/g>/g, (m, c) => (c === '▪' ? '.' : c))
+    .replace(/<g ref="char:V">[^<]*<\/g>/g, 'U')
+    .replace(/([a-zA-Z])<g ref="char:cmbAbbrStroke">[^<]*<\/g>(?=([a-z]?))/g, (m, v, nx) => v + (/[bpm]/.test(nx) ? 'm' : 'n'))
+    .replace(/<g ref="char:[^"]*">([^<]*)<\/g>/g, '$1')
+    .replace(/<gap\b[^>]*extent="(\d+) letters?"[^>]*>[\s\S]*?<\/gap>/g, (m, n) => '•'.repeat(Number(n)))
+    .replace(/<gap\b[^>]*extent="1 letter"[^>]*\/>/g, '•')
+    .replace(/<gap\b[^>]*>[\s\S]*?<\/gap>|<gap\b[^>]*\/>/g, ' 〈◊〉 ')
+    .replace(/<seg rend="decorInit">([^<]*)<\/seg>/g, '$1');
+}
+const tcpDoc = (id) => parseXml(tcpPrep(readFileSync(tcpXml(id), 'utf8')));
+const kids = (n, name) => (typeof n === 'string' ? [] : n.children.filter((c) => typeof c !== 'string' && (!name || c.name === name)));
+const flat = (s) => s.replace(/\s+/g, ' ').trim();
+/** Text of a TEI element. Notes become markers \u0001k\u0001 (k = index into `notes`); pb/figure dropped. */
+function teiText(node, notes) {
+  if (typeof node === 'string') return node;
+  if (['pb', 'figure', 'milestone', 'fw'].includes(node.name)) return '';
+  if (node.name === 'note') {
+    if (!notes) return '';
+    notes.push(flat(teiText({ ...node, name: 'span' }, null)));
+    return `\u0001${notes.length - 1}\u0001`;
+  }
+  if (node.name === 'lb') return ' ';
+  return node.children.map((c) => teiText(c, notes)).join('');
+}
+/** Tidy a paragraph: spacing, punctuation spacing, letter-form regularisation. */
+function tidy(s) {
+  return regularise(flat(s))
+    .replace(/\s+([,.;:?!)])/g, '$1').replace(/\(\s+/g, '(')
+    .replace(/([,;:])(?=[A-Za-z])/g, '$1 ')
+    .replace(/&/g, '&').replace(/\s{2,}/g, ' ').trim();
+}
+
+// ── restoring the letters the TCP keyers could not read ──
+const normTok = (w) => w.toLowerCase().replace(/ſ/g, 's').replace(/[^a-z0-9•]/g, '').replace(/v/g, 'u').replace(/j/g, 'i').replace(/e$/, '');
+/**
+ * Fill gaps (• or 〈◊〉) in `base` from `alt`, another printing of the same text: the two are
+ * aligned word by word (LCS on normalised words) and each unreadable word in `base` takes the
+ * word at the same place in `alt`, when that one is legible.
+ */
+function fillFrom(base, alt) {
+  if (!/[•◊]/.test(base) || !alt) return base;
+  const A = base.split(/(\s+)/).filter((x) => x && !/^\s+$/.test(x));
+  const B = alt.split(/(\s+)/).filter((x) => x && !/^\s+$/.test(x));
+  const a = A.map(normTok), b = B.map(normTok);
+  const n = a.length, m = b.length;
+  if (n * m > 4e6) return base;
+  const L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] && !/[•◊]/.test(A[i]) ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const pairs = []; // matched (i,j)
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (a[i] === b[j] && !/[•◊]/.test(A[i])) { pairs.push([i, j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  pairs.unshift([-1, -1]); pairs.push([n, m]);
+  const out = [...A];
+  for (let k = 0; k + 1 < pairs.length; k++) {
+    const [i0, j0] = pairs[k], [i1, j1] = pairs[k + 1];
+    const ga = A.slice(i0 + 1, i1), gb = B.slice(j0 + 1, j1);
+    if (!ga.length || !ga.some((w) => /[•◊]/.test(w))) continue;
+    if (ga.length === gb.length) {
+      ga.forEach((w, x) => {
+        if (/[•◊]/.test(w) && !/[•◊]/.test(gb[x])) {
+          // keep base punctuation around the word if alt lacks it
+          const core = gb[x];
+          out[i0 + 1 + x] = core;
+        }
+      });
+    } else if (ga.length === 1 && ga[0].includes('〈◊〉') && gb.length && gb.length <= 4 && !gb.some((w) => /[•◊]/.test(w))) {
+      out[i0 + 1] = gb.join(' ');
+    } else {
+      // a "〈◊〉" token standing for one or more words: take the alt words between the anchors
+      const g = ga.findIndex((w) => w === '〈◊〉');
+      if (g >= 0 && gb.length === ga.length - 1 + 1) out[i0 + 1 + g] = gb[g] || out[i0 + 1 + g];
+    }
+  }
+  return out.join(' ');
+}
+/** Restore single unreadable letters when exactly one known word fits ("sal•ation" → "salvation"). */
+function fillByVocab(s) {
+  return s.replace(/[A-Za-zſ]*•+[A-Za-zſ•]*/g, (w) => {
+    if (!/[A-Za-z]/.test(w) || (w.match(/•/g) || []).length > 2) return w;
+    const re = new RegExp(`^${w.toLowerCase().replace(/ſ/g, 's').replace(/•/g, '[a-z]')}$`);
+    const hits = [...vocab().keys()].filter((k) => re.test(k));
+    if (hits.length === 1 || (hits.length > 1 && (vocab().get(hits.sort((x, y) => vocab().get(y) - vocab().get(x))[0]) > 20 * (vocab().get(hits[1]) || 1)))) {
+      const h = hits[0];
+      return /^[A-Z]/.test(w) ? h[0].toUpperCase() + h.slice(1) : h;
+    }
+    return w;
+  });
+}
+
+// ════════════════════════════════ shared ThML helpers ════════════════════════════════
+const ROMAN_N = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+function roman(r) { r = r.toUpperCase(); let n = 0; for (let i = 0; i < r.length; i++) { const v = ROMAN_N[r[i]], w = ROMAN_N[r[i + 1]] || 0; n += v < w ? -v : v; } return n; }
+/** "Rom. iii. 19" → "Rom. 3:19", "vi. 23" → "6:23", "1 Chron. xxix. 10,11, 12" → "1 Chron. 29:10-12" */
+function modernRef(s) {
+  return s.replace(/\b([ivxlc]+)\.\s*(\d+)/g, (m, r, v) => `${roman(r)}:${v}`)
+    .replace(/(\d+):(\d+(?:\s*,\s*\d+)+)/g, (m, c, vs) => `${c}:${verseList(vs.split(/\s*,\s*/).map(Number))}`);
+}
+/** Plain text of a ThML node: notes/pb dropped; scripRef text modernised; <br> → space. */
+function thmlText(node, opts = {}) {
+  if (typeof node === 'string') return node;
+  if (['note', 'pb', 'index', 'insertIndex', 'img'].includes(node.name)) return '';
+  if (node.name === 'br') return opts.br ?? ' ';
+  if (node.name === 'scripRef' && opts.modernRefs) return modernRef(node.children.map((c) => thmlText(c, opts)).join(''));
+  return node.children.map((c) => thmlText(c, opts)).join('');
+}
+function findAll(node, pred, acc = []) {
+  if (typeof node === 'string') return acc;
+  if (pred(node)) acc.push(node);
+  for (const c of node.children) findAll(c, pred, acc);
+  return acc;
+}
+const byId = (doc, id) => find(doc, (e) => e.attrs && e.attrs.id === id);
+const capFirst = (s) => s.replace(/^[a-z]/, (c) => c.toUpperCase());
+
+// ════════════════════════════════ builders ════════════════════════════════
+function calvinTitles(book, bookNo) {
+  const ORD = ['First', 'Second', 'Third', 'Fourth'];
+  for (const c of book.chapters) {
+    c.title = c.title.replace(/^Chapter (\d+)\.\s*-\s*/, 'Chapter $1. ').replace(/\s+—/g, '—').replace(/—([a-z])/g, (m, x) => '—' + x.toUpperCase())
+      .replace(/^(Chapter \d+\. )([a-z])/, (m, p, x) => p + x.toUpperCase()).replace(/\. ([a-z])/g, (m, x) => '. ' + x.toUpperCase());
+    if (/^Argument$/i.test(c.title)) c.title = `Argument of the ${ORD[bookNo - 1]} Book`;
+    // The section summaries Beveridge put at the head of each chapter: "Sections." then 1., 2., … ;
+    // the chapter itself starts when the numbering returns to 1.
+    const i = c.blocks.findIndex((b) => txt(b).trim() === 'Sections.');
+    if (i >= 0) {
+      c.blocks[i] = { t: 'h', text: 'Sections' };
+      let last = 0;
+      for (let k = i + 1; k < c.blocks.length; k++) {
+        const m = txt(c.blocks[k]).match(/^(\d+)\.\s/);
+        if (!m) { if (typeof c.blocks[k] === 'string' && last) { c.blocks[k] = { t: 'q', text: c.blocks[k] }; continue; } break; }
+        const n = Number(m[1]);
+        if (n <= last && n === 1) { c.blocks.splice(k, 0, { t: 'h', text: 'The Chapter' }); break; }
+        last = n;
+        c.blocks[k] = { t: 'q', text: txt(c.blocks[k]) };
+      }
+    }
+    for (const [k, b] of c.blocks.entries()) if (typeof b === 'string') c.blocks[k] = b.replace(/\[From an epitome of the institutions, by gaspar olevian\.\]/i, '[From an Epitome of the Institutions, by Gaspar Olevian.]');
+  }
+}
+function buildCalvin(meta) {
+  const xml = ccelXml('calvin/institutes');
+  const book = convertCcel(xml, meta, ['--level', '2', '--only', meta.part, '--min-chars', '300']);
+  calvinTitles(book, meta.bookNo);
+  return book;
+}
+
+// The first question of each Lord's Day (the CCEL file misnumbers a few of its Lord's Day headings)
+const LORDS_DAYS = [1, 3, 6, 9, 12, 16, 20, 24, 26, 27, 29, 31, 33, 35, 37, 40, 45, 46, 50, 53, 54, 57, 59, 62, 65, 69, 72, 75, 78, 80, 83, 86, 88, 92, 96, 99, 101, 103, 104, 105, 108, 110, 112, 113, 116, 120, 122, 123, 124, 125, 126, 127];
+const HEIDELBERG_PARTS = { 1: 'The First Part: Of the Misery of Man', 12: 'The Second Part: Of Man’s Deliverance', 86: 'The Third Part: Of Thankfulness' };
+function buildHeidelberg(meta) {
+  const doc = parseXml(readFileSync(ccelXml('anonymous/heidelberg'), 'utf8'));
+  const body = byId(doc, 'ii');
+  const chapters = [];
+  let ch = null;
+  let q = null; // { letters: Map(letter → n) }
+  for (const p of findAll(body, (e) => e.name === 'p')) {
+    const raw = clean(thmlText(p)).replace(/^\d+\.\s*Lord['’]s Day\s+(?=Question)/, '')
+      .replace(/\bDenteronomy\b/g, 'Deuteronomy').replace(/\bdump images\b/g, 'dumb images');
+    if (/^(\d+\.\s*)?Lord['’]s Day$/i.test(raw)) continue;
+    if (/^Question \d+\./.test(raw)) {
+      const m = raw.match(/^Question (\d+)\.\s*(.*?)\s*Answer\.\s*(.*)$/s);
+      if (!m) throw new Error(`Heidelberg: cannot split ${raw.slice(0, 80)}`);
+      const qn = Number(m[1]);
+      const ld = LORDS_DAYS.indexOf(qn);
+      if (ld >= 0) {
+        ch = { title: `Lord’s Day ${ld + 1}`, blocks: [] };
+        if (HEIDELBERG_PARTS[qn]) ch.blocks.push({ t: 'h', text: HEIDELBERG_PARTS[qn] });
+        chapters.push(ch);
+      }
+      q = { letters: new Map() };
+      let n = 0;
+      const ans = m[3].replace(/\s*\(([a-z])\)/g, (mm, l) => { if (!q.letters.has(l)) q.letters.set(l, ++n); return sup(q.letters.get(l)); });
+      ch.blocks.push({ t: 'h', text: `Q. ${qn}. ${m[2]}` }, ans);
+      continue;
+    }
+    if (/^\([a-z]\)/.test(raw) && q) {
+      // proof texts written out: "(a) Rom. 14:7 For none of us … (b) 1 Cor. 6:19 …"
+      const groups = [];
+      let cur = null;
+      const walk = (node) => {
+        for (const c of node.children) {
+          if (typeof c === 'string') { for (const mm of c.matchAll(/\(([a-z])\)/g)) { cur = { l: mm[1], refs: [] }; groups.push(cur); } continue; }
+          if (c.name === 'scripRef') { const r = c.attrs.parsed && parsedRef(c.attrs.parsed.split(';')[0]); if (r && cur) cur.refs.push(r); continue; }
+          walk(c);
+        }
+      };
+      walk(p);
+      const items = groups.filter((g) => g.refs.length).map((g) => `${sup(q.letters.get(g.l) ?? '?')} ${mergeRefs(g.refs).map(fmtAnyRef).join('; ')}`);
+      if (items.length) ch.blocks.push(`Scripture proofs: ${items.join(' · ')}`);
+      continue;
+    }
+    if (raw && ch) ch.blocks.push(raw);
+  }
+  if (chapters.length !== 52) throw new Error(`Heidelberg: ${chapters.length} Lord's Days`);
+  return { ...meta, chapters };
+}
+
+/** The English column of Schaff's parallel French/English Belgic Confession, with the proof texts from the French notes. */
+function buildBelgic(meta) {
+  const doc = parseXml(readFileSync(ccelXml('schaff/creeds3'), 'utf8'));
+  const div = byId(doc, 'iv.viii');
+  const chapters = [];
+  let art = null, para = null, refs = [];
+  const finish = () => {
+    if (!art) return;
+    refs = [];
+  };
+  for (const tr of findAll(div, (e) => e.name === 'tr')) {
+    const tds = kids(tr, 'td');
+    if (tds.length !== 2) continue;
+    const en = clean(thmlText(tds[1]));
+    const fr = tds[0];
+    const am = en.match(/^Art\.\s*([IVXL]+)\.?$/i);
+    if (am) { finish(); art = { title: `Article ${roman(am[1])}`, blocks: [] }; chapters.push(art); para = null; continue; }
+    if (!art) continue;
+    for (const sr of findAll(fr, (e) => e.name === 'scripRef')) { const r = sr.attrs.parsed && parsedRef(sr.attrs.parsed.split(';')[0]); if (r) refs.push(r); }
+    if (!en) continue;
+    const style = tds[1].attrs.style || '';
+    if (/text-align:\s*center/.test(style) && !/[a-z]/.test(en) && art.title.match(/^Article \d+$/)) { art.title += `. ${cleanTitle(en)}`; continue; }
+    if (/text-indent/.test(style) || !para) { para = { i: art.blocks.length }; art.blocks.push(en); } else art.blocks[para.i] = `${art.blocks[para.i]} ${en}`.replace(/\s+/g, ' ');
+  }
+  finish();
+  const TYPO = [[/\bOp\b/g, 'of'], [/\bProm\b/g, 'from'], [/\btheii\b/g, 'their'], [/Christ' Intercession/g, 'Christ’s Intercession'], [/\bnpon\b/g, 'upon'], [/\btbeir\b/g, 'their'], [/\bsonls\b/g, 'souls'], [/\bJesns\b/g, 'Jesus'], [/\bby Mm\b/g, 'by him'], [/\bassumer\b/g, 'assume']];
+  for (const c of chapters) { for (const [a, b] of TYPO) c.title = c.title.replace(a, b); c.blocks = c.blocks.map((b) => TYPO.reduce((x, [r, w]) => x.replace(r, w), b)); }
+  return { ...meta, chapters };
+}
+
+/** The English Canons of Dort (RDC translation) at the end of Schaff's Latin text. */
+function buildDort(meta) {
+  const doc = parseXml(readFileSync(ccelXml('schaff/creeds3'), 'utf8'));
+  const div = byId(doc, 'iv.xvi');
+  const all = kids(div).filter((e) => ['p', 'h4'].includes(e.name));
+  const start = all.findIndex((e) => e.name === 'h4' && /Canons of the/i.test(thmlText(e)));
+  const chapters = [];
+  let ch = null;
+  for (const e of all.slice(start + 1)) {
+    const t = clean(thmlText(e, { modernRefs: true })).replace(/^A\s?rt\s?\.?\s*([IVXL]+)\./, (m, r) => `Article ${roman(r)}.`);
+    if (!t || /^\[We append/.test(t) || /^As held by/.test(t)) continue;
+    if (/^Conclusion\b/.test(t) && ch && !/^Conclusion/.test(ch.title)) { ch = { title: 'Conclusion', blocks: [] }; chapters.push(ch); }
+    if (/HEADS? OF DOCTRINE/.test(t)) { ch = { title: cleanTitle(t).replace(/\.$/, ''), blocks: [] }; chapters.push(ch); continue; }
+    if (!ch) continue;
+    if (ch.blocks.length === 0 && /font-style:\s*italic/.test(e.attrs.style || '')) { ch.title += `: ${t.replace(/\.$/, '')}`; continue; }
+    ch.blocks.push(t.replace(/(^|\s)' (?=[A-Z])/g, "$1'"));
+  }
+  return { ...meta, chapters };
+}
+
+// ════════════════════════════════ the books ════════════════════════════════
+const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
+const BOOKS = [
+  // ───────────── Calvin ─────────────
+  { build: buildCalvin, bookNo: 1, part: 'ii.viii,ii.ix,ii.x,ii.xi,ii.xii,iii', id: 'calvin-institutes-1', title: 'Institutes of the Christian Religion, Book I: The Knowledge of God the Creator', author: 'John Calvin', year: 1559, category: 'theology', source: 'https://www.ccel.org/ccel/calvin/institutes.html',
+    description: `${CALVIN_DESC} Book I, with Calvin’s dedication to King Francis I and his prefaces: the knowledge of God and of ourselves, Scripture, the Trinity, creation and providence.` },
+  { build: buildCalvin, bookNo: 2, part: 'iv', id: 'calvin-institutes-2', title: 'Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer', author: 'John Calvin', year: 1559, category: 'theology', source: 'https://www.ccel.org/ccel/calvin/institutes.html',
+    description: `${CALVIN_DESC} Book II: the fall and the bondage of the will, the law, the covenants, and the person and work of Christ the Mediator.` },
+  { build: buildCalvin, bookNo: 3, part: 'v', id: 'calvin-institutes-3', title: 'Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ', author: 'John Calvin', year: 1559, category: 'theology', source: 'https://www.ccel.org/ccel/calvin/institutes.html',
+    description: `${CALVIN_DESC} Book III: faith, repentance, the Christian life, justification, Christian liberty, prayer, election and the resurrection.` },
+  { build: buildCalvin, bookNo: 4, part: 'vi', id: 'calvin-institutes-4', title: 'Institutes of the Christian Religion, Book IV: The Holy Catholic Church', author: 'John Calvin', year: 1559, category: 'theology', source: 'https://www.ccel.org/ccel/calvin/institutes.html',
+    description: `${CALVIN_DESC} Book IV: the true church and its ministry, discipline, the sacraments of baptism and the Lord’s Supper, and civil government.` },
+  // ───────────── Baptist theology ─────────────
+  { build: (m) => convertCcel(ccelXml('boyce/theology'), m, ['--level', '1']), id: 'boyce-abstract', title: 'Abstract of Systematic Theology', author: 'James Petigru Boyce', year: 1887, category: 'theology', source: 'https://www.ccel.org/ccel/boyce/theology.html',
+    description: 'The founding president of the Southern Baptist Theological Seminary sets out the doctrines of grace for students and pastors — God and his attributes, the Trinity, the decrees, the fall, the person and atonement of Christ, election, justification, sanctification, perseverance and the last things.' },
+  // ───────────── Three Forms of Unity ─────────────
+  { build: buildHeidelberg, id: 'heidelberg-catechism', title: 'The Heidelberg Catechism', author: 'Zacharias Ursinus and Caspar Olevianus', year: 1563, category: 'catechism', source: 'https://www.ccel.org/ccel/ursinus/heidelberg1.html',
+    description: 'The catechism of the Palatinate in 129 questions and answers for the 52 Lord’s Days — man’s misery, his deliverance and his thankfulness — in the old English translation of the Reformed Dutch churches, with Scripture proofs.' },
+  { build: buildBelgic, id: 'belgic-confession', title: 'The Belgic Confession', author: 'Guido de Brès', year: 1561, category: 'confession', source: 'https://www.ccel.org/ccel/schaff/creeds3.iv.viii.html',
+    description: 'The 37 articles written by the martyr Guido de Brès for the Reformed churches of the Netherlands and revised by the Synod of Dort (1619), in the English of the Reformed (Dutch) Church in America as printed by Philip Schaff (1877).' },
+  { build: buildDort, id: 'canons-of-dort', title: 'The Canons of Dort', author: 'Synod of Dort', year: 1619, category: 'confession', source: 'https://www.ccel.org/ccel/schaff/creeds3.iv.xvi.html',
+    description: 'The Synod of Dort’s answer to the Remonstrants on the five heads of doctrine — election, the death of Christ, man’s corruption and conversion, and the perseverance of the saints — in the English of the Reformed (Dutch) Church in America as printed by Schaff (1877), which gives the positive articles without the rejection of errors.' },
+];
+
+// ════════════════════════════════ main ════════════════════════════════
+mkdirSync(RAW, { recursive: true });
+let failed = 0;
+for (const meta of BOOKS) {
+  if (only && !only.includes(meta.id)) continue;
+  console.log(`• ${meta.id}`);
+  try {
+    const book = meta.build(meta);
+    for (const k of ['id', 'title', 'author', 'year', 'category', 'description', 'source']) book[k] = meta[k];
+    saveBook(book);
+  } catch (e) {
+    failed++;
+    console.error(`  ✗ ${meta.id}: ${e.stack || e.message}`);
+  }
+}
+if (failed) process.exitCode = 1;

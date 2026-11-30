@@ -1,0 +1,21 @@
+{
+  "id": "hawker",
+  "title": "The Poor Man's Morning and Evening Portions",
+  "author": "Robert Hawker",
+  "year": 1809,
+  "periods": [
+    "morning",
+    "evening"
+  ],
+  "description": "Robert Hawker's \"Poor Man's Morning Portion\" and \"Poor Man's Evening Portion\": a verse of Scripture with short observations for every morning and evening of the year, \"for the use of the poor in spirit, who are rich in faith, and heirs of the kingdom.\"",
+  "source": "https://archive.org/details/worksofrevrobert08hawk",
+  "sources": [
+    "https://archive.org/details/worksofrevrobert08hawk",
+    "https://archive.org/details/poormansmorningp00hawk_0",
+    "https://archive.org/details/poormansmorningp00hawk",
+    "https://archive.org/details/poormansmornin00hawk",
+    "https://archive.org/details/poormanseveningp00hawk",
+    "https://archive.org/details/MN41397ucmf_4"
+  ],
+  "license": "public-domain"
+}

@@ -17,8 +17,8 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   Bunyan, Watson, Owen, Baxter, Perkins, Boston, Brooks, Ryle, Jay, Spurgeon (three volumes of sermons, *All of Grace*),
   the 1689 London Baptist Confession, the Westminster Shorter Catechism, Keach's Catechism and
   more. Add any CCEL book with one command.
-- **Commentaries**: Matthew Henry (whole Bible), Calvin (48 books), Spurgeon's *Treasury of
-  David* (Psalms) and Ryle's *Expository Thoughts* (Matthew), verse by verse. Tap any verse → **Study** to see what each says, compare them side by side, and see
+- **Commentaries**: Matthew Henry and Matthew Poole (whole Bible), Calvin (48 books), Spurgeon's
+  *Treasury of David* (Psalms) and Ryle's *Expository Thoughts* (Matthew), verse by verse. Tap any verse → **Study** to see what each says, compare them side by side, and see
   any Jay or Spurgeon devotional written on that verse. See `docs/COMMENTARIES.md`.
 - **Study tools**: tap a verse → **Study** for commentary, cross-references (*Treasury of
   Scripture Knowledge*), Strong's Hebrew/Greek word study with a full concordance, and where the

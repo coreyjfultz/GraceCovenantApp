@@ -64,16 +64,16 @@ def ia_path(ident):
 # Each volume: the scans, best first (the first is the base text, the rest correct it).
 VOLUMES = {
     'MRK': [
-        {'name': 'Mark', 'scans': ['expositorythough02ryle', 'saintmark0000ryle', 'expositorythough00ryleuoft', 'expositorythough00ryleiala']},
+        {'name': 'Mark', 'chapters': (1, 16), 'scans': ['expositorythough02ryle', 'saintmark0000ryle', 'expositorythough00ryleuoft', 'expositorythough00ryleiala']},
     ],
     'LUK': [
-        {'name': 'Luke I', 'scans': ['expositorythoug07rylegoog', 'expositorythoug06rylegoog']},
-        {'name': 'Luke II', 'scans': ['saintluke0002ryle', 'expositorythough0000ryle_p5i8', 'expositorythoug03rylegoog', 'expositorythoug05rylegoog', 'bub_gb_550CAAAAQAAJ']},
+        {'name': 'Luke I', 'chapters': (1, 10), 'scans': ['expositorythoug07rylegoog', 'expositorythoug06rylegoog']},
+        {'name': 'Luke II', 'chapters': (11, 24), 'scans': ['saintluke0002ryle', 'expositorythough0000ryle_p5i8', 'expositorythoug03rylegoog', 'expositorythoug05rylegoog', 'bub_gb_550CAAAAQAAJ']},
     ],
     'JHN': [
-        {'name': 'John I', 'scans': ['expositorythough05ryle', 'expositorythoug02rylegoog', 'saintjohn0000ryle']},
-        {'name': 'John II', 'scans': ['expositorythough06ryle', 'expositorythoug01rylegoog']},
-        {'name': 'John III', 'scans': ['expositorythough07ryle', 'expositorythoug00rylegoog']},
+        {'name': 'John I', 'chapters': (1, 6), 'scans': ['expositorythough05ryle', 'expositorythoug02rylegoog', 'saintjohn0000ryle']},
+        {'name': 'John II', 'chapters': (7, 12), 'scans': ['expositorythough06ryle', 'expositorythoug01rylegoog']},
+        {'name': 'John III', 'chapters': (13, 21), 'scans': ['expositorythough07ryle', 'expositorythoug00rylegoog']},
     ],
 }
 BOOK_NAME = {'MRK': 'MARK', 'LUK': 'LUKE', 'JHN': 'JOHN'}
@@ -181,67 +181,21 @@ def scan_tokens(lines):
 
 
 # ───────────────────────────── printed passages ─────────────────────────────
-def find_passages(lines, book):
-    """Locate the printed KJV passages: [(first_line, last_line, (c1,v1), (c2,v2), coverage)]."""
-    ktoks, counts = kjv_tokens(book)
-    kw = [t[0] for t in ktoks]
-    tri = defaultdict(list)
-    for k in range(len(kw) - 2):
-        tri[(kw[k], kw[k + 1], kw[k + 2])].append(k)
-    stoks = scan_tokens(lines)
-    sw = [t[0] for t in stoks]
-    chains = []   # [start_i, start_k, last_i, last_k, hits(list of (i,k))]
-    done = []
-    for i in range(len(sw) - 2):
-        hits = tri.get((sw[i], sw[i + 1], sw[i + 2]))
-        # retire stale chains
-        keep = []
-        for ch in chains:
-            (keep if i - ch[2] <= 60 else done).append(ch)
-        chains = keep
-        if not hits or len(hits) > 40:
-            continue
-        for k in hits:
-            best = None
-            for ch in chains:
-                di, dk = i - ch[2], k - ch[3]
-                if 0 < di <= 60 and 0 < dk <= di + 25 and abs(dk - di) <= 25:
-                    if best is None or len(ch[4]) > len(best[4]):
-                        best = ch
-            if best is not None:
-                best[2], best[3] = i, k
-                best[4].append((i, k))
-            else:
-                chains.append([i, k, i, k, [(i, k)]])
-    done += chains
-    out = []
-    for ch in done:
-        if len(ch[4]) < 4:
-            continue
-        cov = set()
-        for i, k in ch[4]:
-            cov.update((k, k + 1, k + 2))
-        per = Counter()
-        tot = Counter()
-        k0, k1 = min(k for _, k in ch[4]), max(k for _, k in ch[4]) + 2
-        for k in range(k0, k1 + 1):
-            cv = ktoks[k][1:]
-            tot[cv] += 1
-        verses = sorted(tot)
-        # verse word totals over the full verse
-        full = Counter(t[1:] for t in ktoks if t[1:] in tot)
-        for k in cov:
-            per[ktoks[k][1:]] += 1
-        good = [cv for cv in verses if per[cv] >= 0.5 * full[cv]]
-        if not good:
-            continue
-        words = sum(full[cv] for cv in good)
-        covered = sum(per[cv] for cv in good)
-        i0, i1 = ch[4][0][0], ch[4][-1][0] + 2
-        out.append({'l0': stoks[i0][1], 'l1': stoks[i1][1], 'i0': i0, 'i1': i1, 'start': good[0], 'end': good[-1],
-                    'cov': covered / max(1, words), 'words': words, 'hits': len(ch[4])})
-    out.sort(key=lambda b: b['l0'])
-    return out, stoks, counts
+class Kjv:
+    def __init__(self, book):
+        self.toks, self.counts = kjv_tokens(book)
+        self.words = [t[0] for t in self.toks]
+        self.tri = defaultdict(list)
+        for k in range(len(self.words) - 2):
+            self.tri[(self.words[k], self.words[k + 1], self.words[k + 2])].append(k)
+        self.vlen = Counter(t[1:] for t in self.toks)
+        self.vfirst = {}
+        self.vlast = {}
+        for k, t in enumerate(self.toks):
+            self.vfirst.setdefault(t[1:], k)
+            self.vlast[t[1:]] = k
+    def g(self, cv):
+        return vkey(cv, self.counts)
 
 
 def vkey(cv, counts):
@@ -257,44 +211,924 @@ def vprev(cv, counts):
     return (c, v - 1) if v > 1 else (c - 1, counts[c - 2])
 
 
-def select_passages(cands, counts):
-    """Merge chains belonging to one printed passage, then choose the passages: increasing in
-    the scan and in the text, maximising the verse words covered (quotations in the exposition
-    are shorter and fall out)."""
-    cands = sorted(cands, key=lambda b: (b['i0'], b['i1']))
-    merged = []
-    for b in cands:
-        b = dict(b)
-        for m in reversed(merged[-6:]):
-            near = b['i0'] <= m['i1'] + 40
-            adv = vkey(b['end'], counts) > vkey(m['end'], counts) and vkey(b['start'], counts) <= vkey(m['end'], counts) + 1 \
-                and vkey(b['start'], counts) >= vkey(m['start'], counts)
-            if near and adv:
-                m['i1'] = max(m['i1'], b['i1'])
-                m['end'] = b['end']
-                m['words'] += b['words']
-                m['hits'] += b['hits']
-                m['parts'].append(b)
+HEADING_RE = re.compile(r"^(?:[A-Za-z]{2,3}\W{0,2}\s*)?[A-Za-z]{3,5}[.,]?\s+[IVXLCYl1|\[\]]{1,7}[.,]?\s*[\dSlIOo]{1,3}\b")
+def heading_lines(lines):
+    """Lines that look like a section heading ("MARK IV. 21—25.", "NOTES. LUKE I. 1—4."), not a
+    running head ("MARK, CHAP. IV. 67")."""
+    out = set()
+    for li, l in enumerate(lines):
+        t = l.strip()
+        if 6 <= len(t) <= 45 and HEADING_RE.match(t) and not re.search(r'C\s*H\s*A\s*P|VER', t.upper()) \
+                and not re.search(r'[a-z]{4,}', t[6:]):
+            out.add(li)
+    return out
+
+
+def kjv_chains(sw, K, barrier=None):
+    """Runs of scan word trigrams that follow the KJV in order: [[(i, k), ...], ...]. A run does
+    not cross a barrier (barrier[i] counts the headings before scan word i)."""
+    chains, done = [], []
+    for i in range(len(sw) - 2):
+        keep = []
+        for ch in chains:
+            (keep if i - ch[-1][0] <= 40 else done).append(ch)
+        chains = keep
+        hits = K.tri.get((sw[i], sw[i + 1], sw[i + 2]))
+        if not hits or len(hits) > 40:
+            continue
+        for k in hits:
+            best = None
+            for ch in chains:
+                li, lk = ch[-1]
+                di, dk = i - li, k - lk
+                if 0 < di <= 40 and 0 < dk <= di + 8 and di - dk <= 30 and (barrier is None or barrier[i] == barrier[li]):
+                    if best is None or len(ch) > len(best):
+                        best = ch
+            if best is not None:
+                best.append((i, k))
+            else:
+                chains.append([(i, k)])
+    # each scan word belongs to one KJV word: longer chains claim their words first, so a
+    # phrase repeated in the KJV ("let him hear") does not also count for its other occurrence
+    out, claimed = [], set()
+    for c in sorted(done + chains, key=len, reverse=True):
+        c = [(i, k) for i, k in c if i not in claimed]
+        if len(c) >= 3:
+            out.append(c)
+            claimed.update(i for i, _ in c)
+    return out
+
+
+def skippable_lines(lines):
+    """Page furniture and footnotes (a footnote runs from its mark to the foot of the page)."""
+    out = set()
+    infoot = False
+    for li, l in enumerate(lines):
+        t = l.strip()
+        if is_furniture(t):
+            out.add(li)
+            infoot = False
+        elif infoot or (FOOTNOTE_RE.match(t) and len(t) >= 40):
+            out.add(li)
+            infoot = True
+    return out
+
+
+def find_regions(stoks, K, heads=(), skip=()):
+    """Group chains that lie together in the scan (a two-column passage is often read out of
+    order) into regions; each region gets the verses it covers."""
+    sw = [t[0] for t in stoks]
+    eff, n = [], 0
+    for _, li in stoks:
+        eff.append(n)
+        if li not in skip:
+            n += 1
+    hs = sorted(heads)
+    import bisect
+    barrier = [bisect.bisect_right(hs, li) for _, li in stoks]
+    chains = sorted(kjv_chains(sw, K, barrier), key=lambda c: c[0][0])
+    regions, open_ = [], []
+    for ch in chains:
+        i0, i1 = ch[0][0], ch[-1][0] + 2
+        g0, g1 = K.g(K.toks[ch[0][1]][1:]), K.g(K.toks[ch[-1][1] + 2][1:])
+        open_ = [r for r in open_ if eff[i0] <= eff[min(r['i1'], len(eff) - 1)] + 15]
+        for r in sorted(open_, key=lambda r: -len(r['chains'])):
+            if g0 >= r['g'] - 45 and g1 <= r['g'] + 45:
+                r['chains'].append(ch)
+                r['i1'] = max(r['i1'], i1)
                 break
         else:
-            b['parts'] = [b]
-            merged.append(b)
-    merged = [m for m in merged if m['words'] >= 10 and m['cov'] >= 0.6]
-    n = len(merged)
-    best = [0.0] * n
-    prev = [-1] * n
-    for j in range(n):
-        best[j] = merged[j]['words'] * merged[j]['cov']
-        for i in range(j):
-            if merged[i]['i1'] < merged[j]['i0'] and vkey(merged[i]['end'], counts) < vkey(merged[j]['start'], counts):
-                s = best[i] + merged[j]['words'] * merged[j]['cov']
-                if s > best[j]:
-                    best[j], prev[j] = s, i
+            r = {'i0': i0, 'i1': i1, 'g': g0, 'chains': [ch]}
+            regions.append(r)
+            open_.append(r)
+    def span_of(chs):
+        cov = set()
+        for ch in chs:
+            for i, k in ch:
+                cov.update((k, k + 1, k + 2))
+        per = Counter(K.toks[k][1:] for k in cov)
+        present = sorted((cv for cv in per if per[cv] >= 0.4 * K.vlen[cv]), key=K.g)
+        if not present:
+            return None
+        # the best run of present verses (gaps of up to two verses allowed)
+        runs = [[present[0]]]
+        for cv in present[1:]:
+            if K.g(cv) - K.g(runs[-1][-1]) <= 3:
+                runs[-1].append(cv)
+            else:
+                runs.append([cv])
+        run = max(runs, key=lambda run: sum(per[cv] for cv in run))
+        return run[0], run[-1], per
+
+    out = []
+    for r in regions:
+        chs = sorted(r['chains'], key=lambda c: c[0][0])
+        sp = span_of(chs)
+        if not sp:
+            continue
+        # drop chains at either end that lie outside the passage or add (almost) nothing to the
+        # rest: stray matches, and quotations in the exposition just before or after the passage
+        while len(chs) > 1:
+            a, b, per = sp
+            ka, kb = K.vfirst[a], K.vlast[b]
+            for idx in (0, len(chs) - 1):
+                mine = {k + d for _, k in chs[idx] for d in (0, 1, 2)}
+                rest = {k + d for c in chs if c is not chs[idx] for _, k in c for d in (0, 1, 2)}
+                inside = {k for k in mine if ka <= k <= kb}
+                small = len(chs[idx]) < 0.4 * sum(len(c) for c in chs if c is not chs[idx])
+                gap = chs[1][0][0] - (chs[0][-1][0] + 2) if idx == 0 else 0
+                before = idx == 0 and small and gap >= 3 and max(mine) < min(rest)
+                if len(inside) < 0.5 * len(mine) or len(inside - rest) <= 0.2 * len(inside) or before:
+                    chs.pop(idx)
+                    sp = span_of(chs) or sp
+                    break
+            else:
+                break
+        a, b, per = sp
+        i0 = chs[0][0][0]
+        i1 = max(c[-1][0] + 2 for c in chs)
+        span = []
+        cv = a
+        while True:
+            span.append(cv)
+            if cv == b:
+                break
+            cv = vnext(cv, K.counts)
+        words = sum(K.vlen[cv] for cv in span)
+        covered = sum(min(per[cv], K.vlen[cv]) for cv in span)
+        missing = [cv for cv in span if per[cv] < 0.4 * K.vlen[cv]]
+        out.append({'i0': i0, 'i1': i1, 'start': a, 'end': b, 'words': words, 'covered': covered,
+                    'cov': covered / words, 'missing': missing, 'l0': stoks[i0][1], 'l1': stoks[min(i1, len(stoks) - 1)][1],
+                    'chains': chs})
+    return out
+
+
+def select_passages(regions, K):
+    """Choose the printed passages among the regions: increasing in the scan and in the text,
+    maximising the verse words covered (quotations in the exposition are short and fall out)."""
+    rs = [r for r in regions if r['covered'] >= 8 and r['cov'] >= 0.6]
+    n = len(rs)
     if not n:
         return []
+    best, prev = [0.0] * n, [-1] * n
+    for j in range(n):
+        best[j] = rs[j]['covered']
+        gj = K.g(rs[j]['start'])
+        for i in range(j):
+            # sections normally follow one another; a few share a verse (Luke iv. 14–22, 22–32)
+            follows = K.g(rs[i]['end']) < gj or (K.g(rs[i]['end']) == gj and rs[j]['end'] != rs[j]['start'] and rs[j]['covered'] >= 40)
+            if rs[i]['i1'] <= rs[j]['i0'] and follows and best[i] + rs[j]['covered'] > best[j]:
+                best[j], prev[j] = best[i] + rs[j]['covered'], i
     j = max(range(n), key=lambda x: best[x])
     out = []
     while j >= 0:
-        out.append(merged[j])
+        out.append(rs[j])
         j = prev[j]
     return out[::-1]
+
+
+# ───────────────────────────── one scan ─────────────────────────────
+class Scan:
+    def __init__(self, ident, K, chapters=None):
+        self.id = ident
+        with open(ia_path(ident), encoding='utf-8', errors='replace') as f:
+            self.lines = f.read().replace('\r', '').split('\n')
+        self.heads = heading_lines(self.lines)
+        self.stoks = scan_tokens(self.lines)
+        self.regions = find_regions(self.stoks, K, self.heads, skippable_lines(self.lines))
+        self.passages = select_passages(self.regions, K)
+        if chapters:
+            self.passages = [p for p in self.passages if chapters[0] <= p['start'][0] and p['end'][0] <= chapters[1]]
+        self.absorb_by_headings(K)
+        lens = sorted(len(re.sub(r'\s+', ' ', l.strip())) for l in self.lines if len(l.split()) >= 6)
+        self.width = lens[int(len(lens) * 0.6)] if lens else 60   # a full line of the exposition
+        end = len(self.lines)
+        if self.passages:
+            for li in range(self.passages[-1]['l1'], len(self.lines)):
+                if re.match(r'^\s*THE\s+E\s*N\s*D\b', self.lines[li]) or re.search(r'Date\s+Due|Princeton Theological|THEOLOGY LIBRARY|CATALOGUE|PUBLISHED\s+BY|STEAM\s+PRESS|TAVERN|IPSWICH|\bPRICE\b', self.lines[li]):
+                    end = li
+                    break
+        self.end = end
+
+
+    def heading_of(self, p):
+        """(first, last) verse printed in the heading above a passage, when it can be read."""
+        for li in range(p['l0'], max(-1, p['l0'] - 8), -1):
+            t = self.lines[li].strip()
+            m = re.search(r'([IVXLC]{1,7})[.,]\s*(\d{1,2})\s*[—–-]+\s*(\d{1,2})\b', t)
+            if li in self.heads or m:
+                if m and len(t) <= 45:
+                    return int(m.group(2)), int(m.group(3))
+                m = re.search(r'([IVXLC]{1,7})[.,]\s*(\d{1,2})\.?\s*$', t)
+                if m and len(t) <= 45:
+                    return int(m.group(2)), int(m.group(2))
+        return None
+
+    def absorb_by_headings(self, K):
+        """A passage broken by a footnote or a page is found as two; its heading joins them."""
+        ps = self.passages
+        i = 0
+        while i < len(ps) - 1:
+            p, q = ps[i], ps[i + 1]
+            h = self.heading_of(p)
+            c = p['start'][0]
+            if h and h[0] == p['start'][1] and q['start'][0] == c and q['end'][0] == c and h[1] <= K.counts[c - 1] \
+                    and q['start'][1] <= h[1] and q['end'][1] <= h[1] and h[1] >= p['end'][1] and not self.heading_of(q):
+                p['end'] = (c, max(h[1], q['end'][1]))
+                p['l1'] = max(p['l1'], q['l1'])
+                p['i1'] = max(p['i1'], q['i1'])
+                p['covered'] += q['covered']
+                ps.pop(i + 1)
+                continue
+            i += 1
+
+
+# ───────────────────────────── sections ─────────────────────────────
+def consensus(scans, K):
+    """Section ranges agreed by the scans: a verse starts a section when more scans begin a
+    section there than run a section through it; the end is the one most scans give."""
+    starts = Counter()
+    ends = defaultdict(Counter)
+    for sc in scans:
+        for p in sc.passages:
+            starts[p['start']] += 1
+            ends[p['start']][p['end']] += 1
+    accepted = []
+    for st in sorted(starts, key=K.g):
+        against = 0
+        for sc in scans:
+            if any(p['start'] != st and K.g(p['start']) < K.g(st) <= K.g(p['end']) for p in sc.passages) \
+                    and not any(p['start'] == st for p in sc.passages):
+                against += 1
+        if starts[st] > against or (starts[st] == against and any(p['start'] == st for p in scans[0].passages)):
+            accepted.append(st)
+    secs = []
+    for i, st in enumerate(accepted):
+        nxt = accepted[i + 1] if i + 1 < len(accepted) else None
+        cands = [e for e in ends[st] if nxt is None or K.g(e) <= K.g(nxt)]
+        # the longest end that most scans support (a scan that missed the last verse gives a short end)
+        best = max(cands, key=lambda e: (ends[st][e], K.g(e))) if cands else ends[st].most_common(1)[0][0]
+        if nxt is not None and K.g(best) < K.g(nxt) - 1:
+            # a passage whose last verses were misread in every scan: the next section decides
+            best = vprev(nxt, K.counts)
+        secs.append((st, best))
+    return secs
+
+
+FOOTNOTE_RE = re.compile(r'^\s*(?:\*|†|‡|t|f|\+)\s+["“‘\'A-Z(]')
+NOTES_RE = re.compile(r'^\W{0,3}[NK]\s*[OoD0Q]\s*[TtIl]\s*[EeKc]\s*[SsB8]\b')
+
+def is_furniture(t):
+    """Running heads, page numbers, signature marks and scanner notices."""
+    t = t.strip()
+    if not t:
+        return False
+    if re.search(r'Digiti[sz]ed\s+by|Google|Internet\s+Archive|archive\.org', t):
+        return True
+    if re.fullmatch(r'[\W\d_]*', t) or re.fullmatch(r'[A-Z]{1,2}\W{0,2}\d{0,2}\W?', t) or re.fullmatch(r'[Il1]{2,3}|[Il1\d]{1,3}\d[Il1\d]{0,2}', t):
+        return True
+    letters = re.sub(r'[^A-Za-z]', '', t)
+    if len(t) <= 70 and letters:
+        up = sum(1 for c in letters if c.isupper())
+        if up / len(letters) >= 0.55 and re.search(r'EXP|THOU|OUGHT|CHAP|C\s*H\s*A\s*P|\bVER\b|\bV[EB]R\.', t.upper()):
+            return True
+    if re.fullmatch(r'(?:Vol|VOL)\.?\s*[IVXl1]+\.?\s*\w{0,3}', t):
+        return True
+    return False
+
+
+def section_spans(sc, secs, K):
+    """For one scan: the lines of each section's exposition (and notes), or None where this scan
+    has no clean text for the section (a missing page, a passage it did not find)."""
+    out = []
+    # passage pieces of each section in this scan
+    pieces = []
+    for st, en in secs:
+        a, b = K.g(st), K.g(en)
+        mine = [r for r in sc.passages if a <= K.g(r['start']) and K.g(r['end']) <= b]
+        # pieces of a two-column passage the scan read out of order (not chosen as passages)
+        extra = [r for r in sc.regions if r not in sc.passages and a <= K.g(r['start']) and K.g(r['end']) <= b
+                 and r['cov'] >= 0.7 and r['covered'] >= 30 and r['start'] != r['end']]
+        pieces.append((mine, extra))
+    for n, (st, en) in enumerate(secs):
+        mine, extra = pieces[n]
+        if not mine or mine[0]['start'] != st:
+            out.append(None)
+            continue
+        last = max(r['l1'] for r in mine)
+        stop = sc.end
+        if n + 1 < len(secs):
+            nm = pieces[n + 1][0]
+            if not nm or nm[0]['start'] != secs[n + 1][0]:
+                # the next section is missing in this scan: our text would run into it
+                out.append(None)
+                continue
+            stop = nm[0]['l0']
+            for li in range(stop - 1, max(last, stop - 6), -1):
+                if li in sc.heads:
+                    stop = li
+                    break
+        if stop <= last:
+            out.append(None)
+            continue
+        drop = set()
+        for r in extra:
+            if r['l0'] > last + 3:
+                # a piece of the passage read out of order, inside the exposition: drop its
+                # short (column-width) lines
+                for li in range(r['l0'], r['l1'] + 1):
+                    if len(sc.lines[li].strip()) < 0.8 * sc.width:
+                        drop.add(li)
+            else:
+                last = max(last, r['l1'])
+        li = last + 1
+        # verse words left on the last line(s) of the passage block
+        while li < stop and (not sc.lines[li].strip() or _passage_tail(sc, li, st, en, K)):
+            li += 1
+        body = [x for x in range(li, stop) if x not in drop and not (x in sc.heads and not NOTES_RE.match(sc.lines[x]))]
+        out.append({'first': mine[0]['l0'], 'last': last, 'stop': stop, 'lines': body})
+    return out
+
+
+def _passage_tail(sc, li, st, en, K):
+    """True for a short line just after a passage block that is still verse text (a final line
+    whose words were too badly read to be matched)."""
+    t = sc.lines[li].strip()
+    if not t:
+        return False
+    if is_furniture(t):
+        return True
+    if len(t) >= 0.75 * sc.width:
+        return False
+    ws = [norm_word(w) for w in re.findall(r'[A-Za-z]+', t)]
+    if not ws or len(ws) > 7:
+        return False
+    a, b = K.vfirst[st], K.vlast[en]
+    pool = set(K.words[a:b + 1])
+    return sum(w in pool for w in ws) >= 0.6 * len(ws) and not re.match(r'^[A-Z"“]', t)
+
+
+# ───────────────────────────── text of a section ─────────────────────────────
+def clean_lines(sc, idxs, footnotes=True):
+    """Drop page furniture and footnotes; return the lines with None for a paragraph break.
+    Footnotes are set in smaller type, so their lines are longer than those of the text: a
+    footnote is a run of long lines (or one long line opening with a footnote mark) ending at
+    the foot of a page."""
+    L = [sc.lines[li].strip() for li in idxs]
+    n = len(L)
+    norm = [re.sub(r'\s+', ' ', t) for t in L]
+    furn = [is_furniture(t) for t in L]
+    long_ = [len(t) >= 1.1 * sc.width + 1 and not furn[i] for i, t in enumerate(norm)]
+    def nxt(i):
+        j = i + 1
+        while j < n and not L[j]:
+            j += 1
+        return j if j < n else None
+    drop = [False] * n
+    if footnotes:
+        i = 0
+        while i < n:
+            k = nxt(i)
+            if long_[i] and ((k is not None and long_[k]) or FOOTNOTE_RE.match(L[i]) or re.match(r'^[*♦†‡]', L[i])):
+                j = i
+                while j < n:
+                    if furn[j]:
+                        break
+                    if not L[j] or long_[j]:
+                        j += 1
+                        continue
+                    k = nxt(j)
+                    if k is None or furn[k] or long_[k]:
+                        j += 1
+                        continue
+                    break
+                for x in range(i, j):
+                    drop[x] = True
+                i = max(j, i + 1)
+            else:
+                i += 1
+    out = []
+    for i, t in enumerate(L):
+        if drop[i] or furn[i]:
+            if drop[i]:
+                DROPPED.update(norm_word(w) for w in re.findall(r'[A-Za-z]+', t))
+            continue
+        out.append(t if t else None)
+    return out
+
+DROPPED = Counter()   # words of the footnotes removed from the base text of the current section
+
+
+def join_para(ls):
+    s = ''
+    for l in ls:
+        if not s:
+            s = l
+            continue
+        m = re.search(r'([A-Za-z]+)\s*[-­]\s*$', s)
+        m2 = re.match(r'([a-z]+)', l)
+        if m and m2:
+            a, b = m.group(1), m2.group(1)
+            if known(a + b) or not (known(a) and known(b)):
+                s = s[:m.start(1)] + a + l
+            else:
+                s = s[:m.end(1)] + '-' + l
+        else:
+            s = s.rstrip() + ' ' + l
+    return s
+
+
+def paragraphs(lines):
+    paras, cur = [], []
+    for l in lines + [None]:
+        if l is None:
+            if cur:
+                paras.append(join_para(cur))
+                cur = []
+        else:
+            cur.append(l)
+    out = []
+    for p in paras:
+        p = re.sub(r'\s+', ' ', p).strip()
+        if not p:
+            continue
+        # a paragraph broken by a page or column break
+        if out and (not re.search(r'[.?!]\W{0,4}$', out[-1]) or re.match(r'^[a-z]', p)) and not NOTES_RE.match(p):
+            out[-1] = join_para([out[-1], p])
+        else:
+            out.append(p)
+    return out
+
+
+TOK_RE = re.compile(r"[A-Za-z]+(?:['’][A-Za-z]+)*|\S")
+def tokens(paras):
+    """[(kind, text, space_before)] with kind 'w' word, 'p' other, '¶' paragraph break."""
+    out = []
+    for n, p in enumerate(paras):
+        if n:
+            out.append(('¶', '¶', True))
+        prev_end = None
+        for m in TOK_RE.finditer(p):
+            sp = prev_end is None or m.start() > prev_end
+            kind = 'w' if re.match(r'[A-Za-z]', m.group()) else 'p'
+            out.append((kind, m.group(), sp))
+            prev_end = m.end()
+    return out
+
+
+def section_text(sc, span):
+    """(exposition tokens, notes tokens) of one section in one scan."""
+    cut = None
+    for n, li in enumerate(span['lines']):
+        l = sc.lines[li].strip()
+        if l and NOTES_RE.match(l) and len(l) <= 60:
+            cut = n
+            break
+    lines = span['lines']
+    expo = paragraphs(clean_lines(sc, lines[:cut] if cut is not None else lines))
+    notes = paragraphs(clean_lines(sc, lines[cut + 1:], footnotes=False)) if cut is not None else []
+    return tokens(expo), tokens(notes)
+
+
+# ───────────────────────────── merging the scans ─────────────────────────────
+def wkey(t):
+    return '¶' if t[0] == '¶' else t[1].lower().replace('’', "'")
+
+def freq(w):
+    return vocab().get(w.lower().replace('’', "'").split("'")[0], 0)
+
+def is_known(w):
+    w = w.replace('’', "'")
+    if "'" in w:
+        return all(known(x) or x.lower() in ('s', 't', 'd', 'll', 've', 're') for x in w.split("'") if x)
+    return known(w)
+
+def like_case(src, w):
+    if src[:1].isupper() and src[1:2].isupper() and len(src) > 1:
+        return w.upper()
+    if src[:1].isupper():
+        return w[:1].upper() + w[1:]
+    return w
+
+def edit1(a, b):
+    a, b = a.lower(), b.lower()
+    if abs(len(a) - len(b)) > 2:
+        return 9
+    prev = list(range(len(b) + 1))
+    for i in range(1, len(a) + 1):
+        cur = [i] + [0] * len(b)
+        for j in range(1, len(b) + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] != b[j - 1]))
+        prev = cur
+    return prev[-1]
+
+
+STATS = Counter()
+
+def merge(streams, base_dropped=None):
+    """Merge one section's text from several scans (best first) into one token list. Text the
+    base scan removed as a footnote is not put back from another scan."""
+    streams = [s for s in streams if s is not None]
+    base_dropped = base_dropped or Counter()
+    if not streams:
+        return []
+    base = streams[0]
+    nw = len(streams) - 1
+    bidx = [i for i, t in enumerate(base) if t[0] != 'p']
+    bkey = [wkey(base[i]) for i in bidx]
+    one = defaultdict(Counter)        # base word → readings of the other scans
+    spans = defaultdict(list)         # (b0, b1) → word lists offered for that base span
+    ins = defaultdict(list)           # base word position → token lists the other scans have before it
+    lacks = Counter()                 # base word → number of scans that lack it
+    for w in streams[1:]:
+        widx = [i for i, t in enumerate(w) if t[0] != 'p']
+        wk = [wkey(w[i]) for i in widx]
+        sm = difflib.SequenceMatcher(None, bkey, wk, autojunk=False)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag == 'equal':
+                for d in range(i2 - i1):
+                    one[i1 + d][w[widx[j1 + d]][1]] += 1
+            elif tag == 'replace' and i2 - i1 == j2 - j1:
+                for d in range(i2 - i1):
+                    one[i1 + d][w[widx[j1 + d]][1]] += 1
+            elif tag == 'replace':
+                if i2 - i1 <= 4 and j2 - j1 <= 4:
+                    spans[(i1, i2)].append([w[widx[j]][1] for j in range(j1, j2)])
+                if j2 - j1 > i2 - i1 + 6:
+                    ins[i2].append(w[widx[j1 + (i2 - i1)]: widx[j2 - 1] + 1])
+                if i2 - i1 > j2 - j1 + 6:
+                    for d in range(j2 - j1, i2 - i1):
+                        lacks[i1 + d] += 1
+            elif tag == 'insert':
+                ins[i1].append(w[widx[j1]: widx[j2 - 1] + 1])
+            elif tag == 'delete':
+                for d in range(i1, i2):
+                    lacks[d] += 1
+    out = []
+    pos = {b: n for n, b in enumerate(bidx)}
+    skip_until = -1
+    def emit_insert(n):
+        offers = ins.get(n)
+        if not offers:
+            return
+        ws = offers[0]
+        words = [t for t in ws if t[0] == 'w']
+        if not words:
+            return
+        first = {wkey(t) for t in words}
+        support = sum(1 for o in offers if len(first & {wkey(t) for t in o if t[0] == 'w'}) >= 0.5 * len(first))
+        allknown = all(is_known(t[1]) for t in words)
+        big = len(words) >= 12
+        was_note = sum(1 for t in words if base_dropped.get(wkey(t).replace("'", ''), 0)) >= 0.7 * len(words)
+        if (big and support * 2 >= nw and not was_note and sum(is_known(t[1]) for t in words) >= 0.85 * len(words)) or \
+                (allknown and len(words) <= 4 and support * 2 >= nw) :
+            if big and os.environ.get('SHOW_INSERTS'):
+                print('    insert:', ' '.join(t[1] for t in ws[:30]), '…' if len(ws) > 30 else '')
+            out.extend(ws)
+            STATS['inserted words'] += len(words)
+    for i, t in enumerate(base):
+        if t[0] == 'p':
+            if i <= skip_until:
+                continue
+            out.append(t)
+            continue
+        n = pos[i]
+        emit_insert(n)
+        if i <= skip_until:
+            continue
+        if t[0] == '¶':
+            out.append(t)
+            continue
+        # a run of base words that every other scan lacks
+        if nw and lacks[n] == nw:
+            m = n
+            while m < len(bidx) and lacks[m] == nw:
+                m += 1
+            run = [base[bidx[x]][1] for x in range(n, m) if base[bidx[x]][0] == 'w']
+            junk = sum(not is_known(w) for w in run) >= 0.5 * max(1, len(run))
+            if (nw >= 2 and (len(run) <= 6 or junk)) or junk:
+                STATS['dropped words'] += len(run)
+                skip_until = bidx[m - 1]
+                continue
+        w = t[1]
+        # a span the other scans read as a different number of words
+        sp = next(((k, v) for k, v in spans.items() if k[0] == n), None)
+        if sp and not is_known(w):
+            (b0, b1), offers = sp
+            mine = [base[bidx[x]][1] for x in range(b0, b1)]
+            good = [o for o in offers if all(is_known(x) for x in o)]
+            if good and not all(is_known(x) for x in mine):
+                for k, x in enumerate(good[0]):
+                    out.append(('w', like_case(w, x) if k == 0 else x, True if k else t[2]))
+                STATS['span fixes'] += 1
+                skip_until = bidx[b1 - 1]
+                continue
+        rd = one.get(n, Counter())
+        if is_known(w):
+            alt = [(c, x) for x, c in rd.items() if x.lower() != w.lower() and is_known(x)]
+            if alt:
+                c, x = max(alt)
+                agree = rd.get(w, 0) + sum(v for k, v in rd.items() if k.lower() == w.lower() and k != w)
+                if (c > agree + 1) or (c > agree and nw >= 2) or (c >= 1 and agree == 0 and edit1(w, x) <= 2 and freq(x) >= 30 * max(1, freq(w))):
+                    w = like_case(t[1], x.lower() if not x[:1].isupper() or t[1][:1].isupper() else x)
+                    STATS['real-word fixes'] += 1
+        else:
+            alt = Counter({x: c for x, c in rd.items() if is_known(x)})
+            if alt:
+                x = alt.most_common(1)[0][0]
+                w = like_case(t[1], x.lower() if not (x[:1].isupper() and not t[1][:1].isupper() and x.lower() != x) else x)
+                STATS['unknown fixed'] += 1
+            else:
+                STATS['unknown left'] += 1
+        out.append(('w', w, t[2]))
+    emit_insert(len(bidx))
+    return out
+
+
+# ───────────────────────────── rendering ─────────────────────────────
+OCR_SUBS = [('tv', 'w'), ('iv', 'w'), ('vv', 'w'), ('li', 'h'), ('ii', 'u'), ('ii', 'n'), ('rn', 'm'), ('m', 'rn'), ('c', 'e'), ('e', 'c'),
+            ('o', 'e'), ('e', 'o'), ('a', 'o'), ('o', 'a'), ('h', 'b'), ('b', 'h'), ('u', 'n'), ('n', 'u'), ('i', 'l'), ('l', 'i'),
+            ('f', 's'), ('s', 'f'), ('1', 'l'), ('l', 't'), ('t', 'l'), ('0', 'o'), ('y', 'v'), ('v', 'y'), ('cl', 'd'), ('ri', 'n'),
+            ('in', 'm'), ('k', 'h'), ('lc', 'k'), ('ni', 'm'), ('fi', 'h'), ('j', 'g'), ('g', 'q'), ('x', 'z'), ('I', 'l'), ('J', 'I'),
+            ('S', 's'), ('Q', 'G'), ('G', 'C'), ('E', 'R'), ('B', 'R'), ('K', 'R'), ('Y', 'V'), ('U', 'O'), ('tli', 'th'), ('wli', 'wh'),
+            ('aud', 'and'), ('i', 'r'), ('r', 'i'), ('t', 'f'), ('f', 't'), ('d', 'cl'), ('h', 'li'), ('e', 'a'), ('a', 'e'), ('n', 'r'), ('r', 'n')]
+SHORT = {'hy': 'by', 'aud': 'and', 'iu': 'in', 'tbe': 'the', 'tlie': 'the', 'thai': 'that', 'lor': 'for', 'bv': 'by', 'ihey': 'they',
+         'tne': 'the', 'tjie': 'the', 'thej': 'they', 'foi': 'for', 'ot': 'of', 'oi': 'of', 'ol': 'of', 'bnt': 'but', 'tbat': 'that',
+         'bim': 'him', 'bis': 'his', 'liis': 'his', 'liim': 'him', 'aiid': 'and', 'anil': 'and', 'thau': 'than', 'tho': 'the', 'aa': 'as',
+         'ia': 'is', 'mj': 'my', 'thej': 'they', 'tlie': 'the', 'ana': 'and', 'nnd': 'and', 'bo': 'be', 'yon': 'you', 'lie': None}
+
+def repair(w):
+    """One confusable-letter substitution that turns an unknown word into a common one."""
+    if is_known(w) or len(w) < 2:
+        return w
+    lw = w.lower()
+    if lw in SHORT:
+        r = SHORT[lw]
+        return like_case(w, r) if r else w
+    if len(w) < 3:
+        return w
+    cands = Counter()
+    for a, b in OCR_SUBS:
+        i = w.find(a)
+        while i >= 0:
+            c = w[:i] + b + w[i + len(a):]
+            if freq(c) >= 10:
+                cands[c.lower()] = freq(c)
+            i = w.find(a, i + 1)
+    if not cands:
+        return w
+    ranked = cands.most_common(2)
+    if len(ranked) > 1 and ranked[1][1] * 3 > ranked[0][1]:
+        return w
+    STATS['letter repairs'] += 1
+    return like_case(w, ranked[0][0])
+
+
+def render(toks):
+    """Token list → paragraph strings, with typographic quotes and tidy punctuation."""
+    paras, cur = [], ''
+    for kind, text, sp in toks:
+        if kind == '¶':
+            if cur.strip():
+                paras.append(cur)
+            cur = ''
+            continue
+        if kind == 'w':
+            text = repair(text)
+        cur += (' ' if sp and cur else '') + text
+    if cur.strip():
+        paras.append(cur)
+    return [tidy(p) for p in paras if tidy(p)]
+
+
+def tidy(s):
+    s = s.replace('/\'', '"').replace("''", '"').replace(',,', ',').replace('„', '"')
+    s = re.sub(r'(?<=[\w.,;:!?])\s*[*†‡§]+(?=\s|$|["”])', '', s)          # footnote marks
+    s = re.sub(r'[|\\{}<>■^~_•]', ' ', s)
+    s = re.sub(r'\[\s*', '[', s)
+    s = re.sub(r'\s+([,.;:!?)\]])', r'\1', s)
+    s = re.sub(r'\(\s+', '(', s)
+    s = re.sub(r'\s*—\s*', '—', s)
+    s = re.sub(r'\s*-\s*-\s*', '—', s)
+    s = re.sub(r'(?<=[a-z])\s*-\s+(?=[a-z])', '', s)   # "ne- cessary" left by a line break
+    s = re.sub(r'\.\s*\.\s*\.', '...', s)
+    # quotation marks
+    s = re.sub(r'(^|[\s(\[—])["“]\s*', lambda m: m.group(1) + '“', s)
+    s = re.sub(r'\s*["”](?=[\s,.;:!?)\]—]|$)', '”', s)
+    s = s.replace('"', '”')
+    s = re.sub(r"(^|[\s(\[—“])['‘]\s*(?=\w)", lambda m: m.group(1) + '‘', s)
+    s = s.replace("'", '’')
+    s = re.sub(r'([,;:])(?=[A-Za-z“])', r'\1 ', s)
+    s = re.sub(r'\s{2,}', ' ', s).strip()
+    if re.fullmatch(r'[\W\d]*', s):
+        return ''
+    return s
+
+
+# ───────────────────────────── notes ─────────────────────────────
+NOTE_START = re.compile(r'^\s*([\dIlSOoBi.,]{1,4})?\s*[.,]?\s*[—–-]*\s*[\[{(|]')
+
+def split_notes(paras, st, en, K):
+    """Notes paragraphs → {(chapter, verse): [paragraph, …]}. A note starts with its verse number
+    and the words it explains in brackets ("5.—[In the days of Herod.] …"); a note without a
+    number belongs to the verse of the note before it."""
+    verses = []
+    cv = st
+    while True:
+        verses.append(cv)
+        if cv == en:
+            break
+        cv = vnext(cv, K.counts)
+    out = defaultdict(list)
+    cur = st
+    for p in paras:
+        m = re.match(r'^\s*([\dIlSOoBi]{1,3})\s*[.,]?\s*[—–-]+\s*[\[{(|]?\s*(.*)$', p) or None
+        lemma = None
+        num = None
+        rest = p
+        if m:
+            num = m.group(1)
+            rest = m.group(2)
+        lm = re.match(r'^\s*[\[{(|]\s*([^\]}|)]{1,120})[\]}|)]\s*(.*)$', rest)
+        if lm:
+            lemma = lm.group(1)
+        if m or lm:
+            target = note_verse(num, lemma, verses, cur, K)
+            if target:
+                cur = target
+            if m:
+                p = ('[' + lm.group(1).strip() + '] ' + lm.group(2)) if lm else rest
+            elif lm:
+                p = '[' + lm.group(1).strip() + '] ' + lm.group(2)
+        out[cur].append(tidy(p))
+    return out
+
+
+def note_verse(num, lemma, verses, cur, K):
+    """The verse a note belongs to, from its (OCR'd) number and the words it quotes."""
+    later = [v for v in verses if K.g(v) >= K.g(cur)]
+    def numval(s):
+        if not s:
+            return None
+        s = s.translate(str.maketrans({'I': '1', 'l': '1', 'i': '1', 'S': '8', 'O': '0', 'o': '0', 'B': '8', '.': '', ',': ''}))
+        return int(s) if s.isdigit() else None
+    n = numval(num)
+    by_num = [v for v in later if v[1] == n]
+    lemma_ws = [norm_word(w) for w in re.findall(r'[A-Za-z]+', lemma or '')]
+    def lscore(v):
+        if not lemma_ws:
+            return 0
+        vw = K.words[K.vfirst[v]:K.vlast[v] + 1]
+        hit = sum(w in vw for w in lemma_ws) / len(lemma_ws)
+        # the lemma as a phrase
+        s = ' ' + ' '.join(vw) + ' '
+        return hit + (0.5 if ' ' + ' '.join(lemma_ws) + ' ' in s else 0)
+    if by_num and (not lemma_ws or lscore(by_num[0]) >= 0.5):
+        return by_num[0]
+    if lemma_ws:
+        best = max(later, key=lambda v: (round(lscore(v), 3), -K.g(v)))
+        if lscore(best) >= 0.75:
+            return best
+    if by_num:
+        return by_num[0]
+    return None
+
+
+# ───────────────────────────── main ─────────────────────────────
+def build_book(book):
+    K = Kjv(book)
+    entries = []
+    report = []
+    for vol in VOLUMES[book]:
+        scans = [Scan(x, K, vol['chapters']) for x in vol['scans']]
+        secs = consensus(scans, K)
+        spans = [section_spans(sc, secs, K) for sc in scans]
+        print(f"  {vol['name']}: {len(secs)} sections from {len(scans)} scans")
+        prev = None
+        for n, (st, en) in enumerate(secs):
+            if prev and vnext(prev, K.counts) != st:
+                report.append(f"{book} {vol['name']}: after {prev[0]}:{prev[1]} the next section starts at {st[0]}:{st[1]}")
+            prev = en
+            texts = []
+            base_dropped = None
+            for sc, sp in zip(scans, spans):
+                DROPPED.clear()
+                texts.append(section_text(sc, sp[n]) if sp[n] else None)
+                if texts[-1] and base_dropped is None:
+                    base_dropped = Counter(DROPPED)
+            have = [sc.id for sc, t in zip(scans, texts) if t]
+            if len(have) < 2:
+                report.append(f"{book} {st[0]}:{st[1]}–{en[0]}:{en[1]}: text from {len(have)} scan(s) {have}")
+            expo = render(merge([t[0] for t in texts if t], base_dropped))
+            notes_toks = merge([t[1] for t in texts if t and t[1]])
+            if not expo:
+                report.append(f"{book} {st[0]}:{st[1]}–{en[0]}:{en[1]}: no text")
+                continue
+            e = {'chapter': st[0], 'verse': st[1]}
+            if en != st:
+                if en[0] != st[0]:
+                    e['endChapter'] = en[0]
+                e['endVerse'] = en[1]
+            if en[0] != st[0]:
+                e['title'] = f'Verses {st[0]}:{st[1]}–{en[0]}:{en[1]}'
+            elif en != st:
+                e['title'] = f'Verses {st[1]}–{en[1]}'
+            else:
+                e['title'] = f'Verse {st[1]}'
+            e['blocks'] = expo
+            entries.append((K.g(st), 0, e))
+            if notes_toks:
+                for cv, ps in split_notes(render(notes_toks), st, en, K).items():
+                    ps = [x for x in ps if x]
+                    if ps:
+                        entries.append((K.g(cv), 1, {'chapter': cv[0], 'verse': cv[1], 'title': f'Notes — v. {cv[1]}', 'blocks': ps}))
+    entries.sort(key=lambda x: (x[0], x[1]))
+    # notes for the same verse from two sections (a shared verse) are joined
+    out = []
+    for g, kind, e in entries:
+        if kind == 1 and out and out[-1].get('title') == e['title'] and (out[-1]['chapter'], out[-1]['verse']) == (e['chapter'], e['verse']):
+            out[-1]['blocks'] += e['blocks']
+            continue
+        out.append(e)
+    return out, report
+
+
+def validate(book, entries):
+    K = Kjv(book)
+    problems = []
+    last = (0, 0)
+    for e in entries:
+        c, v = e['chapter'], e['verse']
+        if not (1 <= c <= len(K.counts) and 1 <= v <= K.counts[c - 1]):
+            problems.append(f'bad verse {c}:{v}')
+        if 'endVerse' in e:
+            ec = e.get('endChapter', c)
+            if not (1 <= ec <= len(K.counts) and 1 <= e['endVerse'] <= K.counts[ec - 1]) or (ec, e['endVerse']) <= (c, v):
+                problems.append(f"bad end {c}:{v}–{ec}:{e['endVerse']}")
+        if (c, v) < last:
+            problems.append(f'unsorted at {c}:{v}')
+        last = (c, v)
+        if not e['blocks'] or any(not (b if isinstance(b, str) else b.get('text')) for b in e['blocks']):
+            problems.append(f'empty block at {c}:{v}')
+    return problems
+
+
+def quality(entries):
+    words = unknown = 0
+    unk = Counter()
+    for e in entries:
+        for b in e['blocks']:
+            for w in re.findall(r"[A-Za-z]+(?:['’][A-Za-z]+)*", b if isinstance(b, str) else b['text']):
+                words += 1
+                if not is_known(w):
+                    unknown += 1
+                    unk[w] += 1
+    return words, unknown, unk
+
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    summary = {}
+    for book in ONLY:
+        print(f'\n{book}')
+        STATS.clear()
+        entries, report = build_book(book)
+        problems = validate(book, entries)
+        for p in problems:
+            print('  ! ' + p)
+        words, unknown, unk = quality(entries)
+        cmt = {'book': book, 'intro': [], 'entries': entries}
+        js = json.dumps(cmt, ensure_ascii=False)
+        with open(os.path.join(OUT_DIR, f'{book}.cmt'), 'w', encoding='utf-8') as f:
+            f.write(js + '\n')
+        nsec = sum(1 for e in entries if not e['title'].startswith('Notes'))
+        print(f'  → {book}.cmt: {nsec} passages, {len(entries) - nsec} note entries, {len(js.encode()) // 1024} KB')
+        print(f'  {words} words, {unknown} not in the vocabulary ({100 * unknown / max(1, words):.2f}%)')
+        print('  ' + ', '.join(f'{k}: {v}' for k, v in sorted(STATS.items())))
+        for r in report:
+            print('  · ' + r)
+        if REPORT:
+            print('  most frequent unknown words: ' + ', '.join(f'{w} {c}' for w, c in unk.most_common(80)))
+        summary[book] = (nsec, len(entries) - nsec)
+    update_meta()
+
+
+def update_meta():
+    p = os.path.join(OUT_DIR, 'meta.json')
+    meta = read_json(p) if os.path.exists(p) else {}
+    books = [b for b in ('MAT', 'MRK', 'LUK', 'JHN') if os.path.exists(os.path.join(OUT_DIR, f'{b}.cmt'))]
+    meta.update({
+        'id': 'ryle', 'title': 'Expository Thoughts on the Gospels', 'shortTitle': 'J. C. Ryle', 'author': 'J. C. Ryle', 'year': 1856,
+        'description': META_DESCRIPTION,
+        'source': meta.get('source', 'https://www.ccel.org/ccel/ryle/matthew.html'), 'license': 'public-domain', 'books': books,
+    })
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(json.dumps(meta, ensure_ascii=False, indent=2) + '\n')
+
+
+META_DESCRIPTION = ('Ryle’s plain, practical expositions "for family and private use", passage by passage, drawing out a few searching '
+                    'lessons from each portion of the Gospels, with his explanatory notes on Luke and John verse by verse. Matthew (1856) '
+                    'from the 1860 Carter edition; Mark (1857), Luke (1858–59) and John (1865–73) from scans of 19th-century printings.')
+
+if __name__ == '__main__':
+    main()
