@@ -147,10 +147,7 @@ export const libraryBooks: Record<string, number> = {
   "spurgeon-sermons-vol-1": require("./library/spurgeon-sermons-vol-1.book"),
   "spurgeon-sermons-vol-2": require("./library/spurgeon-sermons-vol-2.book"),
   "spurgeon-sermons-vol-3": require("./library/spurgeon-sermons-vol-3.book"),
-  "savoy-declaration": require("./library/savoy-declaration.book"),
-  "directory-for-family-worship": require("./library/directory-for-family-worship.book"),
   "swinnock-fading-of-the-flesh": require("./library/swinnock-fading-of-the-flesh.book"),
-  "belgic-confession": require("./library/belgic-confession.book"),
   "scudder-christians-daily-walk": require("./library/scudder-christians-daily-walk.book"),
   "ryle-holiness": require("./library/ryle-holiness.book"),
   "ryle-knots-untied": require("./library/ryle-knots-untied.book"),
@@ -194,10 +191,8 @@ export const libraryBooks: Record<string, number> = {
   "steele-remedy-for-wandering-thoughts": require("./library/steele-remedy-for-wandering-thoughts.book"),
   "steele-religious-tradesman": require("./library/steele-religious-tradesman.book"),
   "lee-secret-prayer": require("./library/lee-secret-prayer.book"),
-  "first-london-baptist-confession-1644": require("./library/first-london-baptist-confession-1644.book"),
   "charnock-attributes-1": require("./library/charnock-attributes-1.book"),
   "charnock-attributes-2": require("./library/charnock-attributes-2.book"),
-  "canons-of-dort": require("./library/canons-of-dort.book"),
   "boston-art-of-man-fishing": require("./library/boston-art-of-man-fishing.book"),
   "boston-fourfold-state": require("./library/boston-fourfold-state.book"),
   "boston-memoirs": require("./library/boston-memoirs.book"),
@@ -225,7 +220,6 @@ export const libraryBooks: Record<string, number> = {
   "watson-mischief-of-sin": require("./library/watson-mischief-of-sin.book"),
   "ten-commandments": require("./library/ten-commandments.book"),
   "marshall-gospel-mystery-of-sanctification": require("./library/marshall-gospel-mystery-of-sanctification.book"),
-  "westminster-larger-catechism": require("./library/westminster-larger-catechism.book"),
   "westminster-shorter-catechism": require("./library/westminster-shorter-catechism.book"),
   "gouge-domestical-duties": require("./library/gouge-domestical-duties.book"),
   "gurnall-complete-armour-1": require("./library/gurnall-complete-armour-1.book"),
@@ -242,7 +236,6 @@ export const libraryBooks: Record<string, number> = {
   "perkins-lords-prayer": require("./library/perkins-lords-prayer.book"),
   "perkins-art-of-prophesying": require("./library/perkins-art-of-prophesying.book"),
   "perkins-foundation-of-christian-religion": require("./library/perkins-foundation-of-christian-religion.book"),
-  "heidelberg-catechism": require("./library/heidelberg-catechism.book"),
 };
 
 export const hymnal: any = require('./hymnal/hymnal.json');
