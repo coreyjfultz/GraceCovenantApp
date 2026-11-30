@@ -118,8 +118,8 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
   };
   const moreCount = (cites?.length ?? 0) + (devos?.length ?? 0) + notes.length;
   const tabs: { value: Tab; label: string }[] = [
-    { value: 'commentary', label: 'Commentary' },
-    ...(hasCrossRefs() ? [{ value: 'xref' as Tab, label: `Cross-refs${xrefs?.length ? ` ${xrefs.length}` : ''}` }] : []),
+    { value: 'commentary', label: 'Comments' },
+    ...(hasCrossRefs() ? [{ value: 'xref' as Tab, label: `Refs${xrefs?.length ? ` ${xrefs.length}` : ''}` }] : []),
     ...(hasStrongs() ? [{ value: 'words' as Tab, label: 'Words' }] : []),
     { value: 'more', label: `More${moreCount ? ` ${moreCount}` : ''}` },
   ];

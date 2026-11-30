@@ -485,7 +485,8 @@ async function buildGreek() {
     let text = raw.slice(br + 5)
       .replace(/<b>([^<]*)<\/b>\s*\[[^\]]*\]\s*\{[^}]*\}/g, '$1') // inline Greek: drop beta code + translit
       .replace(/<a href="sword:\/\/StrongsReal(Greek|Hebrew)\/0*(\d+)">[^<]*<\/a>/g, (m, l, d) => (l === 'Greek' ? 'G' : 'H') + d)
-      .replace(/<[^>]+>/g, '');
+      .replace(/<[^>]+>/g, '')
+      .replace(/\s*\\([a-z' -]+)\\\s*/gi, ' ($1) '); // inline pronunciation \doo'-mee\
     text = clean(decodeEntities(text));
     const { def, kjv, derivation } = splitEntry(text);
     dict[`G${n}`] = { lemma: lemma.trim(), translit: translit.trim(), pron, def, kjv, derivation };
