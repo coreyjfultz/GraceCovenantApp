@@ -336,8 +336,11 @@ def find_regions(stoks, K, heads=(), skip=()):
                 rest = {k + d for c in chs if c is not chs[idx] for _, k in c for d in (0, 1, 2)}
                 inside = {k for k in mine if ka <= k <= kb}
                 small = len(chs[idx]) < 0.4 * sum(len(c) for c in chs if c is not chs[idx])
-                gap = chs[1][0][0] - (chs[0][-1][0] + 2) if idx == 0 else 0
-                before = idx == 0 and small and gap >= 3 and max(mine) < min(rest)
+                if idx == 0:
+                    i_end, i_next = min(chs[0][-1][0] + 2, len(eff) - 1), chs[1][0][0]
+                    gap = eff[i_next] - eff[i_end]
+                    headed = barrier[i_next] != barrier[i_end]     # a section heading between them
+                before = idx == 0 and max(mine) < min(rest) and (headed or (small and gap >= 3))
                 if len(inside) < 0.5 * len(mine) or len(inside - rest) <= 0.2 * len(inside) or before:
                     chs.pop(idx)
                     sp = span_of(chs) or sp

@@ -557,6 +557,22 @@ function buildDort(meta) {
   return { ...meta, chapters };
 }
 
+/**
+ * CCEL's Boyce spells Greek words letter by letter ("[pi][nu][epsilon][upsilon]ua (pneuma)").
+ * Where Boyce gives a transliteration in brackets, keep that; otherwise write the Greek letters.
+ */
+const GREEK = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', omicron: 'ο', pi: 'π', rho: 'ρ', sigma: 'σ', varsigma: 'ς', tau: 'τ', upsilon: 'υ', phi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω' };
+const GREEK_WORD = String.raw`[A-Za-z]*(?:\[(?:${Object.keys(GREEK).join('|')})\][A-Za-z]*)+`;
+function fixBoyceGreek(book) {
+  const phrase = new RegExp(`${GREEK_WORD}(?:\\s${GREEK_WORD})*`, 'g');
+  const withTr = new RegExp(`(${GREEK_WORD}(?:\\s${GREEK_WORD})*)\\s?\\(([^),]+)(?:,\\s*([^)]*))?\\)`, 'g');
+  const toGreek = (w) => w.replace(/\[([a-z]+)\]/g, (m, n) => GREEK[n]).replace(/[aAdu]/g, (c) => ({ a: 'α', A: 'Α', d: 'δ', u: 'μ' })[c]);
+  const fix = (t) => t.replace(withTr, (m, g, tr, rest) => (rest ? `${tr.trim()} (${rest.trim()})` : tr.trim()))
+    .replace(phrase, (m) => toGreek(m)).replace(/\baand\b/g, 'and');
+  for (const c of book.chapters) c.blocks = c.blocks.map((b) => (typeof b === 'string' ? fix(b) : { ...b, text: fix(b.text) }));
+  return book;
+}
+
 // ════════════════════════════════ the books ════════════════════════════════
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
@@ -570,7 +586,7 @@ const BOOKS = [
   { build: buildCalvin, bookNo: 4, part: 'vi', id: 'calvin-institutes-4', title: 'Institutes of the Christian Religion, Book IV: The Holy Catholic Church', author: 'John Calvin', year: 1559, category: 'theology', source: 'https://www.ccel.org/ccel/calvin/institutes.html',
     description: `${CALVIN_DESC} Book IV: the true church and its ministry, discipline, the sacraments of baptism and the Lord’s Supper, and civil government.` },
   // ───────────── Baptist theology ─────────────
-  { build: (m) => convertCcel(ccelXml('boyce/theology'), m, ['--level', '1']), id: 'boyce-abstract', title: 'Abstract of Systematic Theology', author: 'James Petigru Boyce', year: 1887, category: 'theology', source: 'https://www.ccel.org/ccel/boyce/theology.html',
+  { build: (m) => fixBoyceGreek(convertCcel(ccelXml('boyce/theology'), m, ['--level', '1'])), id: 'boyce-abstract', title: 'Abstract of Systematic Theology', author: 'James Petigru Boyce', year: 1887, category: 'theology', source: 'https://www.ccel.org/ccel/boyce/theology.html',
     description: 'The founding president of the Southern Baptist Theological Seminary sets out the doctrines of grace for students and pastors — God and his attributes, the Trinity, the decrees, the fall, the person and atonement of Christ, election, justification, sanctification, perseverance and the last things.' },
   // ───────────── Three Forms of Unity ─────────────
   { build: buildHeidelberg, id: 'heidelberg-catechism', title: 'The Heidelberg Catechism', author: 'Zacharias Ursinus and Caspar Olevianus', year: 1563, category: 'catechism', source: 'https://www.ccel.org/ccel/ursinus/heidelberg1.html',

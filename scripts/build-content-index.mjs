@@ -18,8 +18,9 @@ const readJSON = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const ls = (p) => (exists(p) ? fs.readdirSync(p).sort() : []);
 const q = (s) => JSON.stringify(s);
 const warn = [];
-// Leave out content still being prepared — library books by file name, commentaries by id:
-//   CONTENT_INDEX_EXCLUDE='^(perkins|ryle)-|^gill$'
+// Leave out content still being prepared — library books by file name, commentaries and
+// devotionals by id, the Topical Bible as "topical":
+//   CONTENT_INDEX_EXCLUDE='^(perkins|ryle)-|^(gill|hawker|topical)$'
 const exclude = process.env.CONTENT_INDEX_EXCLUDE ? new RegExp(process.env.CONTENT_INDEX_EXCLUDE) : null;
 
 // ---- Bibles ---------------------------------------------------------------
@@ -41,7 +42,7 @@ const plans = ls(path.join(C, 'plans')).filter((f) => f.endsWith('.json')).map((
 const devotionals = [];
 for (const id of ls(path.join(C, 'devotionals'))) {
   const dir = path.join(C, 'devotionals', id);
-  if (!exists(path.join(dir, 'meta.json'))) continue;
+  if (!exists(path.join(dir, 'meta.json')) || (exclude && exclude.test(id))) continue;
   const months = ls(dir).filter((f) => /^\d\d\.json$/.test(f)).map((f) => Number(f.slice(0, 2)));
   devotionals.push({ id, months });
 }
@@ -196,7 +197,8 @@ const strongsFile = (f) => (exists(path.join(C, 'strongs', f)) ? `require(${q(`.
 // ---- Nave's Topical Bible: verse → topics index, one file per Bible book -------------------
 let topicCount = 0;
 const naveFile = path.join(C, 'topical', 'nave.dat');
-if (exists(naveFile)) {
+const topicalOn = exists(naveFile) && !(exclude && exclude.test('topical'));
+if (topicalOn) {
   const nave = readJSON(naveFile);
   const byBook = {};
   for (const [topic, t] of Object.entries(nave.topics ?? {})) {
@@ -222,7 +224,7 @@ if (exists(naveFile)) {
   fs.mkdirSync(out, { recursive: true });
   for (const [b, map] of Object.entries(byBook)) fs.writeFileSync(path.join(out, `${b}.dat`), JSON.stringify(map));
 }
-const topicalBooks = ls(path.join(C, 'topical', 'by-book')).filter((f) => f.endsWith('.dat')).map((f) => f.replace('.dat', ''));
+const topicalBooks = topicalOn ? ls(path.join(C, 'topical', 'by-book')).filter((f) => f.endsWith('.dat')).map((f) => f.replace('.dat', '')) : [];
 
 // ---- Write registry ---------------------------------------------------------
 // Large files are loaded on demand with import(), so the web app only downloads
@@ -260,7 +262,7 @@ ts += `export const strongsKJV: Record<string, number> = {\n${strongsBooks.map((
 ts += `export const strongsLexicon: { H: number | null; G: number | null } = { H: ${strongsFile('hebrew.dat')}, G: ${strongsFile('greek.dat')} };\n`;
 ts += `export const strongsIndex: { H: number | null; G: number | null } = { H: ${strongsFile('index/H.dat')}, G: ${strongsFile('index/G.dat')} };\n`;
 ts += `\n// Nave's Topical Bible: the whole index, and verse → topic lookups per Bible book.\n`;
-ts += `export const topicalSource: number | null = ${exists(naveFile) ? `require('./topical/nave.dat')` : 'null'};\n`;
+ts += `export const topicalSource: number | null = ${topicalOn ? `require('./topical/nave.dat')` : 'null'};\n`;
 ts += `export const topicsByBook: Record<string, number> = {\n${topicalBooks.map((b) => `  ${q(b)}: require(${q(`./topical/by-book/${b}.dat`)}),\n`).join('')}};\n`;
 ts += `\n// Commentary books are data files (assets), read on demand — see src/lib/commentaries.ts.\n`;
 ts += `export const commentarySources: Record<string, { meta: any; books: Record<string, number> }> = {\n`;

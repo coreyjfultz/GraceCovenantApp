@@ -1172,6 +1172,106 @@ BOOKS.push(
   },
 );
 
+// ───────────── William Gurnall (CCEL's word-processor HTML of the 1864 edition) ─────────────
+const gurnallSrc = (f) => rawPath(`gurnall-ccel/${f}`, `https://ccel.org/ccel/g/gurnall/armour/files/${f}`);
+const ORD = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12 };
+/** Paragraphs of one HTML file: { center, text } (footnotes, Greek-font words and markup removed). */
+function gurnallParas(file) {
+  let s = new TextDecoder('windows-1252').decode(readFileSync(file));
+  s = s.replace(/<head[\s\S]*?<\/head>/i, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!\[(?:if|endif)[^\]]*\]>/g, '')
+    .replace(/<div[^>]*mso-element:\s*footnote-list[\s\S]*$/i, '')
+    .replace(/<a[^>]*href="#_ftn\d+"[^>]*>[\s\S]*?<\/a>/g, '')
+    .replace(/<span[^>]*WP Greek[^>]*>[^<]*<\/span>/g, '');
+  const out = [];
+  for (const m of s.matchAll(/<(p|h\d)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+    const center = /align="?center|text-align:\s*center/i.test(m[2]);
+    const text = decodeEntities(m[3].replace(/<br[^>]*>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' '))
+      .replace(/[\u0080-\u009f­�]/g, '').replace(/\s+/g, ' ').trim();
+    out.push({ center, text });
+  }
+  return out;
+}
+const G_MARK = /^(The Introduction|Part First|Part Second\.?$|Objection Answered|Direction \w+\.?$|DIRECTION [A-Z]+\.?$|Part Second\.\s*—\s*Direction|DIRECTION [IVX]+\.?\s*—|BRANCH|BRANCHES|(FIRST|SECOND|THIRD|FOURTH) BRANCH|Division \w+\.?\s*—|(FIRST|SECOND|THIRD|FOURTH|FIFTH) (OBSERVABLE|POINT|GIRDING|INQUIRY|KIND OF PEACE|DOCTRINE|OFFICE|GENERAL HEAD|PROPOSITION)|(First|Second) Argument|FAITH.S \w+ QUENCHING|Connection of the (Breastplate|Helmet))/;
+function gurnallBook(files) {
+  const chapters = [];
+  let cur = null;
+  const ctx = { dir: '', gen: '' };
+  const quoteLike = (t) => /^["'‘“]/.test(t) || /\((Eph|Ephesians)\.? \d/.test(t) || /—\s*Eph(esians)?\.?,? (chap\. )?\d/.test(t);
+  const latin = (t) => /\b(quœ|est|non|sunt|habeo|homines|nocte|serves|jugulent)\b/.test(t) && !/\b(the|and|of)\b/.test(t);
+  const tc = (t) => titleCase(t.replace(/\.$/, ''));
+  for (const f of files) {
+    const ps = gurnallParas(gurnallSrc(f));
+    // merge runs of centred paragraphs into one heading
+    const items = [];
+    for (const p of ps) {
+      if (!p.text) { items.push(null); continue; }
+      const prev = items[items.length - 1];
+      if (p.center && prev && prev.center) prev.text += ' ' + p.text;
+      else items.push({ ...p });
+    }
+    for (const it of items) {
+      if (!it) continue;
+      const t = it.text.replace(/\s*\|\s*/g, ' ');
+      if (!it.center) {
+        if (!cur) continue; // title matter before the first heading
+        cur.blocks.push(t);
+        continue;
+      }
+      if (/^(A treatise of|The Christian In Complete Armour|Volume Two|The Whole Armour of God|End of Volume|The End Of)/i.test(t)) continue;
+      if (G_MARK.test(t)) {
+        // a marker heading starts a new chapter
+        let m;
+        if ((m = /^Direction (\w+)\.?$/i.exec(t)) && ORD[m[1].toLowerCase()]) { ctx.dir = roman(ORD[m[1].toLowerCase()]); ctx.gen = ''; }
+        else if ((m = /Direction (\w+)\.?$/i.exec(t)) && ORD[m[1].toLowerCase()]) { ctx.dir = roman(ORD[m[1].toLowerCase()]); ctx.gen = ''; }
+        else if ((m = /^DIRECTION ([IVX]+)\.?\s*—\s*(\w+) GENERAL PART/i.exec(t))) { ctx.dir = m[1]; ctx.gen = `${tc(m[2])} General Part`; }
+        else if (/^Part First/.test(t)) { ctx.dir = ''; ctx.gen = 'Part First'; }
+        else if (/^Part Second\.?$/.test(t)) { continue; }
+        let label;
+        if (/^Direction|^DIRECTION [A-Z]+\.?$|Part Second\.\s*—/i.test(t) && !/GENERAL PART/i.test(t)) label = `Direction ${ctx.dir}`;
+        else if (/GENERAL PART/i.test(t)) label = `Direction ${ctx.dir}, ${ctx.gen}`;
+        else if (/^Part First|^The Introduction/.test(t)) label = tc(t);
+        else label = `${ctx.dir ? `Direction ${ctx.dir}` : 'Part First'}${ctx.gen && ctx.dir ? `, ${ctx.gen.replace(' General Part', ' Part')}` : ''}, ${tc(t.replace(/\s*—\s*.*$/, '').replace(/^Division (\w+)$/i, 'Division $1'))}`;
+        const sub = /—\s*(.+)$/.exec(t);
+        cur = { title: label, sub: sub && !/GENERAL PART/i.test(t) && !/^Part Second/.test(t) ? sub[1].replace(/\.$/, '') : '', blocks: [] };
+        chapters.push(cur);
+        continue;
+      }
+      if (!cur) continue;
+      if (quoteLike(t) || latin(t)) { cur.blocks.push({ t: latin(t) ? 'v' : 'q', text: t }); continue; }
+      const h = t.replace(/^[\[{]\s*/, '').replace(/\s*\]$/, '').replace(/\s*—\s*/g, '—');
+      // the first descriptive heading of a chapter becomes part of its title
+      if (!cur.sub && !cur.blocks.some((b) => typeof b === 'string') && !/^(USE|Use)\b|APPLICATION/i.test(h)) { cur.sub = h.replace(/\.$/, ''); continue; }
+      cur.blocks.push({ t: 'h', text: /^[A-Z ’'.]+$/.test(h) ? tc(h) : h });
+    }
+  }
+  for (const c of chapters) {
+    if (c.sub) c.title += `: ${c.sub.charAt(0).toUpperCase()}${c.sub.slice(1)}`;
+    c.title = c.title.replace(/\s+/g, ' ').replace(/[.:,]$/, '');
+    if (c.title.length > 110) c.title = c.title.slice(0, 105).replace(/\s+\S*$/, '') + '…';
+    c.blocks = c.blocks.map((b) => (typeof b === 'string' ? smartQuotes(b) : { ...b, text: smartQuotes(b.text) }));
+  }
+  return mergeSmall(chapters.filter((c) => c.blocks.length), 1500);
+}
+function buildGurnall(spec) {
+  const book = { ...spec, chapters: gurnallBook(spec.files) };
+  if (spec.fix) spec.fix(book);
+  return book;
+}
+BOOKS.push(
+  {
+    id: 'gurnall-complete-armour-1', kind: 'gurnall', title: 'The Christian in Complete Armour, Volume 1', author: 'William Gurnall', year: 1655, category: 'puritan',
+    description: "Gurnall's vast and vivid treatise on the Christian's war against the devil from Ephesians 6:10–20, volume 1: the call to be strong in the Lord, the Christian's enemies and their wiles, and the girdle of truth, the breastplate of righteousness and the shoes of the gospel of peace. Text of the 1864 edition (\"accurately reprinted from the author's own editions\"), as transcribed for CCEL; footnotes omitted.",
+    source: 'https://ccel.org/ccel/gurnall/armour', chunk: 50000,
+    files: ['01a', '02a', '03a', '04a', '05a', '06a', '07a', '08a', '09a', '10a'].map((n) => `gurnal${n}.htm`),
+  },
+  {
+    id: 'gurnall-complete-armour-2', kind: 'gurnall', title: 'The Christian in Complete Armour, Volume 2', author: 'William Gurnall', year: 1662, category: 'puritan',
+    description: "Gurnall's treatise on the Christian's armour, volume 2: the shield of faith, the helmet of salvation, the sword of the Spirit, praying always with all prayer, and praying for the ministers of Christ. Text of the 1864 edition (\"accurately reprinted from the author's own editions\"), as transcribed for CCEL; footnotes omitted.",
+    source: 'https://ccel.org/ccel/gurnall/armour', chunk: 50000,
+    files: ['01b', '02b', '03b', '04b', '05b', '06b', '07b', '08b'].map((n) => `gurnal${n}.htm`),
+  },
+);
+
 // ═════════════════════════════ main ═════════════════════════════
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);
