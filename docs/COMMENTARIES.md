@@ -11,6 +11,7 @@ reading (Jay or Spurgeon) written on that verse.
 | C. H. Spurgeon, *The Treasury of David* (1869–1885) | Psalms |
 | Matthew Poole, *Annotations upon the Holy Bible* (1683–1685) | Whole Bible (Poole wrote Genesis–Isaiah 58; his colleagues completed it). Leviticus 10:12–11:24 is lost from the source copy |
 | J. C. Ryle, *Expository Thoughts on the Gospels* (1856–1873) | Matthew (Mark, Luke and John to follow; the only scans of those volumes read too poorly to convert yet) |
+| John Gill, *Exposition of the Old and New Testaments* (1746–1766) | Whole Bible except 1–2 Chronicles (Gill mostly refers the reader to Samuel and Kings there) |
 
 ## Where to find them in the app
 
@@ -46,9 +47,19 @@ commentary downloads only when someone opens it.
 - **Ryle (Matthew)**: CCEL's transcription of the 1860 edition, corrected against a scan of the
   1857 printing. CCEL's text lacks Ryle's comments on Matthew 14:1–21.
 
-**John Gill** isn't included yet. His 1746–63 text is public domain, but the only verse-keyed
-digital copy is a modernized edition marked "All Rights Reserved" with a modern editor's notes
-added. Adding Gill properly means converting scans of the original edition.
+- **Gill**: converted (`scripts/content/build-gill.py`, then `gill-dehyphen.mjs`) from archive.org
+  scans of the original printings — the New Testament of 1746–48 (with later printings to fill
+  gaps), the Prophets of 1757–58 and the rest of the Old Testament of 1763–66. Gill's spelling is
+  kept and his footnotes left out. Because it comes from scans of two-column 18th-century pages,
+  expect occasional misread words and, here and there, a garbled sentence; it is offered after
+  the other commentaries (`"order": 9` in its `meta.json`). The verse-keyed Gill found on many
+  websites is a modernized edition marked "All Rights Reserved" and is not used.
+
+`meta.json` may set `"order"` (default 5) to choose where a commentary appears in the lists.
+
+Content still being checked is kept out of the app by `content/.pending`: one pattern per line —
+a commentary id (`^gill$`), a single book of one (`^ryle/MRK$`), or a library file
+(`^some-book\.book$`).
 
 ## Adding another commentary
 
