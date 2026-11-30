@@ -2,16 +2,3 @@
 # One pattern per line: commentary/devotional ids, "topical", or library file names (regex).
 # Remove a line once that content has been checked.
 ^gill$
-^boyce-abstract\.book$
-^calvin-institutes-1\.book$
-^calvin-institutes-2\.book$
-^calvin-institutes-3\.book$
-^calvin-institutes-4\.book$
-^westminster-confession\.book$
-^belgic-confession\.book$
-^canons-of-dort\.book$
-^directory-for-family-worship\.book$
-^first-london-baptist-confession-1644\.book$
-^heidelberg-catechism\.book$
-^savoy-declaration\.book$
-^westminster-larger-catechism\.book$

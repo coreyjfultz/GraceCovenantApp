@@ -20,8 +20,16 @@
  *    Baptist Confession (1644), the Directory for Family Worship (1647) and Thomas Vincent's
  *    Explicatory Catechism (1675). Original spelling is kept; only u/v, i/j, long s and the
  *    printers' "vv" are regularised. The marginal proof texts are rewritten in modern
- *    notation ("Pſal. 19. 1, 2▪ 3." → "Ps. 19:1-3") and checked against the KJV's verse counts.
+ *    notation ("Pſal. 19. 1, 2▪ 3." → "Ps. 19:1-3") and checked against the KJV's verse counts;
+ *    misprints found by collating the printings are corrected in the *_FIXES tables.
+ *  • archive.org scans of 19th-century printings (Dagg's Manual of Theology, A. A. Hodge's and
+ *    Robert Shaw's expositions of the Westminster Confession, Ursinus's Commentary on the
+ *    Heidelberg Catechism): the OCR text is checked against a second, independent scan
+ *    (crossCheck), page-foot reference notes are dropped, and the result is converted with
+ *    text-to-library.mjs --ocr and tidied (running heads, split paragraphs, OCR slips).
  *
+ * Proof notes that no printing gives cleanly, and TCP gaps left unrestored, are listed in
+ * <rawDir>/build-log.txt after a run.
  * Grace Gems (rewritten texts), the Encyclopedia Puritannica Project (copyrighted
  * transcriptions) and modern translations (e.g. the CRC/URC Heidelberg and Dort) are not used.
  */
@@ -1006,7 +1014,7 @@ function crossCheck(primary, secondary) {
 }
 /** A page-foot line of Scripture references ("1 Lam. iii. 39. 2 2 Cor. iv. 17. 8 Luke x. 42."). */
 function isFootnoteLine(l) {
-  const t = l.trim();
+  const t = l.trim().replace(/\.(?=[A-Za-z0-9])/g, '. ');
   if (!t || t.length > 160) return false;
   if (!/\b[ivxlc]+\.\s*\d/i.test(t) && !/^[•*†‡]/.test(t)) return false;
   const toks = t.split(/\s+/);
@@ -1019,6 +1027,23 @@ function buildOcr(meta, o) {
   if (o.dropFootnotes) text = text.split('\n').filter((l) => !isFootnoteLine(l)).join('\n');
   if (other) { const r = crossCheck(text, other); text = r.text; console.log(`  cross-check with ${o.scans[1]}: ${r.fixed} words corrected`); }
   if (o.dropFootnotes) text = text.replace(/([a-z.,;:!?"”’')])[1-9•*†‡](?=[\s,.;:]|$)/gm, '$1'); // footnote markers in the text
+  if (o.insertChapters) {
+    // insert a chapter marker before each line `insertChapters(line)` accepts (it is called in order)
+    const lines = text.split('\n');
+    const out = [];
+    for (const l of lines) { if (o.insertChapters(l.trim())) out.push('CHAPTERSTART', ''); out.push(l); }
+    text = out.join('\n');
+  }
+  if (o.markChapters) {
+    // a chapter starts at a line like `markChapters.line` whose next non-blank line matches `markChapters.next`
+    const lines = text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (!o.markChapters.line.test(lines[i].trim())) continue;
+      let j = i + 1; while (j < lines.length && !lines[j].trim()) j++;
+      if (j < lines.length && o.markChapters.next.test(lines[j].trim())) lines[i] = 'CHAPTERSTART';
+    }
+    text = lines.join('\n');
+  }
   const work = join(RAW, 'work', `${meta.id}.txt`);
   mkdirSync(dirname(work), { recursive: true });
   writeFileSync(work, text);
@@ -1027,12 +1052,13 @@ function buildOcr(meta, o) {
   const args = [TEXT, work, '--id', meta.id, '--title', meta.title, '--author', meta.author, '--year', String(meta.year), '--category', meta.category,
     '--description', meta.description, '--source', meta.source, '--ocr', '--out', out, '--chapter', o.chapter];
   for (const k of ['start', 'end', 'drop', 'min-chars']) if (o[k]) args.push(`--${k}`, String(o[k]));
-  if (o.titles) args.push('--titles', o.titles.join('|'));
   execFileSync(process.execPath, args, { encoding: 'utf8' });
   const book = JSON.parse(readFileSync(out, 'utf8'));
   if (o.dropFootnotes) for (const c of book.chapters) c.blocks = c.blocks.filter((b) => !isFootnoteLine(txt(b).replace(/[•*†‡]/g, ' '))).map((b) => (typeof b === 'string' ? b.replace(/^[•*†‡]\s*/, '').replace(/\s[•*†‡](?=\s)/g, '') : b));
-  if (o.titles && book.chapters.length !== o.titles.length) throw new Error(`${meta.id}: ${book.chapters.length} chapters, expected ${o.titles.length}: ${book.chapters.map((c) => c.title.slice(0, 30)).join(' / ')}`);
-  return o.fix ? o.fix(book) || book : book;
+  const fixed = o.fix ? o.fix(book) || book : book;
+  if (o.titles && fixed.chapters.length !== o.titles.length) throw new Error(`${meta.id}: ${fixed.chapters.length} chapters, expected ${o.titles.length}: ${fixed.chapters.map((c) => c.title.slice(0, 30)).join(' / ')}`);
+  if (o.titles) fixed.chapters.forEach((c, i) => { c.title = o.titles[i]; });
+  return fixed;
 }
 
 // ════════════════════════════════ the books ════════════════════════════════
@@ -1089,6 +1115,70 @@ const WCF_TITLES = ['Of the Holy Scripture', 'Of God, and of the Holy Trinity', 
   'Of Repentance unto Life', 'Of Good Works', 'Of the Perseverance of the Saints', 'Of the Assurance of Grace and Salvation', 'Of the Law of God', 'Of Christian Liberty, and Liberty of Conscience',
   'Of Religious Worship, and the Sabbath Day', 'Of Lawful Oaths and Vows', 'Of the Civil Magistrate', 'Of Marriage and Divorce', 'Of the Church', 'Of the Communion of Saints',
   'Of the Sacraments', 'Of Baptism', 'Of the Lord’s Supper', 'Of Church Censures', 'Of Synods and Councils', 'Of the State of Men after Death, and of the Resurrection of the Dead', 'Of the Last Judgment'];
+/** Hodge's scan: running heads read as headings, proof-note debris, "(6.)" for "(b.)" and similar. */
+function hodgeFix(book) {
+  const fixWords = (t) => t.replace(/\s?•\s?/g, (m) => (m.trim() === m ? '' : ' ')).replace(/obli- at ion/g, 'obligation').replace(/\s*[*'"]?\^+['"]?(?=[\s,.;:]|$)/g, '').replace(/\^/g, '').replace(/\((6|h)\.\)/g, '(b.)').replace(/\(\/\.\)/g, '(f.)').replace(/\[a\.\)/g, '(a.)')
+    .replace(/\bWhatisthe\b/g, 'What is the').replace(/\bWhatis\b/g, 'What is').replace(/\bJirst\b/g, 'first').replace(/\bGrod\b/g, 'God').replace(/\bnnd\b/g, 'and')
+    .replace(/ {2,}/g, ' ');
+  for (const c of book.chapters) {
+    const out = [];
+    for (const b of c.blocks) {
+      if (typeof b !== 'string') {
+        if (/^Be done on earth/i.test(b.text) && typeof out[out.length - 1] === 'string') { out[out.length - 1] += ` ${b.text.toLowerCase()}`; continue; }
+        if (/^\W*\d*\s*(C\S{0,3}nfession o[fp] faith|Commentary on the confession|Introdu\w+|Preface|The end|Expositions)\.?$/i.test(b.text) || /introductory essay|\]|\[|£|chap\.|\s\d+\.?$/i.test(b.text)
+          || normKey(c.title).endsWith(normKey(b.text))
+          || (WCF_TITLES.some((w) => normKey(w) === normKey(b.text)) && !c.title.toLowerCase().includes(b.text.toLowerCase().replace(/\.$/, '')))) { out.push(null); continue; } // a running head
+        out.push({ ...b, text: fixWords(b.text) });
+        continue;
+      }
+      let t = fixWords(b);
+      if (/^\W*\d*\s*(C\S{0,3}nfession o[fp] faith|Commentary on the confession)\.?\s*\d*$/i.test(t)) { out.push(null); continue; } // a running head
+      // the Confession's own text: drop the proof-note numbers set after its clauses ("inexcusable ; * yet", "salvation : 2 therefore")
+      if (/^Section [IVXL]+\.?\s*[—–-]/.test(t)) t = t.replace(/\s*([;:,.])\s*(?:[1-9*]|[1-9]\d)(?=\s|$)/g, '$1').replace(/\s+([;:,.])/g, '$1');
+      if (/^[—–-]/.test(t) && isFootnoteLine(t.replace(/^[—–\s-]+/, '').replace(/[—–]/g, ' '))) continue; // proof-note debris
+      if (t.length < 300 && (/^[*†‡§|]\s|^t\s[A-Z]/.test(t) || /\bvol\.\s*[ivx]+\.?,?\s*pp?\.\s*\d/i.test(t)) && !/^Section\b/.test(t)) continue; // an author's citation footnote
+      if (t.length < 300 && (t.match(/\b(vol|book|ch|chap|sect|part|pp?|lib|cap)\.\s*[ivxlc\d]+/gi) || []).length >= 2) continue; // a citation footnote
+      if (/^EXPOSITION\.\s+/.test(t)) { out.push({ t: 'h', text: 'Exposition.' }); t = t.replace(/^EXPOSITION\.\s+/, ''); }
+      if (t.length < 40 && /^[\d,.;\s-]+(?:[1-3]?\s?[A-Z][a-z]+\.?\s*[ivxlc0-9.,\s-]+)*$/.test(t)) continue; // stray reference numbers
+      if (t.length < 120 && /^\d{1,2}\s+(?:[1-3]\s)?[A-Z][a-z]+\.?\s+[ivxlcIVXL]+\.\s/.test(t) && !/[a-z]{4,}\s+[a-z]{4,}/.test(t.replace(/^\d+\s+\S+/, ''))) continue;
+      const prev = out[out.length - 1];
+      // a paragraph split by a page break / running head: rejoin
+      if (typeof prev === 'string' && /^[a-z]/.test(t) && (!/[.!?:"”]$/.test(prev) || /^[a-z]+[\s,;]/.test(t) && !/^(and|but|or|for)\b/.test(t) && t.length > 60)) { out[out.length - 1] = `${prev} ${t}`; continue; }
+      if (prev === null && out.length > 1 && typeof out[out.length - 2] === 'string' && /^[a-z]/.test(t)) { out.pop(); out[out.length - 1] = `${out[out.length - 1]} ${t}`; continue; }
+      out.push(t);
+    }
+    c.blocks = out.filter((b) => b !== null);
+  }
+  return book;
+}
+const normKey = (x) => x.toLowerCase().replace(/[^a-z]+/g, '');
+function ursinusFix(book) {
+  // the short bridge before the Third Part ("Having now considered the misery of man …") belongs to the next Lord's Day
+  for (let i = book.chapters.length - 2; i >= 2; i--) {
+    const head = book.chapters[i].blocks.slice(0, 3).map(txt).join(' ');
+    if (!/Question/.test(head)) { book.chapters[i + 1].blocks.unshift(...book.chapters[i].blocks); book.chapters.splice(i, 1); }
+  }
+  // the translator's table of contents follows the Introduction: a run of short lines at its end
+  const intro = book.chapters[0].blocks;
+  let toc = intro.findIndex((b) => /^Table of contents/i.test(txt(b)));
+  if (toc >= 0) { while (toc > 0 && txt(intro[toc - 1]).length < 120) toc--; intro.splice(toc); }
+  for (const c of book.chapters) {
+    c.blocks = c.blocks.map((b) => {
+      if (typeof b !== 'string') return /^Commentary of ursinus/i.test(b.text) ? null : b;
+      if (/[-–.•,\s]{4,}\d{1,3}$/.test(b) && b.length < 160) return null; // the table of contents
+      // the scan reads many commas as "^" ("Secondly^ that we"); other carets and backslashes are noise
+      b = b.replace(/([A-Za-z)])\^+(?=\s+[a-z])/g, '$1,').replace(/\s*\\+\s*/g, ' ').replace(/(\w)\^+(?=\w)/g, '$1').replace(/\s*\^+/g, '').replace(/ {2,}/g, ' ');
+      const t = b.replace(/^\^*\s*[A-Z][A-Za-z\s.,'^]{5,}?\s+[0-9GOSlI]{2,3}\s+(?=[a-z(])/, '').replace(/^\^+\s*/, '').replace(/(^|[\s(“"])\/ (?=[a-z])/g, '$1I ')
+        .replace(/\b(hich)\b/g, 'which').replace(/\btvhich\b/g, 'which').replace(/\bbj\b/g, 'by').replace(/\btlic\b/g, 'the').replace(/\bwc\b/g, 'we')
+        .replace(/\bdeh(ver)/g, 'deli$1').replace(/\bbeheve/g, 'believe').replace(/\bpecuhar/g, 'peculiar').replace(/\bdifierent/g, 'different').replace(/\bhkewise\b/g, 'likewise')
+        .replace(/^(Aneiver|Ansicer|Anstver|Ansiver)\./, 'Answer.').replace(/['"*“”]*•['^]*\s*/g, '“').replace(/“{2,}/g, '“').replace(/<i>/g, '')
+        .replace(/\bAv(?=[a-z])/g, 'w').replace(/\bAV(?=[a-z])/g, 'W').replace(/\btlie\b/g, 'the').replace(/\bTlie\b/g, 'The').replace(/\bwliich\b/g, 'which').replace(/\bliis\b/g, 'his').replace(/\btliat\b/g, 'that').replace(/\btliis\b/g, 'this').replace(/\bGrod\b/g, 'God').replace(/\bhfe\b/g, 'life').replace(/\bUfe\b/g, 'life');
+      if (/^Question\.?\s+\d+\.\s/.test(t) && t.length < 400) return { t: 'h', text: t.replace(/^Question\.?\s+(\d+)\.\s*/, 'Q. $1. ') };
+      return t;
+    }).filter((b) => b !== null);
+  }
+  return book;
+}
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
   // ───────────── Calvin ─────────────
@@ -1110,11 +1200,40 @@ const BOOKS = [
     id: 'dagg-manual-of-theology', title: 'Manual of Theology', author: 'John L. Dagg', year: 1857, category: 'theology', source: 'https://archive.org/details/manualoftheology00dagg',
     description: 'The first systematic theology written by a Southern Baptist: Dagg treats each doctrine — God, his will and works, man’s fall, Christ, the Holy Spirit, grace and the world to come — together with the duty it lays on the heart. From a scan of the 1871 printing.' },
   { build: (m) => buildOcr(m, {
+      scans: ['expositionofconf00shaw', 'expositionofconf1850shaw'], dropFootnotes: true, start: '^PREFACE\\.?\\s*$', end: '^INDEX', 'min-chars': 200,
+      chapter: '^(CHAPTERSTART|PREFACE\\.?|INTRODUCTORY\\s+ESSAY\\.?)\\s*$', markChapters: { line: /^CHAPTER\s+\S{1,7}\s*$/, next: /^(O[FPV])\s/i },
+      titles: ['Preface', 'Introductory Essay', ...WCF_TITLES.map((t, i) => `Chapter ${i + 1}. ${t}`)], fix: hodgeFix }),
+    id: 'shaw-exposition-of-the-confession', title: 'An Exposition of the Westminster Confession of Faith', author: 'Robert Shaw', year: 1845, category: 'theology', source: 'https://archive.org/details/expositionofconf00shaw',
+    description: 'The Scottish minister Robert Shaw’s section-by-section exposition of the Westminster Confession, stating the truths of each section, explaining its terms and confirming its doctrines from Scripture against the errors they oppose. From a scan of the 1846 Philadelphia edition.' },
+  { build: (m) => buildOcr(m, {
       scans: ['acommentaryonthe00hodguoft', 'commentaryonconf00hodg'], dropFootnotes: true, start: '^INTRODU[CO]TIO', end: '^INDEX', 'min-chars': 200,
-      chapter: '^CHAPTER\\s+[IVXLTYl]+[.,]?\\s*$',
-      titles: ['Introduction, Chapter 1. A Short History of Creeds and Confessions', 'Introduction, Chapter 2. A Brief Outline of the Main Points of Doctrine', ...WCF_TITLES.map((t, i) => `Chapter ${i + 1}. ${t}`)] }),
+      chapter: '^CHAPTERSTART$', markChapters: { line: /^CHAPTER\s+\S{1,7}\s*$/, next: /^(O[FPV]|A\s+SHORT|SOME\s+ACCOUNT)\s/i },
+      titles: ['Introduction, Chapter 1. A Short History of Creeds and Confessions', 'Introduction, Chapter 2. The Origin of the Westminster Confession and Catechisms', ...WCF_TITLES.map((t, i) => `Chapter ${i + 1}. ${t}`)], fix: hodgeFix }),
     id: 'hodge-commentary-on-the-confession', title: 'A Commentary on the Confession of Faith', author: 'A. A. Hodge', year: 1869, category: 'theology', source: 'https://archive.org/details/acommentaryonthe00hodguoft',
     description: 'Archibald Alexander Hodge takes the Westminster Confession section by section — the text, the propositions it teaches, their proof and their errors opposed — with questions for students and Bible classes, after a short history of the creeds. From a scan of the 1869 Philadelphia edition.' },
+  { build: (m) => buildOcr(m, {
+      scans: ['commdrza00ursi', 'commentaryofdrza00ursi'], start: '^INTRODUCTION\\.?\\s*$', end: '^INDEX', 'min-chars': 200,
+      chapter: '^(CHAPTERSTART|INTRODUCTION\\.?|PROLEGOMENA)\\s*$', drop: '^[A-Za-z-]+(\\s+[A-Za-z-]+)?\\s+LORD\\S{1,3}S\\s+DAY[.,]?\\s*$',
+      // a Lord's Day starts at its heading ("TENTH LORD'S DAY."), or — where the scan garbled the
+      // heading — at the first question of that Lord's Day
+      insertChapters: (() => {
+        const seen = new Set(); let since = 99, afterHead = false;
+        return (l) => {
+          if (l) since++;
+          if (/^[A-Za-z-]+(\s+[A-Za-z-]+)?\s+LORD\S{1,3}S\s+DAY[.,]?$/.test(l)) { since = 0; afterHead = true; return true; }
+          const m = l.match(/^Question\.?\s+(\d+)\.\s/);
+          if (!m) return false;
+          const n = Number(m[1]);
+          if (!LORDS_DAYS.includes(n) || seen.has(n)) return false;
+          seen.add(n);
+          const fresh = !(afterHead && since <= 8); afterHead = false;
+          return fresh;
+        };
+      })(),
+      titles: ['Introduction: Zacharias Ursinus', 'Prolegomena', ...LORDS_DAYS.map((q, i) => `Lord’s Day ${i + 1} (Question${(LORDS_DAYS[i + 1] || 130) - 1 > q ? `s ${q}–${(LORDS_DAYS[i + 1] || 130) - 1}` : ` ${q}`})`)],
+      fix: ursinusFix }),
+    id: 'ursinus-commentary-heidelberg', title: 'Commentary on the Heidelberg Catechism', author: 'Zacharias Ursinus', year: 1616, category: 'catechism', source: 'https://archive.org/details/commdrza00ursi',
+    description: 'The lectures on the Heidelberg Catechism given by its chief author at Heidelberg, Lord’s Day by Lord’s Day — a full body of Reformed divinity in questions, answers and expositions, in G. W. Williard’s translation of 1852. From a scan of the 1852 Columbus edition.' },
   // ───────────── Three Forms of Unity ─────────────
   // ───────────── Westminster Standards ─────────────
   { build: (m) => wordFixes(applyFixes(dropStrayLetters(buildWcf(m)), WCF_FIXES), WESTMINSTER_WORDS), id: 'westminster-confession', title: 'The Westminster Confession of Faith', author: 'Westminster Assembly', year: 1646, category: 'confession', source: 'https://github.com/textcreationpartnership/A80320',
