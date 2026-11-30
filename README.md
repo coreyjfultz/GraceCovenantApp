@@ -13,12 +13,12 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   and catch-up. Each reading opens straight into the Bible.
 - **Devotionals**: William Jay's *Morning and Evening Exercises* and Spurgeon's *Morning and
   Evening*, complete (every morning and evening of the year).
-- **Library**: 19 public-domain classics in a Kindle-style reader that remembers your place:
-  Bunyan, Watson, Owen, Baxter, Brooks, Spurgeon (three volumes of sermons, *All of Grace*),
+- **Library**: 65 public-domain classics in a Kindle-style reader that remembers your place:
+  Bunyan, Watson, Owen, Baxter, Perkins, Boston, Brooks, Ryle, Jay, Spurgeon (three volumes of sermons, *All of Grace*),
   the 1689 London Baptist Confession, the Westminster Shorter Catechism, Keach's Catechism and
   more. Add any CCEL book with one command.
-- **Commentaries**: Matthew Henry (whole Bible), Calvin (48 books) and Spurgeon's *Treasury of
-  David* (Psalms), verse by verse. Tap any verse → **Study** to see what each says, compare them side by side, and see
+- **Commentaries**: Matthew Henry (whole Bible), Calvin (48 books), Spurgeon's *Treasury of
+  David* (Psalms) and Ryle's *Expository Thoughts* (Matthew), verse by verse. Tap any verse → **Study** to see what each says, compare them side by side, and see
   any Jay or Spurgeon devotional written on that verse. See `docs/COMMENTARIES.md`.
 - **Study tools**: tap a verse → **Study** for commentary, cross-references (*Treasury of
   Scripture Knowledge*), Strong's Hebrew/Greek word study with a full concordance, and where the

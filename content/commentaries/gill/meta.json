@@ -8,7 +8,12 @@
   "source": "https://archive.org/details/bim_eighteenth-century_an-exposition-of-the-new_1746_1",
   "license": "public-domain",
   "books": [
+    "MAT",
+    "MRK",
+    "LUK",
+    "JHN",
     "ACT",
+    "ROM",
     "1CO",
     "2CO",
     "GAL",
@@ -24,6 +29,10 @@
     "HEB",
     "JAS",
     "1PE",
+    "2PE",
+    "1JN",
+    "2JN",
+    "3JN",
     "JUD",
     "REV"
   ]

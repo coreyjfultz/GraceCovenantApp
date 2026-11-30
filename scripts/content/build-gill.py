@@ -57,6 +57,20 @@ GROUPS = [
                    ['expositionofnewt0003john'],
                    [BIM + 'rev_1776']]},
 ]
+OLD = BIM + 'old_1765_'
+PROPH = BIM + 'boo_1758_'
+GROUPS += [
+    # Exposition of the Old Testament (London 1763–66, 4 vols) and of the Prophets (1757–58, 2 vols)
+    {'name': 'OT3', 'books': '1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG'.split(),
+     'primary': [OLD + '3', OLD + '4'], 'secondary': [['expositionofoldt0003gill']]},
+    {'name': 'PR1', 'books': 'ISA JER LAM'.split(),
+     'primary': [PROPH + '1'], 'secondary': [['expositionofbook0001gill']]},
+    {'name': 'OT1', 'books': 'GEN EXO LEV NUM'.split(), 'primary': [OLD + '1'], 'secondary': []},
+    {'name': 'OT2', 'books': 'DEU JOS JDG RUT 1SA 2SA 1KI 2KI'.split(),
+     'primary': [OLD + '2'], 'secondary': [['expositionofoldt0002gill']]},
+    {'name': 'PR2', 'books': 'EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL'.split(),
+     'primary': [PROPH + '2'], 'secondary': [['expositionofbook0002gill']]},
+]
 CLEAN_LEX_EXTRA = ['expositionofnewt0003john']   # modern-type printing used for the lexicon
 
 # ----------------------------------------------------------------------------- download
@@ -159,6 +173,10 @@ def page_lines(pg):
             L['text'] = ' '.join(w[5] for w in L['ws'])
         return lines
 
+    # drop marginal notes (dates such as 'Anno Dom. 30' printed in the outer margin)
+    x0a = sorted(w[0] for w in good); x1a = sorted(w[2] for w in good)
+    lm = x0a[len(x0a) // 50]; rm = x1a[-1 - len(x1a) // 50]
+    words = [w for w in words if w[2] > lm - 0.5 * H and w[0] < rm + 0.5 * H]
     if not twocol:
         return {'H': H, 'items': [('M', L) for L in cluster(words)]}
     span = [w for w in words if w[0] < gfun((w[1] + w[3]) / 2) - 0.02 * W
@@ -484,19 +502,24 @@ def kjv_keys(b, c, v):
 def strip_kjv_blocks(items, books):
     """In the later printings each verse's KJV text is printed before the notes; replace those
     blocks by a synthetic 'Ver. N.' so they align with the first edition's headings."""
-    idx = {}
+    byv = collections.defaultdict(list)
     for b in books:
         for c, ch in enumerate(kjv(b)):
             for v in range(len(ch)):
                 ks = kjv_keys(b, c + 1, v + 1)
-                idx.setdefault((v + 1, tuple(ks[:3])), ks)
+                if len(ks) >= 3: byv[v + 1].append(ks)
     out = []; i = 0; n = len(items); K = [key(t[0]) for t in items]
     while i < n:
         t = items[i]
         m = re.fullmatch(r'(\d{1,3})[.,]?', t[0])
-        if m and i + 4 < n:
-            v = int(m.group(1)); ks = idx.get((v, tuple(K[i + 1:i + 4])))
-            if ks:
+        if m and i + 4 < n and int(m.group(1)) in byv:
+            v = int(m.group(1)); head = K[i + 1:i + 5]
+            best = None
+            for ks in byv[v]:
+                ov = sum(1 for a, b in zip(head, ks[:4]) if a == b)
+                if ov >= 2 and (best is None or ov > best[0]): best = (ov, ks)
+            if best:
+                ks = best[1]
                 win = K[i + 1:i + 1 + len(ks) + 8]
                 blocks = [b for b in SequenceMatcher(None, win, ks, autojunk=False).get_matching_blocks() if b.size]
                 if blocks and sum(b.size for b in blocks) >= 0.6 * len(ks):
@@ -507,7 +530,8 @@ def strip_kjv_blocks(items, books):
     return out
 
 # ----------------------------------------------------------------------------- structure
-VER = re.compile(r'^[\W_]{0,2}(V|v)[eoc][rt][.,:;]?(\d.*)?$')
+VER = re.compile(r'^[\W_]{0,2}(?:[JFy]?(?P<w>V|Y|¥)\.|(?P<w2>V|v)[eoc][rt][.,:;]?)(?P<n>\d.*)?$')
+def ver_cap(m): return (m.group('w') or m.group('w2')) != 'v'
 NUMFIX = str.maketrans({'I': '1', 'l': '1', 'i': '1', 'O': '0', 'o': '0', 'g': '9', 'S': '5', 's': '5', 'Z': '2', 'z': '2', 'B': '8', 'b': '6', 'G': '6', 'q': '9'})
 
 def parse_nums(toks):
@@ -590,10 +614,10 @@ def find_headings(items, books):
         if not m:
             i += 1; continue
         rest = [x[0] for x in items[i + 1:i + 5]]
-        if m.group(2):
-            rest = [m.group(2)] + rest
+        if m.group('n'):
+            rest = [m.group('n')] + rest
         nums, used = parse_nums(rest)
-        hdr_end = i + 1 + used - (1 if m.group(2) else 0)
+        hdr_end = i + 1 + used - (1 if m.group('n') else 0)
         le = lemma_end(items, hdr_end)
         ltoks = items[hdr_end:le] if le else items[hdr_end:hdr_end + 8]
         lk = [key(x[0]) for x in ltoks if key(x[0]) and not re.fullmatch(r'(&?c|8c|kc|sc|c)', key(x[0]))][:14]
@@ -604,7 +628,7 @@ def find_headings(items, books):
                 cnt[loc] += 1
         need = 2 if len(content) >= 2 else 1
         cands = []
-        cap = m.group(1) == 'V'
+        cap = ver_cap(m)
         for loc, k in cnt.items():
             if k < need: continue
             sc = match_score(lk, *loc)
@@ -651,13 +675,13 @@ def heading_at(items, i):
     m = VER.match(items[i][0])
     if not m: return None
     rest = [x[0] for x in items[i + 1:i + 5]]
-    if m.group(2): rest = [m.group(2)] + rest
+    if m.group('n'): rest = [m.group('n')] + rest
     nums, used = parse_nums(rest)
-    hdr_end = i + 1 + used - (1 if m.group(2) else 0)
+    hdr_end = i + 1 + used - (1 if m.group('n') else 0)
     le = lemma_end(items, hdr_end)
     ltoks = items[hdr_end:le] if le else items[hdr_end:hdr_end + 8]
     lk = [key(x[0]) for x in ltoks if key(x[0]) and not re.fullmatch(r'(&?c|8c|kc|sc|c)', key(x[0]))][:14]
-    return {'pos': i, 'body': hdr_end, 'lemma_end': le, 'nums': nums, 'lk': lk, 'cap': m.group(1) == 'V'}
+    return {'pos': i, 'body': hdr_end, 'lemma_end': le, 'nums': nums, 'lk': lk, 'cap': ver_cap(m)}
 
 def fill_in(items, heads, locs, ordinal, bpos):
     """Second pass: between two identified headings, assign the remaining 'Ver.' headings to the
@@ -693,7 +717,44 @@ def fill_in(items, heads, locs, ordinal, bpos):
                 i = h['body']
             else:
                 i += 1
-    return out
+    return lemma_search(items, sorted(out, key=lambda h: h['pos']), locs, ordinal, bpos)
+
+def lemma_search(items, heads, locs, ordinal, bpos):
+    """Third pass: a verse whose 'Ver. N.' line was lost by the OCR is found by its quoted
+    opening words (Gill always begins a note with the first words of the verse)."""
+    out = []
+    for k, a in enumerate(heads):
+        out.append(a)
+        if k + 1 >= len(heads): break
+        b = heads[k + 1]
+        oa = ordinal[(a['book'], a['ch'], a['endv'] or a['v'])]; ob = ordinal[(b['book'], b['ch'], b['v'])]
+        if ob - oa <= 1 or ob - oa > 40: continue
+        start = (a['lemma_end'] or a['body']) + 3
+        K = [key(x[0]) for x in items[start:b['pos']]]
+        last = 0
+        for o in range(oa + 1, ob):
+            loc = locs[o]
+            ks = kjv_keys(*loc)[:8]
+            if len(ks) < 3: continue
+            first = set(ks[:3])
+            found = None
+            for p in range(last, len(K) - 2):
+                if K[p] not in first: continue
+                win = K[p:p + 9]
+                mb = [x for x in SequenceMatcher(None, win, ks, autojunk=False).get_matching_blocks() if x.size]
+                hit = sum(x.size for x in mb)
+                if not mb or mb[0].b > 2: continue
+                content = sum(1 for x in mb for j in range(x.size) if ks[x.b + j] not in STOP)
+                sc = hit / min(len(ks), 8)
+                if content >= 2 and (sc >= 0.85 or (sc >= 0.6 and any(']' in x[0] or '&' in x[0] for x in items[start + p:start + p + 20]))):
+                    found = p - mb[0].b if p - mb[0].b >= last else p
+                    break
+            if found is not None:
+                pos = start + found
+                out.append({'pos': pos, 'body': pos, 'lemma_end': lemma_end(items, pos), 'book': loc[0], 'ch': loc[1],
+                            'v': loc[2], 'endv': None, 'lscore': 0.9, 'bi': bpos[loc[0]]})
+                last = found + 3
+    return sorted(out, key=lambda h: h['pos'])
 
 INTRO_PAT = re.compile(r'^(in|this|the|these|here|having|after)$')
 def chapter_intro_start(items, lo, hi):
@@ -701,6 +762,9 @@ def chapter_intro_start(items, lo, hi):
     best = None
     for k in range(hi - 1, max(lo, hi - 600), -1):
         a = key(items[k][0])
+        if re.fullmatch(r'\W*PS[AL]{2,3}M?\W*', items[k][0].replace('ſ', 'S')) and k + 1 < hi and re.fullmatch(r'[IVXLC]+[.,]?', items[k + 1][0]) \
+                and not (k + 2 < hi and re.fullmatch(r'\d+.*', items[k + 2][0])):
+            return k + 2
         if a == 'chap' or re.fullmatch(r'c\W*h\W*a\W*p\W*', items[k][0].lower()):
             # skip 'CHAP. XII.' itself
             j = k + 1
@@ -785,6 +849,8 @@ def clean_tokens(toks):
             tok = post
         out.append(tok)
     s = ' '.join(out)
+    s = re.sub(r'\b(?:Anno|Ann\.|An\.)\s?(?:Dom|Mund|D|M)\.?,?\s?\d{1,4}\.?', '', s)
+    s = re.sub(r'\b\d{1,4}\s?Years?\s?(?:bef|before|after)\.?\s?(?:Christ|Chr)\.?', '', s)
     s = re.sub(r'\s+([.,;:!?\]])', r'\1', s)
     s = re.sub(r'([“(\[])\s+', r'\1', s)
     s = re.sub(r'([.,;:])(?:\s*[.,;:])+', r'\1', s)
@@ -820,6 +886,8 @@ def kjv_lemma(items, h):
     endw = mb[-1].b + mb[-1].size + (len(lk) - (mb[-1].a + mb[-1].size))
     endw = max(1, min(len(words), endw))
     q = ' '.join(words[:endw]).rstrip(',.;:?!')
+    if endw >= len(words) - 1:
+        return q + ']'
     tail = ''.join(toks[-2:])
     etc = '&' in tail or 'c.' in tail or re.search(r'(8|K|S)c', tail)
     return q + (', &c.]' if etc else ']')
@@ -905,6 +973,7 @@ def build_books(group, M, only, report):
             body_from = h['lemma_end'] if (lem and h['lemma_end']) else h['body']
             toks = [y[0] for y in debris_filter(M[body_from:nxt])]
             txt = clean_tokens(toks)
+            txt = strip_brackets(txt, bool(lem))
             if lem: txt = lem + ' ' + txt
             e = {'chapter': h['ch'], 'verse': h['v']}
             if h['endv']: e['endVerse'] = h['endv']
@@ -913,6 +982,22 @@ def build_books(group, M, only, report):
             entries.append(e)
         books[b] = {'intro': intro, 'entries': entries}
     return books
+
+def strip_brackets(txt, lemma_done):
+    """Gill's ']' closes the quoted lemma; any other ']' is OCR noise from column rules."""
+    if lemma_done:
+        return txt.replace(']', '')
+    i = txt.find(']')
+    if i < 0 or len(txt[:i].split()) > 40:
+        return txt.replace(']', '')
+    return txt[:i + 1] + txt[i + 1:].replace(']', '')
+
+DROPCAP = {'EE': 'The', 'HE': 'The', 'HB': 'The', 'TE': 'The', 'TIE': 'The', 'IHE': 'The', 'HIS': 'This', 'HIs': 'This', 'IIS': 'This'}
+def fix_dropcap(p):
+    w = p.split(' ', 1)
+    if len(w) == 2 and w[0] in DROPCAP:
+        return DROPCAP[w[0]] + ' ' + w[1]
+    return p
 
 def paragraphs(items):
     paras = []; cur = []
@@ -923,7 +1008,9 @@ def paragraphs(items):
             paras.append(cur); cur = []
         cur.append(x[0])
     if cur: paras.append(cur)
-    return [p for p in (clean_tokens(p) for p in paras) if len(p) > 20]
+    ps = [strip_brackets(p, True) for p in (clean_tokens(p) for p in paras) if len(p) > 20]
+    if ps: ps[0] = fix_dropcap(ps[0])
+    return ps
 
 # ----------------------------------------------------------------------------- validate & write
 def finalize(b, data, report):

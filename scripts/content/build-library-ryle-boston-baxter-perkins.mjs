@@ -34,6 +34,16 @@
  *
  * Output: content/library/<id>.book (and content/commentaries/ryle/*). Run
  * `npm run content:index` afterwards.
+ *
+ * Books: Ryle — Holiness (CCEL), Practical Religion (Gutenberg), Knots Untied and Light from
+ * Old Times (scans); Boston — Human Nature in Its Fourfold State, The Crook in the Lot, the
+ * Soliloquy on Man-Fishing and the Memoirs (scans); Baxter — A Christian Directory parts I–II
+ * (Gutenberg), Dying Thoughts, The Divine Life, Directions for Weak Distempered Christians, Now
+ * or Never, A Treatise of Self-Denial, Making Light of Christ (EEBO-TCP), the 1925 abridged
+ * Autobiography (scan); Perkins — The Foundation of Christian Religion, A Golden Chain, A Case
+ * of Conscience, the Lord's Prayer, The Art of Prophesying, A Grain of Mustard Seed (EEBO-TCP).
+ * Commentary: Ryle on Matthew (CCEL, checked against a scan).
+ * Illegible words in TCP texts that cannot be restored are shown as "[…]".
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -339,6 +349,8 @@ class Repairer {
     if (this.regularise) t = t.replace(/[A-Za-z]+/g, (w) => this.regulariseWord(w));
     // VV → W in capitals (VVHO), and a lone "&" stays
     if (this.regularise) t = t.replace(/VV/g, 'W').replace(/\bV(?=[^aeiouyAEIOUY\W\d])/g, 'U');
+    // printers' "vv" for w (Baxter's 1660s–80s printings use it too): vvith → with, VVorld → World
+    t = t.replace(/VV/g, 'W').replace(/Vv/g, 'W').replace(/vv/g, 'w');
     // a drop capital set before the rest of the word in capitals: "WHat" → "What"
     t = t.replace(/\b([A-Z])([A-Z])(?=[a-z]{2})/g, (m, a, b) => a + b.toLowerCase());
     // a drop capital printed twice: "Bbecause" → "Because"
@@ -481,7 +493,7 @@ function tcpVocabSource(file) {
 
 export { parseXml, inline, cleanTcp, Repairer, tcpBlocks, tcpBook, tcpOutline };
 
-if (OUTLINE) {
+if (OUTLINE && process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const p = existsSync(OUTLINE) ? OUTLINE : tcpSrc(OUTLINE);
   tcpOutline(p);
   process.exit(0);
@@ -706,7 +718,7 @@ function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
       if (!one) continue;
       const two = one + headNorm(lines[i + 1]) + headNorm(lines[i + 2]);
       if (lines[i].trim().length >= 120 || (/[a-z]{3}/.test(lines[i]) && !ch.lower && !ch.mixed)) continue;
-      if (ch.re ? new RegExp(ch.re).test(lines[i].trim()) : (one.startsWith(want) || (two.startsWith(want) && want.startsWith(one)) || (want.length >= 5 && one.length >= 3 && two.length >= want.length - 2 && editDistance(two.slice(0, want.length), want) <= Math.max(1, Math.floor(want.length / 8)) && editDistance(one, want.slice(0, one.length)) <= Math.max(1, Math.floor(one.length / 5))))) { at = i; break; }
+      if (ch.re ? new RegExp(ch.re).test(lines[i].trim()) : (one.startsWith(want) || (two.startsWith(want) && want.startsWith(one)) || (want.length >= 5 && one.length >= 3 && two.length >= want.length - 2 && editDistance(two.slice(0, want.length), want) <= Math.max(1, Math.floor(want.length / 8)) && editDistance(one.slice(0, want.length), want.slice(0, one.length)) <= Math.max(1, Math.floor(Math.min(one.length, want.length) / 5))))) { at = i; break; }
     }
     if (at < 0) throw new Error(`${spec.id}: heading "${ch.find}" not found after line ${pos}`);
     // drop the heading line(s) and a chapter number on the line above
@@ -862,6 +874,11 @@ function ocrRepairWords(book, vocab) {
 function ocrTidy(s) {
   return s
     .replace(/([a-z]) 1(?=\s+[A-Z“"]|\s*$)/g, (m, a, off, all) => (/\b(chapter|verse|ver|chap|book|part|page|no|vol|psalm|hymn|art|article)$/i.test(all.slice(Math.max(0, off - 12), off + 1)) ? m : `${a}?`))
+    .replace(/\s*•+\s*(?=[,.;:!?”])/g, '').replace(/\s*•+\s*/g, ' ')
+    .replace(/([a-z]) 1(?=—)/g, '$1?')
+    .replace(/(^|\s)''\s?(?=[A-Za-z])/g, '$1“')
+    .replace(/\b(am|have|had|was|that|if|when|as|so|and|but|which|shall|will|may|can|could|would|should|did|do) 1 (?=[a-z]{2,})/g, '$1 I ')
+    .replace(/(^|\s)_(?=\s)/g, '')
     .replace(/\s+([,;:!?])/g, '$1')
     .replace(/,(?=[A-Za-z])/g, ', ')
     .replace(/\s*—\s*/g, '—')
@@ -889,10 +906,62 @@ function buildOcr(spec) {
   for (const c of book.chapters) for (const x of c.blocks) for (const w of textOf(x).toLowerCase().match(/[a-z]+/g) || []) vocab.set(w, (vocab.get(w) || 0) + 0.25); // the book's own frequent words (names) count a little
   if (spec.witness) crossCorrect(book, spec.witness, vocab);
   ocrRepairWords(book, modernVocab());
-  if (spec.sigFirst) for (const c of book.chapters) sigFirst(c);
+  if (spec.sigFirst) for (const c of book.chapters) { sigFirst(c); mendSig(c); }
   if (spec.fix) spec.fix(book);
   return book;
 }
+// ───────────── KJV lookup (to mend misread Bible texts at the head of a paper) ─────────────
+const KJV_DIR = join(ROOT, 'content', 'bible', 'kjv', 'books');
+const kjvCache = new Map();
+function kjv(book) { if (!kjvCache.has(book)) kjvCache.set(book, readJson(join(KJV_DIR, `${book}.json`))); return kjvCache.get(book); }
+let KJV_NAMES = null;
+function kjvName(id) { KJV_NAMES ||= Object.fromEntries(readJson(join(ROOT, 'content', 'bible', 'kjv', 'meta.json')).books.map((b) => [b.id, b.name])); return KJV_NAMES[id]; }
+const BOOK_ABBR = { gen: 'GEN', exod: 'EXO', ex: 'EXO', lev: 'LEV', num: 'NUM', deut: 'DEU', josh: 'JOS', judg: 'JDG', ruth: 'RUT', sam: 'SA', kings: 'KI', chron: 'CH', ezra: 'EZR', neh: 'NEH', esth: 'EST', job: 'JOB', ps: 'PSA', psa: 'PSA', psal: 'PSA', psalm: 'PSA', prov: 'PRO', eccles: 'ECC', eccl: 'ECC', cant: 'SNG', song: 'SNG', isa: 'ISA', jer: 'JER', lam: 'LAM', ezek: 'EZK', dan: 'DAN', hos: 'HOS', joel: 'JOL', amos: 'AMO', obad: 'OBA', jonah: 'JON', mic: 'MIC', nah: 'NAM', hab: 'HAB', zeph: 'ZEP', hag: 'HAG', zech: 'ZEC', mal: 'MAL', matt: 'MAT', mat: 'MAT', matthew: 'MAT', mark: 'MRK', luke: 'LUK', john: 'JHN', acts: 'ACT', rom: 'ROM', cor: 'CO', gal: 'GAL', eph: 'EPH', ephes: 'EPH', phil: 'PHP', col: 'COL', thess: 'TH', tim: 'TI', tit: 'TIT', titus: 'TIT', philem: 'PHM', heb: 'HEB', jas: 'JAS', james: 'JAS', pet: 'PE', jude: 'JUD', rev: 'REV' };
+/** "1 THESS. v. 21" → { book: '1TH', chapter: 5, verse: 21, endVerse } */
+function parseRef(ref) {
+  const m = /^(?:([123])\s*)?([A-Za-z]+)\.?\s+([ivxlcIVXLC]+|\d+)\.?\s*,?\s*(\d+)(?:\s*[-–,]\s*(\d+))?/.exec(ref.trim());
+  if (!m) return null;
+  let code = BOOK_ABBR[m[2].toLowerCase()];
+  if (!code) return null;
+  if (code === 'JHN' && m[1]) code = `${m[1]}JN`;
+  else if (code.length === 2) { if (!m[1]) return null; code = m[1] + code; }
+  const chapter = /^\d+$/.test(m[3]) ? +m[3] : fromRoman(m[3]);
+  return { book: code, chapter, verse: +m[4], endVerse: m[5] ? +m[5] : undefined };
+}
+function kjvText(r) {
+  try { const ch = kjv(r.book).chapters[r.chapter - 1]; if (!ch) return null; return ch.slice(r.verse - 1, r.endVerse || r.verse).join(' ') || null; } catch { return null; }
+}
+/** Replace a misread quotation by the same words of the KJV, when most of its words are there. */
+function mendQuote(quote, ref) {
+  const r = parseRef(ref);
+  if (!r) return null;
+  const text = kjvText({ ...r, endVerse: Math.max(r.endVerse || r.verse, r.verse + 1) });
+  if (!text) return null;
+  const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+  const k = text.split(/\s+/);
+  const kn = k.map(norm);
+  const q = quote.split(/\s+/).map(norm).filter(Boolean);
+  if (q.length < 2) return null;
+  const hits = q.filter((w) => kn.includes(w)).length;
+  if (hits / q.length < 0.6) return null;
+  let i = -1; for (const [n, w] of q.slice(0, 3).entries()) { i = kn.indexOf(w); if (i >= 0) { i = Math.max(0, i - n); break; } }
+  let j = -1; for (const [n, w] of q.slice(-3).reverse().entries()) { j = kn.lastIndexOf(w); if (j >= 0) { j = Math.min(k.length - 1, j + n); break; } }
+  if (i < 0 || j < i) return null;
+  const span = k.slice(i, j + 1);
+  if (Math.abs(span.length - q.length) > Math.max(2, q.length * 0.3)) return null;
+  return span.join(' ').replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[,;:.]$/, '');
+}
+function mendSig(c) {
+  const f = c.blocks[0];
+  if (!f || f.t !== 'sig') return;
+  const m = /^[“"‘']*(.+?)[.,;:!?]?[”"’']*\s*—\s*([^“"]+?)\.?$/.exec(f.text);
+  if (!m) return;
+  const fixed = mendQuote(m[1], m[2]);
+  if (!fixed) return;
+  const r = parseRef(m[2]);
+  f.text = `“${fixed}.” — ${kjvName(r.book)} ${r.chapter}:${r.verse}${r.endVerse ? '–' + r.endVerse : ''}`.replace(/([?!])\.”/, '$1”');
+}
+
 /** A chapter that opens with its Bible text: "“…”—Acts xv. 36." or "“…” (Acts iv. 12.)" */
 function sigFirst(c) {
   const f = c.blocks[0];
@@ -1029,7 +1098,7 @@ BOOKS.push(
       { path: '1.1.1.3', title: 'Dedication to Ann, Countess of Balcarres' }, { path: '1.1.1.4', title: 'To the Reader' },
       { path: '1.1.2.1', split: true, titles: roman1(KNOW, 'The Knowledge of God — ').map((t, i) => (i === 21 ? 'The Knowledge of God: The Conclusion' : t)) },
       { path: '1.2.2.1', split: true, titles: roman1(WALK, 'Walking with God — ') },
-      { path: '1.3.2.1', split: true, titles: SOLITUDE.map((t) => `Converse with God in Solitude — ${t}`) },
+      { path: '1.3.2.1', split: true, introTitle: 'Converse with God in Solitude — The Text (John 16:32)', titles: SOLITUDE.map((t) => `Converse with God in Solitude — ${t}`) },
     ] }],
   },
   {
@@ -1125,6 +1194,9 @@ BOOKS.push(
     from: '^PREFACE', chapters: chaps([['PREFACE', 'Preface'], ['EVANGELICAL RELIGION', 'I. Evangelical Religion'], ['ONLY ONE WAY OF SALVATION', 'II. Only One Way of Salvation'], ['PRIVATE JUDGMENT', 'III. Private Judgment'], ['THE THIRTY-NINE ARTICLES', 'IV. The Thirty-nine Articles'], ['BAPTISM', 'V. Baptism'], ['REGENERATION', 'VI. Regeneration'], ['PRAYER-BOOK STATEMENTS ABOUT REGENERATION', 'VII. Prayer-book Statements about Regeneration'], ["THE LORD'S SUPPER", "VIII. The Lord's Supper"], ['THE REAL PRESENCE', 'IX. The Real Presence'], ['THE CHURCH', 'X. The Church'], ['THE PRIEST', 'XI. The Priest'], ['CONFESSION', 'XII. Confession'], ['WORSHIP', 'XIII. Worship'], ['THE SABBATH', 'XIV. The Sabbath'], ['PHARISEES AND SADDUCEES', 'XV. Pharisees and Sadducees'], ['DIVERS AND STRANGE DOCTRINES', 'XVI. Divers and Strange Doctrines'], ['THE FALLIBILITY OF MINISTERS', 'XVII. The Fallibility of Ministers'], ['APOSTOLIC FEARS', 'XVIII. Apostolic Fears'], ['IDOLATRY', 'XIX. Idolatry']]),
   },
   {
+    // Not built: the only pre-1925 scan (1878) reads too poorly (about one error per hundred
+    // words, garbled italics and numbering). Set skip to false to try it again with a better scan.
+    skip: true,
     id: 'ryle-old-paths', kind: 'ocr', title: 'Old Paths', author: 'J. C. Ryle', year: 1877, category: 'theology',
     description: `"Plain statements on some of the weightier matters of Christianity": inspiration, the soul, sin, forgiveness, justification, the cross, the Holy Ghost, conversion, faith, repentance, election and perseverance. ${OCR_NOTE} the 1878 edition.`,
     source: 'https://archive.org/details/oldpathsbeingpla00ryle', ia: 'oldpathsbeingpla00ryle', sigFirst: true,
@@ -1232,12 +1304,48 @@ BOOKS.push({
   witness: ['bwb_T3-CBR-749'],
   chapters: chaps([['INTRODUCTION', 'Introduction for Our Own Days'], ['JOHN WYCLIF', 'John Wycliffe', '^LIGHT\\s+F[RE]+OM\\s+OLD\\s+TIMES\\.$'], ['WHY WERE OUR REFORMERS BURNED', 'Why Were Our Reformers Burned?'], ['JOHN ROGERS', 'John Rogers: Martyr'], ['JOHN HOOPER', 'John Hooper: Bishop and Martyr'], ['ROWLAND TAYLOR', 'Rowland Taylor: Martyr'], ['HUGH LATIMER', 'Hugh Latimer: Bishop and Martyr'], ['JOHN BRADFORD', 'John Bradford: Martyr'], ['NICHOLAS RIDLEY', 'Nicholas Ridley: Bishop and Martyr'], ['SAMUEL WARD', 'Samuel Ward'], ['ARCHBISHOP LAUD', 'Archbishop Laud'], ['RICHARD BAXTER', 'Richard Baxter'], ['WILLIAM GURNALL', 'William Gurnall'], ['JAMES II. AND THE SEVEN BISHOPS', 'James II and the Seven Bishops']]).map((c) => ({ ...c, ...({
     'John Bradford: Martyr': { re: '^JOHN\\s+B[RK]ADFO[RB]D:' },
-    'Samuel Ward': { re: '^SAMUEL\\s+WARD,\\s+an eminent', lower: true },
+    'Nicholas Ridley: Bishop and Martyr': { re: '^NICHOLAS\\s+\\S?IDLEY' },
+    'Samuel Ward': { re: '^SAMUEL\\s+WARD,\\s+an\\s+eminent', lower: true },
     'Richard Baxter': { re: '^RICHARD\\s+BAXTER\\.$' },
     'William Gurnall': { re: '^WILLIAM\\s+GURNALL,\\s+Rector', lower: true },
     'James II and the Seven Bishops': { re: '^JAMES\\s+I[IT]\\.\\s+AND\\s+THE\\s+SEVEN' },
   })[c.title] })),
 });
+
+// ═════════════════════════════ Ryle's Expository Thoughts (commentary) ═════════════════════════════
+// Matthew comes from CCEL's transcription of the 1860 Carter edition (one division per passage,
+// titled "Matthew 5:1-12"), checked word by word against a scan of the 1857 Carter printing.
+// Mark, Luke and John exist only as scans whose passage headings are too badly read to key
+// reliably, so they are not built here.
+function buildRyleCommentary() {
+  const outDir = OUT_DIR === LIB ? join(ROOT, 'content', 'commentaries', 'ryle') : join(OUT_DIR, 'commentaries', 'ryle');
+  mkdirSync(outDir, { recursive: true });
+  console.log('\nryle commentary');
+  const tmp = join(RAW, 'work', 'ryle-matthew.book');
+  mkdirSync(dirname(tmp), { recursive: true });
+  execFileSync('node', [CCEL, ccelSrc('ryle/matthew'), '--id', 'ryle-matthew', '--level', '2', '--min-chars', '0', '--out', tmp], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const src = readJson(tmp);
+  crossCorrect(src, ['expositorythough01ryle'], modernVocab(), 'cross-check (1857 scan)');
+  const counts = kjv('MAT').chapters.map((c) => c.length);
+  const entries = [];
+  for (const c of src.chapters) {
+    const m = /^Matthew (\d+):(\d+)\s*[-–]\s*(\d+)$/.exec(c.title.trim());
+    if (!m) { console.warn(`  ! unkeyed division "${c.title}"`); continue; }
+    const [ch, v1, v2] = [+m[1], +m[2], +m[3]];
+    if (!counts[ch - 1] || v1 < 1 || v2 > counts[ch - 1] || v2 < v1) { console.warn(`  ! bad range ${c.title}`); continue; }
+    entries.push({ chapter: ch, verse: v1, endVerse: v2, title: `Verses ${v1}–${v2}`, blocks: c.blocks.map((x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : x)).filter((x) => textOf(x)) });
+  }
+  entries.sort((a, b) => a.chapter - b.chapter || a.verse - b.verse);
+  const meta = {
+    id: 'ryle', title: 'Expository Thoughts on the Gospels', shortTitle: 'J. C. Ryle', author: 'J. C. Ryle', year: 1856,
+    description: 'Ryle’s plain, practical expositions "for family and private use", passage by passage, drawing out a few searching lessons from each portion of the Gospel. Matthew (1856); text of the 1860 Carter edition.',
+    source: 'https://www.ccel.org/ccel/ryle/matthew.html', license: 'public-domain', books: ['MAT'],
+  };
+  writeFileSync(join(outDir, 'meta.json'), JSON.stringify(meta, null, 2) + '\n');
+  const cmt = { book: 'MAT', intro: [], entries };
+  writeFileSync(join(outDir, 'MAT.cmt'), JSON.stringify(cmt) + '\n');
+  console.log(`  → ${outDir}: MAT.cmt with ${entries.length} passages, ${(Buffer.byteLength(JSON.stringify(cmt)) / 1024).toFixed(0)} KB`);
+}
 
 // ═════════════════════════════ main ═════════════════════════════
 function buildOne(spec) {
@@ -1265,7 +1373,8 @@ function checkBook(b) {
   if (problems.length) console.warn('  ! ' + problems.slice(0, 8).join('\n  ! '));
 }
 
+const IS_MAIN = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const failed = [];
-if (!NO_BOOKS) for (const spec of BOOKS) if (!ONLY || ONLY.includes(spec.id)) { try { buildOne(spec); } catch (e) { console.error(`  ! ${spec.id} failed: ${e.message}`); failed.push(spec.id); } }
+if (IS_MAIN && !NO_BOOKS) for (const spec of BOOKS) if ((!ONLY && !spec.skip) || ONLY?.includes(spec.id)) { try { buildOne(spec); } catch (e) { console.error(`  ! ${spec.id} failed: ${e.message}`); failed.push(spec.id); } }
 if (failed.length) { console.error(`\nFailed: ${failed.join(', ')}`); process.exitCode = 1; }
-if (DO_COMMENTARY) buildRyleCommentary();
+if (IS_MAIN && DO_COMMENTARY) buildRyleCommentary();
