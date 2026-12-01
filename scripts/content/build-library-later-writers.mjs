@@ -1053,7 +1053,7 @@ function restoreHyphens(b) {
 function scanTidy2(b) {
   replaceAll(b, [
     [/\.\s?\?/g, '?'], [/(?<=[a-z])\.f(?=\s|$)/g, '?'], [/(?<=[a-z])\.(?=['’]{2})['’]{2}/g, '?”'],
-    [/(?<=[a-z])\}(?=['’]?\s|[.,;:]|$)/g, 'y'], [/(?<=[a-z])\}['’](?=\s)/g, 'y'],
+    [/(?<=[a-z])\}(?=['’]?\s|[.,;:]|$)/g, 'y'], [/(?<=[a-z])\}['’](?=\s)/g, 'y'], [/(?<=[a-z])\}r?(?=[a-z])/g, 'y'], [/\}ou\b/g, 'you'], [/\b3Tou\b/g, 'you'], [/\boft lie\b/g, 'of the'], [/\bTliefear\b/g, 'The fear'], [/\b(\d+)\s105\/’/g, '$1 10s.’'],
     [/\s+([,.;:!?])(?=\s|$)/g, '$1'], [/(^|[\s—(])[{£]\s?(?=[A-Za-z])/g, '$1‘'], [/([“‘(])\s+/g, '$1'], [/\s*\}(?=[—\s]|$)/g, ''], [/\s{2,}/g, ' '],
     [/(?<=[a-z]) [PV](?=\s+[A-Z“‘]|\s*$|[”’])/g, '?'],
     [/(^|[.!?:;—]\s)[1l]\s(?=[A-Z][a-z][^'’]{0,120}['’])/g, '$1‘'],
@@ -1096,7 +1096,7 @@ function dropRefBlocks(b) {
   for (const c of b.chapters) c.blocks = c.blocks.filter((x) => {
     const t = textOf(x);
     if (t.length > 600 || x.t === 'sig') return true;
-    const rest = t.replace(/\b(?:[1-3I]\s?)?[A-Z][a-z]{0,8}\.?\s+[ivxlcIl]+[.,]\s*[\d,;\s\-—–&]*/g, '').replace(/\b(?:Verses?|Ver|Comp|Ib|See|Compare|Cp|Also|with|and)\.?\s*[\d,;\s\-—–]*/g, '').replace(/[^A-Za-z]/g, '');
+    const rest = t.replace(/\b(?:[1-3I]\s?)?[A-Z][a-z]{0,8}[.,]?\s+(?:[ivxlcIl]+|hi|ii|in)[.,]+\s*[\d,;\s\-—–&]*/g, '').replace(/\b(?:Verses?|Ver|Comp|Ib|See|Compare|Cp|Also|with|and)\.?\s*[\d,;\s\-—–]*/g, '').replace(/[^A-Za-z]/g, '');
     const drop = rest.length < t.replace(/[^A-Za-z]/g, '').length * 0.35 && /[ivxlc]+\.\s*\d/.test(t);
     if (drop) n++;
     return !drop;
@@ -1291,7 +1291,7 @@ function stripNoteMarks(text) {
   }).replace(/([A-Za-z][.,;:!?”"’]?)\s+l(?=\s+[A-Za-z—]|\s*$)/g, '$1')).join('\n');
 }
 /** A footnote at the foot of a page: a figure or mark ("1", "i", "*") and the note. */
-const NOTE_RE = '^\\s*(?:[\\d*†‡§>»«]{1,2}|[li])\\s+(?![.)])\\S';
+const NOTE_RE = '^\\s*(?:[\\d*†‡§>»«]{1,2}|[lis])\\s+(?![.)])\\S';
 const HEBREW = ['Aleph', 'Beth', 'Gimel', 'Daleth', 'He', 'Vau', 'Zain', 'Cheth', 'Teth', 'Jod', 'Caph', 'Lamed', 'Mem', 'Nun', 'Samech', 'Ain', 'Pe', 'Tzaddi', 'Koph', 'Resh', 'Schin', 'Tau'];
 BOOKS.push({
   id: 'bridges-psalm-119', kind: 'ocr', title: 'An Exposition of Psalm 119', author: 'Charles Bridges', year: 1827, category: 'devotional',
@@ -1308,7 +1308,7 @@ BOOKS.push({
     }),
   ],
   fix: (b) => {
-    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^(AN EXPOSITION OF|PSALM CXIX\.?)$/.test(textOf(x).trim()));
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^(AN EXPOSITION OF|PSALM CXIX\.?|\S{0,5}\s?EXPOSITION OF PSALM CXIX\.?)$/.test(textOf(x).trim()));
     // a page the scan misread badly (verses 22–23), as printed
     replaceAll(b, [
       [/^Perhaps “amtempf is more hard to bear than” r\?- pnuek\.”.*$/, 'Perhaps “contempt” is more hard to bear than “reproach.” Even our enemies think of us so much better than we deserve, that it strikes with peculiar poignancy. Yet when the submissive prayer of deprecation is sent up, doubtless some answer, and that the right answer, will be given; and whether the “reproach” be removed, or “grace” vouchsafed “sufficient” to endure it, the issue will prove alike for the glory of God, and the prosperity of our own souls.'],

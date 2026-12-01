@@ -1257,9 +1257,9 @@ function keepCompoundHyphens(text) {
     return `${a}-${b}${p}\n${sp}`;
   });
 }
-function tidyBook(book, fn = ocrTidy) {
+function tidyBook(book, fn = ocrTidy, titleFn = fn) {
   for (const c of book.chapters) {
-    c.title = fn(c.title);
+    c.title = titleFn(c.title);
     // paragraphs that are only scanning debris: "p", "s 3", "Y"
     c.blocks = c.blocks.map((b) => (typeof b === 'string' ? fn(b) : { ...b, text: fn(b.text) })).filter((b) => txt(b) && !/^[\W\d]*[A-Za-z]?[\W\d]*$|^\S{1,2}\s\d{1,3}$/.test(txt(b)));
   }
@@ -1560,7 +1560,7 @@ function gillPrep(text) {
   const lines = text.split('\n');
   const out = [];
   let part = 1, chap = 0, sec = 0, started = false;
-  const mark = (title) => out.push('', 'CHAPTERSTART', '', `gill:${title}`, '');
+  const mark = (title) => out.push('', 'CHAPTERSTART', '', `Gill:${title}.`, '');
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i].trim();
     let m;
@@ -1590,7 +1590,7 @@ function gillPrep(text) {
       sec++;
       if (part === 1) mark(`Part I, Section ${sec}`);
       else if (part === 2) mark(`Part II, Chapter ${chap}, Section ${sec}`);
-      else if (part === 4) out.push('', `gillsec:${sec}`, '');
+      else if (part === 4) out.push('', `Gillsec:${sec}.`, '');
       else out.push(lines[i]);
       continue;
     }
@@ -1598,20 +1598,75 @@ function gillPrep(text) {
   }
   return out.join('\n');
 }
+/**
+ * Greek (and the odd Hebrew word) in Gill's text, which the OCR read as Latin letters: "eav opOd^
+ * -npoaeviyKTi^", "Kai ovbev p; ■napekOi] tcov". A run of such words, bounded by English, becomes
+ * "[Greek]". A word counts when it is not English and has the marks of transliterated Greek:
+ * capitals inside it ("avTov"), stray signs or figures, k, "rj"/"tj" for eta, endings in -ov,
+ * -cov, -ois; short unknown words count only beside such a word. Latin words (unknown, but
+ * without those marks) are left alone.
+ */
+const GREEK_COMMON = new Set(['ov', 'rj', 'oi', 'ets', 'ovk', 'yap', 'kul', 'kai', 'av', 'rov', 'tov', 'rw', 'tm', 'tmv', 'rrjs', 'ttjs', 'tols', 'tjv', 'eav', 'eov', 'eou', 'kara', 'vtto', 'airo', 'virep',
+  'vnep', 'tovto', 'toov', 'tcov', 'bta', 'bia', 'hta', 'ata', 'xaptv', 'vovs', 'nv', 'qv', 'km', 'kac', 'kui', 'ck', 'ey', 'xe', 'oj', 'oy', 'qs', 'rl', 'ij', 'rjv', 'trjv', 'rrjv', 'avrov', 'avros',
+  'avro', 'avrcov', 'tovtov', 'irpo', 'irapa', 'irpos', 'trept', 'fxev', 'ovs', 'ovbev', 'tyjv', 'rco', 'tco', 'tjs', 'ttjv', 'tt]v', 'ol', 'rj]', 'eis', 'ets', 'cos', 'ws', 'vs', 'yr', 'ra', 'rr']);
+function isGreekish(w) {
+  const lw = w.toLowerCase().replace(/[^a-z]/g, '');
+  if (!lw) return /[^\s\w'’.,;:!?“”"()\-—&]/.test(w) ? 2 : 0;
+  if (known(lw) && !GREEK_COMMON.has(lw)) return 0;
+  if (SCAN_WORDS.has(lw) && lw.length > 3) return 0;
+  if (/[a-z][A-Z]/.test(w) || /[\^€£«»<>{}\\\/|~\]\[]/.test(w) || (/\d/.test(w) && /[a-z]/i.test(w))) return 2;
+  if (/k|rj|tj|\bir[aeo]|(ov|cov|oov|ovs|ois|ais)$|^(av|ov|tt|tc)/.test(lw) && !/^[A-Z][a-z]+$/.test(w)) return 2;
+  if (GREEK_COMMON.has(lw)) return 1;
+  return lw.length <= 3 ? 1 : 0;
+}
+function greekSpans(s) {
+  const toks = [...s.matchAll(/[^\s]+/g)];
+  const score = toks.map((m) => isGreekish(m[0].replace(/^[“"(‘']+|[”"),;:.!?’']+$/g, '')));
+  const out = [];
+  let i = 0, last = 0, res = '';
+  while (i < toks.length) {
+    if (!score[i]) { i++; continue; }
+    let j = i;
+    while (j + 1 < toks.length && score[j + 1]) j++;
+    const strong = score.slice(i, j + 1).filter((x) => x === 2).length;
+    const n = j - i + 1;
+    if (strong >= 2 || (strong === 1 && n >= 2) || (strong === 1 && toks[i][0].length >= 4 && /[a-z][A-Z]|[\^€£<>{}]/.test(toks[i][0]))) {
+      const end = toks[j].index + toks[j][0].length;
+      const trail = toks[j][0].match(/[,;:.]+$/);
+      res += s.slice(last, toks[i].index) + '[Greek]' + (trail ? trail[0] : '');
+      last = end;
+      out.push(s.slice(toks[i].index, end));
+    }
+    i = j + 1;
+  }
+  GREEK_LOG.push(...out);
+  return res + s.slice(last);
+}
+const GREEK_LOG = [];
 const GILL_FOOT = /^(\*{1,3}|\*\s\*|§{1,2}|II|\|\||X{1,2}t?|•{1,2}|\^|\+|J|%|H|1\[|1T|IT|IF|K|tt|ft|t|f|»|¶|‡|†)\s+\S.*(\d|Ibid|lb\.|Id\.|ib\.)/;
 function gillFix(book) {
   for (const c of book.chapters) {
     const first = typeof c.blocks[0] === 'string' ? c.blocks[0] : '';
-    const m = first.match(/^gill:(.*)$/);
+    const m = first.match(/^Gill:(.*)\.$/);
     if (m) { c.title = m[1]; c.blocks.shift(); }
     // Parts I and II: the text examined heads the section ("If thou dost well … — Gen. iv. 7.")
     if (/Section \d+$/.test(c.title) && typeof c.blocks[0] === 'string') {
-      const r = c.blocks[0].match(/[—–-]\s*([1-3]?\s?[A-Z][a-z]{1,8}\.?\s[^—–]{1,40}?)\.?$/);
-      if (r) { c.title += `. ${fixRomanRefs(r[1].trim())}`; c.blocks[0] = { t: 'q', text: c.blocks[0] }; }
+      const b0 = c.blocks[0].replace(/\bIsA\./g, 'Isa.');
+      const at = b0.search(/[—–]\s*(?=[1-3]?\s?[A-Z][A-Za-z]{1,9}\.?,?\s+[ivxlcIVXL1]{1,7}[.,])/);
+      if (at > 0) {
+        // the reference runs to the end, or to the first words of the section when the OCR ran them on
+        const rest = b0.slice(at).replace(/^[—–]\s*/, '');
+        const body = rest.search(/\.\s+(?=(?:\d{1,2}|[IVX]{1,4})\s?\.\s+[A-Z]|[A-Z][a-z]+\s+[a-z])/);
+        const ref = (body > 0 ? rest.slice(0, body) : rest).replace(/\.$/, '').trim();
+        const short = ref.split(/;\s*(?:together\s+)?with\b|;\s|,\s+with\b/)[0].trim();
+        c.title += `. ${fixRomanRefs(short)}`;
+        c.blocks[0] = { t: 'q', text: `${b0.slice(0, at).trim()} — ${ref}.` };
+        if (body > 0) c.blocks.splice(1, 0, rest.slice(body + 1).trim());
+      }
     }
     // Part IV: a heading for each writer ("Clemens Romanus. A. D. 69.")
     c.blocks = c.blocks.map((b, k) => {
-      const s = typeof b === 'string' && b.match(/^gillsec:(\d+)$/);
+      const s = typeof b === 'string' && b.match(/^Gillsec:(\d+)\.$/);
       if (!s) return b;
       return { t: 'h', text: `Section ${s[1]}` };
     });
@@ -1624,8 +1679,13 @@ function gillFix(book) {
     // the chapter's name, repeated as a heading
     c.blocks = c.blocks.filter((b) => typeof b === 'string' || !normKey(c.title).endsWith(normKey(b.text)));
   }
-  const marks = (t) => t.replace(/\s?-?f[*|]+(?=[\s,.;:)]|$)/g, '').replace(/\s*[*†‡§¶]+(?=[\s,.;:)]|$)/g, '').replace(/(?<=[a-z.,;:"”’)])\s(?:t|J|II|X|f\s?f)(?=[\s,.;:)]|$)/g, '');
-  return tidyBook(book, (t) => ocrTidy(marks(t)));
+  // foot-note marks: "Cain*." "-f*" "John*," "‖" read as "II", "‡" as "J" or "X", "¶" as "1["
+  const marks = (t) => t.replace(/\s?-?f[*|]+(?=[\s,.;:)]|$)/g, '').replace(/\s*[*†‡§¶]+(?=[\s,.;:)]|$)/g, '').replace(/\s1\[(?=[\s,.;:)])/g, '')
+    .replace(/(\b\w+)?(?<=[a-z.,;:"”’)])\s(t|J|II|X|f\s?f)(?=[\s,.;:)]|$)/g, (m, w) => (w && /^(part|chapter|chap|book|vol|section|sect|ch)$/i.test(w) ? m : (w || '')));
+  // small capitals read as mixed case: "EusEBius", "IsA.", "CoR."
+  const caps = (t) => t.replace(/\b([A-Z][a-z]+)([A-Z]+[a-z]*)\b/g, (m, a, b) => { const l = m.toLowerCase(); return known(l) || SCAN_WORDS.has(l) || NAMES[l] || /^(cor|isa|eusebius)$/.test(l) ? a + b.toLowerCase() : m; });
+  const etc = (t) => t.replace(/\bS\)C\.|&\)-?c\.|&[-:]c\.|\bSfc\.|<5c\./g, '&c.').replace(/,\s+c(?=\s*[—–])/g, ', &c.').replace(/\uFFFD/g, '');
+  return tidyBook(book, (t) => ocrTidy(greekSpans(caps(etc(marks(t))))), (t) => ocrTidy(caps(t)));
 }
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
