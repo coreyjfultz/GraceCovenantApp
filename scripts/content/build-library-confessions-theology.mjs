@@ -1073,6 +1073,8 @@ function ocrNumber(tok, isRoman = false) {
   const d = t.replace(/[Il|\]]/g, '1').replace(/[OoD]/g, '0').replace(/S/g, '5').replace(/G/g, '6').replace(/B/g, '8').replace(/Z/g, '2');
   return /^\d+$/.test(d) ? Number(d) : NaN;
 }
+/** An under-question: "Q. 12. Why…", as the OCR may give it: "Q. ] 2. Why", "Q. 7- Why", "Q. 1 7- Why", "Q. J 3. Is". */
+const SUBQ = /^(?:Q|Qu\w{0,3})\s*[.,]\s*([0-9IlJjSOoDG()\]|tfk]{1,3}(?:\s[0-9IlJjSOoDG()\]|tfk]{1,2})?)\s*[.,\-'’`]?\s+(?=[A-Z"“'‘(])/;
 /**
  * Prepare the OCR text of a Shorter Catechism exposition (Fisher, Vincent) for text-to-library:
  * each Shorter Catechism question (`main`, e.g. "1. Q. What is…" or "I. Ques. What is…") starts a
@@ -1095,7 +1097,7 @@ function catechismPrep(text, { main, answer = /^[[(|]?\s*(A|Ans|Answ)\s*[.,]\s*/
       if (j < lines.length && answer.test(lines[j].trim())) { out.push(`SCANSWER ${lines[j].trim().replace(answer, '')}`); i = j; } else console.warn(`  ! no answer after main question ${m[1]}`);
       continue;
     }
-    if (/^(Q|Qu\w{0,3})\s*[.,]\s*\S{1,3}\s*[.,]\s/.test(l) || answer.test(l) && /^\S{1,5}\s+\S/.test(l)) out.push('');
+    if (SUBQ.test(l) || answer.test(l) && /^\S{1,5}\s+\S/.test(l)) out.push('');
     out.push(lines[i]);
   }
   return out.join('\n');
@@ -1118,8 +1120,8 @@ function catechismBlocks(book, { titles = [], isRoman = false } = {}) {
     for (const b of c.blocks.slice(1)) {
       if (typeof b !== 'string') { blocks.push(b); continue; }
       if (b.startsWith('SCANSWER ')) { blocks.push({ t: 'q', text: b.slice(9) }); continue; }
-      const q = b.replace(/^(Q\s*[.,]\s*)[\]|]\s?(?=\d)/, '$11').match(/^(?:Q|Qu\w{0,3})\s*[.,]\s*([^\s.,]{1,3})\s*[.,]\s*(.*)$/);
-      if (q) { const k = ocrNumber(q[1]); blocks.push({ t: 'h', text: `Q. ${Number.isNaN(k) ? q[1] : k}. ${capFirst(q[2])}` }); continue; }
+      const q = b.match(SUBQ);
+      if (q) { const k = ocrNumber(q[1].replace(/\s/g, '')); q[2] = b.slice(q[0].length); blocks.push({ t: 'h', text: `Q. ${Number.isNaN(k) ? q[1] : k}. ${capFirst(q[2])}` }); continue; }
       blocks.push(b.replace(/^(?:A|Ans|Answ)\s*[.,]\s*/, ''));
     }
     chapters.push({ title: `Question ${n}. ${qs[n]}`, blocks });
