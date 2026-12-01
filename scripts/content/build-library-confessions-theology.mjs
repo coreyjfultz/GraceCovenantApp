@@ -1055,7 +1055,7 @@ function cleanPages(text, { head, foot, footLines = 14, keepPage }) {
 let WSC_QS = null;
 function wscQuestions() {
   if (WSC_QS) return WSC_QS;
-  const b = JSON.parse(readFileSync(join(LIB, 'westminster-shorter-catechism.book'), 'utf8'));
+  const b = JSON.parse(readFileSync(join(ROOT, 'content', 'library', 'westminster-shorter-catechism.book'), 'utf8'));
   WSC_QS = [];
   for (const c of b.chapters) for (const x of c.blocks) {
     const m = typeof x !== 'string' && x.text.match(/^Q\. (\d+)\. (.*)$/);
@@ -1078,14 +1078,16 @@ function ocrNumber(tok, isRoman = false) {
  * answer, which is marked SCANSWER — and every under-question ("Q. 3.") and answer ("A.") starts a
  * paragraph of its own.
  */
-function catechismPrep(text, { main, answer = /^(A|Ans|Answ)\s*[.,]\s*/ }) {
+function catechismPrep(text, { main, answer = /^[[(|]?\s*(A|Ans|Answ)\s*[.,]\s*/, chapters = [], drop = [] }) {
   const out = [];
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i].trim();
+    if (drop.some((re) => re.test(l))) continue;
+    if (chapters.some((re) => re.test(l))) out.push('', 'CHAPTERSTART', '');
     const m = l.match(main);
     if (m) {
-      out.push('', 'CHAPTERSTART', '', `MAINQ ${m[1]}`, '');
+      out.push('', 'CHAPTERSTART', '', `mainq:${m[1]}`, '');
       let j = i + 1;
       while (j < lines.length && j < i + 6 && !answer.test(lines[j].trim())) j++;
       if (j < lines.length && answer.test(lines[j].trim())) { out.push(`SCANSWER ${lines[j].trim().replace(answer, '')}`); i = j; } else console.warn(`  ! no answer after main question ${m[1]}`);
@@ -1097,14 +1099,14 @@ function catechismPrep(text, { main, answer = /^(A|Ans|Answ)\s*[.,]\s*/ }) {
   return out.join('\n');
 }
 /** Shape the chapters of a catechism exposition: titles from the Shorter Catechism, Q./A. blocks. */
-function catechismBlocks(book, { intro = [], isRoman = false } = {}) {
+function catechismBlocks(book, { titles = [], isRoman = false } = {}) {
   const qs = wscQuestions();
-  let prev = 0;
+  let prev = 0, other = 0;
   const chapters = [];
   for (const c of book.chapters) {
     const first = typeof c.blocks[0] === 'string' ? c.blocks[0] : '';
-    const mq = first.match(/^MAINQ (\S+)/);
-    if (!mq) { chapters.push(c); continue; }
+    const mq = first.match(/^mainq:(\S+)/);
+    if (!mq) { if (titles[other]) c.title = titles[other]; else console.warn(`  ! untitled chapter "${c.title}"`); other++; chapters.push(c); continue; }
     let n = ocrNumber(mq[1], isRoman);
     if (isRoman && !(n > prev && n <= prev + 3) && /L$/.test(mq[1])) n = ocrNumber(mq[1].replace(/L$/, 'I'), true); // "XCVIL"
     if (!(n > prev && n <= prev + 3)) { console.warn(`  ! question number "${mq[1]}" read as ${n}; using ${prev + 1}`); n = prev + 1; }
@@ -1121,8 +1123,46 @@ function catechismBlocks(book, { intro = [], isRoman = false } = {}) {
     chapters.push({ title: `Question ${n}. ${qs[n]}`, blocks });
   }
   if (prev !== 107) console.warn(`  ! last question is ${prev}`);
-  intro.forEach((t, i) => { if (chapters[i]) chapters[i].title = t; });
+  if (other !== titles.length) console.warn(`  ! ${other} chapters besides the questions, ${titles.length} titles`);
   book.chapters = chapters;
+  return book;
+}
+/**
+ * Chapter numbers in 18th–19th-century references are lower-case Roman ("Rom. viii. 28"); the OCR
+ * often reads them as figures or capitals ("1 Cor. 11. 9", "Psal. Ixxiii. 25", "Rom. V. 19").
+ * Put them back when the result is a chapter and verse the KJV has ("Psal. 1. 23" → "Psal. l. 23",
+ * since Psalm 1 has six verses).
+ */
+const ROMAN_OK = /^(c{0,1})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/;
+const REF_NAMES = Object.keys(NAMES).filter((n) => n.length > 1).sort((a, b) => b.length - a.length).map((n) => n.replace(/ /g, '\\s*')).join('|');
+const ROMAN_REF = new RegExp(`(?<![A-Za-z])(${REF_NAMES}|chap|ch)(\\.?,?\\s+)([IVXLCivxlc1|]{1,8})(\\s*[.,]\\s*)(\\d{1,3})(?!\\d)`, 'gi');
+function fixRomanRefs(s) {
+  return s.replace(/\b(I|II)\s+(?=(Pet|Cor|John|Joh|Tim|Thess|Thes|Kings|Kin|Sam|Chron|Chr)\.?\s)/g, (m, r) => (r === 'I' ? '1 ' : '2 '))
+    .replace(ROMAN_REF, (m, name, sp, tok, sep, v) => {
+      const lower = name.toLowerCase().replace(/\s+/g, ' ');
+      const id = NAMES[lower.replace(/^i /, '1 ')] || null;
+      const plain = tok.replace(/\|/g, '1');
+      if (/^[ivxlc]+$/.test(plain) && ROMAN_OK.test(plain) && (!id || validRef(id, roman(plain), Number(v)))) return m; // already right
+      const base = plain.toLowerCase().replace(/1/g, 'i');
+      const cands = [base, base.replace(/^i(?=[xv])/, 'l'), base.replace(/^i/, 'l'), base.replace(/i$/, 'l')].filter((c, k, a) => ROMAN_OK.test(c) && a.indexOf(c) === k);
+      const ok = cands.filter((c) => (id ? validRef(id, roman(c), Number(v)) : true));
+      if (!ok.length || (!id && /^[ivxlc]+$/.test(plain))) return m;
+      // "Psal. 1. 3": Psalm i. or l.? keep the figure when both readings are possible
+      if (id && ok.length > 1 && !ok.every((c) => roman(c) === roman(ok[0]))) return m;
+      return `${name}${sp}${ok[0]}${sep}${v}`;
+    });
+}
+/** Clean-up shared by the scanned books added with Fisher, Vincent, Gill and Dagg's Moral Science. */
+function ocrTidy(s) {
+  return fixRomanRefs(s)
+    .replace(/(\w)\^(?=\s)/g, '$1,').replace(/[\^\\|{}~■«»]/g, '').replace(/\s•\s/g, ' ').replace(/•/g, '')
+    .replace(/\s+([,.;:?!])/g, '$1').replace(/ {2,}/g, ' ').trim();
+}
+function tidyBook(book, fn = ocrTidy) {
+  for (const c of book.chapters) {
+    c.title = fn(c.title);
+    c.blocks = c.blocks.map((b) => (typeof b === 'string' ? fn(b) : { ...b, text: fn(b.text) })).filter((b) => txt(b));
+  }
   return book;
 }
 /** Fisher's under-question numbers rise by one: mend those the OCR misread ("Q. ]2." "Q. 7-"). */
@@ -1134,7 +1174,7 @@ function renumberSubQuestions(book) {
       const m = b.text.match(/^Q\. (\S+)\. (.*)$/);
       if (!m) return b;
       const n = Number(m[1]);
-      const fixed = Number.isNaN(n) || n <= last || n > last + 4 ? last + 1 : n;
+      const fixed = n === 1 || (n > last && n <= last + 4) ? n : last + 1;
       if (fixed !== n) console.warn(`  ! ${c.title.slice(0, 14)}: under-question "${m[1]}" after ${last} read as ${fixed}`);
       last = fixed;
       return { t: 'h', text: `Q. ${fixed}. ${m[2]}` };
@@ -1307,6 +1347,21 @@ function ursinusFix(book) {
   }
   return book;
 }
+// ── Fisher's Catechism (Edinburgh 1849, checked against the Philadelphia printing) ──
+const FISHER_PAGES = {
+  // "8  Of Man's Chief End." / "in the First Commandment. 253" / "PREFACE.  V"
+  head: (l) => l.length < 60 && !/^(Q|A)\s*[.,]/.test(l) && !/\?/.test(l) && !/\b[ivxlc]+\.\s*\d/.test(l)
+    && (/^\S{0,2}\s?\d{1,3}\s+(Of|of|in|to|the|PREFACE|INDEX|ADVERTISEMENT)\b/.test(l) || /^(Of|of|in|to|the|and|as|[A-Z][a-z]+)\b[A-Za-z'’ ,.]*\s+[\dIlO][\d\s/f]{0,4}\.?$/.test(l) || /^(PREFACE|INDEX|CONTENTS)\.?\s+\S{1,4}$/.test(l)),
+  // "*  Larger Catechism, quest. 12.  +  Confession, chap. iii. § 1."
+  foot: (l) => /^[*†‡§•]\s/.test(l) || (/^[+$tfJX|]{1,2}\s/.test(l) && /(Catechism|Confession|Ibid|quest\.|chap\.|§|\bSee\b|Assembly)/i.test(l)),
+};
+function fisherFix(book) {
+  catechismBlocks(book, { titles: ['Preface to the First Edition', 'Advertisement to the Third Edition', 'Preface to the Second Part'] });
+  renumberSubQuestions(book);
+  // foot-note marks after a quotation ("… for ever,”* 1 Thess.", "argu­ments,” t Rom.")
+  const marks = (s) => s.replace(/([”"’,;:.?!])\s*[*†‡§+$]+(?=[\s,;.]|$)/g, '$1').replace(/([”"])\s*[tfJX]\s+(?=[A-Z1-3(])/g, '$1 ').replace(/\s\*\s/g, ' ');
+  return tidyBook(book, (s) => ocrTidy(marks(s)));
+}
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
   // ───────────── Calvin ─────────────
@@ -1362,6 +1417,13 @@ const BOOKS = [
       fix: ursinusFix }),
     id: 'ursinus-commentary-heidelberg', title: 'Commentary on the Heidelberg Catechism', author: 'Zacharias Ursinus', year: 1616, category: 'catechism', source: 'https://archive.org/details/commdrza00ursi',
     description: 'The lectures on the Heidelberg Catechism given by its chief author at Heidelberg, Lord’s Day by Lord’s Day — a full body of Reformed divinity in questions, answers and expositions, in G. W. Williard’s translation of 1852. From a scan of the 1852 Columbus edition.' },
+  // ───────────── Shorter Catechism expositions ─────────────
+  { build: (m) => buildOcr(m, {
+      scans: ['assesshor00fish', 'westminsterassem00fish_1'], pages: FISHER_PAGES, start: '^PREFACE\\s+TO\\s+THE\\s+FIRST', end: '^INDEX', 'min-chars': 1,
+      prep: (t) => catechismPrep(t, { main: /^([\dIlSGO\]]{1,3})\s*[.,]\s*Q\s*[.,]\s/, chapters: [/^ADVERTISEMENT\s+TO\s+THE/, /^PREFACE\.$/], drop: [/^THE$/, /^SHORTER\s+CATECHISM$/, /^EXPLAINED\.$/, /^END\s+OF\s+PART\s+FIRST\.?$/, /^PART\s+SECOND\.?$/] }),
+      chapter: '^CHAPTERSTART$', fix: fisherFix }),
+    id: 'fishers-catechism', title: 'Fisher’s Catechism: The Assembly’s Shorter Catechism Explained', author: 'James Fisher and Ebenezer Erskine', year: 1753, category: 'catechism', source: 'https://archive.org/details/assesshor00fish',
+    description: 'The Shorter Catechism opened question by question in hundreds of short under-questions and answers, each proved from Scripture — the work of Ebenezer and Ralph Erskine and James Fisher for the families of the Scottish Secession church (Part I 1753, Part II 1760). From a scan of the 1849 Edinburgh printing.' },
   // ───────────── Three Forms of Unity ─────────────
   // ───────────── Westminster Standards ─────────────
   { build: (m) => wordFixes(applyFixes(dropStrayLetters(buildWcf(m)), WCF_FIXES), WESTMINSTER_WORDS), id: 'westminster-confession', title: 'The Westminster Confession of Faith', author: 'Westminster Assembly', year: 1646, category: 'confession', source: 'https://github.com/textcreationpartnership/A80320',

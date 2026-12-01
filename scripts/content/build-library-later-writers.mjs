@@ -1005,7 +1005,7 @@ function restoreHyphens(b) {
     if (known(l)) return w;
     const m = COMPOUND_FIRST.exec(l);
     if (!m) return w;
-    for (let k = m[1].length; k >= 3; k--) { const a = l.slice(0, k), r = l.slice(k); if (known(a) && r.length >= 3 && known(r)) { n++; return w.slice(0, k) + '-' + w.slice(k); } }
+    for (let k = l.length - 3; k >= 3; k--) { const a = l.slice(0, k), r = l.slice(k); if (known(a) && r.length >= 3 && known(r)) { n++; return w.slice(0, k) + '-' + w.slice(k); } }
     return w;
   }]]);
   console.log(`  hyphens restored: ${n}`);
@@ -1018,6 +1018,22 @@ function scanTidy2(b) {
     [/\s+([,.;:!?])(?=\s|$)/g, '$1'], [/([“‘(])\s+/g, '$1'], [/\s{2,}/g, ' '],
   ]);
   restoreHyphens(b);
+  mergeBroken(b);
+}
+/** Join a paragraph that a page break split in mid-sentence (the next part begins with a
+ *  capital, so the converter left them apart). */
+function mergeBroken(b) {
+  let n = 0;
+  for (const c of b.chapters) {
+    const out = [];
+    for (const x of c.blocks) {
+      const prev = out[out.length - 1];
+      if (typeof prev === 'string' && typeof x === 'string' && prev.length > 120 && (/[a-z,]$/.test(prev) || /\b(Mr|Mrs|Dr|St|Rev)\.$/.test(prev)) && /^[A-Za-z“‘(]/.test(x)) { out[out.length - 1] = `${prev} ${x}`; n++; continue; }
+      out.push(x);
+    }
+    c.blocks = out;
+  }
+  console.log(`  paragraphs rejoined: ${n}`);
 }
 
 BOOKS.push({
@@ -1045,6 +1061,101 @@ BOOKS.push({
     }
   },
 });
+
+/** "CHAPTER IX," etc.: like chapterSpecs, allowing a comma or no stop after the number */
+const chapterSpecs2 = (list, { word = 'CHAP[A-Z]*', after, numbered = true, start = 1 } = {}) => list.map((t, i) => ({ find: '', re: `^${word}[.,]?\\s+${romanOcr(roman(i + start))}[.,]?\\s*$`, title: numbered ? `Chapter ${roman(i + start)}. ${t}` : t, after: i === 0 ? after : undefined }));
+
+BOOKS.push({
+  id: 'james-earnest-ministry', kind: 'ocr', title: 'An Earnest Ministry the Want of the Times', author: 'John Angell James', year: 1847, category: 'theology',
+  description: `The Birmingham pastor's plea to ministers and students for earnestness in the pulpit and the pastorate: the apostolic ministry, the nature of earnestness, its marks in the matter and manner of preaching, specimens and examples of earnest preachers, motives and means, and the necessity of the Holy Spirit's influence for an efficient ministry. ${SCAN} the 1848 New York edition, checked against two other copies.`,
+  source: 'https://archive.org/details/earnestministry00jame', ia: 'earnestministry00jame', witness: ['earnestministr00jame', 'earnestministrywyt00jame'],
+  from: '^PREFACE$', to: '^THE\\s+END\\.?$', prep: (t) => smartenQuotes(dropRunningHeads(t)),
+  chapters: [
+    { find: '', re: '^PREFACE$', title: 'Preface' },
+    ...chapterSpecs2(['The Apostolic Ministry', 'The Nature of Earnestness', 'Earnestness Exemplified in the Matter and Manner of Preaching', 'Earnestness in Reference to Manner', 'Specimens of Earnestness from Various Authors', 'Earnestness as Manifested in the Delivery of Sermons', 'Earnestness Manifested in the Pastorate', 'Examples of Earnestness', 'Motives to Earnestness', 'Means to Be Used for Obtaining an Earnest Ministry', 'On the Necessity of Divine Influence for an Efficient Ministry']),
+  ],
+  fix: (b) => {
+    scanTidy(b);
+    replaceAll(b, [[/^(?:''|“|")\s?(?=[A-Z])/, '“'], [/\s?¥(?=[”"’\s]|$)/g, '?'], [/(?<=\w)£/g, ''], [/\b1ST or\b/g, 'Nor'], [/\}our\b/g, 'your'], [/\btake especial can1/g, 'take especial care'], [/\b4here\b/g, 'there'], [/,,/g, ','], [/“The ing Exercises,”/g, '“The Morning Exercises,”'], [/RECoxeiuATiox/g, 'reconciliation']]);
+    scanTidy2(b);
+    for (const c of b.chapters) { sigFirst(c); mendSig(c); }
+    mapBlocks(b, (x) => (typeof x === 'string' && /^[IVX]+\. [A-Z].{5,140}[.:]$/.test(x) ? { t: 'h', text: x } : x));
+  },
+});
+
+/** Drop short blocks at the start or end of a chapter that are mostly misread words (an
+ *  ornamental or black-letter heading the OCR could not read). */
+function dropGarbageEdges(b) {
+  const V = modernVocab();
+  const garbage = (x) => {
+    const t = textOf(x);
+    if (t.length > 50) return false;
+    const ws = t.match(/[A-Za-z]+/g) || [];
+    return !ws.length || ws.filter((w) => (V.get(w.toLowerCase()) || 0) < 3).length / ws.length >= 0.4 || /^\[?SECOND LECTURE\.?\]?$/i.test(t);
+  };
+  for (const c of b.chapters) {
+    while (c.blocks.length > 1 && garbage(c.blocks[0])) c.blocks.shift();
+    while (c.blocks.length > 1 && garbage(c.blocks[c.blocks.length - 1])) c.blocks.pop();
+  }
+}
+const spurgeonLectures = (list) => list.map(([n, t]) => ({ find: '', re: `^LECT[UV][RKE][EK]\\s+${romanOcr(n)}[.,]?\\s*$`, title: `Lecture ${n}. ${t}` }));
+BOOKS.push(
+  {
+    id: 'spurgeon-lectures-to-my-students-1', kind: 'ocr', title: 'Lectures to My Students, First Series', author: 'C. H. Spurgeon', year: 1875, category: 'theology',
+    description: `The first volume of Spurgeon's Friday-afternoon addresses to the men of the Pastors' College — colloquial, humorous and searching: the minister's self-watch, the call to the ministry, private and public prayer, the matter of sermons, the choice of a text, spiritualizing, the voice, attention, impromptu speech, the minister's fainting fits, his ordinary conversation, and workers with slender apparatus. ${SCAN} the 1875 New York edition, checked against two London printings.`,
+    source: 'https://archive.org/details/lecturestomystud00spurrich', ia: 'lecturestomystud00spurrich', witness: ['lecturestomystu00spuruoft', 'lecturestomystu00spurgoog'],
+    from: '^INTRODUCTION\\s+AND\\s+APOLOGY\\.?$', to: '^DR\\.\\s+JOSEPH\\s+HAVEN', prep: (t) => smartenQuotes(dropRunningHeads(t)),
+    chapters: [
+      { find: '', re: '^INTRODUCTION\\s+AND\\s+APOLOGY\\.?$', title: 'Introduction and Apology' },
+      ...spurgeonLectures([['I', "The Minister's Self-Watch"], ['II', 'The Call to the Ministry'], ['III', "The Preacher's Private Prayer"], ['IV', 'Our Public Prayer'], ['V', 'Sermons—Their Matter'], ['VI', 'On the Choice of a Text'], ['VII', 'On Spiritualizing'],
+        ['VIII', 'On the Voice'], ['IX', 'Attention!'], ['X', 'The Faculty of Impromptu Speech'], ['XI', "The Minister's Fainting Fits"], ['XII', "The Minister's Ordinary Conversation"], ['XIII', 'To Workers with Slender Apparatus']]),
+    ],
+    fix: (b) => {
+      scanTidy(b);
+      replaceAll(b, [[/^[•*.\s]*“?\s*Take heed unto thyself, and unto the doctrine\.”—I\. Timoth\S* iv\. 16\.?$/, '“Take heed unto thyself, and unto the doctrine.”—1 Tim. iv. 16.'], [/\bAdieu I$/, 'Adieu!']]);
+      scanTidy2(b);
+      dropGarbageEdges(b);
+      for (const c of b.chapters) { sigFirst(c); mendSig(c); }
+    },
+  },
+  {
+    id: 'spurgeon-lectures-to-my-students-2', kind: 'ocr', title: 'Lectures to My Students, Second Series', author: 'C. H. Spurgeon', year: 1877, category: 'theology',
+    description: `The second volume of Spurgeon's addresses to the students of the Pastors' College: the Holy Spirit in connection with our ministry, the necessity of ministerial progress, the need of decision for the truth, two lectures on open-air preaching, two on posture, action and gesture, earnestness, the blind eye and the deaf ear, and conversion as our aim. ${SCAN} the 1885 London edition, checked against three other printings.`,
+    source: 'https://archive.org/details/secondseriesofle00spuriala', ia: 'secondseriesofle00spuriala', witness: ['lecturestomystud1877spur', 'secondseriesofle00spuruoft', '1877secondseries00spur'],
+    from: '^INT[EK]ODUCTION\\.?$', to: '^Alabaster,\\s+Pa', prep: (t) => smartenQuotes(dropRunningHeads(t)),
+    chapters: [
+      { find: '', re: '^INT[EK]ODUCTION\\.?$', title: 'Introduction' },
+      { find: '', re: '^THE\\s+lectures\\s+of\\s+which\\s+this\\s+volume', lower: true, title: "The Pastors' College" },
+      ...spurgeonLectures([['I', 'The Holy Spirit in Connection with Our Ministry'], ['II', 'The Necessity of Ministerial Progress'], ['III', 'The Need of Decision for the Truth'], ['IV', 'Open-Air Preaching—A Sketch of Its History'], ['V', 'Open-Air Preaching—Remarks Thereon']]),
+      { find: '', re: '^THE\\s+subjects\\s+of\\s+this\\s+lecture', lower: true, title: 'Lecture VI. Posture, Action, Gesture, etc.' },
+      ...spurgeonLectures([['VII', 'Posture, Action, Gesture, etc. (Second Lecture)'], ['VIII', 'Earnestness: Its Marring and Maintenance'], ['IX', 'The Blind Eye and the Deaf Ear'], ['X', 'On Conversion as Our Aim']]),
+    ],
+    fix: (b) => {
+      // the contents page follows the note on the College
+      const col = b.chapters[1]; const k = col.blocks.findIndex((x) => /^CONTENTS\.?$/.test(textOf(x).trim())); if (k > 0) col.blocks.length = k;
+      scanTidy(b);
+      scanTidy2(b);
+      dropGarbageEdges(b);
+      for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^\d{3}$/.test(textOf(x).trim()));
+    },
+  },
+  {
+    id: 'spurgeon-lectures-to-my-students-3', kind: 'text', title: 'Lectures to My Students, Third Series: The Art of Illustration', author: 'C. H. Spurgeon', year: 1894, category: 'theology',
+    description: 'The posthumous third volume of Spurgeon\'s lectures to the Pastors\' College, on the use of illustrations in preaching: illustrations in preaching, anecdotes from the pulpit, their uses, where to find them, and astronomy as a source of illustration. Text of the 1894 New York edition (which omits the London edition\'s two lectures listing books of anecdotes and fables).',
+    source: 'https://www.gutenberg.org/ebooks/42558', gut: 42558,
+    from: "^PUBLISHER'S NOTE\\.$", to: '^SUNDAY-SCHOOL AS AN INSTITUTION',
+    prep: (t) => t.replace(/\n {2}\[\d+\][^\n]*(\n {2}\S[^\n]*)*/g, '\n').replace(/\[\d+\]/g, ''),
+    chapters: [
+      { find: '', re: "^PUBLISHER'S NOTE\\.$", title: "Publisher's Note" },
+      ...[['I', 'Illustrations in Preaching'], ['II', 'Anecdotes from the Pulpit'], ['III', 'The Uses of Anecdotes and Illustrations'], ['IV', 'Where Can We Find Anecdotes and Illustrations?'], ['V', 'The Sciences as Sources of Illustration: Astronomy']]
+        .map(([n, t], i) => ({ find: '', re: `^LECTURE ${n}\\.$`, title: `Lecture ${n}. ${t}`, after: i === 0 ? '^LECTURE V\\.$' : undefined })),
+    ],
+    fix: (b) => {
+      const note = b.chapters[0]; const k = note.blocks.findIndex((x) => /^CONTENTS\.?$/.test(textOf(x).trim())); if (k > 0) note.blocks.length = k;
+      for (const c of b.chapters) while (c.blocks[0] && (c.blocks[0].t === 'h' || /^(Astronomy\.|[A-Z][A-Z .,?']+)$/.test(textOf(c.blocks[0])))) c.blocks.shift();
+    },
+  },
+);
 
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 function buildOne(spec) {
