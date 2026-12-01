@@ -12,6 +12,7 @@ website. We don't ask publishers for special permission. Other modern authors ar
 | Joel Beeke | Sermons, articles and lectures | Linked only (SermonAudio, Monergism) — his books are copyrighted by Reformation Heritage Books |
 | The Lockman Foundation | NASB 1995 | Requested via Lockman's Permission to Quote form, December 2026, before this policy. The app shows the NASB only if Lockman approves; otherwise it stays KJV-only. See `NASB.md`. |
 
-Not used, because they need a publisher's permission: Ligonier (Sproul), Reformation Heritage
-Books (Beeke), Desiring God (Piper), Grace to You (MacArthur), Chapel Library, the Encyclopedia
-Puritannica, Grace Gems and other modern editions. Their free material is linked instead.
+Not copied into the app, because they need a publisher's permission: Ligonier (Sproul),
+Reformation Heritage Books (Beeke), Chapel Library, the Encyclopedia Puritannica, Grace Gems and
+other modern editions. Free material from Beeke, Ligonier, Chapel Library and Monergism is linked
+from the Resources page instead.
