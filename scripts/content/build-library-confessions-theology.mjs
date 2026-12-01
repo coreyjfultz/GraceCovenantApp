@@ -1839,6 +1839,8 @@ const BOOKS = [
       // (and the end of the last foot-note, which ran over onto the last page)
       prep: (t) => t.replace(/^(SECTION\s.*[A-Z.])[1*]\s*$/gm, '$1').replace(/\nCONTENTS\.[\s\S]*?\nMORAL\s+SCIENCE\s*\n/, '\n').replace(/\nmoral\s+obligation\s+would\s+not\s+permit\s+them[\s\S]*?anti-slavery\s+movement\.\s*\n/, '\n'),
       titles: DAGG_MORAL_TITLES, fix: daggMoralFix }),
+    // Left out of the library by the church's decision (Dec 2026): its last sections defend slavery.
+    skip: true,
     id: 'dagg-elements-of-moral-science', title: 'The Elements of Moral Science', author: 'John L. Dagg', year: 1859, category: 'theology', source: 'https://archive.org/details/elementsofmorals00dagg',
     description: 'The companion to Dagg’s Manual of Theology: Christian ethics for colleges and families — conscience, virtue and the knowledge of duty, then our duties to God, to our neighbour, in the family and the state, and to ourselves, argued from Scripture. From a scan of the 1860 New York printing.' },
   { build: (m) => buildOcr(m, {
@@ -1887,6 +1889,7 @@ mkdirSync(RAW, { recursive: true });
 let failed = 0;
 for (const meta of BOOKS) {
   if (only && !only.includes(meta.id)) continue;
+  if (meta.skip && !only) continue; // left out of the app; build it only when asked by --only
   console.log(`• ${meta.id}`);
   try {
     const book = meta.build(meta);
