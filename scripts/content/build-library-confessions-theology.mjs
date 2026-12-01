@@ -1059,7 +1059,9 @@ function wscQuestions() {
   WSC_QS = [];
   for (const c of b.chapters) for (const x of c.blocks) {
     const m = typeof x !== 'string' && x.text.match(/^Q\. (\d+)\. (.*)$/);
-    if (m) WSC_QS[Number(m[1])] = m[2].replace(/\bHim\b/g, 'him').replace('conclusion the Lord', 'conclusion of the Lord');
+    if (m) WSC_QS[Number(m[1])] = m[2].replace(/\bHim\b/g, 'him').replace('conclusion the Lord', 'conclusion of the Lord')
+      .replace('What is the forbidden', 'What is forbidden').replace('all transgression of', 'all transgressions of').replace('required to be the worthy', 'required to the worthy')
+      .replace('What is the Ninth', 'Which is the Ninth').replace(/\b(First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth) Commandment\b/g, (m, o) => `${o.toLowerCase()} commandment`);
   }
   if (WSC_QS.filter(Boolean).length !== 107) throw new Error('westminster-shorter-catechism.book: expected 107 questions');
   return WSC_QS;
@@ -1116,7 +1118,7 @@ function catechismBlocks(book, { titles = [], isRoman = false } = {}) {
     for (const b of c.blocks.slice(1)) {
       if (typeof b !== 'string') { blocks.push(b); continue; }
       if (b.startsWith('SCANSWER ')) { blocks.push({ t: 'q', text: b.slice(9) }); continue; }
-      const q = b.match(/^(?:Q|Qu\w{0,3})\s*[.,]\s*([^\s.,]{1,3})\s*[.,]\s*(.*)$/);
+      const q = b.replace(/^(Q\s*[.,]\s*)[\]|]\s?(?=\d)/, '$11').match(/^(?:Q|Qu\w{0,3})\s*[.,]\s*([^\s.,]{1,3})\s*[.,]\s*(.*)$/);
       if (q) { const k = ocrNumber(q[1]); blocks.push({ t: 'h', text: `Q. ${Number.isNaN(k) ? q[1] : k}. ${capFirst(q[2])}` }); continue; }
       blocks.push(b.replace(/^(?:A|Ans|Answ)\s*[.,]\s*/, ''));
     }
@@ -1154,9 +1156,56 @@ function fixRomanRefs(s) {
 }
 /** Clean-up shared by the scanned books added with Fisher, Vincent, Gill and Dagg's Moral Science. */
 function ocrTidy(s) {
-  return fixRomanRefs(s)
+  s = s.replace(/(?<=\d)\](?=[\d\s,.;:]|$)/g, '1').replace(/(?<=[\s(.])\](?=\d)/g, '1').replace(/(?<=[a-z])\](?=[\s,.;:?]|$)/g, 'l')
+    .replace(/(?<=[\s.])<>(?=[\s,.;:])/g, '6').replace(/(?<=\w)_(?=\w)/g, '-')
+    // "Johnxiv. 6" → "John xiv. 6"
+    .replace(/\b([1-3]?\s?[A-Z][a-z]{1,9})([xivlc]{1,7})(?=[.,]\s*\d)/g, (m, a, r) => (NAMES[a.toLowerCase()] && ROMAN_OK.test(r) ? `${a} ${r}` : m));
+  return splitRunTogether(fixRomanRefs(s))
     .replace(/(\w)\^(?=\s)/g, '$1,').replace(/[\^\\|{}~■«»]/g, '').replace(/\s•\s/g, ' ').replace(/•/g, '')
     .replace(/\s+([,.;:?!])/g, '$1').replace(/ {2,}/g, ' ').trim();
+}
+/**
+ * Words the OCR ran together ("threepersonsin", "doctrineof"): an unknown word that splits into
+ * common known words is split. Parts of one or two letters must be very common words.
+ */
+const SHORT_OK = new Set(['a', 'i', 'o', 'an', 'as', 'at', 'be', 'by', 'do', 'he', 'if', 'in', 'is', 'it', 'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we']);
+function segment(w) {
+  const v = vocab();
+  const lw = w.toLowerCase();
+  const best = Array(lw.length + 1).fill(null);
+  best[0] = [];
+  for (let i = 1; i <= lw.length; i++) {
+    for (let j = Math.max(0, i - 20); j < i; j++) {
+      if (!best[j]) continue;
+      const part = lw.slice(j, i);
+      const ok = part.length <= 2 ? SHORT_OK.has(part) : (v.get(part) || 0) >= (part.length <= 4 ? 40 : 3);
+      if (!ok) continue;
+      const cand = [...best[j], part];
+      if (!best[i] || cand.length < best[i].length) best[i] = cand;
+    }
+  }
+  return best[lw.length];
+}
+function splitRunTogether(s) {
+  return s.replace(/[A-Za-z]{7,}/g, (w) => {
+    if (known(w) || /[a-z][A-Z]/.test(w.slice(1)) && !/^[a-z]+[A-Z][a-z]+$/.test(w) || /^[A-Z]{2}/.test(w)) return w;
+    const parts = segment(w);
+    if (!parts || parts.length < 2 || parts.length > 5) return w;
+    // keep the capitals where they were
+    let k = 0;
+    return parts.map((p) => { const o = w.slice(k, k + p.length); k += p.length; return o; }).join(' ');
+  });
+}
+/**
+ * A word broken with a hyphen at a line end is joined by text-to-library ("re-\nprinting" →
+ * "reprinting"); when the joined word is not a word but both halves are ("church-\ngovernment"),
+ * the hyphen was the printer's, so the whole word is kept on the first line with its hyphen.
+ */
+function keepCompoundHyphens(text) {
+  return text.replace(/([A-Za-z]+)-[ \t]*\n([ \t]*)([a-z]+)([,;:.!?)]?)(?=[ \t]|$)/gm, (m, a, sp, b, p) => {
+    if (known(a + b) || !known(a) || !known(b) || a.length < 2) return m;
+    return `${a}-${b}${p}\n${sp}`;
+  });
 }
 function tidyBook(book, fn = ocrTidy) {
   for (const c of book.chapters) {
@@ -1167,19 +1216,21 @@ function tidyBook(book, fn = ocrTidy) {
 }
 /** Fisher's under-question numbers rise by one: mend those the OCR misread ("Q. ]2." "Q. 7-"). */
 function renumberSubQuestions(book) {
+  let mended = 0;
   for (const c of book.chapters) {
+    const hs = c.blocks.map((b, i) => ({ i, m: typeof b !== 'string' && b.t === 'h' && b.text.match(/^Q\. (\S+)\. (.*)$/) })).filter((h) => h.m);
     let last = 0;
-    c.blocks = c.blocks.map((b, i) => {
-      if (typeof b === 'string' || b.t !== 'h') return b;
-      const m = b.text.match(/^Q\. (\S+)\. (.*)$/);
-      if (!m) return b;
-      const n = Number(m[1]);
-      const fixed = n === 1 || (n > last && n <= last + 4) ? n : last + 1;
-      if (fixed !== n) console.warn(`  ! ${c.title.slice(0, 14)}: under-question "${m[1]}" after ${last} read as ${fixed}`);
+    hs.forEach((h, k) => {
+      const n = Number(h.m[1]);
+      const next = k + 1 < hs.length ? Number(hs[k + 1].m[1]) : NaN;
+      // the next number in turn; or a fresh count / a jump that the following question confirms
+      const fixed = n === last + 1 || (Number.isFinite(n) && (next === n + 1 || (k + 1 === hs.length && n > last && n <= last + 3))) ? n : last + 1;
+      if (fixed !== n) mended++;
       last = fixed;
-      return { t: 'h', text: `Q. ${fixed}. ${m[2]}` };
+      c.blocks[h.i] = { t: 'h', text: `Q. ${fixed}. ${h.m[2]}` };
     });
   }
+  console.log(`  ${mended} under-question numbers mended from the sequence`);
   return book;
 }
 function buildOcr(meta, o) {
@@ -1193,6 +1244,7 @@ function buildOcr(meta, o) {
     text = r.text;
     console.log(`  cross-check with ${o.scans[k + 1]}: ${r.fixed} words corrected`);
   });
+  if (o.hyphens) text = keepCompoundHyphens(text);
   if (o.prep) text = o.prep(text);
   if (o.dropFootnotes) text = text.replace(/([a-z.,;:!?"”’')])[1-9•*†‡](?=[\s,.;:]|$)/gm, '$1'); // footnote markers in the text
   if (o.insertChapters) {
@@ -1419,7 +1471,7 @@ const BOOKS = [
     description: 'The lectures on the Heidelberg Catechism given by its chief author at Heidelberg, Lord’s Day by Lord’s Day — a full body of Reformed divinity in questions, answers and expositions, in G. W. Williard’s translation of 1852. From a scan of the 1852 Columbus edition.' },
   // ───────────── Shorter Catechism expositions ─────────────
   { build: (m) => buildOcr(m, {
-      scans: ['assesshor00fish', 'westminsterassem00fish_1'], pages: FISHER_PAGES, start: '^PREFACE\\s+TO\\s+THE\\s+FIRST', end: '^INDEX', 'min-chars': 1,
+      scans: ['assesshor00fish', 'westminsterassem00fish_1'], pages: FISHER_PAGES, hyphens: true, start: '^PREFACE\\s+TO\\s+THE\\s+FIRST', end: '^INDEX', 'min-chars': 1,
       prep: (t) => catechismPrep(t, { main: /^([\dIlSGO\]]{1,3})\s*[.,]\s*Q\s*[.,]\s/, chapters: [/^ADVERTISEMENT\s+TO\s+THE/, /^PREFACE\.$/], drop: [/^THE$/, /^SHORTER\s+CATECHISM$/, /^EXPLAINED\.$/, /^END\s+OF\s+PART\s+FIRST\.?$/, /^PART\s+SECOND\.?$/] }),
       chapter: '^CHAPTERSTART$', fix: fisherFix }),
     id: 'fishers-catechism', title: 'Fisher’s Catechism: The Assembly’s Shorter Catechism Explained', author: 'James Fisher and Ebenezer Erskine', year: 1753, category: 'catechism', source: 'https://archive.org/details/assesshor00fish',

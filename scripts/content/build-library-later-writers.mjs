@@ -1018,7 +1018,34 @@ function scanTidy2(b) {
     [/\s+([,.;:!?])(?=\s|$)/g, '$1'], [/([“‘(])\s+/g, '$1'], [/\s{2,}/g, ' '],
   ]);
   restoreHyphens(b);
+  fixOddChars(b);
   mergeBroken(b);
+}
+/** Words with a digit or stray sign inside ("w4th", "th©", "£an", "p6int"), a misread capital
+ *  ("Eecollect" → "Recollect") or a drop capital run into the next word ("Itrust", "Ik reply"):
+ *  try the likely readings and take one that is a common word. */
+function fixOddChars(b) {
+  const V = modernVocab();
+  const cnt = (w) => V.get(w.toLowerCase()) || 0;
+  const recase = (orig, w) => (/^[A-Z£©]/.test(orig) || /^[0-9]/.test(orig) && /^[A-Z]/.test(orig.replace(/[^A-Za-z]/g, '')) ? w[0].toUpperCase() + w.slice(1) : w);
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  let n = 0;
+  replaceAll(b, [
+    [/(?<![A-Za-z0-9])[A-Za-z£©®¢§]*[A-Za-z][0-9£©®¢§][A-Za-z£©®¢§0-9]*|(?<![A-Za-z0-9&])[£©®¢§0-9][a-z]{2,}\b/g, (w) => {
+      if (/^\d+(st|nd|rd|th|d|s)$/.test(w) || !/[a-z]/.test(w)) return w;
+      let best = null, bestN = 4;
+      const odd = [...w].map((ch, i) => (/[0-9£©®¢§]/.test(ch) ? i : -1)).filter((i) => i >= 0);
+      if (odd.length > 2) return w;
+      const tryW = (c) => { const k = cnt(c); if (k > bestN && /^[a-z]+$/i.test(c)) { best = c; bestN = k; } };
+      if (odd.length === 1) { const i = odd[0]; tryW(w.slice(0, i) + w.slice(i + 1)); for (const L of letters) tryW(w.slice(0, i) + L + w.slice(i + 1)); for (const L2 of ['th', 'in', 'ri', 'rn', 'ni', 'ou']) tryW(w.slice(0, i) + L2 + w.slice(i + 1)); }
+      else { const [i, j] = odd; for (const L of letters) for (const M of letters) tryW(w.slice(0, i) + L + w.slice(i + 1, j) + M + w.slice(j + 1)); }
+      if (!best) return w;
+      n++; return recase(w, best.toLowerCase());
+    }],
+    [/\b[EBKH][a-z]{3,}\b/g, (w) => { if (cnt(w) > 0) return w; const r = 'R' + w.slice(1); if (cnt(r) >= 5) { n++; return r; } return w; }],
+    [/^([“‘"]?)I(k|n)? ?([a-z]{2,})\b/, (m, q, k, w) => { const whole = `I${k || ''}${w}`; if (cnt(whole) >= 5 && !k) return m; if (k === 'k' && cnt(w) >= 5) { n++; return `${q}In ${w}`; } if (!k && cnt(w) >= 20 && /^(trust|have|fear|am|do|will|shall|was|had|think|hope|know|must|cannot|can|wish|believe|propose|remember|need|say|feel|may|should|would|could)$/.test(w)) { n++; return `${q}I ${w}`; } return m; }],
+  ]);
+  console.log(`  odd characters and capitals mended: ${n}`);
 }
 /** Join a paragraph that a page break split in mid-sentence (the next part begins with a
  *  capital, so the converter left them apart). */
@@ -1090,6 +1117,7 @@ function dropGarbageEdges(b) {
   const garbage = (x) => {
     const t = textOf(x);
     if (t.length > 50) return false;
+    if (t.length < 25 && !/[.?!:;”"’)]$/.test(t)) return true;
     const ws = t.match(/[A-Za-z]+/g) || [];
     return !ws.length || ws.filter((w) => (V.get(w.toLowerCase()) || 0) < 3).length / ws.length >= 0.4 || /^\[?SECOND LECTURE\.?\]?$/i.test(t);
   };
@@ -1112,7 +1140,7 @@ BOOKS.push(
     ],
     fix: (b) => {
       scanTidy(b);
-      replaceAll(b, [[/^[•*.\s]*“?\s*Take heed unto thyself, and unto the doctrine\.”—I\. Timoth\S* iv\. 16\.?$/, '“Take heed unto thyself, and unto the doctrine.”—1 Tim. iv. 16.'], [/\bAdieu I$/, 'Adieu!']]);
+      replaceAll(b, [[/^[•*.\s]*“?\s*Take heed unto thyself, and unto the doctrine\.”—I\. Timoth\S* iv\. 16\.?$/, '“Take heed unto thyself, and unto the doctrine.”—1 Tim. iv. 16.'], [/\bAdieu I$/, 'Adieu!'], [/^Mary writers upon/, 'Many writers upon'], [/\bbomiletics\b/g, 'homiletics'], [/\bu7iserviceaUe\b/g, 'unserviceable'], [/\b7mist he his\b/g, 'must be his'], [/\binnocen- 7jtcy/g, 'innocency'], [/\b7netajoJiors\b/g, 'metaphors'], [/\bsomeme7i\b/g, 'some men'], [/\s*fUirr7BRSIT7l\s*/g, ' '], [/\bth©/g, 'the']]);
       scanTidy2(b);
       dropGarbageEdges(b);
       for (const c of b.chapters) { sigFirst(c); mendSig(c); }
@@ -1134,6 +1162,7 @@ BOOKS.push(
       // the contents page follows the note on the College
       const col = b.chapters[1]; const k = col.blocks.findIndex((x) => /^CONTENTS\.?$/.test(textOf(x).trim())); if (k > 0) col.blocks.length = k;
       scanTidy(b);
+      replaceAll(b, [[/\bac£Mz'rg\._information/g, 'acquire information'], [/\bgesture1\b/g, 'gesture'], [/\bAbb6\b/g, 'Abbé'], [/\(Ezekiel iii\. 17, £c,\)/g, '(Ezekiel iii. 17, &c.)'], [/^Dear FELLOW SOLDIERS!/, 'Dear Fellow-Soldiers!'], [/\bwe have said\? that/, 'we have said that']]);
       scanTidy2(b);
       dropGarbageEdges(b);
       for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^\d{3}$/.test(textOf(x).trim()));
