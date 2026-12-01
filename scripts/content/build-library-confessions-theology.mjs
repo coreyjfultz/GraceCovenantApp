@@ -1028,7 +1028,25 @@ function isFootnoteLine(l) {
  * page), then join the pages again — straight on when a page ends inside a sentence, so that the
  * paragraph runs on, with a paragraph break otherwise.
  */
-function cleanPages(text, { head, foot, footLines = 14, keepPage }) {
+/**
+ * Scripture references printed as numbered foot-notes ("“… a tooth for a tooth.”2" with "2 Verse
+ * 38." at the foot of the page): put each reference in brackets after its mark, and drop the notes.
+ */
+const NOTE_LINE = /^[1-9]\s+(?:[1-3]\s?)?[A-Z][a-z]{0,10}\.?\s/;
+function inlineNotes(lines) {
+  let k = lines.length;
+  while (k > 0 && !lines[k - 1].trim()) k--;
+  let start = k;
+  while (start > 0 && (NOTE_LINE.test(lines[start - 1].trim()) || (/^[a-z(\d]/.test(lines[start - 1].trim()) && start < k && lines[start - 1].trim().length < 40 && isFootnoteLine(lines[start - 1])))) start--;
+  if (start === k) return lines;
+  const notesText = lines.slice(start, k).map((l) => l.trim()).join(' ');
+  const notes = new Map();
+  for (const m of notesText.matchAll(/(?:^|\s)([1-9])\s+(.+?)(?=\s[1-9]\s+(?:[1-3]\s?)?[A-Z]|$)/g)) notes.set(m[1], m[2].trim().replace(/[.;,]$/, ''));
+  const body = lines.slice(0, start).join('\n')
+    .replace(/([a-z.,;:!?"”’')])([1-9])(?=[\s,.;:—-]|$)/gm, (m, p, n) => (notes.has(n) ? `${p} (${notes.get(n)})` : m));
+  return body.split('\n');
+}
+function cleanPages(text, { head, foot, footLines = 14, keepPage, notes }) {
   const test = (re, l) => (typeof re === 'function' ? re(l) : re.test(l));
   const pages = text.replace(/\r/g, '').split(/\n[ \t]*\n[ \t]*\n/);
   const out = [];
@@ -1040,7 +1058,7 @@ function cleanPages(text, { head, foot, footLines = 14, keepPage }) {
     if (foot) {
       for (let k = Math.max(i + 1, lines.length - footLines); k < lines.length; k++) if (test(foot, lines[k].trim())) { lines.splice(k); break; }
     }
-    const t = lines.join('\n').trim();
+    const t = (notes ? inlineNotes(lines) : lines).join('\n').trim();
     if (t && (!keepPage || keepPage(t))) out.push(t);
   }
   let s = '';
@@ -1074,7 +1092,7 @@ function ocrNumber(tok, isRoman = false) {
   return /^\d+$/.test(d) ? Number(d) : NaN;
 }
 /** An under-question: "Q. 12. Why…", as the OCR may give it: "Q. ] 2. Why", "Q. 7- Why", "Q. 1 7- Why", "Q. J 3. Is". */
-const SUBQ = /^(?:Q|Qu\w{0,3})\s*[.,]\s*([0-9IlJjSOoDG()\]|tfk]{1,3}(?:\s[0-9IlJjSOoDG()\]|tfk]{1,2})?)\s*[.,\-'’`]?\s+(?=[A-Z"“'‘(])/;
+const SUBQ = /^(?:Q|Qu\w{0,3})\s*[.,]{0,2}\s*([0-9IlJjSOoDGtfbikhdHBQCa&()\]\/|?<>'*-]{1,4}(?:\s[0-9IlJjSOoDGtfbikhdHBQCa&()\]\/|?<>'*-]{1,2})?)\s*[.,\-'’`*]?\s+(?=[A-Z"“'‘(])/;
 /**
  * Prepare the OCR text of a Shorter Catechism exposition (Fisher, Vincent) for text-to-library:
  * each Shorter Catechism question (`main`, e.g. "1. Q. What is…" or "I. Ques. What is…") starts a
@@ -1091,10 +1109,11 @@ function catechismPrep(text, { main, answer = /^[[(|]?\s*(A|Ans|Answ)\s*[.,]\s*/
     if (chapters.some((re) => re.test(l))) out.push('', 'CHAPTERSTART', '');
     const m = l.match(main);
     if (m) {
-      out.push('', 'CHAPTERSTART', '', `mainq:${m[1]}`, '');
+      out.push('', 'CHAPTERSTART', '', `mainq:${m[1].replace(/\s/g, '')}`, '');
       let j = i + 1;
-      while (j < lines.length && j < i + 6 && !answer.test(lines[j].trim())) j++;
-      if (j < lines.length && answer.test(lines[j].trim())) { out.push(`SCANSWER ${lines[j].trim().replace(answer, '')}`); i = j; } else console.warn(`  ! no answer after main question ${m[1]}`);
+      const mainAnswer = /^[[(|/]?\s*(A|\S{0,4}[sS])\s*[.,]\s/;
+      while (j < lines.length && j < i + 10 && !mainAnswer.test(lines[j].trim()) && !main.test(lines[j].trim())) j++;
+      if (j < lines.length && mainAnswer.test(lines[j].trim())) { out.push(`SCANSWER ${lines[j].trim().replace(mainAnswer, '')}`); i = j; } else console.warn(`  ! no answer after main question ${m[1]}`);
       continue;
     }
     if (SUBQ.test(l) || answer.test(l) && /^\S{1,5}\s+\S/.test(l)) out.push('');
@@ -1117,11 +1136,24 @@ function catechismBlocks(book, { titles = [], isRoman = false } = {}) {
     if (n !== prev + 1) console.warn(`  ! question ${prev + 1}${n - 1 > prev + 1 ? `–${n - 1}` : ''} has no heading of its own (the next is ${n})`);
     prev = n;
     const blocks = [];
-    for (const b of c.blocks.slice(1)) {
+    // an under-question the OCR ran into the paragraph before it ("… eternal life.” Q. 79 What is …")
+    const pieces = c.blocks.slice(1).flatMap((b) => (typeof b === 'string' && !b.startsWith('SCANSWER ') ? b.split(/(?<=[.?!”"’;:,'])\s+(?=(?:Q|\(J|0\*)\s*[.,]?\s*\d{1,3}\s*[^\sA-Za-z]?\s+[A-Z])/) : [b]));
+    for (let b of pieces) {
       if (typeof b !== 'string') { blocks.push(b); continue; }
       if (b.startsWith('SCANSWER ')) { blocks.push({ t: 'q', text: b.slice(9) }); continue; }
-      const q = b.match(SUBQ);
-      if (q) { const k = ocrNumber(q[1].replace(/\s/g, '')); q[2] = b.slice(q[0].length); blocks.push({ t: 'h', text: `Q. ${Number.isNaN(k) ? q[1] : k}. ${capFirst(q[2])}` }); continue; }
+      b = b.replace(/^[J|\][(',]\s?(?=Q\s*[.,])/, '').replace(/^(?:\(J|0\*)\s*[.,]?\s*(?=\d{1,3}\s*[.,\-])/, 'Q. ');
+      if (/^Q/.test(b)) b = b.slice(0, 14).replace(/[\^\\|{}~■«»•]/g, '') + b.slice(14);
+      // an under-question whose number the OCR lost or garbled ("Q. Why is this sin called original sin?")
+      const q = b.match(SUBQ) || (b.length < 400 && /\?[’”'"]?$/.test(b) && b.match(/^(?:Q|Qu\w{0,3})\s*[.,]{1,2}\s*(?:(\S{1,3})\s*[.,]\s+)?(?=[A-Za-z"“'‘(])/));
+      if (q) {
+        if (q[1] === undefined) q[1] = '?';
+        const k = ocrNumber(q[1].replace(/\s/g, ''));
+        // a question run together with its answer: "… ? A. Yes; …"
+        const [qt, ...ans] = b.slice(q[0].length).split(/(?<=\?)\s+(?:A|Ans)\s*[.,]\s+/);
+        blocks.push({ t: 'h', text: `Q. ${Number.isNaN(k) ? q[1].replace(/\s/g, '') : k}. ${capFirst(qt)}` });
+        if (ans.length) blocks.push(ans.join(' '));
+        continue;
+      }
       blocks.push(b.replace(/^(?:A|Ans|Answ)\s*[.,]\s*/, ''));
     }
     chapters.push({ title: `Question ${n}. ${qs[n]}`, blocks });
@@ -1141,6 +1173,7 @@ const ROMAN_OK = /^(c{0,1})(xc|xl|l?x{0,3})(ix|iv|v?i{0,3})$/;
 const REF_NAMES = Object.keys(NAMES).filter((n) => n.length > 1).sort((a, b) => b.length - a.length).map((n) => n.replace(/ /g, '\\s*')).join('|');
 const ROMAN_REF = new RegExp(`(?<![A-Za-z])(${REF_NAMES}|chap|ch)(\\.?,?\\s+)([IVXLCivxlc1|]{1,8})(\\s*[.,]\\s*)(\\d{1,3})(?!\\d)`, 'gi');
 function fixRomanRefs(s) {
+  s = s.replace(new RegExp(`(?<![A-Za-z])(${REF_NAMES})(\\.?\\s+)[Il1]\\s(?=[xvi]{1,6}\\.\\s*\\d)`, 'gi'), '$1$2l');
   return s.replace(/\b(I|II)\s+(?=(Pet|Cor|John|Joh|Tim|Thess|Thes|Kings|Kin|Sam|Chron|Chr)\.?\s)/g, (m, r) => (r === 'I' ? '1 ' : '2 '))
     .replace(ROMAN_REF, (m, name, sp, tok, sep, v) => {
       const lower = name.toLowerCase().replace(/\s+/g, ' ');
@@ -1158,10 +1191,15 @@ function fixRomanRefs(s) {
 }
 /** Clean-up shared by the scanned books added with Fisher, Vincent, Gill and Dagg's Moral Science. */
 function ocrTidy(s) {
-  s = s.replace(/(?<=\d)\](?=[\d\s,.;:]|$)/g, '1').replace(/(?<=[\s(.])\](?=\d)/g, '1').replace(/(?<=[a-z])\](?=[\s,.;:?]|$)/g, 'l')
+  s = s.replace(/(?<=[A-Za-z])[\^\\|•](?=[a-z])/g, '').replace(/(?<=\d)\](?=[\d\s,.;:]|$)/g, '1').replace(/(?<=[\s(.])\](?=\d)/g, '1').replace(/(?<=[a-z])\](?=[\s,.;:?]|$)/g, 'l')
     .replace(/(?<=[\s.])<>(?=[\s,.;:])/g, '6').replace(/(?<=\w)_(?=\w)/g, '-')
     // "Johnxiv. 6" → "John xiv. 6"
-    .replace(/\b([1-3]?\s?[A-Z][a-z]{1,9})([xivlc]{1,7})(?=[.,]\s*\d)/g, (m, a, r) => (NAMES[a.toLowerCase()] && ROMAN_OK.test(r) ? `${a} ${r}` : m));
+    .replace(/\b([1-3]?\s?[A-Z][a-z]{1,9})([xivlc]{1,7})(?=[.,]\s*\d)/g, (m, a, r) => (NAMES[a.toLowerCase()] && ROMAN_OK.test(r) && !NAMES[m.toLowerCase()] && !known(m) ? `${a} ${r}` : m));
+  s = s.replace(/(\b[ivxlc]{1,7}\.\s)([\dIlGSOB]{2,3})(?=[\s,.;:-])/g, (m, r, v) => { const d = v.replace(/[Il]/g, '1').replace(/G/g, '6').replace(/S/g, '5').replace(/O/g, '0').replace(/B/g, '8'); return /^\d+$/.test(d) ? r + d : m; })
+    .replace(/(?<=[a-z,;] )1(?= [a-z])/g, 'I').replace(/(?<=\s)\](?=\.\s)/g, '1').replace(/(?<=\w)_(?=[,.;:\s])/g, '').replace(/(?<=\s)_(?=\w)/g, '')
+    // capital M and L as the OCR reads them: "IVIay", "INIy", "IIatth", "Iord", "liord"
+    .replace(/\b(?:IV|II|Il|IN|INI|IVI|IM|lM|JM)([a-z]{1,12})\b/g, (m, r) => (!known(m) && known(`m${r}`) ? `M${r}` : m))
+    .replace(/\b(?:I|li|Ii|1)([a-z]{2,12})\b/g, (m, r) => (!known(m) && !known(`i${r}`) && known(`l${r}`) ? `L${r}` : m));
   return splitRunTogether(fixRomanRefs(s))
     .replace(/(\w)\^(?=\s)/g, '$1,').replace(/[\^\\|{}~■«»]/g, '').replace(/\s•\s/g, ' ').replace(/•/g, '')
     .replace(/\s+([,.;:?!])/g, '$1').replace(/ {2,}/g, ' ').trim();
@@ -1170,7 +1208,7 @@ function ocrTidy(s) {
  * Words the OCR ran together ("threepersonsin", "doctrineof"): an unknown word that splits into
  * common known words is split. Parts of one or two letters must be very common words.
  */
-const SHORT_OK = new Set(['a', 'i', 'o', 'an', 'as', 'at', 'be', 'by', 'do', 'he', 'if', 'in', 'is', 'it', 'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we']);
+const SHORT_OK = new Set(['a', 'an', 'as', 'at', 'be', 'by', 'do', 'he', 'if', 'in', 'is', 'it', 'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we']);
 function segment(w) {
   const v = vocab();
   const lw = w.toLowerCase();
@@ -1188,9 +1226,16 @@ function segment(w) {
   }
   return best[lw.length];
 }
+/** Words found in at least two of a book's scans: real words, though the vocabulary may lack them. */
+let SCAN_WORDS = new Set();
+function scanWords(texts) {
+  const seen = new Map();
+  texts.forEach((t, k) => { for (const w of new Set(t.toLowerCase().match(/[a-z]{4,}/g) || [])) seen.set(w, (seen.get(w) || 0) + 1); });
+  return new Set([...seen].filter(([, n]) => n >= 2).map(([w]) => w));
+}
 function splitRunTogether(s) {
   return s.replace(/[A-Za-z]{7,}/g, (w) => {
-    if (known(w) || /[a-z][A-Z]/.test(w.slice(1)) && !/^[a-z]+[A-Z][a-z]+$/.test(w) || /^[A-Z]{2}/.test(w)) return w;
+    if (known(w) || SCAN_WORDS.has(w.toLowerCase()) || /[a-z][A-Z]/.test(w.slice(1)) && !/^[a-z]+[A-Z][a-z]+$/.test(w) || /^[A-Z]{2}/.test(w)) return w;
     const parts = segment(w);
     if (!parts || parts.length < 2 || parts.length > 5) return w;
     // keep the capitals where they were
@@ -1204,6 +1249,9 @@ function splitRunTogether(s) {
  * the hyphen was the printer's, so the whole word is kept on the first line with its hyphen.
  */
 function keepCompoundHyphens(text) {
+  // a line holding only the end of a reference ("x. 17.") would be taken for a page number: join it to the line before
+  text = text.replace(/(?<=[a-z])[\^\\](?=[a-z])/g, '');
+  text = text.replace(/([A-Za-z.,])[ \t]*\n[ \t]*([ivxlc]{1,7}\.\s*\d{1,3}(?:\s*[-,—]\s*\d{1,3})*[.,;:]?)[ \t]*(?=\n)/g, '$1 $2');
   return text.replace(/([A-Za-z]+)-[ \t]*\n([ \t]*)([a-z]+)([,;:.!?)]?)(?=[ \t]|$)/gm, (m, a, sp, b, p) => {
     if (known(a + b) || !known(a) || !known(b) || a.length < 2) return m;
     return `${a}-${b}${p}\n${sp}`;
@@ -1212,7 +1260,8 @@ function keepCompoundHyphens(text) {
 function tidyBook(book, fn = ocrTidy) {
   for (const c of book.chapters) {
     c.title = fn(c.title);
-    c.blocks = c.blocks.map((b) => (typeof b === 'string' ? fn(b) : { ...b, text: fn(b.text) })).filter((b) => txt(b));
+    // paragraphs that are only scanning debris: "p", "s 3", "Y"
+    c.blocks = c.blocks.map((b) => (typeof b === 'string' ? fn(b) : { ...b, text: fn(b.text) })).filter((b) => txt(b) && !/^[\W\d]*[A-Za-z]?[\W\d]*$|^\S{1,2}\s\d{1,3}$/.test(txt(b)));
   }
   return book;
 }
@@ -1226,7 +1275,8 @@ function renumberSubQuestions(book) {
       const n = Number(h.m[1]);
       const next = k + 1 < hs.length ? Number(hs[k + 1].m[1]) : NaN;
       // the next number in turn; or a fresh count / a jump that the following question confirms
-      const fixed = n === last + 1 || (Number.isFinite(n) && (next === n + 1 || (k + 1 === hs.length && n > last && n <= last + 3))) ? n : last + 1;
+      let fixed = n === last + 1 || (Number.isFinite(n) && (next === n + 1 || (k + 1 === hs.length && n > last && n <= last + 3))) ? n : last + 1;
+      if (fixed !== n && Number.isFinite(next) && next - 1 > last && next - 1 <= last + 2) fixed = next - 1; // between its neighbours
       if (fixed !== n) mended++;
       last = fixed;
       c.blocks[h.i] = { t: 'h', text: `Q. ${fixed}. ${h.m[2]}` };
@@ -1237,12 +1287,13 @@ function renumberSubQuestions(book) {
 }
 function buildOcr(meta, o) {
   const [main, ...others] = o.scans.map((id) => readFileSync(download(`https://archive.org/download/${id}/${id}_djvu.txt`, `ia/${id}.txt`), 'utf8'));
-  let text = main;
-  if (o.pages) text = cleanPages(text, o.pages);
+  SCAN_WORDS = others.length ? scanWords([main, ...others]) : new Set();
+  const pagesOf = (t) => { if (o.pages) t = cleanPages(t, o.pages); return o.pre ? o.pre(t) : t; };
+  let text = pagesOf(main);
   if (o.dropFootnotes) text = text.split('\n').filter((l) => !isFootnoteLine(l)).join('\n');
   // each further scan (another copy or another printing) is consulted in turn
   others.forEach((other, k) => {
-    const r = crossCheck(text, o.pages ? cleanPages(other, o.pages) : other);
+    const r = crossCheck(text, o.pages || o.pre ? pagesOf(other) : other);
     text = r.text;
     console.log(`  cross-check with ${o.scans[k + 1]}: ${r.fixed} words corrected`);
   });
@@ -1409,12 +1460,172 @@ const FISHER_PAGES = {
   // "*  Larger Catechism, quest. 12.  +  Confession, chap. iii. § 1."
   foot: (l) => /^[*†‡§•]\s/.test(l) || (/^[+$tfJX|]{1,2}\s/.test(l) && /(Catechism|Confession|Ibid|quest\.|chap\.|§|\bSee\b|Assembly)/i.test(l)),
 };
+/**
+ * Quotations in single quotes, as the OCR gives them: "'  Do your" / "* But cleave" / "< Holy
+ * Father" open one, "children.'" closes one. Made typographic before the scans are compared, so
+ * that the quote mark is not taken for part of the word.
+ */
+function singleQuotes(text) {
+  return text.replace(/(^|[\s(\[—-])['*<‘]\s*(?=[A-Za-z])/gm, '$1‘').replace(/(?<=[A-Za-z.,;:?!])\s?'(?=[\s.,;:)\]—-]|$)/gm, '’');
+}
+/** Headings text-to-library made of lines that are not headings: a title repeated, a signature, a quotation. */
+function unheadings(book, names = {}, onlyQ = false) {
+  for (const c of book.chapters) {
+    const out = [];
+    for (const b of c.blocks) {
+      if (typeof b !== 'string' && b.t === 'h') {
+        if (normKey(b.text) === normKey(c.title)) continue;
+        if (names[b.text]) { out.push(names[b.text]); continue; }
+        if ((/^[“"‘'—]/.test(b.text) || (onlyQ && !/^Q\. /.test(b.text))) && typeof out[out.length - 1] === 'string') { out[out.length - 1] += ` ${b.text}`; continue; }
+      }
+      out.push(b);
+    }
+    c.blocks = out;
+  }
+  return book;
+}
 function fisherFix(book) {
   catechismBlocks(book, { titles: ['Preface to the First Edition', 'Advertisement to the Third Edition', 'Preface to the Second Part'] });
+  unheadings(book, { 'Ebenezer erskine. James fisher.': 'Ebenezer Erskine. James Fisher.', 'James fisher.': 'James Fisher.' }, true);
   renumberSubQuestions(book);
   // foot-note marks after a quotation ("… for ever,”* 1 Thess.", "argu­ments,” t Rom.")
   const marks = (s) => s.replace(/([”"’,;:.?!])\s*[*†‡§+$]+(?=[\s,;.]|$)/g, '$1').replace(/([”"])\s*[tfJX]\s+(?=[A-Z1-3(])/g, '$1 ').replace(/\s\*\s/g, ' ');
   return tidyBook(book, (s) => ocrTidy(marks(s)));
+}
+// ── Vincent's Explicatory Catechism (Edinburgh 1837, checked against Philadelphia 1854 and New Haven 1810) ──
+function vincentFix(book) {
+  catechismBlocks(book, { isRoman: true, titles: ['An Epistle to the Reader', 'To the Masters and Governors of Families Belonging to My Congregation'] });
+  unheadings(book, { 'T. Vincent.': 'T. Vincent.' }, true);
+  renumberSubQuestions(book);
+  return tidyBook(book);
+}
+// ── Dagg's Elements of Moral Science (New York 1860, checked against two more scans of it) ──
+const DAGG_MORAL_TITLES = ['Preface', 'Definition', 'Chapter 1. Moral Quality', 'Chapter 2. Moral Obligation', 'Chapter 3. Moral Faculty', 'Chapter 4. Virtue', 'Chapter 5. Knowledge of Duty',
+  'Chapter 6. General Rules of Conduct', 'Chapter 7. Duties to God', 'Chapter 8. Duties of Reciprocity', 'Chapter 9. Duties of Benevolence', 'Chapter 10. Duties of Veracity',
+  'Chapter 11. Social Duties in General', 'Chapter 12. Family Duties', 'Chapter 13. Public Duties', 'Chapter 14. Duties to Self', 'Chapter 15. Powers of Civil Government'];
+// the topics within sections, as the table of contents names them (printed as small headings)
+const DAGG_MORAL_TOPICS = new Set(['Causes', 'Consequences', 'Its Mode of Teaching', 'Extent of its Teaching', 'Its Insufficiency', 'Its Relation to Natural Religion', 'The Two Testaments', 'Its Nature',
+  'Its Obligation', 'Its Utility', 'Classification of Rights', 'Proof', 'How acquired', 'How violated', 'Usury', 'Evil Surmising', 'Evil Speaking', 'Confidential Communication', 'Convivial Defamation',
+  'Libel', 'Simple Society', 'Chastity', 'Polygamy', 'Divorce', 'Incest', 'Preacher', 'Physician', 'Lawyer', 'Teacher', 'Should be just', 'Religious Liberty', 'Liberty of Speech, and of the Press',
+  'Right of Revolution', 'Drunkenness', 'May be necessary', 'Who must judge', 'Relation of Master', 'Duty to Slaves', 'Aim and Tendency', 'Benevolent Aspect', 'Mistake'].map(normKey));
+function daggMoralFix(book) {
+  const tc = (t) => t.replace(/\.$/, '').toLowerCase().replace(/\b(op|oe)\b/g, 'of').replace(/(^|[\s—:(-])([a-z])/g, (m, p, c) => p + c.toUpperCase())
+    .replace(/ (Of|The|And|In|On|An|To|With|By|For|A)\b/g, (m) => m.toLowerCase()).replace(/\bgod\b/gi, 'God').replace(/\b(Rule|Section) ([IVXLivxl]+)\b/g, (m, w, r) => `${w} ${r.toUpperCase()}`);
+  for (const c of book.chapters) {
+    // the first section's heading, read as part of the chapter heading
+    const sm = c.title.match(/\bSection\s+([IVXL1]+)\.?\s+(.*)$/i);
+    if (sm) c.blocks.unshift({ t: 'h', text: `Section ${sm[1].toUpperCase().replace(/1/g, 'I')}. ${tc(sm[2])}` });
+    c.blocks = c.blocks.map((b) => {
+      if (typeof b === 'string') {
+        // a section heading run into its first paragraph by the OCR
+        const m = b.match(/^SECTION\s+([IVXL1]+)\.\s+([A-Z][A-Z ,'-]{2,60}[A-Z])\.?\s*(\S.*)?$/);
+        return m ? [{ t: 'h', text: `Section ${m[1].replace(/1/g, 'I')}. ${tc(m[2])}` }, ...(m[3] ? [m[3]] : [])] : b;
+      }
+      const m = b.text.match(/^Section\s+([ivxl1]+)\.\s+(.*)$/i);
+      return m ? { t: 'h', text: `Section ${m[1].toUpperCase().replace(/1/g, 'I')}. ${tc(m[2])}` } : { ...b, text: tc(b.text) };
+    }).flat();
+    // a heading that runs over several lines ("Rule II. In deliberating on an action, / inquire chiefly …")
+    c.blocks = c.blocks.reduce((out, b) => {
+      const prev = out[out.length - 1];
+      if (typeof b !== 'string' && prev && typeof prev !== 'string' && /^Rule /.test(prev.text) && !/^(Rule|Section) /.test(b.text)) prev.text = `${prev.text.replace(/\.$/, '')} ${b.text.charAt(0).toLowerCase()}${b.text.slice(1)}`;
+      else out.push(b);
+      return out;
+    }, []);
+    c.blocks = c.blocks.map((b) => {
+      if (typeof b === 'string') return DAGG_MORAL_TOPICS.has(normKey(b)) && b.length < 50 ? { t: 'h', text: b.replace(/[.,]$/, '') } : b;
+      const r = b.text.match(/^Rule ([IVX]+)\. (.*)$/);
+      return r ? { t: 'h', text: `Rule ${r[1]}. ${capFirst(r[2].toLowerCase()).replace(/\b(god|christ)\b/g, (w) => capFirst(w))}` } : b;
+    });
+    // the preface's running head, and the chapter's own name repeated as a heading
+    c.blocks = c.blocks.filter((b) => typeof b === 'string' || /^Section /.test(b.text) || !(/^(Iv )?Preface$/i.test(b.text) || normKey(c.title).includes(normKey(b.text))));
+  }
+  return tidyBook(book, (t) => ocrTidy(t.replace(/([a-z.,;:!?"”’')])[1-9*](?=[\s,.;:]|$)/g, '$1')));
+}
+// ── Gill's Cause of God and Truth (London 1838, checked against two scans of the 1855 Bonmahon printing) ──
+const GILL_CHAPTERS = {
+  2: ['Of Reprobation', 'Of Election', 'Of Redemption', 'Of Efficacious Grace', 'Of the Corruption of Human Nature, and the Impotence of the Will of Man to That Which Is Spiritually Good', 'Of Perseverance'],
+  3: ['Of Reprobation', 'Of Election and Reprobation', 'Of Redemption', 'Of Efficacious Grace', 'Of the Freedom of the Will of Man', 'Of the Perseverance of the Saints', 'Of the Prescience and Providence of God', 'Of the State and Case of the Heathens'],
+  4: ['Of Predestination', 'Of Redemption', 'Of Original Sin, the Impotence of Man’s Free Will, and the Necessity of the Grace of God to Every Thing That Is Spiritually Good', 'Of Efficacious Grace', 'Of Perseverance', 'Of the Heathens'],
+};
+const GILL_PARTS = { I: 1, II: 2, 11: 2, III: 3, 111: 3, IV: 4, '1V': 4 };
+/**
+ * Mark the chapters of Gill's text: Part I and each chapter of Part II go section by section (each
+ * section answers Whitby on one text of Scripture); Part III by chapters; Part IV by chapters, its
+ * sections (one for each early writer) becoming headings. A marker paragraph "gill:<title>" opens
+ * each chapter; the sections of Part IV are marked "gillsec:<n>".
+ */
+function gillPrep(text) {
+  // the contents, and the table of the editions of the fathers before the Vindication
+  text = text.replace(/\nCONTENTS\.[\s\S]*?(?=\nSECTION\s+I\.\s*\n)/, '\n').replace(/\nA\s+TABLE\s*\n[\s\S]*?(?=\nA\s+VINDICATION\s*\n)/, '\n');
+  const lines = text.split('\n');
+  const out = [];
+  let part = 1, chap = 0, sec = 0, started = false;
+  const mark = (title) => out.push('', 'CHAPTERSTART', '', `gill:${title}`, '');
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+    let m;
+    if (/^PREFACE\.?$/.test(l) && !started) { started = true; mark('Preface'); continue; }
+    if ((m = l.match(/^PART\s+([IV1]{1,3})\.?$/)) && GILL_PARTS[m[1]] && started) {
+      const p = GILL_PARTS[m[1]];
+      if (p === 4 && part === 4) { // the Vindication's title page names Part IV
+        continue;
+      }
+      part = p; chap = 0; sec = 0;
+      continue;
+    }
+    if (/^A\s+VINDICATION$/.test(l) && part === 4 && chap > 0) { mark('A Vindication of Part IV, against Henry Heywood'); part = 5; continue; }
+    if (part === 5 && /^(OF\s+A\s+BOOK\s+ENTITLED|THE\s+CAUSE\s+OF\s+GOD\s+AND\s+TRUTH,?|RELATING\s+TO\s+THE\s+SENSE|CALUMNIES,?\s+AND\s+DEFAMATIONS|CAVILS,)/.test(l)) continue;
+    if (/^INTRODUCTION\.?$/.test(l) && part === 4 && chap === 0) { mark('Part IV. Introduction'); continue; }
+    if (/^CHAPTER\s+\S{1,5}\s*$/.test(l) && part >= 2 && part <= 4) {
+      chap++; sec = 0;
+      const name = GILL_CHAPTERS[part][chap - 1] || '';
+      mark(`Part ${['', 'I', 'II', 'III', 'IV'][part]}, Chapter ${chap}. ${name}`);
+      // the chapter's name, in capitals on the following lines
+      let j = i + 1;
+      while (j < lines.length && j < i + 8 && (!lines[j].trim() || !/[a-z]{2}/.test(lines[j]))) j++;
+      i = j - 1;
+      continue;
+    }
+    if ((m = l.match(/^SECTION\s+(\S{1,8}?)\s*[.,]?$/)) && started) {
+      sec++;
+      if (part === 1) mark(`Part I, Section ${sec}`);
+      else if (part === 2) mark(`Part II, Chapter ${chap}, Section ${sec}`);
+      else if (part === 4) out.push('', `gillsec:${sec}`, '');
+      else out.push(lines[i]);
+      continue;
+    }
+    out.push(lines[i]);
+  }
+  return out.join('\n');
+}
+const GILL_FOOT = /^(\*{1,3}|\*\s\*|§{1,2}|II|\|\||X{1,2}t?|•{1,2}|\^|\+|J|%|H|1\[|1T|IT|IF|K|tt|ft|t|f|»|¶|‡|†)\s+\S.*(\d|Ibid|lb\.|Id\.|ib\.)/;
+function gillFix(book) {
+  for (const c of book.chapters) {
+    const first = typeof c.blocks[0] === 'string' ? c.blocks[0] : '';
+    const m = first.match(/^gill:(.*)$/);
+    if (m) { c.title = m[1]; c.blocks.shift(); }
+    // Parts I and II: the text examined heads the section ("If thou dost well … — Gen. iv. 7.")
+    if (/Section \d+$/.test(c.title) && typeof c.blocks[0] === 'string') {
+      const r = c.blocks[0].match(/[—–-]\s*([1-3]?\s?[A-Z][a-z]{1,8}\.?\s[^—–]{1,40}?)\.?$/);
+      if (r) { c.title += `. ${fixRomanRefs(r[1].trim())}`; c.blocks[0] = { t: 'q', text: c.blocks[0] }; }
+    }
+    // Part IV: a heading for each writer ("Clemens Romanus. A. D. 69.")
+    c.blocks = c.blocks.map((b, k) => {
+      const s = typeof b === 'string' && b.match(/^gillsec:(\d+)$/);
+      if (!s) return b;
+      return { t: 'h', text: `Section ${s[1]}` };
+    });
+    c.blocks = c.blocks.reduce((out, b) => {
+      const prev = out[out.length - 1];
+      if (prev && typeof prev !== 'string' && /^Section \d+$/.test(prev.text) && typeof b !== 'string' && b.t === 'h') { prev.text += `. ${b.text.replace(/\.$/, '')}`; return out; }
+      out.push(b);
+      return out;
+    }, []);
+    // the chapter's name, repeated as a heading
+    c.blocks = c.blocks.filter((b) => typeof b === 'string' || !normKey(c.title).endsWith(normKey(b.text)));
+  }
+  const marks = (t) => t.replace(/\s?-?f[*|]+(?=[\s,.;:)]|$)/g, '').replace(/\s*[*†‡§¶]+(?=[\s,.;:)]|$)/g, '').replace(/(?<=[a-z.,;:"”’)])\s(?:t|J|II|X|f\s?f)(?=[\s,.;:)]|$)/g, '');
+  return tidyBook(book, (t) => ocrTidy(marks(t)));
 }
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
@@ -1471,6 +1682,23 @@ const BOOKS = [
       fix: ursinusFix }),
     id: 'ursinus-commentary-heidelberg', title: 'Commentary on the Heidelberg Catechism', author: 'Zacharias Ursinus', year: 1616, category: 'catechism', source: 'https://archive.org/details/commdrza00ursi',
     description: 'The lectures on the Heidelberg Catechism given by its chief author at Heidelberg, Lord’s Day by Lord’s Day — a full body of Reformed divinity in questions, answers and expositions, in G. W. Williard’s translation of 1852. From a scan of the 1852 Columbus edition.' },
+  { build: (m) => buildOcr(m, {
+      scans: ['elementsofmorals00dagg', 'elementsmoralsc01dagggoog', 'elementsmoralsc00dagggoog'], hyphens: true,
+      pages: { head: (l) => l.length < 60 && !/[a-z]{2}/.test(l) && /^\S?\d{1,3}\S?\s+[A-Z]|[A-Z.,]\s+\S?\d{1,3}\S?$/.test(l), notes: true, foot: /^[*†‡]\s+[A-Z]/, footLines: 30 },
+      start: '^PREFACE\\.?\\s*$', end: '^THE\\s+END', 'min-chars': 1, chapter: '^(CHAPT\\S{1,3}\\s+[IVXL]+\\.?|DEFINITION\\.?)\\s*$',
+      // the table of contents, from its heading to the half-title before the text
+      // (and the end of the last foot-note, which ran over onto the last page)
+      prep: (t) => t.replace(/^(SECTION\s.*[A-Z.])[1*]\s*$/gm, '$1').replace(/\nCONTENTS\.[\s\S]*?\nMORAL\s+SCIENCE\s*\n/, '\n').replace(/\nmoral\s+obligation\s+would\s+not\s+permit\s+them[\s\S]*?anti-slavery\s+movement\.\s*\n/, '\n'),
+      titles: DAGG_MORAL_TITLES, fix: daggMoralFix }),
+    id: 'dagg-elements-of-moral-science', title: 'The Elements of Moral Science', author: 'John L. Dagg', year: 1859, category: 'theology', source: 'https://archive.org/details/elementsofmorals00dagg',
+    description: 'The companion to Dagg’s Manual of Theology: Christian ethics for colleges and families — conscience, virtue and the knowledge of duty, then our duties to God, to our neighbour, in the family and the state, and to ourselves, argued from Scripture. From a scan of the 1860 New York printing.' },
+  { build: (m) => buildOcr(m, {
+      scans: ['causeofgodtruthi00gill', 'causeofgodtruth0000john', 'causegodandtrut00heywgoog'], hyphens: true,
+      pages: { head: (l) => /^\S{0,4}\s*T\S{1,2}\s+C\S{3,4}\s+O\S\s+G\S{1,2}\s+A\S{1,2}\s+T\S{3,5}\.?\s*\S{0,5}$/.test(l) || /^\d{1,3}$/.test(l), foot: (l) => GILL_FOOT.test(l), footLines: 30 },
+      start: '^CHAPTERSTART$', end: '^TABLE\\s+OF\\s+THE\\s+SCRIPTURES', 'min-chars': 1, chapter: '^CHAPTERSTART$',
+      prep: gillPrep, fix: gillFix }),
+    id: 'gill-cause-of-god-and-truth', title: 'The Cause of God and Truth', author: 'John Gill', year: 1738, category: 'theology', source: 'https://archive.org/details/causeofgodtruthi00gill',
+    description: 'Gill’s answer to Daniel Whitby’s Discourse on the Five Points: the texts of Scripture urged for universal redemption and free will examined (Part I), the texts for the doctrines of grace defended (Part II), the arguments from reason weighed (Part III), and the sense of the early Christian writers before Augustine set out (Part IV), with his Vindication of Part IV. From a scan of the 1838 London printing.' },
   // ───────────── Shorter Catechism expositions ─────────────
   { build: (m) => buildOcr(m, {
       scans: ['assesshor00fish', 'westminsterassem00fish_1'], pages: FISHER_PAGES, hyphens: true, start: '^PREFACE\\s+TO\\s+THE\\s+FIRST', end: '^INDEX', 'min-chars': 1,
@@ -1478,6 +1706,13 @@ const BOOKS = [
       chapter: '^CHAPTERSTART$', fix: fisherFix }),
     id: 'fishers-catechism', title: 'Fisher’s Catechism: The Assembly’s Shorter Catechism Explained', author: 'James Fisher and Ebenezer Erskine', year: 1753, category: 'catechism', source: 'https://archive.org/details/assesshor00fish',
     description: 'The Shorter Catechism opened question by question in hundreds of short under-questions and answers, each proved from Scripture — the work of Ebenezer and Ralph Erskine and James Fisher for the families of the Scottish Secession church (Part I 1753, Part II 1760). From a scan of the 1849 Edinburgh printing.' },
+  { build: (m) => buildOcr(m, {
+      scans: ['explanationofas00vinc', 'explanationofass00vinc', 'explicatorycateceasc00vinc'], pre: singleQuotes, pages: { head: (l) => /^\S{0,4}\s*QUES\S*\s+[IVXLC1lri\s]+\.?\s*\S{0,4}$/.test(l) }, hyphens: true,
+      start: '^AN\\s+EPISTLE\\s+TO\\s+THE\\s+READER', end: '^THE\\s+END', 'min-chars': 1,
+      prep: (t) => catechismPrep(t, { main: /^([IVXLCl1](?:\s{0,2}[IVXLCl1]){0,7})\s*[.,]?\s*Q[a-z]{1,4}[.,]\s/, answer: /^[[(|]?\s*(A|A\S{0,3}[sS])\s*[.,]\s*/, chapters: [/^To\s+the\s+Masters\s+and\s+Governors/], drop: [/^EXPLANATION:?/i, /^I\S{0,3}HRTY\s+OF/, /^OF\s+THE$/, /^ASSE\S*\s+SHORTER\s+CATECHISM\.?$/] }),
+      chapter: '^CHAPTERSTART$', fix: vincentFix }),
+    id: 'vincent-explicatory-catechism', title: 'An Explicatory Catechism', author: 'Thomas Vincent', year: 1673, category: 'catechism', source: 'https://archive.org/details/explanationofas00vinc',
+    description: 'The London minister Thomas Vincent takes each answer of the Shorter Catechism “abroad” in plain under-questions and answers, proving every point from Scripture, for the families of his congregation — commended by John Owen, Thomas Manton, Thomas Watson and some forty other ministers. From a scan of the 1837 Edinburgh printing.' },
   // ───────────── Three Forms of Unity ─────────────
   // ───────────── Westminster Standards ─────────────
   { build: (m) => wordFixes(applyFixes(dropStrayLetters(buildWcf(m)), WCF_FIXES), WESTMINSTER_WORDS), id: 'westminster-confession', title: 'The Westminster Confession of Faith', author: 'Westminster Assembly', year: 1646, category: 'confession', source: 'https://github.com/textcreationpartnership/A80320',

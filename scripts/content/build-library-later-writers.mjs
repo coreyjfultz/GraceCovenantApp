@@ -211,7 +211,7 @@ function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
       if (lines[i].trim().length >= 120 || (/[a-z]{3}/.test(lines[i]) && !ch.lower && !ch.mixed)) continue;
       if (ch.re ? new RegExp(ch.re).test(lines[i].trim()) : (one.startsWith(want) || (two.startsWith(want) && want.startsWith(one)) || (want.length >= 5 && one.length >= 3 && two.length >= want.length - 2 && editDistance(two.slice(0, want.length), want) <= Math.max(1, Math.floor(want.length / 8)) && editDistance(one.slice(0, want.length), want.slice(0, one.length)) <= Math.max(1, Math.floor(Math.min(one.length, want.length) / 5))))) { at = i; break; }
     }
-    if (at < 0) throw new Error(`${spec.id}: heading "${ch.find}" not found after line ${pos}`);
+    if (at < 0) throw new Error(`${spec.id}: heading "${ch.find || ch.re}" (${ch.title}) not found after line ${pos}`);
     // drop the heading line(s) and a chapter number on the line above
     let start = at;
     for (let j = at - 1; j >= Math.max(pos, at - 4); j--) { const t = lines[j].trim(); if (!t) continue; if (/^(No\.|CHAP(TER)?\.?|PAPER|SERMON)?\s*[IVXLC1l]+\.?\s*$/i.test(t) || (ch.dropAbove && new RegExp(ch.dropAbove).test(t))) start = j; else break; }
@@ -262,7 +262,7 @@ function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
   const out = [];
   let para = [];
   const flush = () => {
-    const isNote = spec.footnotes !== false && (/^\s*([*^†‡§¶]|\*\s?\*|t|f)\s+["“A-Z(]/.test(para[0]) || (spec.footnoteRe && new RegExp(spec.footnoteRe).test(para[0])));
+    const isNote = spec.footnotes !== false && ((spec.noteRe ? new RegExp(spec.noteRe) : /^\s*([*^†‡§¶]|\*\s?\*|t|f)\s+["“A-Z(]/).test(para[0]) || (spec.footnoteRe && new RegExp(spec.footnoteRe).test(para[0])));
     if (para.length && !(isNote && !/^\s*@@/.test(para[0]))) out.push(...para);
     para = [];
     out.push('');
@@ -329,6 +329,32 @@ function crossCorrect(book, witnesses, vocab, label = 'cross-check') {
     return typeof x === 'string' ? t2 : { ...x, text: t2 };
   });
   console.log(`  ${label}: ${fixed} of ${suspects} unknown words corrected from ${witnessFiles.length} other text(s)`);
+}
+
+/** Real words that are common misreadings of other words ("hut" for "but", "he" for "be"):
+ *  take the other scan's reading where it agrees on the words before and after. */
+const CONFUSABLE = { hut: ['but'], he: ['be'], lie: ['he', 'be'], arc: ['are'], bad: ['had'], hare: ['have'], tho: ['the'], ho: ['he', 'be'], bo: ['be'], sec: ['see'], wo: ['we'], hy: ['by'], tbe: ['the'], ail: ['all'], fiom: ['from'], bis: ['his'], tbat: ['that'], liis: ['his'], lias: ['has'], liave: ['have'], tlie: ['the'], ot: ['of'], ou: ['on'], iu: ['in'], aud: ['and'], wliich: ['which'], wbich: ['which'], lier: ['her'], tlien: ['then'], wlio: ['who'], wben: ['when'], bim: ['him'] };
+function crossConfusables(book, witnesses) {
+  const tok = (s) => s.replace(/-\s*\n\s*/g, '').replace(/[^A-Za-z']+/g, ' ').trim().split(' ').filter(Boolean).map((w) => w.toLowerCase());
+  const words = witnesses.flatMap((w) => tok(readFileSync(iaSrc(w), 'utf8')));
+  const idx = new Map();
+  for (let i = 0; i + 1 < words.length; i++) { const k = words[i] + ' ' + words[i + 1]; (idx.get(k) || idx.set(k, []).get(k)).push(i); }
+  let fixed = 0;
+  mapBlocks(book, (x) => {
+    const parts = textOf(x).split(/([A-Za-z]+(?:['’][a-z]+)?)/);
+    const at = []; for (let i = 1; i < parts.length; i += 2) at.push(i);
+    for (let wi = 0; wi < at.length; wi++) {
+      const w = parts[at[wi]], alt = CONFUSABLE[w.toLowerCase()];
+      if (!alt || wi < 2 || wi + 1 >= at.length) continue;
+      const p2 = parts[at[wi - 2]].toLowerCase(), p1 = parts[at[wi - 1]].toLowerCase(), n1 = parts[at[wi + 1]].toLowerCase();
+      const seen = new Set((idx.get(p2 + ' ' + p1) || []).filter((q) => words[q + 3] === n1).map((q) => words[q + 2]));
+      const hit = alt.filter((a) => seen.has(a));
+      if (hit.length === 1 && !seen.has(w.toLowerCase())) { parts[at[wi]] = /^[A-Z]/.test(w) ? hit[0][0].toUpperCase() + hit[0].slice(1) : hit[0]; fixed++; }
+    }
+    const t = parts.join('');
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  console.log(`  confusable words corrected from the other scan: ${fixed}`);
 }
 
 /** A second pass of OCR word repair: one confusable-letter substitution that turns an unknown
@@ -398,6 +424,7 @@ function buildOcr(spec) {
   const vocab = new Map(modernVocab());
   for (const c of book.chapters) for (const x of c.blocks) for (const w of textOf(x).toLowerCase().match(/[a-z]+/g) || []) vocab.set(w, (vocab.get(w) || 0) + 0.25); // the book's own frequent words (names) count a little
   if (spec.witness) crossCorrect(book, spec.witness, vocab);
+  if (spec.witness && spec.confusables) crossConfusables(book, spec.witness);
   ocrRepairWords(book, modernVocab());
   if (spec.sigFirst) for (const c of book.chapters) { sigFirst(c); mendSig(c); }
   if (spec.fix) spec.fix(book);
@@ -992,6 +1019,18 @@ function smartenQuotes(text) {
     }).replace(/“[ \t]+/g, '“').replace(/[ \t]+”/g, '”');
   }).join('');
 }
+/** Running heads that are partly in small capitals or misread ("THE minister's ORDINARY
+ *  CONVERSATION. 273"): a short line with a page number at one end and mostly capitals. */
+function dropHeadsLoose(text) {
+  return text.split('\n').filter((l) => {
+    const t = l.trim();
+    if (t.length > 75 || !/^[\dIl]{1,3}\s|\s\d{1,3}\.?$/.test(t)) return true;
+    const caps = (t.match(/\b[A-Z][A-Z'^"=\-]{3,}/g) || []).length;
+    const words = (t.match(/[A-Za-z]{3,}/g) || []).length;
+    return !(caps >= 2 && caps / words >= 0.5);
+  }).join('\n');
+}
+const ocrPrep = (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(t)));
 /** Words that the scan printed with a hyphen at a line end and the converter joined
  *  ("self-\nsufficiency" → "selfsufficiency"): put the hyphen back when the joined word is
  *  unknown and both halves are words. */
@@ -1015,11 +1054,54 @@ function scanTidy2(b) {
   replaceAll(b, [
     [/\.\s?\?/g, '?'], [/(?<=[a-z])\.f(?=\s|$)/g, '?'], [/(?<=[a-z])\.(?=['’]{2})['’]{2}/g, '?”'],
     [/(?<=[a-z])\}(?=['’]?\s|[.,;:]|$)/g, 'y'], [/(?<=[a-z])\}['’](?=\s)/g, 'y'],
-    [/\s+([,.;:!?])(?=\s|$)/g, '$1'], [/([“‘(])\s+/g, '$1'], [/\s{2,}/g, ' '],
+    [/\s+([,.;:!?])(?=\s|$)/g, '$1'], [/(^|[\s—(])[{£]\s?(?=[A-Za-z])/g, '$1‘'], [/([“‘(])\s+/g, '$1'], [/\s*\}(?=[—\s]|$)/g, ''], [/\s{2,}/g, ' '],
+    [/(?<=[a-z]) [PV](?=\s+[A-Z“‘]|\s*$|[”’])/g, '?'],
+    [/(^|[.!?:;—]\s)[1l]\s(?=[A-Z][a-z][^'’]{0,120}['’])/g, '$1‘'],
+    [/(?<=[A-Za-z])'(?=[A-Za-z])/g, '’'], [/(^|[\s(\[—–“])'\s?(?=[A-Za-z])/g, '$1‘'], [/'/g, '’'], [/‘\s+/g, '‘'],
   ]);
   restoreHyphens(b);
   fixOddChars(b);
+  joinSplitWords(b);
+  dropRefBlocks(b);
   mergeBroken(b);
+}
+/** "com mandments", "hypo crisy" (a line-end hyphen lost before a quotation mark) → one word;
+ *  "Aconsiderable", "Letmethen", "endurethfor" (words run together) → two. */
+function joinSplitWords(b) {
+  const V = modernVocab();
+  const cnt = (w) => V.get(w.toLowerCase()) || 0;
+  let joined = 0, split = 0;
+  replaceAll(b, [
+    [/\b([A-Za-z]{2,})\s([a-z]{2,})\b/g, (m, a, c) => { if (cnt(a + c) >= 5 && (cnt(a) < 3 || cnt(c) < 3) && !(cnt(a) >= 50 && cnt(c) >= 50)) { joined++; return a + c; } return m; }],
+    [/\b([a-z]{3,}eth)(for|unto|his|not|me|thee|them|in|to|the|up|out|all|him)\b/g, (m, a, c) => { if (cnt(m) === 0 && cnt(a) >= 1) { split++; return `${a} ${c}`; } return m; }],
+    [/\b[A-Za-z]{5,}\b/g, (w) => {
+      if (cnt(w) > 0 || /^[A-Z][a-z]+$/.test(w) && !/^[AIO][a-z]/.test(w)) return w;
+      let best = null, bestN = 0;
+      for (let k = 1; k < w.length - 1; k++) {
+        const a = w.slice(0, k), c = w.slice(k);
+        if (k === 1 && !/^[AIOa]$/.test(a)) continue;
+        if (c.length < 2 || (k > 1 && a.length < 2)) continue;
+        const n = Math.min(k === 1 ? 1000 : cnt(a), cnt(c));
+        if (n >= 30 && n > bestN) { best = [a, c]; bestN = n; }
+      }
+      if (!best) return w;
+      split++; return best.join(' ');
+    }],
+  ]);
+  console.log(`  split words joined: ${joined}, run-together words split: ${split}`);
+}
+/** Footnote debris left in the text: a paragraph that is mostly Scripture references. */
+function dropRefBlocks(b) {
+  let n = 0;
+  for (const c of b.chapters) c.blocks = c.blocks.filter((x) => {
+    const t = textOf(x);
+    if (t.length > 600 || x.t === 'sig') return true;
+    const rest = t.replace(/\b(?:[1-3I]\s?)?[A-Z][a-z]{0,8}\.?\s+[ivxlcIl]+[.,]\s*[\d,;\s\-—–&]*/g, '').replace(/\b(?:Verses?|Ver|Comp|Ib|See|Compare|Cp|Also|with|and)\.?\s*[\d,;\s\-—–]*/g, '').replace(/[^A-Za-z]/g, '');
+    const drop = rest.length < t.replace(/[^A-Za-z]/g, '').length * 0.35 && /[ivxlc]+\.\s*\d/.test(t);
+    if (drop) n++;
+    return !drop;
+  });
+  console.log(`  reference-only paragraphs dropped: ${n}`);
 }
 /** Words with a digit or stray sign inside ("w4th", "th©", "£an", "p6int"), a misread capital
  *  ("Eecollect" → "Recollect") or a drop capital run into the next word ("Itrust", "Ik reply"):
@@ -1066,8 +1148,8 @@ function mergeBroken(b) {
 BOOKS.push({
   id: 'warfield-faith-and-life', kind: 'ocr', title: 'Faith and Life', author: 'B. B. Warfield', year: 1916, category: 'sermons',
   description: `"Conferences" in the Oratory of Princeton Seminary: forty-one of the Sunday-afternoon addresses Warfield gave to the students over many years, each opening a text of Scripture — the cause of God, childlikeness, the glory of the Word, prayer as a means of grace, the alien righteousness, the hidden life, entire sanctification, the heritage of the saints in light and more. ${SCAN} the 1916 New York edition, checked against a second copy.`,
-  source: 'https://archive.org/details/faithlifeconfere00warf', ia: 'faithlifeconfere00warf', witness: ['faithandlife00warfuoft'],
-  from: '^TABLE\\s+OF\\s+CONTENTS', to: '^Date\\s+Due', prep: (t) => smartenQuotes(dropRunningHeads(t)),
+  source: 'https://archive.org/details/faithlifeconfere00warf', ia: 'faithlifeconfere00warf', confusables: true, witness: ['faithandlife00warfuoft'],
+  from: '^TABLE\\s+OF\\s+CONTENTS', to: '^Date\\s+Due', prep: ocrPrep,
   chapters: [
     { find: '', re: '^n?\\^?T?HOSE\\s+who\\s+are\\s+unfamiliar', lower: true, title: 'Prefatory Note' },
     ...titled(['The Cause of God', 'Old Testament Religion', 'The Wrath of Man', "For Christ's Sake", 'This- and Other-Worldliness', 'Light and Shining', 'Childlikeness', 'The Glory of the Word', 'Looking to Men', 'A Half-Learned Christ',
@@ -1095,8 +1177,8 @@ const chapterSpecs2 = (list, { word = 'CHAP[A-Z]*', after, numbered = true, star
 BOOKS.push({
   id: 'james-earnest-ministry', kind: 'ocr', title: 'An Earnest Ministry the Want of the Times', author: 'John Angell James', year: 1847, category: 'theology',
   description: `The Birmingham pastor's plea to ministers and students for earnestness in the pulpit and the pastorate: the apostolic ministry, the nature of earnestness, its marks in the matter and manner of preaching, specimens and examples of earnest preachers, motives and means, and the necessity of the Holy Spirit's influence for an efficient ministry. ${SCAN} the 1848 New York edition, checked against two other copies.`,
-  source: 'https://archive.org/details/earnestministry00jame', ia: 'earnestministry00jame', witness: ['earnestministr00jame', 'earnestministrywyt00jame'],
-  from: '^PREFACE$', to: '^THE\\s+END\\.?$', prep: (t) => smartenQuotes(dropRunningHeads(t)),
+  source: 'https://archive.org/details/earnestministry00jame', ia: 'earnestministry00jame', confusables: true, witness: ['earnestministr00jame', 'earnestministrywyt00jame'],
+  from: '^PREFACE$', to: '^THE\\s+END\\.?$', prep: ocrPrep,
   chapters: [
     { find: '', re: '^PREFACE$', title: 'Preface' },
     ...chapterSpecs2(['The Apostolic Ministry', 'The Nature of Earnestness', 'Earnestness Exemplified in the Matter and Manner of Preaching', 'Earnestness in Reference to Manner', 'Specimens of Earnestness from Various Authors', 'Earnestness as Manifested in the Delivery of Sermons', 'Earnestness Manifested in the Pastorate', 'Examples of Earnestness', 'Motives to Earnestness', 'Means to Be Used for Obtaining an Earnest Ministry', 'On the Necessity of Divine Influence for an Efficient Ministry']),
@@ -1131,14 +1213,17 @@ BOOKS.push(
   {
     id: 'spurgeon-lectures-to-my-students-1', kind: 'ocr', title: 'Lectures to My Students, First Series', author: 'C. H. Spurgeon', year: 1875, category: 'theology',
     description: `The first volume of Spurgeon's Friday-afternoon addresses to the men of the Pastors' College — colloquial, humorous and searching: the minister's self-watch, the call to the ministry, private and public prayer, the matter of sermons, the choice of a text, spiritualizing, the voice, attention, impromptu speech, the minister's fainting fits, his ordinary conversation, and workers with slender apparatus. ${SCAN} the 1875 New York edition, checked against two London printings.`,
-    source: 'https://archive.org/details/lecturestomystud00spurrich', ia: 'lecturestomystud00spurrich', witness: ['lecturestomystu00spuruoft', 'lecturestomystu00spurgoog'],
-    from: '^INTRODUCTION\\s+AND\\s+APOLOGY\\.?$', to: '^DR\\.\\s+JOSEPH\\s+HAVEN', prep: (t) => smartenQuotes(dropRunningHeads(t)),
+    source: 'https://archive.org/details/lecturestomystud00spurrich', ia: 'lecturestomystud00spurrich', confusables: true, witness: ['lecturestomystu00spuruoft', 'lecturestomystu00spurgoog'],
+    from: '^INTRODUCTION\\s+AND\\s+APOLOGY\\.?$', to: '^DR\\.\\s+JOSEPH\\s+HAVEN', prep: ocrPrep,
     chapters: [
       { find: '', re: '^INTRODUCTION\\s+AND\\s+APOLOGY\\.?$', title: 'Introduction and Apology' },
       ...spurgeonLectures([['I', "The Minister's Self-Watch"], ['II', 'The Call to the Ministry'], ['III', "The Preacher's Private Prayer"], ['IV', 'Our Public Prayer'], ['V', 'Sermons—Their Matter'], ['VI', 'On the Choice of a Text'], ['VII', 'On Spiritualizing'],
         ['VIII', 'On the Voice'], ['IX', 'Attention!'], ['X', 'The Faculty of Impromptu Speech'], ['XI', "The Minister's Fainting Fits"], ['XII', "The Minister's Ordinary Conversation"], ['XIII', 'To Workers with Slender Apparatus']]),
     ],
     fix: (b) => {
+      // a page printed with marks in the margin
+      for (const c of b.chapters) { const i = c.blocks.findIndex((x) => /^By this is not intended that we are/.test(textOf(x))); if (i >= 0 && /^\/ ety/.test(textOf(c.blocks[i + 1])) && /^\} best/.test(textOf(c.blocks[i + 2]))) c.blocks.splice(i, 3, [0, 1, 2].map((k) => textOf(c.blocks[i + k])).join(' ').replace(/soci- \/ ety,/, 'society,').replace(/ \} best/, ' best').replace(/should s feel/, 'should feel')); }
+      replaceAll(b, [[/first\. lo read the other day, that no phase of evil presented sov marvellous/, 'first. I read the other day, that no phase of evil presented so marvellous'], [/unconverted \(minister/, 'unconverted minister'], [/a choir of \] ungodly/, 'a choir of ungodly'], [/\. It s was the opinion/, '. It was the opinion'], [/could be no I greater/, 'could be no greater'], [/than that\.! People/, 'than that. People'], [/\bgosjxf siping\b/, 'gossiping'], [/^Clapham, Subrey\.?$/, 'Clapham, Surrey.'], [/^Once more, le much at/, 'Once more, be much at']]);
       scanTidy(b);
       replaceAll(b, [[/^[•*.\s]*“?\s*Take heed unto thyself, and unto the doctrine\.”—I\. Timoth\S* iv\. 16\.?$/, '“Take heed unto thyself, and unto the doctrine.”—1 Tim. iv. 16.'], [/\bAdieu I$/, 'Adieu!'], [/^Mary writers upon/, 'Many writers upon'], [/\bbomiletics\b/g, 'homiletics'], [/\bu7iserviceaUe\b/g, 'unserviceable'], [/\b7mist he his\b/g, 'must be his'], [/\binnocen- 7jtcy/g, 'innocency'], [/\b7netajoJiors\b/g, 'metaphors'], [/\bsomeme7i\b/g, 'some men'], [/\s*fUirr7BRSIT7l\s*/g, ' '], [/\bth©/g, 'the']]);
       scanTidy2(b);
@@ -1149,8 +1234,8 @@ BOOKS.push(
   {
     id: 'spurgeon-lectures-to-my-students-2', kind: 'ocr', title: 'Lectures to My Students, Second Series', author: 'C. H. Spurgeon', year: 1877, category: 'theology',
     description: `The second volume of Spurgeon's addresses to the students of the Pastors' College: the Holy Spirit in connection with our ministry, the necessity of ministerial progress, the need of decision for the truth, two lectures on open-air preaching, two on posture, action and gesture, earnestness, the blind eye and the deaf ear, and conversion as our aim. ${SCAN} the 1885 London edition, checked against three other printings.`,
-    source: 'https://archive.org/details/secondseriesofle00spuriala', ia: 'secondseriesofle00spuriala', witness: ['lecturestomystud1877spur', 'secondseriesofle00spuruoft', '1877secondseries00spur'],
-    from: '^INT[EK]ODUCTION\\.?$', to: '^Alabaster,\\s+Pa', prep: (t) => smartenQuotes(dropRunningHeads(t)),
+    source: 'https://archive.org/details/secondseriesofle00spuriala', ia: 'secondseriesofle00spuriala', confusables: true, witness: ['lecturestomystud1877spur', 'secondseriesofle00spuruoft', '1877secondseries00spur'],
+    from: '^INT[EK]ODUCTION\\.?$', to: '^Alabaster,\\s+Pa', prep: ocrPrep,
     chapters: [
       { find: '', re: '^INT[EK]ODUCTION\\.?$', title: 'Introduction' },
       { find: '', re: '^THE\\s+lectures\\s+of\\s+which\\s+this\\s+volume', lower: true, title: "The Pastors' College" },
@@ -1160,9 +1245,12 @@ BOOKS.push(
     ],
     fix: (b) => {
       // the contents page follows the note on the College
-      const col = b.chapters[1]; const k = col.blocks.findIndex((x) => /^CONTENTS\.?$/.test(textOf(x).trim())); if (k > 0) col.blocks.length = k;
+      const col = b.chapters[1]; const k = col.blocks.findIndex((x) => /^(CONTENTS\.?|Lecture I\.? \S*)$/i.test(textOf(x).trim())); if (k > 0) col.blocks.length = k;
       scanTidy(b);
-      replaceAll(b, [[/\bac£Mz'rg\._information/g, 'acquire information'], [/\bgesture1\b/g, 'gesture'], [/\bAbb6\b/g, 'Abbé'], [/\(Ezekiel iii\. 17, £c,\)/g, '(Ezekiel iii. 17, &c.)'], [/^Dear FELLOW SOLDIERS!/, 'Dear Fellow-Soldiers!'], [/\bwe have said\? that/, 'we have said that']]);
+      replaceAll(b, [[/\bac£Mz'rg\._information/g, 'acquire information'], [/\bgesture1\b/g, 'gesture'], [/\bAbb6\b/g, 'Abbé'], [/\(Ezekiel iii\. 17, £c,\)/g, '(Ezekiel iii. 17, &c.)'], [/^Dear FELLOW SOLDIERS!/, 'Dear Fellow-Soldiers!'], [/^“3 faliefo in tfje olg ‘Hjost\.”/, '“I believe in the Holy Ghost.”'], [/\bkAver ourselves\b/, 'lower ourselves'], [/\bvisitationdiscourse\b/, 'visitation discourse'], [/says\. u The dew/, 'says, “The dew']]);
+      replaceAll(b, [[/\bwe have said\? that/, 'we have said that'], [/\bpattern,,/, 'pattern,']]);
+      for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !(x.t === 'h' && /pastors.? college/i.test(x.text)));
+      const pc = b.chapters[1].blocks; if (pc.length > 2 && /^Nightingale lane\.?$/i.test(textOf(pc[pc.length - 2]))) pc.splice(pc.length - 2, 2, 'Nightingale Lane, Clapham, Surrey.');
       scanTidy2(b);
       dropGarbageEdges(b);
       for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^\d{3}$/.test(textOf(x).trim()));
@@ -1185,6 +1273,195 @@ BOOKS.push(
     },
   },
 );
+
+// ───────────── Charles Bridges ─────────────
+/** Footnote reference marks printed as figures after a word or stop ("plea.3 Nay", "them." 6",
+ *  "Jesus." l"), not touching numbers that belong to a reference ("ver. 12", "xxiv. 16"). */
+function stripNoteMarks(text) {
+  return text.split('\n').map((l) => l.replace(/([A-Za-z]\s?[.,;:!?]|[”"'’)?!]|[A-Za-z])(\s?)(\d{1,2}|[\^*†‡§»«]+\d?)(?=[\s—,.;:]|$)/g, (m, a, sp, n, off, all) => {
+    const before = all.slice(Math.max(0, off - 14), off + a.length);
+    const after = all.slice(off + m.length, off + m.length + 3);
+    if (/^[\^*†‡§»«]/.test(n)) return a;
+    if (/\b(ver|vers|verse|verses|v|vv|chap|chapter|ch|ps|psalm|psalms|comp|cf|p|pp|vol|art|sect|no|ib|ibid|ed|edit|book|part|sermon|serm|lect|page|and|or|to|of)\.?\s*$/i.test(before)) return m;
+    if (/\b[ivxlc]+\.\s*\d*[,;]?\s*$/i.test(before) && /[.,;]$/.test(a)) return m; // "xxiv. 16"
+    if (/\d[,;:]\s*$/.test(before)) return m; // "25, 32"
+    if (n === '1' && sp && /^\s[a-z]/.test(after) && /\b(give|gave|shall|will|have|had|am|was|do|did|may|might|can|could|would|should|must|that|when|if|as|so|and|but|which|what|then|than|for|lest|because|whom|who|said|say|now|yet|here|lo|behold|where|while|till|until|therefore)$/i.test(before)) return `${a} I`;
+    if (/^[A-Za-z]$/.test(a)) return !sp || /^(\s[a-z—]|\s?$)/.test(after) ? a : m; // "repeated1", "praise 9 be"
+    return a;
+  }).replace(/([A-Za-z][.,;:!?”"’]?)\s+l(?=\s+[A-Za-z—]|\s*$)/g, '$1')).join('\n');
+}
+/** A footnote at the foot of a page: a figure or mark ("1", "i", "*") and the note. */
+const NOTE_RE = '^\\s*(?:[\\d*†‡§>»«]{1,2}|[li])\\s+(?![.)])\\S';
+const HEBREW = ['Aleph', 'Beth', 'Gimel', 'Daleth', 'He', 'Vau', 'Zain', 'Cheth', 'Teth', 'Jod', 'Caph', 'Lamed', 'Mem', 'Nun', 'Samech', 'Ain', 'Pe', 'Tzaddi', 'Koph', 'Resh', 'Schin', 'Tau'];
+BOOKS.push({
+  id: 'bridges-psalm-119', kind: 'ocr', title: 'An Exposition of Psalm 119', author: 'Charles Bridges', year: 1827, category: 'devotional',
+  description: `"As illustrative of the character and exercises of Christian experience": Bridges's verse-by-verse devotional exposition of the longest psalm, in its twenty-two parts from Aleph to Tau, showing the Old Testament believer "in a New Testament garb" and pressing each verse home to the heart and conscience of the reader. ${SCAN} the 1845 London edition (the seventeenth), checked against two copies of the 1850 New York reprint; the author's footnotes, mostly Scripture references, are left out.`,
+  source: 'https://archive.org/details/expositionofpsal00briduoft', ia: 'expositionofpsal00briduoft', confusables: true, witness: ['expositionofpsal00bridrich', 'expositionofpsal1850brid'],
+  from: '^PREFACE\\.$', to: '^THE\\s+END\\.?$', footnoteRe: NOTE_RE,
+  prep: (t) => ocrPrep(stripNoteMarks(t)),
+  chapters: [
+    { find: '', re: '^PREFACE\\.$', title: 'Preface' },
+    { find: 'PREFACE TO THE SIXTEENTH EDITION', title: 'Preface to the Sixteenth Edition' },
+    ...HEBREW.map((h, i) => {
+      const n = roman(i + 1), title = `Part ${n}. ${h} (Verses ${i * 8 + 1}–${i * 8 + 8})`;
+      return n === 'XXI' ? { find: '', re: '^161\\.\\s+Princes\\s+have', lower: true, title } : { find: '', re: `^PART\\s+${romanOcr(n)}\\.?\\s*\\S?\\s*$`, title };
+    }),
+  ],
+  fix: (b) => {
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^(AN EXPOSITION OF|PSALM CXIX\.?)$/.test(textOf(x).trim()));
+    // a page the scan misread badly (verses 22–23), as printed
+    replaceAll(b, [
+      [/^Perhaps “amtempf is more hard to bear than” r\?- pnuek\.”.*$/, 'Perhaps “contempt” is more hard to bear than “reproach.” Even our enemies think of us so much better than we deserve, that it strikes with peculiar poignancy. Yet when the submissive prayer of deprecation is sent up, doubtless some answer, and that the right answer, will be given; and whether the “reproach” be removed, or “grace” vouchsafed “sufficient” to endure it, the issue will prove alike for the glory of God, and the prosperity of our own souls.'],
+      [/^Bat let us beware of that “way of escape” in ffflwffi”g to/, 'But let us beware of that “way of escape” in returning to'], [/their fall determination to form their conduct by the principles of the word ot God/, 'their full determination to form their conduct by the principles of the word of God'],
+      [/brings discredit upon oar profession/, 'brings discredit upon our profession'], [/if not actually to comtabort, at least to “seem to come short of the promised\s*$/, 'if not actually to come short, at least to “seem to come short of the promised rest.”'],
+      [/the lighter cross of reproac mud contempt\.”—the badge of our discipleship\. If them we/, 'the lighter cross of “reproach and contempt”—the badge of our discipleship. If then we'], [/we “tar kept Us testimonies\.” ~—here/, 'we “have kept his testimonies”—here'],
+      [/supporting Spirit\/ Here then/, 'supporting Spirit. Here then'], [/the overwhelm ing weight will be remot-ed from ms;/, 'the overwhelming weight will be removed from us;'],
+      [/Saul and his “\/Mnutcry might indeed tit and sptmk ayminst him;” but he bad a resource/, 'Saul and his “princes might indeed sit and speak against him;” but he had a resource'], [/—\*\* Not as the world giveth, give (?:1 |I )?unto you\.”/, '—“Not as the world giveth, give I unto you.”'],
+      [/As our blesstxl Master was employed in communion with his Father\. and/, 'As our blessed Master was employed in communion with his Father, and'], [/when the “princes did fit and\?pea& yainsf him;”/, 'when the “princes did sit and speak against him;”'],
+    ]);
+    for (const c of b.chapters) c.blocks = c.blocks.flatMap((x) => (typeof x === 'string' && x.includes('\n\n') ? x.split('\n\n') : [x]));
+    scanTidy(b);
+    scanTidy2(b);
+    dropGarbageEdges(b);
+    // the verse at the head of each section of the exposition
+    b.chapters.forEach((c, ci) => {
+      if (ci < 2) return;
+      const lo = (ci - 2) * 8 + 1;
+      mapBlocks({ chapters: [c] }, (x) => {
+        const m = /^(\d{1,3})\.\s+(.+)$/.exec(textOf(x));
+        if (typeof x === 'string' && m && +m[1] >= lo && +m[1] < lo + 8 && x.length < 400) {
+          // the verses as printed (the King James text): rebuilt from the KJV, as the italic type often misread
+          const nums = [...x.matchAll(/(?:^|[\s—.;:,])(\d{2,3}|\d)\.\s/g)].map((q) => +q[1]).filter((v) => v >= lo && v < lo + 8);
+          const vs = nums.length ? nums : [+m[1]];
+          return { t: 'h', text: vs.map((v) => `${v}. ${kjvText({ book: 'PSA', chapter: 119, verse: v })}`).join(' ') };
+        }
+        return x;
+      });
+    });
+  },
+});
+
+const CM_PARTS = [
+  ['I', 'General View of the Christian Ministry', ['The Divine Origin and Institution of the Christian Ministry', 'The Dignity of the Christian Ministry', 'The Uses and Necessity of the Christian Ministry', 'The Trials and Difficulties of the Christian Ministry', 'The Comforts and Encouragements of the Christian Ministry', 'The Qualifications for the Christian Ministry', 'Preparation for the Christian Ministry']],
+  ['II', 'General Causes of the Want of Success in the Christian Ministry', ['The Scriptural Warrant and Character of Ministerial Success, with the Symptoms of Want of Success', 'The Withholding of Divine Influence the Main Cause of the Want of Ministerial Success', 'The Enmity of the Natural Heart a Main Cause of the Want of Ministerial Success', 'The Power of Satan a Main Hindrance to Ministerial Success', 'Local Hindrances to Ministerial Success', 'The Want of a Divine Call a Main Cause of Failure in the Christian Ministry']],
+  ['III', 'Causes of Ministerial Inefficiency Connected with Our Personal Character', ['Want of Entire Devotedness of Heart to the Christian Ministry', 'Conformity to the World', 'The Fear of Man', 'The Want of Christian Self-Denial', 'The Spirit of Covetousness', 'Neglect of Retirement', 'The Influence of Spiritual Pride', 'Absence or Defect of Personal Religion', "The Defect of Family Religion, and the Want of Connexion of the Minister's Family with His Work", 'Want of Faith']],
+  ['IV', 'The Public Work of the Christian Ministry', ['The Institution and Importance of the Ordinance of Preaching', 'Preparation for the Pulpit', 'The Scriptural Mode of Preaching the Law', 'The Scriptural Preaching of the Gospel', 'The Mode of Scriptural Preaching', 'The Spirit of Scriptural Preaching']],
+  ['V', 'The Pastoral Work of the Christian Ministry', ['The Nature and Importance of the Pastoral Work', 'Treatment of Cases in the Pastoral Work', 'The Visitation of the Sick', 'Pastoral Ministry of the Young', 'Sacramental Instruction', 'Clerical and Church Communion', 'The Office and Uses of Helpers', 'Miscellaneous']],
+];
+/** "CHAPTER IV." as the scan may read it ("CHAPTER IY.", "CHAPTER Till.", "CHAPTER Y.2") */
+const chapRe = (n) => `^CHAPTER\\s+${n === 'VIII' ? '(?:VIII|Till|[VY][IlL1]{2,3})' : n.replace(/V/g, '[VY]').replace(/I/g, '[IlL1]')}[.,]?\\s*\\d?$`;
+BOOKS.push({
+  id: 'bridges-christian-ministry', kind: 'ocr', title: 'The Christian Ministry', author: 'Charles Bridges', year: 1830, category: 'theology',
+  description: `"With an inquiry into the causes of its inefficiency": the Suffolk vicar's searching and much-loved manual for pastors — the origin, dignity, trials and comforts of the ministry; the causes of its want of success, both general and in the minister's own character; the preaching of the law and the gospel; and the pastoral work among the sick, the young, the anxious and the backsliding — with his address to the Irish clergy of 1837. ${SCAN} the 1850 New York edition (from the sixth London edition), checked against two other copies; the author's footnotes are left out.`,
+  source: 'https://archive.org/details/christianminist00brid', ia: 'christianminist00brid', confusables: true, witness: ['christianministr00brid', 'christianministr00briduoft'],
+  from: '^PREFACE[.,]$', to: '^INDEX\\.?$', toAfter: '^APPENDIX\\.$', footnoteRe: NOTE_RE,
+  prep: (t) => ocrPrep(stripNoteMarks(t)),
+  chapters: [
+    { find: '', re: '^PREFACE[.,]$', title: 'Preface' },
+    { find: 'ADVERTISEMENT TO THE FOURTH EDITION', title: 'Advertisement to the Fourth Edition' },
+    { find: 'ADVERTISEMENT TO THE SIXTH EDITION', title: 'Advertisement to the Sixth Edition' },
+    ...CM_PARTS.flatMap(([p, , list]) => list.map((t, i) => ({ find: '', mixed: true, re: chapRe(roman(i + 1)), title: `Part ${p}, Chapter ${roman(i + 1)}. ${t}` }))),
+    { find: '', re: '^PART\\s+VI[.,]?$', title: 'Part VI. Recollections of the Christian Ministry' },
+    { find: '', re: '^APPENDIX\\.$', title: 'Appendix: Address to the Irish Clergy, Dublin, 1837' },
+  ],
+  fix: (b) => {
+    // part headings left at the end of the chapter before; the advertisement before the contents
+    for (const c of b.chapters) {
+      while (c.blocks.length && (/^(PART\s+[IVXL]+[.,]?|THE CHRISTIAN MINISTRY\.?)$/.test(textOf(c.blocks[c.blocks.length - 1]).trim()) || (CM_PARTS.some(([, t]) => normHead(textOf(c.blocks[c.blocks.length - 1])) === normHead(t))))) c.blocks.pop();
+      while (c.blocks.length && c.blocks[c.blocks.length - 1].t === 'h' && /^(PART|GENERAL|CAUSES|THE PUBLIC|THE PASTORAL|RECOLLECTIONS)/.test(c.blocks[c.blocks.length - 1].text)) c.blocks.pop();
+    }
+    const adv = b.chapters[2]; const k = adv.blocks.findIndex((x) => /^CONTENTS\.?$/.test(textOf(x).trim())); if (k > 0) adv.blocks.length = k;
+    scanTidy(b);
+    scanTidy2(b);
+    dropGarbageEdges(b);
+    // "I.— COMPOSITION OF SERMONS." → "I. Composition of Sermons"
+    mapBlocks(b, (x) => (x.t === 'h' ? { t: 'h', text: isCaps(x.text) ? titleCase(x.text.replace(/\s*—\s*/g, '—').replace(/\.$/, '')).replace(/^([IVX]+)\.—/i, (m, n) => `${n.toUpperCase()}. `) : x.text } : x));
+  },
+});
+
+// ───────────── R. M. M'Cheyne: the Remains (the Memoir is bonar-memoir-of-mcheyne) ─────────────
+const MC_LETTERS = [
+  ['^TO\\s+REV\\.\\s+R\\.\\s+MACDONALD,\\s+BLAIR', 'To the Rev. R. Macdonald, during His Illness'], ['^TO\\s+MRS\\s+THA', 'To Mrs Thain, during the Continuance of the Same'], ['^TO\\s+THE\\s+SAME\\.$', 'To Mrs Thain, before Going on the Mission'],
+  ['^TO\\s+MISS\\s+COLLIER', 'To Miss Collier: How His Silence May Be Useful'], ['^TO\\s+THE\\s+REV\\.\\s+W\\.\\s+C\\.\\s+BURNS', 'To the Rev. W. C. Burns, on His Coming to Supply His Place'],
+  ...[['FIRST', 'I', 'View of What Has Happened'], ['SECOND', 'II', 'Past Times of Privilege'], ['THIRD', 'III', 'How God Works by Providence'], ['FOURTH', 'IV', 'God the Answerer of Prayer'], ['FIFTH', 'V', 'Returns Made to God'], ['SIXTH', 'VI', 'Self-Devotedness'], ['SEVENTH', 'VII', 'Unexpected Calls'], ['EIGHTH', 'VIII', 'Warnings to the Unsaved'], ['NINTH', 'IX', 'From Leghorn'], ['TENTH', 'X', 'From Breslau']]
+    .map(([w, n, t]) => [`^${w}\\s+PASTORAL\\s+LETTER`, `Pastoral Letter ${n} to the Flock of St Peter's: ${t}`]),
+  ['^TO\\s+REV\\.\\s+JOHN\\s+ROXBURGH', 'To the Rev. J. Roxburgh: From Jerusalem'], ['^TO\\s+REV\\.\\s+R\\.\\s+MACDONALD', 'To the Rev. R. Macdonald: From Carmel'], ['^TO\\s+WM\\.\\s+C\\.\\s+BURNS', 'To the Rev. W. C. Burns: Inquiries about the Revival'],
+  ['^TO\\s+MISS\\s+COLLIER', 'To Miss Collier: The Riches of Christ'], ['^TO\\s+MR\\s+J\\.\\s+T\\.\\s+JUST', 'To Mr J. T. Just: Prayer-Meetings'], ['^TO\\s+A\\s+PARISHIONER', 'To a Parishioner on a Sick-Bed: Troubles Sanctify'],
+  ['^TO\\s+A\\s+SOUL\\s+WHOM', 'To a Soul Whom He Had Never Seen: Looking to Jesus'], ['^REV\\.\\s+W\\.\\s+C\\.\\s+BURNS\\.?$', "To the Rev. W. C. Burns: A Minister's Afflictions"], ['^TO\\s+THE\\s+REV\\.\\s+DAN', 'To the Rev. Dan. Edwards: What a Missionary Must Seek'],
+  ['^TO\\s+THE\\s+SAME\\.$', 'To the Rev. Dan. Edwards: Holiness and Success'], ['^TO\\s+MRS\\s+THAIN', 'To Mrs Thain: When Invited to Rest a While'], ['^TO\\s+A\\s+STRANGER', 'To a Stranger, Whose Face Was Zionward'],
+  ['^TO\\s+miss\\s+a\\.', 'To Miss A. S. L.: The Person and Heart of Jesus'], ['^TO\\s+THE\\s+REV\\.\\s+W\\.\\s+C\\.\\s+BURNS', 'To the Rev. W. C. Burns: Awakenings—Personal Holiness'], ['^TO\\s+THE\\s+REV\\.\\s+PATRICK', 'To the Rev. P. L. Miller: On Beginning His Ministry'],
+  ['^TO\\s+MR\\s+GEORGE\\s+SHAW', 'To Mr George Shaw: The Jews—Studies'], ['^TO\\s+HIS\\s+SABBATH', 'To His Sabbath School Teachers'], ['^TO\\s+A\\s+SOCIETY', 'To a Society in Blairgowrie: Advices'],
+  ['^LETTERS\\s+TO\\s+A\\s+SOUL\\s+SEEKING', 'To a Soul Seeking Jesus, I: Corruption'],
+  ...[['II', 'The Righteousness of Christ'], ['III', 'Joy in Believing'], ['IV', 'Christ Is Precious'], ['V', 'Found in Christ'], ['VI', 'Leaning on Jesus']].map(([n, t]) => [`^TO\\s+THE\\s+SAME\\.?\\s+NO\\.\\s+${n}\\.?$`, `To a Soul Seeking Jesus, ${n}: ${t}`]),
+  ['^TO\\s+THE\\s+MEMBERS\\s+OF\\s+A\\s+PRAYER', 'To the Members of a Prayer-Meeting: The Sower'], ['^Trying\\s+dispensations\\.?$', 'To M. S.: Trying Dispensations'], ['^TO\\s+E\\.\\s+R\\.', 'To E. R.: Corruptions Drive Us to Christ'],
+  ['^TO\\s+J\\.\\s+T\\.$', 'To J. T., a Boy Anxious about His Soul'], ['^TO\\s+A\\.\\s+T\\.$', 'To A. T., on the Death of His Brother'], ['^TO\\s+REV\\.\\s+D\\.\\s+CAMPBELL', 'To the Rev. D. Campbell: Advice to a Brother in Sickness'],
+  ['^TO\\s+THE\\s+REV\\.\\s+H\\.\\s+BONAR', 'To the Rev. Horatius Bonar: Breathings after Holiness'], ['^TO\\s+THE\\s+REV\\.\\s+R\\.\\s+MACDONALD', 'To the Rev. R. Macdonald: Words of Counsel'], ['^TO\\s+ONE\\s+OF\\s+HIS\\s+FLOCK', 'To the Teacher of a Female School: Do What You Can'],
+  ['^TO\\s+ONE\\s+AWAKENED', 'To One Awakened: Call to Jesus'], ['^TO\\s+A\\s+SOUL\\s+INQUIRING', 'To a Soul Inquiring after Jesus: What Is in Christ'], ['^TO\\s+THE\\s+SAME\\.$', 'To the Same: Trials—Atonement in Christ'],
+  ['^TO\\s+A\\s+SOUL\\s+THAT\\s+HAD\\s+BEGUN', 'To One Who Had Begun to See Christ'], ['^TO\\s+THE\\s+REV\\.\\s+P\\.\\s+L\\.\\s+MILLER', 'To the Rev. P. L. Miller: A Word to the Weary'], ['^TO\\s+THE\\s+REV\\.\\s+J\\.\\s+MILNE', 'To the Rev. J. Milne: Another Word to a Brother'],
+  ['^TO\\s+THE\\s+REV\\.\\s+J\\.\\s+MILNE', 'To the Rev. J. Milne: Breathings of Heart'], ['^to\\s+one\\s+who\\s+had\\s+lately\\s+taken', 'To One Who Had Lately Taken Up the Cross'], ['^TO\\s+M\\.\\s+B\\.', 'To M. B., One of His Flock Deserted in Soul'],
+  ['^TO\\s+THE\\s+REV\\.\\s+ALEX', 'To the Rev. Alex. Gatherer: Visit to the North'], ['^TO\\s+ONE\\s+WHO\\s+HAD\\s+MET', 'To One Who Had Met with a Bereavement'], ['^ANOTHER\\s+TO\\s+ONE\\s+BEREAVED', 'Another to One Bereaved: Christ the Same'],
+  ['^TO\\s+ONE\\s+COMPLAINING', 'To One Complaining of the Plagues of the Heart'],
+];
+const MC_SERMONS = ['Christ the Way, the Truth, and the Life', 'Christ the Apostle and High Priest', 'Christ and the Believer', 'The Sword over the Ungodly', 'The Gospel Call', "John's Preaching of Christ", 'The Church a Garden and Fountain', 'The Church Coming Up from the Wilderness', 'The Great Multitude', 'The Merciful High Priest',
+  'Ordination Sermon, with the Charges to the Minister and People', 'The Perfect Love of God to Us', 'Glorying in the Cross', 'The Good Way of Coming before God', 'The Inward Experience of Believers', 'The Broken Heart', 'Human Corruption', 'The Impressions of the Natural Man Fading', 'Do What You Can', 'Holding Christ Fast',
+  'Christ in You', 'A Castaway', "A Communion Sabbath in St Peter's", 'The Voice of My Beloved', 'Our Duty to Israel', '“Blessed Are the Dead”'];
+/** A sermon's text at its head: "“…”—John, xiv. 6." → {t:'sig'} */
+function textSig(c) {
+  const f = c.blocks[0];
+  if (typeof f !== 'string' || f.length > 900) return;
+  const m = /^[“"‘*\s]*(.+?)[”"’'*\s.,]*[—–-]+\s*((?:\d\s*)?[A-Z][A-Za-z]+[.,]?\s*[ivxlcdmIVXLCDM]+[.,]?\s*[\d,\s\-–]*?)\.?\s*$/.exec(f);
+  if (!m) return;
+  c.blocks[0] = { t: 'sig', text: `“${m[1].replace(/[“”]/g, '').replace(/[.,;:]$/, '')}${/[?!]$/.test(m[1]) ? '' : '.'}” — ${tidyRef(m[2].replace(/,(?=\s*[ivxlc])/i, ''))}` };
+}
+BOOKS.push({
+  id: 'mcheyne-remains', kind: 'ocr', title: "The Remains of the Rev. Robert Murray M'Cheyne", author: "Robert Murray M'Cheyne", year: 1844, category: 'sermons',
+  description: `The letters, sermons and other writings of the young minister of St Peter's, Dundee (1813–1843), gathered by Andrew Bonar after his death: sixty-one letters, among them the ten pastoral letters to his flock written while he was away on the mission to the Jews; twenty-six sermons and two communion addresses; sketches of sermons; "Lebanon" and notes on the types of the tabernacle; tracts and papers such as "Evidence on Revivals," "Another Lily Gathered," "I Love the Lord's Day" and "Daily Bread" (without its reading calendar); his hymns and poems, the "Songs of Zion"; and the concluding memorials. ${SCAN} the 1848 Dundee edition of the Memoir and Remains (the Remains only), checked against a second copy.`,
+  source: 'https://archive.org/details/memoirremainsofr00mche_0', ia: 'memoirremainsofr00mche_0', confusables: true, witness: ['memoirremainsofr00mche'],
+  from: '^CHAPTER\\s+VI\\.$', to: '^Even\\s+so\\.\\s+Lord', noteRe: '^\\s*([*†‡§¶]|t|f)\\s+[A-Z(]',
+  prep: (t) => {
+    t = ocrPrep(t).replace(/\nI HAVE ESTEEMED T[\s\S]*?(?=\n@@CHAPTER)/, '\n');
+    // the Songs of Zion: one line of verse per block
+    return t.replace(/(@@CHAPTER \d+\n)([\s\S]*?)(?=\n@@CHAPTER|$)/g, (m, head, body) => (/CHEER AND GUIDE PILGRIMS/.test(body.slice(0, 400)) ? head + body.split('\n').map((l) => { const x = l.trim(); if (!x || /^\d+\.\s+[A-Z' ]+[.,]?$/.test(x) || isCaps(x)) return l; return `\n⟦v⟧${x}\n`; }).join('\n') : m));
+  },
+  chapters: [
+    ...MC_LETTERS.map(([re, t], i) => ({ find: '', re, mixed: /[a-z]/.test(re.replace(/\\[a-z]/g, '')), title: `Letter ${i + 1}. ${t}`, after: i === 0 ? '^CHAPTER\\s+VI\\.$' : undefined })),
+    { find: '', re: '^SERMONS\\s+AND\\s+OTHER\\s+REMAINS', title: "Sermons: the Editor's Note" },
+    ...MC_SERMONS.map((t, i) => ({ find: '', re: `^SERMON\\s+${roman(i + 1).replace(/V/g, '[VY]').replace(/I/g, '[IlL1]')}[.,*]*\\s*$`, title: `Sermon ${roman(i + 1)}. ${t}` })),
+    { find: '', re: '^ADDRESS$', title: 'Address on the Close of a Communion Sabbath' },
+    { find: '', re: '^ADDRESS$', title: 'Address after the Communion' },
+    { find: '', re: '^SKETCHES\\s+OF\\s+HIS\\s+SERMONS', title: 'Sketches of Sermons' },
+    { find: '', re: '^LEBANON\\s*[—-]\\s*ITS', title: 'Lebanon—Its Scenery and Allusions' },
+    { find: '', re: '^SOME\\s+NOTES\\s+ON\\s+THE\\s+TYPES', title: 'Some Notes on the Types Found in the Tabernacle' },
+    { find: '', re: '^EVIDENCE\\s+ON\\s+REVIVALS\\s*$', title: 'Evidence on Revivals' },
+    { find: '', re: '^CONVERSION\\s+OF\\s+JAMES\\s+LAING', dropAbove: '^ANOTHER\\s+LILY', title: 'Another Lily Gathered: The Conversion of James Laing' },
+    { find: '', re: '^THIS\\s+DO\\s+IN\\s+REMEMBRANCE', title: 'This Do in Remembrance of Me' },
+    { find: '', re: '^THE\\s+ACCEPTABLE\\s+YEAR', title: 'The Acceptable Year of the Lord' },
+    { find: '', re: '^REASONS\\s+WHY\\s+CHILDREN', title: 'Reasons Why Children Should Fly to Christ without Delay' },
+    { find: '', re: '^WHY\\s+IS\\s+GOD\\s+A\\s+STRANG', title: 'Why Is God a Stranger in the Land?' },
+    { find: '', re: "^I\\s+LOVE\\s+THE\\s+LORD", title: "I Love the Lord's Day" },
+    { find: '', re: '^LETTER\\s+ON\\s+SA', title: 'Letter on Sabbath Railways' },
+    { find: '', re: '^COMMUNION\\s+WITH\\s+BRETHREN\\s+OF\\s+OTHER', title: 'Communion with Brethren of Other Denominations' },
+    { find: '', re: '^TO\\s+THE\\s+LAMBS', title: 'To the Lambs of the Flock' },
+    { find: '', re: '^BEING\\s+A\\s+CALENDAR', dropAbove: '^DAILY\\s+BREAD', title: 'Daily Bread' },
+    { find: '', re: '^SONGS\\s+OF\\s+ZION,', title: 'Songs of Zion' },
+    { find: '', re: '^CONCLUDING\\s+MEMORIALS\\.$', title: 'Concluding Memorials' },
+  ],
+  fix: (b) => {
+    mapBlocks(b, (x) => { const t = textOf(x); return t.startsWith('⟦v⟧') ? { t: 'v', text: t.slice(3).trim() } : x; });
+    for (const c of b.chapters) {
+      while (c.blocks.length && (c.blocks[c.blocks.length - 1].t === 'h' || isCaps(textOf(c.blocks[c.blocks.length - 1]))) && !/^\d+\./.test(textOf(c.blocks[c.blocks.length - 1]))) c.blocks.pop();
+    }
+    scanTidy(b);
+    replaceAll(b, [[/\bM[f'’‘]?[Cc][Hh]?[ie]{1,2}yne\b/g, 'M’Cheyne'], [/\bM‘Ciieyne\b/g, 'M’Cheyne'], [/\bls£/g, '1st'], [/\b(\d)fA\b/g, '$1th'], [/\(2dt\)/g, '(2d,)'], [/\bwras\b/g, 'was'], [/^Action SERMON\.—October 25\. 1840\.$/, 'Action Sermon.—October 25, 1840.'], [/^44 O Ephraim/, '“O Ephraim'], [/—Paov\. viii\.i\.$/, '—Prov. viii. 4.'], [/\bthevbe\b/g, 'they be'], [/\bshe hath clone\b/gi, 'She hath done'], [/^“u Father, I will/, '“Father, I will'], [/^“1 therefore so run/, '“I therefore so run'], [/\bgone clown into\b/, 'gone down into']]);
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^k COMMUNION SABBATH IN ST PETER/.test(textOf(x)));
+    scanTidy2(b);
+    dropGarbageEdges(b);
+    for (const c of b.chapters) if (/^(Sermon|Address)/.test(c.title)) { textSig(c); if (c.blocks[0]?.t !== 'sig') sigFirst(c); }
+    // song titles: "1. THE BARREN FIG TREE." → heading
+    mapBlocks(b, (x) => (x.t === 'h' && isCaps(x.text) ? { t: 'h', text: titleCase(x.text).replace(/\.$/, '') } : x));
+    const last = b.chapters[b.chapters.length - 1]; last.blocks.push('Even so, Lord! Amen.');
+  },
+});
 
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 function buildOne(spec) {

@@ -17,11 +17,14 @@ parses the books a person actually opens.
   `GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST JOB PSA PRO ECC SNG ISA JER LAM EZK DAN HOS JOL AMO OBA JON MIC NAM HAB ZEP HAG ZEC MAL MAT MRK LUK JHN ACT ROM 1CO 2CO GAL EPH PHP COL 1TH 2TH 1TI 2TI TIT PHM HEB JAS 1PE 2PE 1JN 2JN 3JN JUD REV`
 - **Text blocks** (`blocks` arrays) are an array where each item is either:
   - a plain string → a normal paragraph, or
-  - an object `{ "t": "h" | "q" | "v" | "sig", "text": "..." }`
+  - an object `{ "t": "h" | "q" | "v" | "sig" | "credit", "text": "...", "links": { ... } }`
     - `h`   sub-heading inside a chapter
     - `q`   block quote / indented quotation
     - `v`   verse/poetry line (kept on its own line, not reflowed)
     - `sig` scripture text shown as an epigraph (e.g. a sermon's text)
+    - `credit` a small attribution line, e.g. a "used by permission" notice
+    - `links` (optional, any object block): words in `text` that open a web page when tapped,
+      e.g. `{ "here": "https://…", "Paul Washer": "https://heartcrymissionary.com/" }`
 - Text is UTF-8, typographic quotes are fine, no HTML. Italics/bold are not supported
   (plain text only). Collapse OCR line breaks so a paragraph is one string.
 - Every content file carries a `source` (URL) and `license` (`"public-domain"`) field.
