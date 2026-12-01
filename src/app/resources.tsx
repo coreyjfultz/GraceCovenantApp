@@ -1,8 +1,9 @@
 import { router, Stack } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
-import { Button, Empty, ErrorNote, Group, ListItem, Loading, Screen, Section } from '@/components/ui';
+import { Button, Empty, ErrorNote, Group, ListItem, Loading, Note, Screen, Section } from '@/components/ui';
 import { api, type Resource } from '@/lib/data';
+import { recommendedReading } from '@/lib/recommended';
 import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
@@ -19,7 +20,7 @@ export default function Resources() {
       {isAdmin ? <Button small variant="secondary" icon="add" title="Add resource" style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/admin/resource')} /> : null}
       {error ? <ErrorNote message={error} onRetry={reload} /> : null}
       {!data && loading ? <Loading /> : null}
-      {data && !data.length ? <Empty icon="link-outline" title="No resources yet" /> : null}
+      {data && !data.length && !recommendedReading.length ? <Empty icon="link-outline" title="No resources yet" /> : null}
       {[...groups.entries()].map(([cat, items], gi) => (
         <Section key={cat} title={cat} style={gi === 0 && !isAdmin ? { marginTop: 0 } : { marginTop: space.xl }}>
           <Group>
@@ -37,6 +38,23 @@ export default function Resources() {
           </Group>
         </Section>
       ))}
+      {recommendedReading.length ? (
+        <Section title="Free reading from other ministries" style={{ marginTop: data?.length || isAdmin ? space.xl : 0 }}>
+          <Group>
+            {recommendedReading.map((r, i) => (
+              <ListItem
+                key={r.url}
+                icon="book-outline"
+                title={r.title}
+                subtitle={r.description}
+                onPress={() => WebBrowser.openBrowserAsync(r.url)}
+                last={i === recommendedReading.length - 1}
+              />
+            ))}
+          </Group>
+          <Note>These open each ministry’s own website.</Note>
+        </Section>
+      ) : null}
     </Screen>
   );
 }
