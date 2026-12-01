@@ -1,3 +1,4 @@
+import * as WebBrowser from 'expo-web-browser';
 import { useMemo } from 'react';
 import { Text, View, type TextStyle } from 'react-native';
 
@@ -7,7 +8,12 @@ import { fonts, useReaderTheme } from '@/lib/theme';
 
 import { Icon } from '../ui';
 
-export type Block = string | { t: 'h' | 'q' | 'v' | 'sig'; text: string };
+/**
+ * A paragraph (string) or a styled block. `credit` is a small attribution line (e.g. a
+ * "used by permission" notice). Any object block may carry `links`: words or phrases in its
+ * text that open a web page when tapped, e.g. { "here": "https://…" }.
+ */
+export type Block = string | { t: 'h' | 'q' | 'v' | 'sig' | 'credit'; text: string; links?: Record<string, string> };
 
 export const blockText = (b: Block) => (typeof b === 'string' ? b : b.text);
 
@@ -29,7 +35,23 @@ type Props = {
   context?: { book: string; chapter: number } | null;
 };
 
-type Piece = string | { text: string; ref: ReturnType<typeof cleanRef> };
+type Piece = string | { text: string; ref: ReturnType<typeof cleanRef> } | { text: string; url: string };
+
+/** Split out the phrases a block marks as web links (the first time each appears). */
+function webLinks(pieces: Piece[], links: Record<string, string>): Piece[] {
+  let out = pieces;
+  for (const [phrase, url] of Object.entries(links)) {
+    let done = false;
+    out = out.flatMap((p) => {
+      if (done || typeof p !== 'string') return [p];
+      const at = p.search(new RegExp(`\\b${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`));
+      if (at < 0) return [p];
+      done = true;
+      return [p.slice(0, at), { text: phrase, url }, p.slice(at + phrase.length)].filter((x) => x !== '');
+    });
+  }
+  return out;
+}
 
 /** Split text into plain runs and Scripture references. */
 function linkify(text: string, context?: { book: string; chapter: number } | null): Piece[] {
@@ -53,7 +75,11 @@ export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onB
   const ctxBook = context?.book;
   const ctxChapter = context?.chapter;
   const pieces = useMemo(
-    () => blocks.map((b) => (linkScripture ? linkify(blockText(b), ctxBook ? { book: ctxBook, chapter: ctxChapter ?? 1 } : null) : [blockText(b)])),
+    () =>
+      blocks.map((b) => {
+        const base = linkScripture && !(typeof b !== 'string' && b.t === 'credit') ? linkify(blockText(b), ctxBook ? { book: ctxBook, chapter: ctxChapter ?? 1 } : null) : [blockText(b)];
+        return typeof b !== 'string' && b.links ? webLinks(base, b.links) : base;
+      }),
     [blocks, linkScripture, ctxBook, ctxChapter],
   );
 
@@ -69,6 +95,8 @@ export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onB
         return { ...base, paddingLeft: fontSize * 1.2, fontStyle: 'italic' };
       case 'sig':
         return { ...base, fontSize: fontSize * 0.98, color: colors.muted, fontStyle: 'italic', textAlign: 'center', marginVertical: fontSize * 0.8, paddingHorizontal: fontSize };
+      case 'credit':
+        return { ...base, fontSize: fontSize * 0.78, lineHeight: lineHeight * 0.8, color: colors.muted, marginVertical: fontSize * 0.6 };
     }
   };
 
@@ -90,6 +118,14 @@ export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onB
               {pieces[i].map((p, k) =>
                 typeof p === 'string' ? (
                   p
+                ) : 'url' in p ? (
+                  <Text
+                    key={k}
+                    onPress={() => WebBrowser.openBrowserAsync(p.url)}
+                    accessibilityRole="link"
+                    style={{ color: colors.verseNum, textDecorationLine: 'underline', textDecorationColor: colors.verseNum }}>
+                    {p.text}
+                  </Text>
                 ) : (
                   <Text
                     key={k}

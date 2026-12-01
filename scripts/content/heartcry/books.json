@@ -1,0 +1,107 @@
+{
+ "debugdir": "/tmp/claude-0/-home-user-GraceCovenantApp/dffe9703-a93c-53e9-a0fb-e4396c870287/scratchpad/debug",
+ "books": [
+  {
+   "xml": "/tmp/claude-0/-home-user-GraceCovenantApp/dffe9703-a93c-53e9-a0fb-e4396c870287/scratchpad/raw-heartcry/pdf/x1.xml",
+   "id": "washer-knowing-the-living-god",
+   "title": "Knowing the Living God",
+   "author": "Paul David Washer",
+   "year": 2023,
+   "category": "theology",
+   "source": "https://heartcrymissionary.com/books/knowing-the-living-god/",
+   "credit": "Copyright 2023, Paul Washer of HeartCry Missionary Society. All rights reserved. Used by permission.",
+   "description": "Book 1 of Paul Washer's Biblical Foundations for the Christian Faith: a workbook on the nature and attributes of God, built on Scripture questions with explanatory notes (fourth edition, NASB). Used by permission of HeartCry Missionary Society (www.heartcrymissionary.com). Copyright 2023, Paul Washer of HeartCry Missionary Society. All rights reserved. Used by permission.",
+   "skip_pages": [
+    1,
+    2
+   ],
+   "endorse_pages": [
+    3
+   ],
+   "copyright_pages": [
+    4
+   ],
+   "front_pages": [
+    3,
+    4
+   ]
+  },
+  {
+   "xml": "/tmp/claude-0/-home-user-GraceCovenantApp/dffe9703-a93c-53e9-a0fb-e4396c870287/scratchpad/raw-heartcry/pdf/x2.xml",
+   "id": "washer-discovering-the-glorious-gospel",
+   "title": "Discovering the Glorious Gospel",
+   "author": "Paul David Washer",
+   "year": 2023,
+   "category": "theology",
+   "source": "https://heartcrymissionary.com/books/discovering-the-glorious-gospel/",
+   "credit": "Copyright 2023, Paul Washer of HeartCry Missionary Society. All rights reserved. Used by permission.",
+   "description": "Book 2 of Paul Washer's Biblical Foundations for the Christian Faith: a workbook on the person and work of Christ in the gospel, built on Scripture questions with explanatory notes (fourth edition, NASB). Used by permission of HeartCry Missionary Society (www.heartcrymissionary.com). Copyright 2023, Paul Washer of HeartCry Missionary Society. All rights reserved. Used by permission.",
+   "skip_pages": [
+    1,
+    2
+   ],
+   "endorse_pages": [
+    3
+   ],
+   "copyright_pages": [
+    4
+   ],
+   "front_pages": [
+    3,
+    4
+   ]
+  },
+  {
+   "xml": "/tmp/claude-0/-home-user-GraceCovenantApp/dffe9703-a93c-53e9-a0fb-e4396c870287/scratchpad/raw-heartcry/pdf/x3.xml",
+   "id": "washer-discerning-the-plight-of-man",
+   "title": "Discerning the Plight of Man",
+   "author": "Paul David Washer",
+   "year": 2023,
+   "category": "theology",
+   "source": "https://heartcrymissionary.com/books/discerning-the-plight-of-man/",
+   "credit": "Copyright 2023, Paul Washer of HeartCry Missionary Society. All rights reserved. Used by permission.",
+   "description": "Book 3 of Paul Washer's Biblical Foundations for the Christian Faith: a workbook on the creation, fall and sinfulness of man and God's judgment, built on Scripture questions with explanatory notes (third edition, NASB). Used by permission of HeartCry Missionary Society (www.heartcrymissionary.com). Copyright 2023, Paul Washer of HeartCry Missionary Society. All rights reserved. Used by permission.",
+   "skip_pages": [
+    1,
+    2
+   ],
+   "endorse_pages": [
+    3
+   ],
+   "copyright_pages": [
+    4
+   ],
+   "front_pages": [
+    3,
+    4
+   ]
+  },
+  {
+   "xml": "/tmp/claude-0/-home-user-GraceCovenantApp/dffe9703-a93c-53e9-a0fb-e4396c870287/scratchpad/raw-heartcry/pdf/x5.xml",
+   "id": "washer-studying-the-holy-scriptures",
+   "title": "Studying the Holy Scriptures",
+   "author": "Paul David Washer",
+   "year": 2023,
+   "category": "theology",
+   "source": "https://heartcrymissionary.com/books/studying-the-holy-scriptures/",
+   "credit": "Copyright 2023, Paul Washer of HeartCry Missionary Society. All rights reserved. Used by permission.",
+   "description": "Book 5 of Paul Washer's Biblical Foundations for the Christian Faith: a workbook on Christian doctrine and the Bible's inspiration, history, power and right use, built on Scripture questions with explanatory notes (first edition, NASB). Used by permission of HeartCry Missionary Society (www.heartcrymissionary.com). Copyright 2023, Paul Washer of HeartCry Missionary Society. All rights reserved. Used by permission.",
+   "skip_pages": [
+    1,
+    2
+   ],
+   "endorse_pages": [
+    3
+   ],
+   "copyright_pages": [
+    4
+   ],
+   "front_pages": [
+    3,
+    4
+   ]
+  }
+ ],
+ "extra_vocab_file": "/tmp/claude-0/-home-user-GraceCovenantApp/dffe9703-a93c-53e9-a0fb-e4396c870287/scratchpad/debug/extra_vocab.txt",
+ "_note": "Understanding the Discipline of Fasting is left out: its chapter 12 is Richard Owen Roberts' text, printed by HeartCry under the author's special permission, which does not extend to this app; HeartCry's terms forbid partial copies."
+}
