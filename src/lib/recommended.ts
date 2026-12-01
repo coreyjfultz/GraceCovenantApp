@@ -17,6 +17,16 @@ export const recommendedReading: RecommendedLink[] = [
     url: 'https://heartcrymissionary.com/recommended-reading-list',
   },
   {
+    title: 'Joel Beeke — sermons',
+    description: 'Hundreds of Dr. Beeke’s sermons and lectures, free on SermonAudio.',
+    url: 'https://www.sermonaudio.com/speakers/259',
+  },
+  {
+    title: 'Joel Beeke — free articles and audio',
+    description: 'Monergism’s collection of Beeke’s free articles, sermons and lectures.',
+    url: 'https://www.monergism.com/joel-beeke-%E2%80%94-sermons-audio-messages-mp3-resources',
+  },
+  {
     title: 'Crucial Questions — R. C. Sproul',
     description: 'Ligonier’s series of short books on questions Christians ask — free ebooks.',
     url: 'https://store.ligonier.org/collection/crucial-questions-ebooks',
@@ -27,16 +37,6 @@ export const recommendedReading: RecommendedLink[] = [
     url: 'https://www.ligonier.org/learn',
   },
   {
-    title: 'Desiring God — John Piper',
-    description: 'Many of Piper’s books free to read online, plus sermons and articles.',
-    url: 'https://www.desiringgod.org/books',
-  },
-  {
-    title: 'Grace to You — John MacArthur',
-    description: 'Thousands of MacArthur’s sermons, free to listen to or read.',
-    url: 'https://www.gty.org/sermons/archive',
-  },
-  {
     title: 'Chapel Library',
     description: 'Christ-centred booklets and books, mostly classic Reformed writers — free to read or have mailed.',
     url: 'https://www.chapellibrary.org/literature',
@@ -45,10 +45,5 @@ export const recommendedReading: RecommendedLink[] = [
     title: 'Monergism free ebooks',
     description: 'Hundreds of free Reformed ebooks, classic and modern.',
     url: 'https://www.monergism.com/topics/free-ebooks',
-  },
-  {
-    title: 'SermonAudio',
-    description: 'Sermons from Joel Beeke and many other Reformed preachers.',
-    url: 'https://www.sermonaudio.com/',
   },
 ];
