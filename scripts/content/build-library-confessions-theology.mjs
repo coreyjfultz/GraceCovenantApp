@@ -1403,7 +1403,7 @@ function ursinusFix(book) {
 const FISHER_PAGES = {
   // "8  Of Man's Chief End." / "in the First Commandment. 253" / "PREFACE.  V"
   head: (l) => l.length < 60 && !/^(Q|A)\s*[.,]/.test(l) && !/\?/.test(l) && !/\b[ivxlc]+\.\s*\d/.test(l)
-    && (/^\S{0,2}\s?\d{1,3}\s+(Of|of|in|to|the|PREFACE|INDEX|ADVERTISEMENT)\b/.test(l) || /^(Of|of|in|to|the|and|as|[A-Z][a-z]+)\b[A-Za-z'’ ,.]*\s+[\dIlO][\d\s/f]{0,4}\.?$/.test(l) || /^(PREFACE|INDEX|CONTENTS)\.?\s+\S{1,4}$/.test(l)),
+    && (/^\S{0,2}\s*\d{1,3}\s+(Of|of|in|to|the|PREFACE|INDEX|ADVERTISEMENT)\b/.test(l) || /^(Of|of|in|to|the|and|as|[A-Z][a-z]+)\b[A-Za-z'’ ,.]*\s+[\dIlO][\d\s/f"'>]{0,4}\.?$/.test(l) || /^(PREFACE|INDEX|CONTENTS)\.?\s+\S{1,4}$/.test(l)),
   // "*  Larger Catechism, quest. 12.  +  Confession, chap. iii. § 1."
   foot: (l) => /^[*†‡§•]\s/.test(l) || (/^[+$tfJX|]{1,2}\s/.test(l) && /(Catechism|Confession|Ibid|quest\.|chap\.|§|\bSee\b|Assembly)/i.test(l)),
 };
