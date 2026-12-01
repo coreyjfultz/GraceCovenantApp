@@ -11,6 +11,15 @@ import { CATEGORY_LABELS, catalog, readingMinutes, useBookProgress } from '@/lib
 import { availablePlans } from '@/lib/plans';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 
+/** Sort authors by surname ("Owen, John"); bodies such as "Westminster Assembly" by their name. */
+function authorSortKey(author: string) {
+  const first = author.split(/\s+and\s+|\s*\(/)[0].trim();
+  if (/\b(Assembly|Synod|Churches|Church)\b/.test(first)) return first.toLowerCase();
+  const words = first.split(/\s+/);
+  return `${words[words.length - 1]}, ${words.slice(0, -1).join(' ')}`.toLowerCase();
+}
+const titleKey = (t: string) => t.replace(/^(The|A|An)\s+/i, '').toLowerCase();
+
 export default function LibraryScreen() {
   const { colors } = useTheme();
   const [progress] = useBookProgress();
@@ -26,10 +35,17 @@ export default function LibraryScreen() {
     .slice(0, 3);
 
   const categories = Array.from(new Set(catalog.map((b) => b.category)));
-  const books = useMemo(() => {
+  // grouped by author, authors in surname order, each author's books by title
+  const groups = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return catalog.filter((b) => (!category || b.category === category) && (!s || `${b.title} ${b.author}`.toLowerCase().includes(s)));
+    const found = catalog.filter((b) => (!category || b.category === category) && (!s || `${b.title} ${b.author}`.toLowerCase().includes(s)));
+    const byAuthor = new Map<string, typeof found>();
+    for (const b of found) byAuthor.set(b.author, [...(byAuthor.get(b.author) ?? []), b]);
+    return [...byAuthor.entries()]
+      .sort(([a], [b]) => authorSortKey(a).localeCompare(authorSortKey(b)))
+      .map(([author, list]) => ({ author, books: list.sort((x, y) => titleKey(x.title).localeCompare(titleKey(y.title))) }));
   }, [category, q]);
+  const books = groups.flatMap((g) => g.books);
 
   return (
     <Screen>
@@ -113,7 +129,11 @@ export default function LibraryScreen() {
         </Row>
         {books.length ? (
           <View style={{ gap: space.md }}>
-            {books.map((b) => (
+            {groups.flatMap((g) => [
+              <Txt key={`a:${g.author}`} variant="label" style={styles.authorHead}>
+                {g.author}
+              </Txt>,
+              ...g.books.map((b) => (
               <Card key={b.id} onPress={() => router.push({ pathname: '/library/[id]', params: { id: b.id } })} style={styles.bookCard}>
                 <View style={[styles.spine, { backgroundColor: SPINES[b.category] ?? colors.primary }]}>
                   <Txt variant="title" color="#fff" style={{ fontFamily: fonts.serif, fontSize: 30 }}>{b.title.replace(/^(The|A|An)\s+/i, '')[0]}</Txt>
@@ -129,7 +149,8 @@ export default function LibraryScreen() {
                   </Txt>
                 </View>
               </Card>
-            ))}
+              )),
+            ])}
           </View>
         ) : (
           <Empty icon="library-outline" title={catalog.length ? 'No matching books' : 'Library is empty'} message={catalog.length ? undefined : 'Add books to content/library and run npm run content:index.'} />
@@ -145,6 +166,7 @@ const SPINES: Record<string, string> = {
 
 const styles = StyleSheet.create({
   devGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  authorHead: { marginTop: space.md, marginBottom: -space.xs, paddingHorizontal: 4 },
   devCard: { flexBasis: '46%', flexGrow: 1, minHeight: 120 },
   spineRule: { width: 20, height: 1, backgroundColor: '#ffffff88', marginVertical: 4 },
   bookCard: { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' },
