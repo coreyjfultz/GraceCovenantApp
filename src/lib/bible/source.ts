@@ -11,7 +11,9 @@ export const TRANSLATIONS: { id: TranslationId; name: string; abbreviation: stri
     id: 'nasb1995',
     name: 'New American Standard Bible (1995)',
     abbreviation: 'NASB95',
-    note: 'Scripture taken from the NEW AMERICAN STANDARD BIBLE®, Copyright © 1960, 1962, 1963, 1968, 1971, 1972, 1973, 1975, 1977, 1995 by The Lockman Foundation. Used by permission.',
+    // Lockman's required notice for the 1995 edition (lockman.org, "Permission to Quote"): apps
+    // must show it in full with www.Lockman.org as a tappable link — see COPYRIGHT_LINKS.
+    note: 'Scripture quotations taken from the (NASB®) New American Standard Bible®, Copyright © 1960, 1971, 1977, 1995 by The Lockman Foundation. Used by permission. All rights reserved. www.Lockman.org',
   },
 ];
 
@@ -30,6 +32,9 @@ export function isTranslationAvailable(id: TranslationId) {
 }
 
 export type Chapter = { verses: string[]; copyright?: string };
+
+/** Web addresses in a copyright notice that must be tappable links. */
+export const COPYRIGHT_LINKS: Record<string, string> = { 'www.Lockman.org': 'https://www.lockman.org' };
 
 const cache = new Map<string, Chapter>();
 
@@ -66,7 +71,8 @@ async function fetchLicensedChapter(book: string, chapter: number): Promise<Chap
     body: { bibleId: church.bible.nasb1995BibleId, chapterId: `${book}.${chapter}` },
   });
   if (error || !data?.verses) throw new TranslationUnavailableError('Could not load the NASB right now. Check your connection.');
-  return { verses: data.verses, copyright: data.copyright };
+  // always Lockman's own wording, whatever notice the API sends
+  return { verses: data.verses, copyright: TRANSLATIONS.find((t) => t.id === 'nasb1995')!.note };
 }
 
 /** Text of a verse range, for sharing and the daily verse. */

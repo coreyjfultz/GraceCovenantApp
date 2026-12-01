@@ -16,8 +16,10 @@ There are two routes. Ask Lockman which they prefer for a church app.
    "App", and request the **NASB 1995** for it. API.Bible handles the licence request with
    Lockman. Usage terms (verse limits, attribution and the "FUMS" usage reporting) come with it.
 2. **Directly from The Lockman Foundation** (https://www.lockman.org, "Permission to
-   Quote"). Explain it is a free, members-only app for your congregation. Their standard
-   permission allows quoting up to 500 verses; a full in-app Bible needs a written licence.
+   Quote" → Permission to Quote Request Form). Explain it is a free, members-only app for your
+   congregation. Lockman's standing permission covers at most 1,000 verses, never a complete
+   book of the Bible, and no more than 50% of the work; a full in-app Bible goes past all of
+   these, so it needs their written permission even though the app doesn't store the text.
 
 ## Step 2 — Connect it
 
@@ -41,6 +43,9 @@ That's it. The Bible tab's translation button switches between KJV and NASB95.
 
 - `supabase/functions/bible` fetches a chapter from API.Bible with the secret key. Only
   signed-in members can call it.
+- Under each NASB chapter the app shows Lockman's required notice for the 1995 edition, with
+  www.Lockman.org as a tappable link (`src/lib/bible/source.ts`). If Lockman's permission letter
+  gives different wording, change it there.
 - The app keeps chapters in memory while it runs and does not store copies on the device,
   which is what most licences require. Search and offline reading stay KJV-only.
 - If your licence requires FUMS usage reporting, the function already returns the

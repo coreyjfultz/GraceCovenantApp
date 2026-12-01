@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
@@ -9,7 +9,7 @@ import { StudySheet } from '@/components/StudySheet';
 import { ChapterBanner, NotesSheet, verseSheetItems } from '@/components/VerseNotes';
 import { Icon, IconButton, Loading, Note } from '@/components/ui';
 import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
-import { getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
+import { COPYRIGHT_LINKS, getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
 import { HIGHLIGHT_COLORS, registerBibleNavigator, useBiblePosition, useBookmarks, useHighlights, type HighlightColor } from '@/lib/bible/state';
 import { touchesChapter, findReferences } from '@/lib/bible/refs';
 import { commentariesFor } from '@/lib/commentaries';
@@ -233,7 +233,19 @@ export default function BibleScreen() {
               ))
             : null}
 
-          {chapter?.copyright ? <Text style={[styles.copyright, { color: colors.muted }]}>{chapter.copyright}</Text> : null}
+          {chapter?.copyright ? (
+            <Text style={[styles.copyright, { color: colors.muted }]}>
+              {chapter.copyright.split(/(www\.Lockman\.org)/).map((part, i) =>
+                COPYRIGHT_LINKS[part] ? (
+                  <Text key={i} style={{ color: colors.verseNum, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(COPYRIGHT_LINKS[part])} accessibilityRole="link">
+                    {part}
+                  </Text>
+                ) : (
+                  part
+                ),
+              )}
+            </Text>
+          ) : null}
           {chapter ? (
             <View style={styles.chapterNav}>
               <Pressable onPress={() => go(-1)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Previous chapter">
