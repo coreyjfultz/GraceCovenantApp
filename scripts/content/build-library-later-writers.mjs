@@ -3,7 +3,9 @@
  * build-library-later-writers.mjs — Library books by 18th- and 19th-century evangelical and
  * Reformed writers: Jonathan Edwards, Philip Doddridge, C. H. Spurgeon, John Howie, Legh
  * Richmond, Charles Bridges, the Alexanders, Austin Phelps, Samuel Miller, Octavius Winslow,
- * John Angell James, B. B. Warfield and others.
+ * John Angell James, B. B. Warfield, R. M. M'Cheyne and others (the books for ministers —
+ * Bridges, Spurgeon's Lectures to My Students, Warfield, J. A. James, M'Cheyne's Remains — are
+ * near the end, with their own OCR clean-ups: footnote marks, KJV verse headings, quote marks).
  *
  *   node scripts/content/build-library-later-writers.mjs <rawDir> [--only id,id] [--out-dir dir]
  *
@@ -73,7 +75,11 @@ const bookChars = (b) => b.chapters.reduce((n, c) => n + c.blocks.reduce((m, x) 
 function mapBlocks(b, fn) {
   for (const c of b.chapters) c.blocks = c.blocks.flatMap((x) => { const r = fn(x, c); return r == null ? [] : r; });
 }
+// Last-pass fixes for two misreads every scan here makes: "hut" for "but", and an opening
+// quotation mark read as "u" (", u What must I do"). Other words are left to the cross-check.
+const finalFix = (t) => t.replace(/\bhut\b/g, 'but').replace(/([,:;.!?—] )u (?=[A-Z][a-z])/g, '$1“');
 function writeBook(book) {
+  mapBlocks(book, (x) => (typeof x === 'string' ? finalFix(x) : { ...x, text: finalFix(x.text) }));
   const ordered = {
     id: book.id, title: book.title, author: book.author, year: book.year, category: book.category,
     description: book.description, source: book.source, license: 'public-domain',
@@ -905,7 +911,7 @@ BOOKS.push({
 BOOKS.push({
   id: 'bonar-memoir-of-mcheyne', kind: 'ocr', title: "Memoir of the Rev. Robert Murray M'Cheyne", author: 'Andrew A. Bonar', year: 1844, category: 'biography',
   description: `Andrew Bonar's life of his friend, the young minister of St Peter's, Dundee (1813–1843), drawn largely from M'Cheyne's own diary and letters: his conversion and preparation, his ministry, the mission of inquiry to the Jews of Palestine, the revival of 1839 and his early death. ${SCAN} the 1848 Dundee edition of the Memoir and Remains (the Memoir only), checked against a second copy.`,
-  source: 'https://archive.org/details/memoirremainsofr00mche_0', ia: 'memoirremainsofr00mche_0', witness: ['memoirremainsofr00mche'],
+  source: 'https://archive.org/details/memoirremainsofr00mche_0', ia: 'memoirremainsofr00mche_0', witness: ['memoirremainsofr00mche'], confusables: true,
   from: '^PREFACE\\s+TO\\s+THE\\s+FIRST', to: '^LETTERS\\.?$', toAfter: '^CHAPTER\\s+VI\\.$', prep: (t) => dropRunningHeads(t),
   chapters: [
     { find: 'PREFACE TO THE FIRST EDITION', title: 'Preface to the First Edition' },
@@ -1050,10 +1056,10 @@ function restoreHyphens(b) {
   console.log(`  hyphens restored: ${n}`);
 }
 /** Clean-ups shared by the scanned books of this section. */
-function scanTidy2(b) {
+function scanTidy2(b, { keepRefs = false } = {}) {
   replaceAll(b, [
     [/\.\s?\?/g, '?'], [/(?<=[a-z])\.f(?=\s|$)/g, '?'], [/(?<=[a-z])\.(?=['’]{2})['’]{2}/g, '?”'],
-    [/(?<=[a-z])\}(?=['’]?\s|[.,;:]|$)/g, 'y'], [/(?<=[a-z])\}['’](?=\s)/g, 'y'], [/(?<=[a-z])\}r?(?=[a-z])/g, 'y'], [/\}ou\b/g, 'you'], [/\b3Tou\b/g, 'you'], [/\boft lie\b/g, 'of the'], [/\bTliefear\b/g, 'The fear'], [/\b(\d+)\s105\/’/g, '$1 10s.’'],
+    [/(?<=[a-z])\}(?=['’]?\s|[.,;:]|$)/g, 'y'], [/(?<=[a-z])\}['’](?=\s)/g, 'y'], [/(?<=[a-z])\}r?(?=[a-z])/g, 'y'], [/\}ou\b/g, 'you'], [/(?<=[a-z])\}\//g, 'y'], [/\bxiii\. 3\}J,/g, 'xiii. 38,'], [/\b2Peteri\. /g, '2 Peter i. '], [/\b3Tou\b/g, 'you'], [/\boft lie\b/g, 'of the'], [/\bTliefear\b/g, 'The fear'], [/\b(\d+)\s105\/’/g, '$1 10s.’'],
     [/\s+([,.;:!?])(?=\s|$)/g, '$1'], [/(^|[\s—(])[{£]\s?(?=[A-Za-z])/g, '$1‘'], [/([“‘(])\s+/g, '$1'], [/\s*\}(?=[—\s]|$)/g, ''], [/\s{2,}/g, ' '],
     [/(?<=[a-z]) [PV](?=\s+[A-Z“‘]|\s*$|[”’])/g, '?'],
     [/(^|[.!?:;—]\s)[1l]\s(?=[A-Z][a-z][^'’]{0,120}['’])/g, '$1‘'],
@@ -1062,7 +1068,7 @@ function scanTidy2(b) {
   restoreHyphens(b);
   fixOddChars(b);
   joinSplitWords(b);
-  dropRefBlocks(b);
+  if (!keepRefs) dropRefBlocks(b);
   mergeBroken(b);
 }
 /** "com mandments", "hypo crisy" (a line-end hyphen lost before a quotation mark) → one word;
@@ -1098,7 +1104,7 @@ function dropRefBlocks(b) {
     if (t.length > 600 || x.t === 'sig') return true;
     const rest = t.replace(/\b(?:[1-3I]\s?)?[A-Z][a-z]{0,8}[.,]?\s+(?:[ivxlcIl]+|hi|ii|in)[.,]+\s*[\d,;\s\-—–&]*/g, '').replace(/\b(?:Verses?|Ver|Comp|Ib|See|Compare|Cp|Also|with|and)\.?\s*[\d,;\s\-—–]*/g, '').replace(/[^A-Za-z]/g, '');
     const drop = rest.length < t.replace(/[^A-Za-z]/g, '').length * 0.35 && /[ivxlc]+\.\s*\d/.test(t);
-    if (drop) n++;
+    if (drop) { n++; if (process.env.SHOW_DROPS) console.log(`    dropped: ${t.slice(0, 110)}`); }
     return !drop;
   });
   console.log(`  reference-only paragraphs dropped: ${n}`);
@@ -1270,6 +1276,7 @@ BOOKS.push(
     fix: (b) => {
       const note = b.chapters[0]; const k = note.blocks.findIndex((x) => /^CONTENTS\.?$/.test(textOf(x).trim())); if (k > 0) note.blocks.length = k;
       for (const c of b.chapters) while (c.blocks[0] && (c.blocks[0].t === 'h' || /^(Astronomy\.|[A-Z][A-Z .,?']+)$/.test(textOf(c.blocks[0])))) c.blocks.shift();
+      mapBlocks(b, (x) => (/^[*\s]+$/.test(textOf(x)) ? null : x));
     },
   },
 );
@@ -1292,13 +1299,31 @@ function stripNoteMarks(text) {
 }
 /** A footnote at the foot of a page: a figure or mark ("1", "i", "*") and the note. */
 const NOTE_RE = '^\\s*(?:[\\d*†‡§>»«]{1,2}|[lis])\\s+(?![.)])\\S';
+/** A word broken at a line end whose hyphen the scan lost ("seek" / "ing", "ever" / "lasting"):
+ *  join the two lines' words when the joined word is a common word. */
+function joinLineBreaks(text) {
+  const V = modernVocab();
+  const cnt = (w) => V.get(w.toLowerCase()) || 0;
+  const lines = text.split('\n');
+  for (let i = 0; i + 1 < lines.length; i++) {
+    const a = /([A-Za-z]{2,})\s*$/.exec(lines[i]);
+    const b = /^\s*([a-z]{2,})([,.;:!?)]*)(\s|$)/.exec(lines[i + 1]);
+    if (!a || !b || /-\s*$/.test(lines[i])) continue;
+    const j = a[1] + b[1];
+    if (cnt(j) >= 5 && !/^(away|anyone|into|upon|cannot|indeed|without|within|whatever|whoever|herein|thereof|therein|together|forgive|before|behold|become|beside|someone|maybe|nobody|today|tomorrow)$/i.test(j) && (cnt(j) * 4 > Math.min(cnt(a[1]), cnt(b[1])) || cnt(b[1]) < 30)) {
+      lines[i] = lines[i].replace(/\s*$/, '') + b[1] + b[2];
+      lines[i + 1] = lines[i + 1].slice(b[0].length);
+    }
+  }
+  return lines.join('\n');
+}
 const HEBREW = ['Aleph', 'Beth', 'Gimel', 'Daleth', 'He', 'Vau', 'Zain', 'Cheth', 'Teth', 'Jod', 'Caph', 'Lamed', 'Mem', 'Nun', 'Samech', 'Ain', 'Pe', 'Tzaddi', 'Koph', 'Resh', 'Schin', 'Tau'];
 BOOKS.push({
   id: 'bridges-psalm-119', kind: 'ocr', title: 'An Exposition of Psalm 119', author: 'Charles Bridges', year: 1827, category: 'devotional',
-  description: `"As illustrative of the character and exercises of Christian experience": Bridges's verse-by-verse devotional exposition of the longest psalm, in its twenty-two parts from Aleph to Tau, showing the Old Testament believer "in a New Testament garb" and pressing each verse home to the heart and conscience of the reader. ${SCAN} the 1845 London edition (the seventeenth), checked against two copies of the 1850 New York reprint; the author's footnotes, mostly Scripture references, are left out.`,
+  description: `"As illustrative of the character and exercises of Christian experience": Bridges's verse-by-verse devotional exposition of the longest psalm, in its twenty-two parts from Aleph to Tau, showing the Old Testament believer "in a New Testament garb" and pressing each verse home to the heart and conscience of the reader. The author's footnotes, mostly Scripture references, are left out. ${SCAN} the 1845 London edition (the seventeenth), checked against two copies of the 1850 New York reprint.`,
   source: 'https://archive.org/details/expositionofpsal00briduoft', ia: 'expositionofpsal00briduoft', confusables: true, witness: ['expositionofpsal00bridrich', 'expositionofpsal1850brid'],
   from: '^PREFACE\\.$', to: '^THE\\s+END\\.?$', footnoteRe: NOTE_RE,
-  prep: (t) => ocrPrep(stripNoteMarks(t)),
+  prep: (t) => ocrPrep(stripNoteMarks(joinLineBreaks(t))),
   chapters: [
     { find: '', re: '^PREFACE\\.$', title: 'Preface' },
     { find: 'PREFACE TO THE SIXTEENTH EDITION', title: 'Preface to the Sixteenth Edition' },
@@ -1313,16 +1338,20 @@ BOOKS.push({
     replaceAll(b, [
       [/^Perhaps “amtempf is more hard to bear than” r\?- pnuek\.”.*$/, 'Perhaps “contempt” is more hard to bear than “reproach.” Even our enemies think of us so much better than we deserve, that it strikes with peculiar poignancy. Yet when the submissive prayer of deprecation is sent up, doubtless some answer, and that the right answer, will be given; and whether the “reproach” be removed, or “grace” vouchsafed “sufficient” to endure it, the issue will prove alike for the glory of God, and the prosperity of our own souls.'],
       [/^Bat let us beware of that “way of escape” in ffflwffi”g to/, 'But let us beware of that “way of escape” in returning to'], [/their fall determination to form their conduct by the principles of the word ot God/, 'their full determination to form their conduct by the principles of the word of God'],
-      [/brings discredit upon oar profession/, 'brings discredit upon our profession'], [/if not actually to comtabort, at least to “seem to come short of the promised\s*$/, 'if not actually to come short, at least to “seem to come short of the promised rest.”'],
+      [/brings discredit upon oar profession/, 'brings discredit upon our profession'], [/if not actually to comtabort, at least to “seem to come short of the promised(?: re\S*)?\s*$/, 'if not actually to come short, at least to “seem to come short of the promised rest.”'], [/\bcomtabort\b/, 'come short'],
       [/the lighter cross of reproac mud contempt\.”—the badge of our discipleship\. If them we/, 'the lighter cross of “reproach and contempt”—the badge of our discipleship. If then we'], [/we “tar kept Us testimonies\.” ~—here/, 'we “have kept his testimonies”—here'],
-      [/supporting Spirit\/ Here then/, 'supporting Spirit. Here then'], [/the overwhelm ing weight will be remot-ed from ms;/, 'the overwhelming weight will be removed from us;'],
-      [/Saul and his “\/Mnutcry might indeed tit and sptmk ayminst him;” but he bad a resource/, 'Saul and his “princes might indeed sit and speak against him;” but he had a resource'], [/—\*\* Not as the world giveth, give (?:1 |I )?unto you\.”/, '—“Not as the world giveth, give I unto you.”'],
+      [/supporting Spirit\/ Here then/, 'supporting Spirit. Here then'], [/weight will be remot-ed from ms;/, 'weight will be removed from us;'],
+      [/Saul and his “\/Mnutcry might indeed tit and sptmk ayminst him;”/, 'Saul and his “princes might indeed sit and speak against him;”'], [/but he bad a resource/, 'but he had a resource'], [/—\*\* Not as the world giveth, give (?:1 |I )?unto you\.”/, '—“Not as the world giveth, give I unto you.”'],
       [/As our blesstxl Master was employed in communion with his Father\. and/, 'As our blessed Master was employed in communion with his Father, and'], [/when the “princes did fit and\?pea& yainsf him;”/, 'when the “princes did sit and speak against him;”'],
     ]);
     for (const c of b.chapters) c.blocks = c.blocks.flatMap((x) => (typeof x === 'string' && x.includes('\n\n') ? x.split('\n\n') : [x]));
     scanTidy(b);
     scanTidy2(b);
+    for (const c of b.chapters) c.blocks = c.blocks.flatMap((x) => (typeof x === 'string' && x.includes('of the promised But is the weight') ? x.replace('of the promised But is the weight', 'of the promised rest.”\n\nBut is the weight').split('\n\n') : [x]));
     dropGarbageEdges(b);
+    // the closing quotation (Rev. vii. 15–17), set in capitals
+    const end = b.chapters[b.chapters.length - 1].blocks, n = end.length;
+    if (n > 3 && /For “HE$/.test(textOf(end[n - 3])) && /^Nor ANY HEAT/.test(textOf(end[n - 1]))) end.splice(n - 3, 3, textOf(end[n - 3]).replace(/For “HE$/, 'For “he that sitteth on the throne shall dwell among them; they shall hunger no more, neither thirst any more; neither shall the sun light on them, nor any heat; for the Lamb which is in the midst of the throne shall feed them, and shall lead them unto living fountains of waters; and God shall wipe away all tears from their eyes.”'));
     // the verse at the head of each section of the exposition
     b.chapters.forEach((c, ci) => {
       if (ci < 2) return;
@@ -1352,7 +1381,7 @@ const CM_PARTS = [
 const chapRe = (n) => `^CHAPTER\\s+${n === 'VIII' ? '(?:VIII|Till|[VY][IlL1]{2,3})' : n.replace(/V/g, '[VY]').replace(/I/g, '[IlL1]')}[.,]?\\s*\\d?$`;
 BOOKS.push({
   id: 'bridges-christian-ministry', kind: 'ocr', title: 'The Christian Ministry', author: 'Charles Bridges', year: 1830, category: 'theology',
-  description: `"With an inquiry into the causes of its inefficiency": the Suffolk vicar's searching and much-loved manual for pastors — the origin, dignity, trials and comforts of the ministry; the causes of its want of success, both general and in the minister's own character; the preaching of the law and the gospel; and the pastoral work among the sick, the young, the anxious and the backsliding — with his address to the Irish clergy of 1837. ${SCAN} the 1850 New York edition (from the sixth London edition), checked against two other copies; the author's footnotes are left out.`,
+  description: `"With an inquiry into the causes of its inefficiency": the Suffolk vicar's searching and much-loved manual for pastors — the origin, dignity, trials and comforts of the ministry; the causes of its want of success, both general and in the minister's own character; the preaching of the law and the gospel; and the pastoral work among the sick, the young, the anxious and the backsliding — with his address to the Irish clergy of 1837. The author's footnotes are left out. ${SCAN} the 1850 New York edition (from the sixth London edition), checked against two other copies.`,
   source: 'https://archive.org/details/christianminist00brid', ia: 'christianminist00brid', confusables: true, witness: ['christianministr00brid', 'christianministr00briduoft'],
   from: '^PREFACE[.,]$', to: '^INDEX\\.?$', toAfter: '^APPENDIX\\.$', footnoteRe: NOTE_RE,
   prep: (t) => ocrPrep(stripNoteMarks(t)),
@@ -1452,13 +1481,29 @@ BOOKS.push({
       while (c.blocks.length && (c.blocks[c.blocks.length - 1].t === 'h' || isCaps(textOf(c.blocks[c.blocks.length - 1]))) && !/^\d+\./.test(textOf(c.blocks[c.blocks.length - 1]))) c.blocks.pop();
     }
     scanTidy(b);
-    replaceAll(b, [[/\bM[f'’‘]?[Cc][Hh]?[ie]{1,2}yne\b/g, 'M’Cheyne'], [/\bM‘Ciieyne\b/g, 'M’Cheyne'], [/\bls£/g, '1st'], [/\b(\d)fA\b/g, '$1th'], [/\(2dt\)/g, '(2d,)'], [/\bwras\b/g, 'was'], [/^Action SERMON\.—October 25\. 1840\.$/, 'Action Sermon.—October 25, 1840.'], [/^44 O Ephraim/, '“O Ephraim'], [/—Paov\. viii\.i\.$/, '—Prov. viii. 4.'], [/\bthevbe\b/g, 'they be'], [/\bshe hath clone\b/gi, 'She hath done'], [/^“u Father, I will/, '“Father, I will'], [/^“1 therefore so run/, '“I therefore so run'], [/\bgone clown into\b/, 'gone down into']]);
+    replaceAll(b, [[/\bM[f'’‘]?[Cc][Hh]?[ie]{1,2}yne\b/g, 'M’Cheyne'], [/\bM‘Ciieyne\b/g, 'M’Cheyne'], [/\bls£/g, '1st'], [/\b(\d)fA\b/g, '$1th'], [/\(2dt\)/g, '(2d,)'], [/\bwras\b/g, 'was'], [/^Action SERMON\.—October 25\. 1840\.$/, 'Action Sermon.—October 25, 1840.'], [/^44 O Ephraim/, '“O Ephraim'], [/—Paov\. viii\.i\.$/, '—Prov. viii. 4.'], [/\bthevbe\b/g, 'they be'], [/\bshe hath clone\b/gi, 'She hath done'], [/^“u Father, I will/, '“Father, I will'], [/\b([JN]) (esus|ews|ohn|ow|udas|ust|erusalem|ewish|ehovah|ordan|oseph|ames|ever|ot|o)\b/g, '$1$2'], [/^“1 therefore so run/, '“I therefore so run'], [/\bgone clown into\b/, 'gone down into']]);
     for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^k COMMUNION SABBATH IN ST PETER/.test(textOf(x)));
-    scanTidy2(b);
+    scanTidy2(b, { keepRefs: true }); // the Remains have few footnotes; lists of texts are part of the text
     dropGarbageEdges(b);
     for (const c of b.chapters) if (/^(Sermon|Address)/.test(c.title)) { textSig(c); if (c.blocks[0]?.t !== 'sig') sigFirst(c); }
     // song titles: "1. THE BARREN FIG TREE." → heading
     mapBlocks(b, (x) => (x.t === 'h' && isCaps(x.text) ? { t: 'h', text: titleCase(x.text).replace(/\.$/, '') } : x));
+    // the titles of the Songs of Zion (numbered titles are lost with the page numbers): put them back before each song's first line
+    const songs = b.chapters.find((c) => c.title === 'Songs of Zion');
+    songs.blocks = songs.blocks.filter((x) => !(x.t === 'h' || /^For A Sabbath CLASS\.?$/.test(textOf(x))));
+    const SONGS = [['Within a vineyard', '1. The Barren Fig Tree'], ['“The Lord our Righteousness', '2. Jehovah Tsidkenu'], ['Dark was the night', '3. “They Sing the Song of Moses”'], ['“Whatever way I turned', '4. On Mungo Park’s Finding a Tuft of Green Moss in the African Desert'],
+      ['When this passing world', '5. “I Am Debtor”'], ['Like mist on the mountain', '6. Children Called to Christ'], ['When Israel knew not', '7. “Thy Word Is a Lamp unto My Feet, and a Light unto My Path”'], ['Isaiah viii', '8. Fountain of Siloam'], ['I&aiah viii', '8. Fountain of Siloam'], ['How pleasant to me thy deep', '9. The Sea of Galilee'],
+      ['Luke viii. 22', '10. To Yonder Side'], ['Lord, this swelling', '11. On the Mediterranean Sea, in the Bay of Carmel'], ['Suffer me to come', '12. The Child Coming to Jesus'], ['Matt', '13. Oil in the Lamp: For a Sabbath Class'], ['Who died Feb', '14. On J. T., a Believing Boy']];
+    const done = new Set();
+    songs.blocks = songs.blocks.flatMap((x) => {
+      const t = textOf(x).replace(/^[“"]\s*/, (q) => q.trim());
+      const hit = SONGS.find(([first, title]) => !done.has(title) && (t.startsWith(first) || t.replace(/^[0O]\s/, '').startsWith(first)));
+      if (!hit) return [x];
+      done.add(hit[1]);
+      return [{ t: 'h', text: hit[1] }, x];
+    });
+    console.log(`  song titles placed: ${done.size} of 14`);
+    mapBlocks({ chapters: [songs] }, (x) => (x.t === 'v' ? { t: 'v', text: x.text.replace(/^([“‘]?)0 /, '$1O ').replace(/^I&aiah viii\. G\.$/, 'Isaiah viii. 6.').replace(/Righteousness\/$/, 'Righteousness.”').replace(/\btide less\b/, 'tideless') } : x));
     const last = b.chapters[b.chapters.length - 1]; last.blocks.push('Even so, Lord! Amen.');
   },
 });

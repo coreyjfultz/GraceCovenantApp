@@ -28,6 +28,15 @@
  *    (crossCheck), page-foot reference notes are dropped, and the result is converted with
  *    text-to-library.mjs --ocr and tidied (running heads, split paragraphs, OCR slips).
  *
+ *  • More archive.org scans, built the same way but with a page-level clean-up (cleanPages: running
+ *    heads and foot-notes dropped page by page; Dagg's numbered Scripture notes put in brackets after
+ *    their marks) and checked against two further scans each: Fisher's Catechism (Edinburgh 1849)
+ *    and Vincent's Explicatory Catechism (Edinburgh 1837) — chapter per Shorter Catechism question,
+ *    under-questions as "Q. n." headings (catechismPrep/catechismBlocks) — Dagg's Elements of Moral
+ *    Science (New York 1860) and Gill's Cause of God and Truth (London 1838; its Greek, unreadable in
+ *    the scan, becomes "[Greek]", logged in <rawDir>/greek-log.txt). Those were built with
+ *    rawDir = the session scratchpad's raw-books-6.
+ *
  * Proof notes that no printing gives cleanly, and TCP gaps left unrestored, are listed in
  * <rawDir>/build-log.txt after a run.
  * Grace Gems (rewritten texts), the Encyclopedia Puritannica Project (copyrighted
@@ -1180,6 +1189,8 @@ function fixRomanRefs(s) {
       const id = NAMES[lower.replace(/^i /, '1 ')] || null;
       const plain = tok.replace(/\|/g, '1');
       if (/^[ivxlc]+$/.test(plain) && ROMAN_OK.test(plain) && (!id || validRef(id, roman(plain), Number(v)))) return m; // already right
+      // a verse with a 3 read as 8 ("Deut. v. 82")
+      if (id && /^[ivxlc]+$/.test(plain) && ROMAN_OK.test(plain) && /8/.test(v) && validRef(id, roman(plain), Number(v.replace(/8/, '3')))) return `${name}${sp}${plain}${sep}${v.replace(/8/, '3')}`;
       const base = plain.toLowerCase().replace(/1/g, 'i');
       const cands = [base, base.replace(/^i(?=[xv])/, 'l'), base.replace(/^i/, 'l'), base.replace(/i$/, 'l')].filter((c, k, a) => ROMAN_OK.test(c) && a.indexOf(c) === k);
       const ok = cands.filter((c) => (id ? validRef(id, roman(c), Number(v)) : true));
@@ -1226,12 +1237,12 @@ function segment(w) {
   }
   return best[lw.length];
 }
-/** Words found in at least two of a book's scans: real words, though the vocabulary may lack them. */
+/** Words found in every one of a book's scans: real words, though the vocabulary may lack them. */
 let SCAN_WORDS = new Set();
 function scanWords(texts) {
   const seen = new Map();
   texts.forEach((t, k) => { for (const w of new Set(t.toLowerCase().match(/[a-z]{4,}/g) || [])) seen.set(w, (seen.get(w) || 0) + 1); });
-  return new Set([...seen].filter(([, n]) => n >= 2).map(([w]) => w));
+  return new Set([...seen].filter(([, n]) => n >= texts.length).map(([w]) => w));
 }
 function splitRunTogether(s) {
   return s.replace(/[A-Za-z]{7,}/g, (w) => {
@@ -1547,6 +1558,40 @@ const GILL_CHAPTERS = {
   3: ['Of Reprobation', 'Of Election and Reprobation', 'Of Redemption', 'Of Efficacious Grace', 'Of the Freedom of the Will of Man', 'Of the Perseverance of the Saints', 'Of the Prescience and Providence of God', 'Of the State and Case of the Heathens'],
   4: ['Of Predestination', 'Of Redemption', 'Of Original Sin, the Impotence of Man’s Free Will, and the Necessity of the Grace of God to Every Thing That Is Spiritually Good', 'Of Efficacious Grace', 'Of Perseverance', 'Of the Heathens'],
 };
+// The texts examined in Parts I and II, as the contents name them (the OCR of the section heads is unreliable)
+const GILL_TEXTS = {
+  1: ['Gen. iv. 7', 'Gen. vi. 3', 'Deut. v. 29', 'Deut. viii. 2', 'Deut. xxx. 19', 'Deut. xxxii. 29', 'Psalm lxxxi. 13, 14', 'Psalm cxxv. 3', 'Psalm cxlv. 9', 'Prov. i. 22–30',
+    'Isa. i. 16, 17', 'Isa. i. 18–20', 'Isa. v. 4', 'Isa. xxx. 15', 'Isa. lv. 1', 'Isa. lv. 6', 'Isa. lv. 7', 'Jer. iv. 4', 'Ezek. xviii. 24', 'Ezek. xviii. 30', 'Ezek. xviii. 31, 32',
+    'Ezek. xxiv. 13', 'Matt. v. 13', 'Matt. xi. 21, 23', 'Matt. xxiii. 37', 'Matt. xxv. 14–30', 'Luke xix. 41, 42', 'John i. 7', 'John v. 34', 'John v. 40', 'John xii. 32', 'Acts iii. 19',
+    'Acts vii. 51', 'Rom. v. 18', 'Rom. xi. 32', 'Rom. xiv. 15', '1 Cor. viii. 11', '1 Cor. x. 12', '2 Cor. v. 14, 15', '2 Cor. v. 19', '2 Cor. vi. 1', '2 Cor. xi. 2, 3', 'Phil. ii. 12',
+    '1 Tim. i. 19, 20', '1 Tim. ii. 4', '1 Tim. iv. 10', 'Tit. ii. 11, 12', 'The Epistle to the Hebrews', 'Heb. ii. 9', 'Heb. vi. 4–6', 'Heb. x. 26–29', 'Heb. x. 38', '2 Pet. i. 10', '2 Pet. ii. 1',
+    '2 Pet. ii. 20–22', '2 Pet. iii. 9', '1 John ii. 2', 'Jude 21', 'Rev. ii. and iii.', 'Rev. iii. 20'],
+  '2.1': ['Prov. xvi. 4', 'John xii. 39, 40', '1 Pet. ii. 8', 'Jude 4', 'Rev. xiii. 8'],
+  '2.2': ['1 Pet. ii. 9', 'Rom. ix. 10–13', 'Col. iii. 12', 'Eph. i. 4', 'Rom. viii. 28, 29', 'John vi. 37', 'Acts xiii. 48', 'Rom. viii. 29, 30', '2 Tim. ii. 19', 'Rom. v. 19'],
+  '2.3': ['Matt. xx. 28', 'John x. 15', 'John xvii. 9', 'Rom. viii. 34', 'Rom. viii. 32', 'Rom. v. 10', 'John xv. 13'],
+  '2.4': ['Eph. i. 19, 20', '2 Cor. v. 17', 'John iii. 5', 'Eph. ii. 1', '1 Cor. ii. 14', '2 Cor. iii. 5', 'John xv. 5', 'John vi. 44', 'Acts xi. 18', 'Acts xvi. 14', 'Jer. xxxi. 18', 'Jer. xxxi. 33',
+    'Ezek. xxxvi. 26', 'Phil. ii. 13', '1 Cor. iv. 7', 'Eph. ii. 8, 9'],
+  '2.5': ['Job xiv. 4', 'Psalm li. 5', 'Gen. vi. 5', 'John iii. 6', 'Rom. vii. 18, 19', 'Rom. viii. 7, 8'],
+  '2.6': ['John xiii. 1', 'John xvii. 12', 'Rom. xi. 29', 'Matt. xxiv. 24', 'John vi. 39, 40', 'Rom. xi. 2', 'Rom. viii. 38, 39', 'Eph. i. 13, 14', '1 Pet. i. 5', '1 John ii. 19', '1 John iii. 9',
+    'Isa. liv. 10', 'Isa. lix. 21', 'Hos. ii. 19, 20', 'Jer. xxxii. 40', 'John xiv. 16', 'John x. 28', '1 Cor. i. 8, 9'],
+};
+// The early writers of Part IV, for mending their names in the section heads
+const GILL_WRITERS = ['Clemens Romanus', 'Barnabas', 'Ignatius', 'Polycarpus', 'Justin', 'Ecclesia Smyrnensis', 'Irenaeus', 'Athenagoras', 'Theophilus Antiochenus', 'Tatianus', 'Clemens Alexandrinus',
+  'Tertullian', 'Origenes Alexandrinus', 'Minutius Felix', 'Gregorius Neocaesariensis', 'Cyprian', 'Novatianus', 'Arnobius', 'Lactantius', 'Paulinus Tyrius', 'Eusebius Pamphilius Caesariensis',
+  'Eusebius Caesariensis', 'Julius Firmicus', 'Athanasius', 'Macarius Aegyptius', 'Hilarius Pictaviensis', 'Basilius Caesariensis', 'Optatus Milevitanus', 'Victorinus', 'Victorinus Afer', 'Marcus Eremita',
+  'Faustinus', 'Cyrillus Hierosolymitanus', 'Gregorius Nazianzenus', 'Didymus Alexandrinus', 'Gregorius Nyssenus', 'Pacianus Barcinonensis', 'Hilarius Diaconus', 'Ambrosius Mediolanensis',
+  'Epiphanius', 'Gaudentius Brixiensis', 'Joannes Chrysostomus', 'Ruffinus Aquileiensis', 'Hieronymus', 'Epistola Martyrum Galliae', 'Chromatius', 'Anthony', 'Theophilus Alexandrinus', 'Hippolytus', 'Methodius'];
+function gillWriter(t) {
+  const m = t.match(/^(.*?)[.,]?\s*((?:A[.,]\s?D[.,]|Anno)\s*[\dIlOq]{2,3})?\.?$/i);
+  let name = capFirst((m ? m[1] : t).toLowerCase()).replace(/\s([a-z])/g, (x, c) => ` ${c.toUpperCase()}`);
+  const key = name.toLowerCase().replace(/[^a-z]/g, '');
+  const best = GILL_WRITERS.map((w) => [w, editDistance(w.toLowerCase().replace(/[^a-z]/g, ''), key)]).sort((a, b) => a[1] - b[1])[0];
+  if (best && best[1] <= Math.max(2, Math.floor(key.length / 4))) name = best[0];
+  // the writers are all before Austin: a date over 400 is a misread 3 ("880" → 380)
+  const year = m && m[2] ? m[2].replace(/^\D+/, '').replace(/[Il]/g, '1').replace(/O/g, '0').replace(/^8(?=\d\d$)/, '3') : '';
+  const ad = /^\d+$/.test(year) ? `, A.D. ${year}` : '';
+  return name + ad;
+}
 const GILL_PARTS = { I: 1, II: 2, 11: 2, III: 3, 111: 3, IV: 4, '1V': 4 };
 /**
  * Mark the chapters of Gill's text: Part I and each chapter of Part II go section by section (each
@@ -1582,15 +1627,22 @@ function gillPrep(text) {
       mark(`Part ${['', 'I', 'II', 'III', 'IV'][part]}, Chapter ${chap}. ${name}`);
       // the chapter's name, in capitals on the following lines
       let j = i + 1;
-      while (j < lines.length && j < i + 8 && (!lines[j].trim() || !/[a-z]{2}/.test(lines[j]))) j++;
+      while (j < lines.length && j < i + 14 && (!lines[j].trim() || !/[a-z]{2}/.test(lines[j]))) j++;
       i = j - 1;
       continue;
     }
-    if ((m = l.match(/^SECTION\s+(\S{1,8}?)\s*[.,]?$/)) && started) {
+    if ((m = l.match(/^SECTION\s+(\S{1,8}?(?:\s\S{1,4})?)\s*[.,]?$/)) && started) {
       sec++;
       if (part === 1) mark(`Part I, Section ${sec}`);
       else if (part === 2) mark(`Part II, Chapter ${chap}, Section ${sec}`);
-      else if (part === 4) out.push('', `Gillsec:${sec}.`, '');
+      else if (part === 4) {
+        // the writer's name and date, in capitals on the next line ("CLEMENS ROMANUS. A. D. 69.")
+        let j = i + 1;
+        while (j < lines.length && !lines[j].trim()) j++;
+        const name = j < lines.length && !/[a-z]{2}/.test(lines[j]) ? lines[j].trim().replace(/\s+/g, ' ') : '';
+        if (name) i = j;
+        out.push('', `Gillsec:${sec}|${name}|.`, '');
+      }
       else out.push(lines[i]);
       continue;
     }
@@ -1608,15 +1660,18 @@ function gillPrep(text) {
  */
 const GREEK_COMMON = new Set(['ov', 'rj', 'oi', 'ets', 'ovk', 'yap', 'kul', 'kai', 'av', 'rov', 'tov', 'rw', 'tm', 'tmv', 'rrjs', 'ttjs', 'tols', 'tjv', 'eav', 'eov', 'eou', 'kara', 'vtto', 'airo', 'virep',
   'vnep', 'tovto', 'toov', 'tcov', 'bta', 'bia', 'hta', 'ata', 'xaptv', 'vovs', 'nv', 'qv', 'km', 'kac', 'kui', 'ck', 'ey', 'xe', 'oj', 'oy', 'qs', 'rl', 'ij', 'rjv', 'trjv', 'rrjv', 'avrov', 'avros',
-  'avro', 'avrcov', 'tovtov', 'irpo', 'irapa', 'irpos', 'trept', 'fxev', 'ovs', 'ovbev', 'tyjv', 'rco', 'tco', 'tjs', 'ttjv', 'tt]v', 'ol', 'rj]', 'eis', 'ets', 'cos', 'ws', 'vs', 'yr', 'ra', 'rr']);
+  'avro', 'avrcov', 'tovtov', 'irpo', 'irapa', 'irpos', 'trept', 'fxev', 'ovs', 'ovbev', 'tyjv', 'rco', 'tco', 'tjs', 'ttjv', 'ol', 'ets', 'qeov', 'kvpiov', 'irpiv', 'trpo', 'trjs', 'rovs']);
 function isGreekish(w) {
   const lw = w.toLowerCase().replace(/[^a-z]/g, '');
   if (!lw) return /[^\s\w'’.,;:!?“”"()\-—&]/.test(w) ? 2 : 0;
-  if (known(lw) && !GREEK_COMMON.has(lw)) return 0;
+  const common = GREEK_COMMON.has(lw);
+  if (known(lw) && !common) return 0;
+  if (/[\^€£«»<>{}\\\/|~\]\[]/.test(w) || (/\d/.test(w) && /[a-z]/i.test(w))) return 2;
+  if (/[a-z][A-Z]/.test(w)) return lw.length >= 5 ? 2 : 1;
+  if (/(ov|cov|oov|ovs)$|rj|tj/.test(lw) && lw.length >= 3) return 2;
+  if (common) return lw.length >= 3 ? 2 : 1;
   if (SCAN_WORDS.has(lw) && lw.length > 3) return 0;
-  if (/[a-z][A-Z]/.test(w) || /[\^€£«»<>{}\\\/|~\]\[]/.test(w) || (/\d/.test(w) && /[a-z]/i.test(w))) return 2;
-  if (/k|rj|tj|\bir[aeo]|(ov|cov|oov|ovs|ois|ais)$|^(av|ov|tt|tc)/.test(lw) && !/^[A-Z][a-z]+$/.test(w)) return 2;
-  if (GREEK_COMMON.has(lw)) return 1;
+  if (/k|^ir[aeo]|ois$|^(av|ov|tt|tc)/.test(lw) && !/^[A-Z][a-z]+$/.test(w)) return 2;
   return lw.length <= 3 ? 1 : 0;
 }
 function greekSpans(s) {
@@ -1630,10 +1685,10 @@ function greekSpans(s) {
     while (j + 1 < toks.length && score[j + 1]) j++;
     const strong = score.slice(i, j + 1).filter((x) => x === 2).length;
     const n = j - i + 1;
-    if (strong >= 2 || (strong === 1 && n >= 2) || (strong === 1 && toks[i][0].length >= 4 && /[a-z][A-Z]|[\^€£<>{}]/.test(toks[i][0]))) {
+    if (strong >= 2 || (strong === 1 && n >= 2) || (strong === 1 && toks[i][0].replace(/[^A-Za-z]/g, '').length >= 4)) {
       const end = toks[j].index + toks[j][0].length;
       const trail = toks[j][0].match(/[,;:.]+$/);
-      res += s.slice(last, toks[i].index) + '[Greek]' + (trail ? trail[0] : '');
+      res += s.slice(last, toks[i].index) + '\u0002' + (trail ? trail[0] : '');
       last = end;
       out.push(s.slice(toks[i].index, end));
     }
@@ -1650,42 +1705,76 @@ function gillFix(book) {
     const m = first.match(/^Gill:(.*)\.$/);
     if (m) { c.title = m[1]; c.blocks.shift(); }
     // Parts I and II: the text examined heads the section ("If thou dost well … — Gen. iv. 7.")
-    if (/Section \d+$/.test(c.title) && typeof c.blocks[0] === 'string') {
+    const sm = c.title.match(/^Part (I|II)(?:, Chapter (\d+))?, Section (\d+)$/);
+    const listed = sm && GILL_TEXTS[sm[1] === 'I' ? 1 : `2.${sm[2]}`]?.[Number(sm[3]) - 1];
+    if (sm && !listed) console.warn(`  ! no text listed for ${c.title}`);
+    if (sm && typeof c.blocks[0] === 'string') {
       const b0 = c.blocks[0].replace(/\bIsA\./g, 'Isa.');
       const at = b0.search(/[—–]\s*(?=[1-3]?\s?[A-Z][A-Za-z]{1,9}\.?,?\s+[ivxlcIVXL1]{1,7}[.,])/);
       if (at > 0) {
         // the reference runs to the end, or to the first words of the section when the OCR ran them on
         const rest = b0.slice(at).replace(/^[—–]\s*/, '');
-        const body = rest.search(/\.\s+(?=(?:\d{1,2}|[IVX]{1,4})\s?\.\s+[A-Z]|[A-Z][a-z]+\s+[a-z])/);
+        const body = rest.search(/\.\s+(?=(?:1|I)\s?\.\s+[A-Z]|[A-Z][a-z]+\s+[a-z])/);
         const ref = (body > 0 ? rest.slice(0, body) : rest).replace(/\.$/, '').trim();
         const short = ref.split(/;\s*(?:together\s+)?with\b|;\s|,\s+with\b/)[0].trim();
-        c.title += `. ${fixRomanRefs(short)}`;
+        void short;
         c.blocks[0] = { t: 'q', text: `${b0.slice(0, at).trim()} — ${ref}.` };
         if (body > 0) c.blocks.splice(1, 0, rest.slice(body + 1).trim());
       }
     }
+    if (listed) c.title += `. ${listed}`;
     // Part IV: a heading for each writer ("Clemens Romanus. A. D. 69.")
     c.blocks = c.blocks.map((b, k) => {
-      const s = typeof b === 'string' && b.match(/^Gillsec:(\d+)\.$/);
+      const s = typeof b === 'string' && b.match(/^Gillsec:(\d+)\|(.*)\|\.$/);
       if (!s) return b;
-      return { t: 'h', text: `Section ${s[1]}` };
+      return { t: 'h', text: `Section ${s[1]}${s[2] ? `. ${gillWriter(s[2].replace(/\.$/, ''))}` : ''}` };
     });
     c.blocks = c.blocks.reduce((out, b) => {
       const prev = out[out.length - 1];
-      if (prev && typeof prev !== 'string' && /^Section \d+$/.test(prev.text) && typeof b !== 'string' && b.t === 'h') { prev.text += `. ${b.text.replace(/\.$/, '')}`; return out; }
+      if (prev && typeof prev !== 'string' && /^Section \d+$/.test(prev.text) && typeof b !== 'string' && b.t === 'h') { prev.text += `. ${gillWriter(b.text.replace(/\.$/, ''))}`; return out; }
       out.push(b);
       return out;
     }, []);
-    // the chapter's name, repeated as a heading
-    c.blocks = c.blocks.filter((b) => typeof b === 'string' || !normKey(c.title).endsWith(normKey(b.text)));
+    // the chapter's name, repeated as a heading; running heads and foot-notes the page clean-up missed
+    c.blocks = c.blocks.filter((b) => {
+      if (typeof b !== 'string') return !normKey(c.title).endsWith(normKey(b.text));
+      if (b.length < 70 && /CAUSE\s+O\S\s+GOD\s+AND\s+TRUTH/i.test(b)) return false;
+      const cites = (b.match(/\b(p|pp|lb|ib|Ibid|Id|c|l|s|tom|fol|par|ed|Ep|Comment|Serm|Hom|Epist|Op)\.\s*[\dixvl]/gi) || []).length;
+      return !(b.length < 300 && cites >= 2 && cites * 25 > b.length / 4) && !(b.length < 160 && isFootnoteLine(b));
+    });
   }
   // foot-note marks: "Cain*." "-f*" "John*," "‖" read as "II", "‡" as "J" or "X", "¶" as "1["
-  const marks = (t) => t.replace(/\s?-?f[*|]+(?=[\s,.;:)]|$)/g, '').replace(/\s*[*†‡§¶]+(?=[\s,.;:)]|$)/g, '').replace(/\s1\[(?=[\s,.;:)])/g, '')
+  const marks = (t) => t.replace(/\s?-?f[*|]+(?=[\s,.;:)]|$)/g, '').replace(/\s?%(?=[\s,.;:)]|$)/g, '').replace(/[,.;:]:\]:(?=\s)/g, ':').replace(/\s*[*†‡§¶]+(?=[\s,.;:)]|$)/g, '').replace(/\s1\[(?=[\s,.;:)])/g, '')
     .replace(/(\b\w+)?(?<=[a-z.,;:"”’)])\s(t|J|II|X|f\s?f)(?=[\s,.;:)]|$)/g, (m, w) => (w && /^(part|chapter|chap|book|vol|section|sect|ch)$/i.test(w) ? m : (w || '')));
+  // italic letters misread: "icill", "loill", "tvoidd", "shoidd", "ichich" (will, would, should, which)
+  const IT = [['ic', 'w'], ['tv', 'w'], ['iv', 'w'], ['lo', 'w'], ['oi', 'ou'], ['id', 'ul'], ['ii', 'u'], ['ii', 'n'], ['h', 'b'], ['b', 'h'], ['f', 's'], ['j', 'f'], ['t', 'f'], ['rn', 'm'], ['li', 'h'], ['n', 'u'], ['u', 'n'], ['c', 'e']];
+  const italics = (t) => t.replace(/[A-Za-z]{3,}/g, (w) => {
+    if (known(w) || SCAN_WORDS.has(w.toLowerCase())) return w;
+    const lw = w.toLowerCase();
+    const cands = new Set();
+    for (const [a, b2] of IT) for (let k = lw.indexOf(a); k >= 0; k = lw.indexOf(a, k + 1)) cands.add(lw.slice(0, k) + b2 + lw.slice(k + a.length));
+    for (const c1 of [...cands]) for (const [a, b2] of IT) for (let k = c1.indexOf(a); k >= 0; k = c1.indexOf(a, k + 1)) cands.add(c1.slice(0, k) + b2 + c1.slice(k + a.length));
+    const best = [...cands].filter(known).sort((x, y) => (vocab().get(y) || 0) - (vocab().get(x) || 0))[0];
+    if (!best || (vocab().get(best) || 0) < 3) return w;
+    return /^[A-Z]/.test(w) ? capFirst(best) : best;
+  });
+  // letters read as signs inside a word: "gi-aces", "fi-om", "u-hich", "o?ie", "07ie", "t]ie"
+  const GL = [['i-', 'r'], ['-', 'r'], ['u-', 'w'], ['?i', 'n'], ['?', 'n'], ['07', 'o'], ['0', 'o'], [']i', 'h'], [']', 'l'], ['/', 'l'], ["'", ''], ['-', '']];
+  const glyphs = (t) => t.replace(/(?<![\w-])[A-Za-z]+(?:[-?\]\/'0-9]+[A-Za-z]+)+(?![\w-])/g, (w) => {
+    const parts = w.split(/[-?\]\/'0-9]+/);
+    if (/-/.test(w) && parts.every((x) => known(x))) return w; // a real compound
+    const cands = new Set();
+    for (const [a, b2] of GL) for (let k = w.indexOf(a); k >= 0; k = w.indexOf(a, k + 1)) cands.add(w.slice(0, k) + b2 + w.slice(k + a.length));
+    for (const c1 of [...cands]) for (const [a, b2] of GL) for (let k = c1.indexOf(a); k >= 0; k = c1.indexOf(a, k + 1)) cands.add(c1.slice(0, k) + b2 + c1.slice(k + a.length));
+    const best = [...cands].filter((c) => /^[A-Za-z]+$/.test(c) && known(c)).sort((x, y) => (vocab().get(y.toLowerCase()) || 0) - (vocab().get(x.toLowerCase()) || 0))[0];
+    return best && (vocab().get(best.toLowerCase()) || 0) >= 3 ? best : w;
+  });
   // small capitals read as mixed case: "EusEBius", "IsA.", "CoR."
   const caps = (t) => t.replace(/\b([A-Z][a-z]+)([A-Z]+[a-z]*)\b/g, (m, a, b) => { const l = m.toLowerCase(); return known(l) || SCAN_WORDS.has(l) || NAMES[l] || /^(cor|isa|eusebius)$/.test(l) ? a + b.toLowerCase() : m; });
   const etc = (t) => t.replace(/\bS\)C\.|&\)-?c\.|&[-:]c\.|\bSfc\.|<5c\./g, '&c.').replace(/,\s+c(?=\s*[—–])/g, ', &c.').replace(/\uFFFD/g, '');
-  return tidyBook(book, (t) => ocrTidy(greekSpans(caps(etc(marks(t))))), (t) => ocrTidy(caps(t)));
+  // letters broken by a stray sign: "I^ord", "translate<l", "th(>se"
+  const signs = (t) => t.replace(/(?<=[A-Za-z])[\^\\|•](?=[a-z])/g, '').replace(/(?<=[a-z])<l\b/g, 'd').replace(/(?<=[a-z])\(>(?=[a-z])/g, 'o');
+  return tidyBook(book, (t) => (/^Section \d+\. [A-Z]/.test(t) && t.length < 80 ? ocrTidy(t) : ocrTidy(greekSpans(italics(glyphs(caps(etc(signs(marks(t)))))))).replace(/\u0002/g, '[Greek]')), (t) => ocrTidy(caps(t)));
 }
 const CALVIN_DESC = 'Calvin’s systematic summary of the Christian faith in its final (1559) form, in Henry Beveridge’s translation of 1845.';
 const BOOKS = [
@@ -1758,7 +1847,7 @@ const BOOKS = [
       start: '^CHAPTERSTART$', end: '^TABLE\\s+OF\\s+THE\\s+SCRIPTURES', 'min-chars': 1, chapter: '^CHAPTERSTART$',
       prep: gillPrep, fix: gillFix }),
     id: 'gill-cause-of-god-and-truth', title: 'The Cause of God and Truth', author: 'John Gill', year: 1738, category: 'theology', source: 'https://archive.org/details/causeofgodtruthi00gill',
-    description: 'Gill’s answer to Daniel Whitby’s Discourse on the Five Points: the texts of Scripture urged for universal redemption and free will examined (Part I), the texts for the doctrines of grace defended (Part II), the arguments from reason weighed (Part III), and the sense of the early Christian writers before Augustine set out (Part IV), with his Vindication of Part IV. From a scan of the 1838 London printing.' },
+    description: 'Gill’s answer to Daniel Whitby’s Discourse on the Five Points: the texts of Scripture urged for universal redemption and free will examined (Part I), the texts for the doctrines of grace defended (Part II), the arguments from reason weighed (Part III), and the sense of the early Christian writers before Augustine set out (Part IV), with his Vindication of Part IV. Greek and Hebrew words, which the scan cannot read, are marked [Greek]. From a scan of the 1838 London printing.' },
   // ───────────── Shorter Catechism expositions ─────────────
   { build: (m) => buildOcr(m, {
       scans: ['assesshor00fish', 'westminsterassem00fish_1'], pages: FISHER_PAGES, hyphens: true, start: '^PREFACE\\s+TO\\s+THE\\s+FIRST', end: '^INDEX', 'min-chars': 1,
@@ -1808,6 +1897,7 @@ for (const meta of BOOKS) {
     console.error(`  ✗ ${meta.id}: ${e.stack || e.message}`);
   }
 }
+if (GREEK_LOG.length) writeFileSync(join(RAW, 'greek-log.txt'), GREEK_LOG.join('\n'));
 if (proofLog.length || gapLog.length) {
   const f = join(RAW, 'build-log.txt');
   writeFileSync(f, [`Proof notes no printing gave cleanly (${proofLog.length}):`, ...proofLog, '', `Unrestored gaps (${gapLog.length}):`, ...gapLog].join('\n'));
