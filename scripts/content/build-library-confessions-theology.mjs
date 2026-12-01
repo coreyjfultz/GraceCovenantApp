@@ -1021,11 +1021,139 @@ function isFootnoteLine(l) {
   const refish = toks.filter((w) => /^([•*†‡]?\d{1,3}[.,;:]?|[ivxlcIVXLC]+[.,;:]?|[•*†‡]?[1-3]?[A-Z][a-z]{0,6}\.?|[,;:.\-–]|ver\.?|vs?\.?|and|&|Comp\.?|See|Ib\.?|Ibid\.?)$/.test(w)).length;
   return refish / toks.length >= 0.8;
 }
+/**
+ * Page-level clean-up of an archive.org djvu.txt file, whose pages are separated by two blank
+ * lines: drop each page's running head (its first line, when `head` accepts it) and its foot-notes
+ * (from the first line `foot` accepts among the page's last `footLines` lines to the end of the
+ * page), then join the pages again — straight on when a page ends inside a sentence, so that the
+ * paragraph runs on, with a paragraph break otherwise.
+ */
+function cleanPages(text, { head, foot, footLines = 14, keepPage }) {
+  const test = (re, l) => (typeof re === 'function' ? re(l) : re.test(l));
+  const pages = text.replace(/\r/g, '').split(/\n[ \t]*\n[ \t]*\n/);
+  const out = [];
+  for (const p of pages) {
+    const lines = p.split('\n');
+    let i = 0;
+    while (i < lines.length && !lines[i].trim()) i++;
+    if (i < lines.length && head && test(head, lines[i].trim())) lines.splice(i, 1);
+    if (foot) {
+      for (let k = Math.max(i + 1, lines.length - footLines); k < lines.length; k++) if (test(foot, lines[k].trim())) { lines.splice(k); break; }
+    }
+    const t = lines.join('\n').trim();
+    if (t && (!keepPage || keepPage(t))) out.push(t);
+  }
+  let s = '';
+  for (const p of out) {
+    if (!s) { s = p; continue; }
+    // a page that ends inside a sentence runs on; one that ends a sentence ends its paragraph
+    s += /[A-Za-z,;-]$/.test(s) && !/^(CHAPTER|SECTION|PART)\b/.test(p) ? `\n${p}` : `\n\n${p}`;
+  }
+  return s;
+}
+/** Text of the Shorter Catechism's 107 questions, for the chapter titles of the expositions. */
+let WSC_QS = null;
+function wscQuestions() {
+  if (WSC_QS) return WSC_QS;
+  const b = JSON.parse(readFileSync(join(LIB, 'westminster-shorter-catechism.book'), 'utf8'));
+  WSC_QS = [];
+  for (const c of b.chapters) for (const x of c.blocks) {
+    const m = typeof x !== 'string' && x.text.match(/^Q\. (\d+)\. (.*)$/);
+    if (m) WSC_QS[Number(m[1])] = m[2].replace(/\bHim\b/g, 'him').replace('conclusion the Lord', 'conclusion of the Lord');
+  }
+  if (WSC_QS.filter(Boolean).length !== 107) throw new Error('westminster-shorter-catechism.book: expected 107 questions');
+  return WSC_QS;
+}
+/** "3G" → 36, "1l" → 11 (arabic) or "XCVIL" → 97 (roman): the number of a question as the OCR read it. */
+function ocrNumber(tok, isRoman = false) {
+  const t = tok.replace(/[.,\s]/g, '');
+  if (isRoman) return /^[IVXLCl1]+$/.test(t) ? roman(t.replace(/[l1]/g, 'I')) : NaN;
+  const d = t.replace(/[Il|\]]/g, '1').replace(/[OoD]/g, '0').replace(/S/g, '5').replace(/G/g, '6').replace(/B/g, '8').replace(/Z/g, '2');
+  return /^\d+$/.test(d) ? Number(d) : NaN;
+}
+/**
+ * Prepare the OCR text of a Shorter Catechism exposition (Fisher, Vincent) for text-to-library:
+ * each Shorter Catechism question (`main`, e.g. "1. Q. What is…" or "I. Ques. What is…") starts a
+ * chapter — its own wording is replaced by the clean text later, so it is skipped up to the
+ * answer, which is marked SCANSWER — and every under-question ("Q. 3.") and answer ("A.") starts a
+ * paragraph of its own.
+ */
+function catechismPrep(text, { main, answer = /^(A|Ans|Answ)\s*[.,]\s*/ }) {
+  const out = [];
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].trim();
+    const m = l.match(main);
+    if (m) {
+      out.push('', 'CHAPTERSTART', '', `MAINQ ${m[1]}`, '');
+      let j = i + 1;
+      while (j < lines.length && j < i + 6 && !answer.test(lines[j].trim())) j++;
+      if (j < lines.length && answer.test(lines[j].trim())) { out.push(`SCANSWER ${lines[j].trim().replace(answer, '')}`); i = j; } else console.warn(`  ! no answer after main question ${m[1]}`);
+      continue;
+    }
+    if (/^(Q|Qu\w{0,3})\s*[.,]\s*\S{1,3}\s*[.,]\s/.test(l) || answer.test(l) && /^\S{1,5}\s+\S/.test(l)) out.push('');
+    out.push(lines[i]);
+  }
+  return out.join('\n');
+}
+/** Shape the chapters of a catechism exposition: titles from the Shorter Catechism, Q./A. blocks. */
+function catechismBlocks(book, { intro = [], isRoman = false } = {}) {
+  const qs = wscQuestions();
+  let prev = 0;
+  const chapters = [];
+  for (const c of book.chapters) {
+    const first = typeof c.blocks[0] === 'string' ? c.blocks[0] : '';
+    const mq = first.match(/^MAINQ (\S+)/);
+    if (!mq) { chapters.push(c); continue; }
+    let n = ocrNumber(mq[1], isRoman);
+    if (isRoman && !(n > prev && n <= prev + 3) && /L$/.test(mq[1])) n = ocrNumber(mq[1].replace(/L$/, 'I'), true); // "XCVIL"
+    if (!(n > prev && n <= prev + 3)) { console.warn(`  ! question number "${mq[1]}" read as ${n}; using ${prev + 1}`); n = prev + 1; }
+    if (n !== prev + 1) console.warn(`  ! question ${prev + 1}${n - 1 > prev + 1 ? `–${n - 1}` : ''} has no heading of its own (the next is ${n})`);
+    prev = n;
+    const blocks = [];
+    for (const b of c.blocks.slice(1)) {
+      if (typeof b !== 'string') { blocks.push(b); continue; }
+      if (b.startsWith('SCANSWER ')) { blocks.push({ t: 'q', text: b.slice(9) }); continue; }
+      const q = b.match(/^(?:Q|Qu\w{0,3})\s*[.,]\s*([^\s.,]{1,3})\s*[.,]\s*(.*)$/);
+      if (q) { const k = ocrNumber(q[1]); blocks.push({ t: 'h', text: `Q. ${Number.isNaN(k) ? q[1] : k}. ${capFirst(q[2])}` }); continue; }
+      blocks.push(b.replace(/^(?:A|Ans|Answ)\s*[.,]\s*/, ''));
+    }
+    chapters.push({ title: `Question ${n}. ${qs[n]}`, blocks });
+  }
+  if (prev !== 107) console.warn(`  ! last question is ${prev}`);
+  intro.forEach((t, i) => { if (chapters[i]) chapters[i].title = t; });
+  book.chapters = chapters;
+  return book;
+}
+/** Fisher's under-question numbers rise by one: mend those the OCR misread ("Q. ]2." "Q. 7-"). */
+function renumberSubQuestions(book) {
+  for (const c of book.chapters) {
+    let last = 0;
+    c.blocks = c.blocks.map((b, i) => {
+      if (typeof b === 'string' || b.t !== 'h') return b;
+      const m = b.text.match(/^Q\. (\S+)\. (.*)$/);
+      if (!m) return b;
+      const n = Number(m[1]);
+      const fixed = Number.isNaN(n) || n <= last || n > last + 4 ? last + 1 : n;
+      if (fixed !== n) console.warn(`  ! ${c.title.slice(0, 14)}: under-question "${m[1]}" after ${last} read as ${fixed}`);
+      last = fixed;
+      return { t: 'h', text: `Q. ${fixed}. ${m[2]}` };
+    });
+  }
+  return book;
+}
 function buildOcr(meta, o) {
-  const [main, other] = o.scans.map((id) => readFileSync(download(`https://archive.org/download/${id}/${id}_djvu.txt`, `ia/${id}.txt`), 'utf8'));
+  const [main, ...others] = o.scans.map((id) => readFileSync(download(`https://archive.org/download/${id}/${id}_djvu.txt`, `ia/${id}.txt`), 'utf8'));
   let text = main;
+  if (o.pages) text = cleanPages(text, o.pages);
   if (o.dropFootnotes) text = text.split('\n').filter((l) => !isFootnoteLine(l)).join('\n');
-  if (other) { const r = crossCheck(text, other); text = r.text; console.log(`  cross-check with ${o.scans[1]}: ${r.fixed} words corrected`); }
+  // each further scan (another copy or another printing) is consulted in turn
+  others.forEach((other, k) => {
+    const r = crossCheck(text, o.pages ? cleanPages(other, o.pages) : other);
+    text = r.text;
+    console.log(`  cross-check with ${o.scans[k + 1]}: ${r.fixed} words corrected`);
+  });
+  if (o.prep) text = o.prep(text);
   if (o.dropFootnotes) text = text.replace(/([a-z.,;:!?"”’')])[1-9•*†‡](?=[\s,.;:]|$)/gm, '$1'); // footnote markers in the text
   if (o.insertChapters) {
     // insert a chapter marker before each line `insertChapters(line)` accepts (it is called in order)

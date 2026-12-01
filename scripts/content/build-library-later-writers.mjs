@@ -960,6 +960,92 @@ BOOKS.push({
   },
 });
 
+// ═════════════════════════════ books for ministers (Bridges, Spurgeon, James, Warfield, M'Cheyne) ═════════════════════════════
+/** "1 Kings 19:9: "What doest thou here?"" (the text at the head of an address) → {t:'sig'} */
+function refColonSig(c) {
+  const f = c.blocks[0];
+  if (typeof f !== 'string' || f.length > 1600) return;
+  const m = /^((?:[1-3I]\s*)?[A-Z][a-z]+\.?\s*[\dil][^“"‘]{0,60}?)[\s.:;,—–-]*[“"‘]+\s*(.+?)[\s,]*[”"’]*\s*$/.exec(f);
+  if (!m || !/\d/.test(m[1])) return;
+  const ref = m[1].replace(/^I\s/, '1 ').replace(/\s*:\s*/g, ':').replace(/\s*([,–—-])\s*/g, '$1').replace(/,(?=\S)/g, ', ').replace(/(\d)-(\d)/g, '$1–$2').replace(/\s+/g, ' ').replace(/[,:–—.]+$/, '');
+  c.blocks[0] = { t: 'sig', text: `“${m[2].replace(/[“”"]/g, '').replace(/\s*[.,;:]$/, '')}${/[?!]$/.test(m[2]) ? '' : '.'}” — ${ref}` };
+}
+/** Replace words throughout a book: pairs of [regex, replacement]. */
+function replaceAll(b, pairs) {
+  mapBlocks(b, (x) => { let t = textOf(x); for (const [re, s] of pairs) t = t.replace(re, s); return typeof x === 'string' ? t : { ...x, text: t }; });
+}
+const titled = (list) => list.map((t) => ({ find: t.toUpperCase().replace(/[’']/g, "'"), title: t }));
+/** Curl the straight double quotes of an OCR text before conversion: a quote attached to the
+ *  word before it closes, one attached only to the word after it opens, and a free-standing
+ *  one ("  What … ?  ") alternates within the paragraph. */
+function smartenQuotes(text) {
+  return text.split(/(\n[ \t]*\n)/).map((p) => {
+    let open = false;
+    return p.replace(/(^|[\s\S])"(?=([\s\S]?))/g, (m, before, after, off) => {
+      const sb = !before || /\s|[(\[—–-]/.test(before), sa = !after || /\s/.test(after);
+      let q;
+      if (!sb && !(/[—–-]/.test(before))) q = '”';
+      else if (sb && !sa) q = '“';
+      else q = open ? '”' : '“';
+      open = q === '“';
+      return before + q;
+    }).replace(/“[ \t]+/g, '“').replace(/[ \t]+”/g, '”');
+  }).join('');
+}
+/** Words that the scan printed with a hyphen at a line end and the converter joined
+ *  ("self-\nsufficiency" → "selfsufficiency"): put the hyphen back when the joined word is
+ *  unknown and both halves are words. */
+const COMPOUND_FIRST = /^(self|fellow|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|well|ever|never|soul|prayer|half|thrice|long|large|high|open|god|heaven|heart|church|sabbath|sunday|family|good|ill|new|far|all|short|broken|warm|cold|hard|kind|tender|faint|world|sin|bible|man|men|after|fore|over|under|non|earth|home|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|daily|day|night|life|death|mid|full|wide|deep|sweet|blood|bread|fire|fellow|holy|spirit|grace|love|praise|lord|word|text|pulpit|anxious|sabbath|half|cross|vine|book|school|field|house|well)/;
+function restoreHyphens(b) {
+  const V = modernVocab();
+  const known = (w) => (V.get(w) || 0) >= 2;
+  let n = 0;
+  replaceAll(b, [[/\b[A-Za-z]{6,}\b/g, (w) => {
+    const l = w.toLowerCase();
+    if (known(l)) return w;
+    const m = COMPOUND_FIRST.exec(l);
+    if (!m) return w;
+    for (let k = m[1].length; k >= 3; k--) { const a = l.slice(0, k), r = l.slice(k); if (known(a) && r.length >= 3 && known(r)) { n++; return w.slice(0, k) + '-' + w.slice(k); } }
+    return w;
+  }]]);
+  console.log(`  hyphens restored: ${n}`);
+}
+/** Clean-ups shared by the scanned books of this section. */
+function scanTidy2(b) {
+  replaceAll(b, [
+    [/\.\s?\?/g, '?'], [/(?<=[a-z])\.f(?=\s|$)/g, '?'], [/(?<=[a-z])\.(?=['’]{2})['’]{2}/g, '?”'],
+    [/(?<=[a-z])\}(?=['’]?\s|[.,;:]|$)/g, 'y'], [/(?<=[a-z])\}['’](?=\s)/g, 'y'],
+    [/\s+([,.;:!?])(?=\s|$)/g, '$1'], [/([“‘(])\s+/g, '$1'], [/\s{2,}/g, ' '],
+  ]);
+  restoreHyphens(b);
+}
+
+BOOKS.push({
+  id: 'warfield-faith-and-life', kind: 'ocr', title: 'Faith and Life', author: 'B. B. Warfield', year: 1916, category: 'sermons',
+  description: `"Conferences" in the Oratory of Princeton Seminary: forty-one of the Sunday-afternoon addresses Warfield gave to the students over many years, each opening a text of Scripture — the cause of God, childlikeness, the glory of the Word, prayer as a means of grace, the alien righteousness, the hidden life, entire sanctification, the heritage of the saints in light and more. ${SCAN} the 1916 New York edition, checked against a second copy.`,
+  source: 'https://archive.org/details/faithlifeconfere00warf', ia: 'faithlifeconfere00warf', witness: ['faithandlife00warfuoft'],
+  from: '^TABLE\\s+OF\\s+CONTENTS', to: '^Date\\s+Due', prep: (t) => smartenQuotes(dropRunningHeads(t)),
+  chapters: [
+    { find: '', re: '^n?\\^?T?HOSE\\s+who\\s+are\\s+unfamiliar', lower: true, title: 'Prefatory Note' },
+    ...titled(['The Cause of God', 'Old Testament Religion', 'The Wrath of Man', "For Christ's Sake", 'This- and Other-Worldliness', 'Light and Shining', 'Childlikeness', 'The Glory of the Word', 'Looking to Men', 'A Half-Learned Christ',
+      'The Conviction of the Spirit', "Christ's Prayer for His People", 'The Outpouring of the Spirit', 'Prayer as a Means of Grace', 'Surrender and Consecration', 'The Summation of the Gospel', "The Spirit's Testimony to Our Sonship", "The Spirit's Help in Our Praying",
+      'All Things Working Together for Good', "Man's Husbandry and God's Bounty", "Communion in Christ's Body and Blood", 'The Spirit of Faith', 'New Testament Puritanism', "Paul's Great Thanksgiving", 'Spiritual Strengthening', 'The Fullness of God',
+      'The Sealing of the Holy Spirit', 'Working Out Salvation', 'The Alien Righteousness', 'Peace with God', 'The Heritage of the Saints in Light', 'The Hidden Life', 'Entire Sanctification', 'The Mystery of Godliness', 'The Inviolate Deposit',
+      'The Way of Life', 'The Eternal Gospel', 'Communion with Christ', 'Prayer as a Practice', "God's Holiness and Ours", 'Childship to God']),
+  ],
+  fix: (b) => {
+    const note = b.chapters[0];
+    note.blocks = note.blocks.filter((x) => !/^FAITH AND LIFE$/.test(textOf(x)));
+    note.blocks[0] = textOf(note.blocks[0]).replace(/^\S*HOSE who/, 'Those who');
+    replaceAll(b, [[/^2 Tim\. i2:l 1-13/, '2 Tim. 2:11-13'], [/\boJ95ces\b/g, 'offices'], [/t\}i' corrui\)l\.ion/g, 'the corruption'], [/\bo£Pered\b/g, 'offered'], [/\besssentiall\}'/g, 'essentially'], [/\bEHjah\b/g, 'Elijah'], [/\bHfe\b/g, 'life'], [/\bthe living' Ood\b/g, 'the living God']]);
+    scanTidy2(b);
+    for (const c of b.chapters) {
+      while (c.blocks[0] && (c.blocks[0].t === 'h' || isCaps(textOf(c.blocks[0])))) c.blocks.shift();
+      refColonSig(c);
+    }
+  },
+});
+
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);
