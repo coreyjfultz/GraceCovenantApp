@@ -32,6 +32,11 @@ export const recommendedReading: RecommendedLink[] = [
     url: 'https://mljtrust.org/sermons/',
   },
   {
+    title: 'Vernon Higham — sermons',
+    description: 'Sermons by the late pastor of Heath Church, Cardiff, at Tabernacle Cardiff.',
+    url: 'https://tabernaclecardiff.org/sermons/category/speaker/vernon-higham',
+  },
+  {
     title: 'Crucial Questions — R. C. Sproul',
     description: 'Ligonier’s series of short books on questions Christians ask — free ebooks.',
     url: 'https://store.ligonier.org/collection/crucial-questions-ebooks',
