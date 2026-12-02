@@ -266,7 +266,7 @@ function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
       // running heads: "96 PRECIOUS REMEDIES" / "QUALITIES OF THE RAISED BODIES, 211" (even when misread)
       if (t.length < 90 && /^\d{1,3}\b|\b\d{1,3}\.?$/.test(t) && letters.length >= 6 && upper / letters.length > 0.7) return '';
       // lines of scanning noise
-      const junk = t.replace(/[A-Za-z0-9\s.,;:'"!?()\[\]\-—’‘“”&]/g, '').length;
+      const junk = t.replace(/^⟦[qnv]⟧/, '').replace(/[A-Za-z0-9\s.,;:'"!?()\[\]\-—’‘“”&]/g, '').length; // (the layout marks ⟦v⟧ are not junk: added here)
       if (junk / t.length > 0.12 && t.length > 3) return '';
       // a short line of mostly unknown "words" is a misread running head
       const ws = t.match(/[A-Za-z]{2,}/g) || [];
@@ -431,7 +431,7 @@ function majorityFix(book, witnesses) {
       if (per.some((r) => r.length !== 1)) continue;
       const rs = per.map((r) => r[0]);
       const same = (a, c) => a.toLowerCase().replace(/’/g, "'") === c.toLowerCase().replace(/’/g, "'");
-      if (!rs.every((r) => r === rs[0]) || !known(rs[0]) || same(rs[0], toks[i].w)) continue;
+      if (!rs.every((r) => r === rs[0]) || !known(rs[0]) || same(rs[0], toks[i].w) || rs[0].length === 1 && !/^[aAIO]$/.test(rs[0])) continue;
       if (toks[i].w.length > 3 && editDistance(rs[0].toLowerCase(), toks[i].w.toLowerCase()) > Math.max(2, Math.floor(toks[i].w.length / 2))) continue; // not the same word
       let r = rs[0];
       if (/^[A-Z]/.test(toks[i].w) && /^[a-z]/.test(r) && /(^|[.!?:]\s*[“‘"]?|[“‘"])\s*$/.test(t.slice(0, toks[i].s))) r = r[0].toUpperCase() + r.slice(1);
@@ -936,6 +936,7 @@ function isNoiseLine(text) {
   const t = text.trim();
   const letters = t.replace(/[^A-Za-z]/g, '').length;
   if (!letters) return true;
+  if (/^[“‘]?[a-z]{3,}[.,;:!?”’)—-]*$/.test(t)) return false; // the end of a word broken at the foot of the page ("cations!")
   if (letters / t.replace(/\s/g, '').length < 0.55) return true;
   const ws = t.match(/[A-Za-z]{2,}/g) || [];
   if (!ws.length) return t.length > 2;
@@ -1044,6 +1045,43 @@ function layoutText(id, opts = {}) {
     let lines = pages[p].filter((x) => x.text.trim());
     // (added here) show-through and specks read as lines of non-words: drop them before the
     // text column is measured
+    // (added here) a column of side-notes beside the text (Kistler's numbered captions in
+    // Luther's Prayers): words left of the main column, set off from it by a wide space, and
+    // lines wholly in the margin that do not carry on a full-width paragraph
+    if (opts.sideNotes) {
+      const W = Math.max(...lines.map((x) => x.r));
+      // the left edge of the main column: the line start (right of the margin) most lines share
+      const cands = lines.filter((x) => x.n >= 3).map((x) => x.words.find((w) => w.l > W * 0.2)?.l).filter(Boolean).sort((a2, c) => a2 - c);
+      let mainLeft = null, best = 5;
+      for (const c of cands) { const k = cands.filter((v) => v >= c - 2 && v <= c + 25).length; if (k > best) { best = k; mainLeft = c; } }
+      if (mainLeft) {
+        const leftOf = (x) => x.words.filter((w) => w.r < mainLeft - 8);
+        const mainOf = (x) => x.words.filter((w) => w.l >= mainLeft - 18);
+        const startsAtEdge = (x) => { const m = mainOf(x); return m.length && m[0].l >= mainLeft - 18 && m[0].l <= mainLeft + 70; };
+        // lines of the main column: nothing in the margin; then, spreading up and down from them,
+        // lines whose text starts at the column's edge with a few words (a side-note) before it
+        const twoCol = lines.map((x) => !leftOf(x).length && startsAtEdge(x));
+        if (twoCol.filter(Boolean).length < 3) twoCol.fill(false); // a page of full-width text
+        for (let changed = true; changed;) {
+          changed = false;
+          lines.forEach((x, i) => {
+            if (twoCol[i] || !(twoCol[i - 1] || twoCol[i + 1])) return;
+            const lf = leftOf(x), m = mainOf(x);
+            if (lf.length + m.length < x.words.length) return; // a word across the gutter: a full-width line
+            const gap = lf.length && m.length ? m[0].l - lf[lf.length - 1].r : 0;
+            if ((!m.length && lf.length <= 3 && Math.max(...lf.map((w) => w.r)) < mainLeft - 8) || (m.length && startsAtEdge(x) && lf.length <= 3 && gap >= 55)) { twoCol[i] = true; changed = true; }
+          });
+        }
+        lines = lines.flatMap((x, i) => {
+          if (!twoCol[i]) return [x];
+          const lf = leftOf(x), m = mainOf(x);
+          if (!lf.length) return [x];
+          if (process.env.SHOW_NOISE) console.error(`    side-note p${p}: ${lf.map((w) => w.w).join(' ')}   ||  ${m.map((w) => w.w).join(' ').slice(0, 40)}`);
+          if (!m.length) return [];
+          return [{ ...x, words: m, text: m.map((w) => w.w).join(' '), l: Math.min(...m.map((w) => w.l)), n: m.length }];
+        });
+      }
+    }
     // (added here) specks beside a line, set off from it by a wide space: drop them
     if (opts.noise) lines = lines.map((x) => {
       if (x.noPos || x.words.length < 2) return x;
@@ -1084,11 +1122,11 @@ function layoutText(id, opts = {}) {
     const headNorms = (opts.heads || []).map(normHead);
     const core = normHead(head.text.replace(/^\S{1,4}\s+|\s+\S{1,4}$/g, ''));
     if (headNorms.length && core.length >= 5 && lines.length > 3 && (/[a-z]{2}/.test(head.text) || /\d/.test(head.text) || opts.capsHeads) && headNorms.some((h) => Math.abs(h.length - core.length) <= 4 && editDistance(h, core) <= Math.max(2, Math.floor(h.length / 5)))) lines = lines.slice(1);
-    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3) lines = lines.slice(1);
+    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3 && !(opts.keepScraps && !/\d/.test(head.text) && knownShare(head.text) >= 0.75)) lines = lines.slice(1); // (keepScraps added here: a line of verse is not a page number)
     // signature marks and specks at the foot
     while (lines.length && lines[lines.length - 1].text.replace(/\s/g, '').length <= 6 && !/[a-z]{3}/.test(lines[lines.length - 1].text)) lines.pop();
     // a scrap of a few words well below the text (a library stamp, show-through)
-    while (lines.length > 3) { const z = lines[lines.length - 1], y = lines[lines.length - 2]; if (z.n <= 4 && z.r - z.l < (R - L) * 0.4 && z.t - y.t > H * 3.5) lines.pop(); else break; }
+    while (lines.length > 3 && !opts.keepScraps) { const z = lines[lines.length - 1], y = lines[lines.length - 2]; if (z.n <= 4 && z.r - z.l < (R - L) * 0.4 && z.t - y.t > H * 3.5) lines.pop(); else break; } // (keepScraps added here)
     lines = lines.filter((x) => !(x.text.replace(/[^A-Za-z]/g, '').length === 0 && x.text.trim().length <= 3));
     if (!lines.length) continue;
     // footnotes: the trailing run of small-type lines (unless the small type runs on at the top
@@ -1108,7 +1146,7 @@ function layoutText(id, opts = {}) {
     const next = pages[p + 1]?.filter((x) => x.text.trim()) || [];
     const nextTopSmall = next.length > 2 && isSmall(next, 1) && isSmall(next, 2);
     const runsOn = openNote || lastNote && notes.length && /^\W{0,2}[a-z]/.test(notes[0].text) && lastNote.page === p - 1;
-    if (notes.length && (opts.noNotes || k === 0 && !runsOn || notes.every((x) => x.n < 4) || nextTopSmall && !markRe.test(notes[0].text) && !runsOn)) notes = [];
+    if (notes.length && (opts.noNotes || k === 0 && !runsOn || notes.every((x) => x.n < 4) || nextTopSmall && !markRe.test(notes[0].text) && !runsOn || opts.notesNeedMark && !runsOn && !/^\s*[*†‡§¶]/.test(notes[0].text))) notes = []; // (notesNeedMark added here: small type at the foot without a mark is verse)
     const body = lines.slice(0, lines.length - notes.length);
     if (process.env.DEBUG_PAGE && +process.env.DEBUG_PAGE === p) lines.forEach((x, i) => console.log(`    ${small[i] ? 'S' : ' '} ${i >= body.length ? 'N' : ' '} h${x.h} t${x.t} ${x.text.slice(0, 60)}`));
     const indent = (x) => x.l - L;
@@ -1365,7 +1403,7 @@ function mendStarts(b, list) {
   for (const [title, re, to] of list) {
     const c = b.chapters.find((x) => x.title.startsWith(title));
     if (!c) { console.warn(`  ! mendStarts: no chapter "${title}"`); continue; }
-    const k = c.blocks.findIndex((x) => typeof x === 'string' || x.t === 'q' || x.t === 'sig');
+    const k = c.blocks.findIndex((x) => typeof x === 'string');
     const x = c.blocks[k];
     if (!re.test(textOf(x))) { console.warn(`  ! mendStarts: "${title}" begins ${textOf(x).slice(0, 50)}`); continue; }
     const t = textOf(x).replace(re, to);
@@ -1553,7 +1591,7 @@ BOOKS.push({
   id: 'spurgeon-only-a-prayer-meeting', kind: 'ocr', title: 'Only a Prayer-Meeting!', author: 'C. H. Spurgeon', year: 1901, category: 'devotional',
   description: `Forty of Spurgeon's addresses at the prayer-meetings of the Metropolitan Tabernacle and elsewhere: on prayer and prayer-meetings, short expositions of Scripture, homely incidents and illustrations turned to prayer, and words to sinners, saints and Sunday-school teachers, with his hymn for an early morning prayer-meeting. ${SCAN} the 1901 London edition; no second copy was available to check against.`,
   source: 'https://archive.org/details/onlyprayermeetin0000chsp', ia: 'onlyprayermeetin0000chsp', witness: ['onlyprayermeetin0000chsp'], confusables: true,
-  layout: { noise: true, reocr: true, heads: OPM_HEAD },
+  layout: { noise: true, reocr: true, notesNeedMark: true, heads: OPM_HEAD },
   notes: (t) => (/\bpage \d/.test(t) ? null : noteBlock(t)),
   from: '^“ONLY A PRAYER-MEETING!”\\.?$', to: '^AND OTHER AUTHORS',
   prep: (t) => smartenQuotes(dropTitleHeads(dropRunningHeads(t), OPM_HEAD)),
@@ -1600,17 +1638,134 @@ BOOKS.push({
     ['^“WE SHALL GET HOME; WE SHALL GET', '“We Shall Get Home; We Shall Get Home”'],
     ['^C\\. H\\. SPURGEON.S HYMN FOR AN EARLY', 'C. H. Spurgeon’s Hymn for an Early Morning Prayer-Meeting'],
   ]),
-  fix: (b) => {
-    scanTidy(b);
-    scanTidy2(b, { keepRefs: true });
-    italicZ(b);
-    splitRunTogether(b);
-    dropJunkBlocks(b);
-    dropTitleEchoes(b);
-    openQuotes(b);
-    for (const c of b.chapters) { joinFirstLine(c); refSig(c); }
-  },
+  fix: (b) => opmFix(b),
 });
+/** (added here) Italic letters the fresh OCR misreads (“¢hex” then, “xatzonal” national,
+ *  “zumbers” numbers): try n for x and z, i for z, t for ¢; take a common word. */
+function italicLetters(b) {
+  const V = modernVocab();
+  const cnt = (w) => V.get(w.toLowerCase()) || 0;
+  const SUB = { x: ['n', 'x'], z: ['i', 'n', 'z'], '¢': ['t'], '&': ['h'] };
+  let n = 0;
+  replaceAll(b, [[/[A-Za-z¢&]*[xz¢][A-Za-z¢&]*/g, (w) => {
+    if (cnt(w) >= 2 || !/[a-z]/.test(w)) return w;
+    let outs = [''];
+    for (const ch of w) outs = outs.flatMap((o) => (SUB[ch] || [ch]).map((c) => o + c)).slice(0, 200);
+    const best = outs.filter((o) => o !== w && cnt(o) >= 5).sort((a, c) => cnt(c) - cnt(a));
+    if (!best.length) return w;
+    n++;
+    return best[0];
+  }]]);
+  console.log(`  italic letters (x, z, ¢) mended: ${n}`);
+}
+function opmFix(b) {
+  if (process.env.DUMP_FIX) writeFileSync(process.env.DUMP_FIX, JSON.stringify(b.chapters));
+  const ch = (t) => b.chapters.find((c) => c.title.startsWith(t));
+  // texts at the head of an address whose reference the scan broke
+  replaceAll(b, [[/and £ will give thee rest\.” Exodus xXxxill\. 14\.$/, 'and I will give thee rest.”—Exodus xxxiii. 14.'], [/that is higher than I\.’—Psalm I xi, 2\.$/, 'that is higher than I.”—Psalm lxi. 2.'], [/—Psalm!xxxi\. 16\.$/, '—Psalm lxxxi. 16.'],
+    [/^“Tt ts time for Thee/, '“It is time for Thee'], [/^“Buery branch/, '“Every branch'], [/^“Ve have not, because ye ask not/, '“Ye have not, because ye ask not'], [/the Lord Sitting upon a throne, high and lifted up, and His train fitted the temple/, 'the Lord sitting upon a throne, high and lifted up, and His train filled the temple'],
+    [/THEN said LI, Here aml, send me\.”—Isaiah vi\. 1—8\.$/, 'Then said I, Here am I; send me.”—Isaiah vi. 1—8.']]);
+  const fight = ch('Fighting and Praying');
+  if (/mine hand\.”—Exodus$/.test(textOf(fight.blocks[0])) && /^“HEN came Amalek;”/.test(textOf(fight.blocks[1]))) {
+    fight.blocks[0] = textOf(fight.blocks[0]).replace(/^“\* /, '“') + ' xvii. 8, 9.';
+    fight.blocks[1] = textOf(fight.blocks[1]).replace(/^“HEN/, '“Then');
+  } else console.warn('  ! Fighting and Praying: text not found');
+  const pent = ch('Pentecost and Whitsuntide');
+  const p0 = textOf(pent.blocks[0]), p1 = textOf(pent.blocks[1]);
+  if (/his own language\.”—Acts$/.test(p0) && /^‘““Therefore being[\s\S]*three thousand souls\.”—Acts ii\. 33—41\.$/.test(p1)) {
+    pent.blocks.splice(0, 2, { t: 'sig', text: `${p0.replace(/—Acts$/, '').replace(/\bnot sed abroad\b/, 'noised abroad').replace(/fire\. and it sat/, 'fire, and it sat')} — Acts 2:1–6` }, { t: 'sig', text: `${p1.replace(/^‘““/, '“').replace(/—Acts ii\. 33—41\.$/, '')} — Acts 2:33–41` });
+  } else console.warn('  ! Pentecost: texts not found');
+  scanTidy(b);
+  scanTidy2(b, { keepRefs: true });
+  italicZ(b);
+  italicLetters(b);
+  splitRunTogether(b);
+  dropJunkBlocks(b);
+  dropTitleEchoes(b);
+  openQuotes(b);
+  for (const c of b.chapters) { refSig(c); joinFirstLine(c); }
+  // the first words of each address, whose large capital the scan lost ("Ear FRIENDS" for "Dear Friends")
+  mendStarts(b, [
+    ['“Only a Prayer', /^Hat a company/, 'What a company'], ['Prayer-Meetings:', /^Mong the faults/, 'Among the faults'], ['Business Prayers', /^Ear FRIENDS/, 'Dear Friends'],
+    ['God’s Willingness', /^E have been/, 'We have been'], ['Confession of Sin', /^Ear FRIENDS/, 'Dear Friends'], ['The First Public', /^Efore we join/, 'Before we join'],
+    ['Concerning the Dropping', /^Urn to the/, 'Turn to the'], ['“Do Not Sin', /^Ou know how/, 'You know how'], ['Another Spiritual', /^His is another/, 'This is another'], ['An Address for Sad', /^A vid’S prayer/, 'David’s prayer'], ['“Honey out of', /^F you have not read/, 'If you have not read'],
+    ['The Three “Thens” of Leviticus', /^N the twenty-sixth/, 'In the twenty-sixth'], ['An Interruption', /^Ossess your souls/, 'Possess your souls'], ['Fishing', /^Fear I have gathered/, 'I fear I have gathered'], ['“Trespassers', /^\]\* proclaiming/, 'In proclaiming'],
+    ['The Silent Steam', /^Id you observe/, 'Did you observe'], ['The Steam-Roller and', /^~y, EAR FRIENDS/, 'Dear Friends'], ['Two Common Dangers', /^Wo great dangers/, 'Two great dangers'],
+    ['A Little Sermon', /^Saw a painter/, 'I saw a painter'], ['The Eye, an Emblem', /^Ear friends/, 'Dear friends'], ['“Nothing to Say', /^Ear FRIENDS/, 'Dear Friends'], ['Fasting and', /^Dear FRIENDS/, 'Dear Friends'],
+    ['Preaching to Sinners', /^E shall always/, 'We shall always'], ['A Full Christ', /^Hat was a very neat/, 'That was a very neat'], ['An Address to Sunday', /^Ear FRIENDS/, 'Dear Friends'],
+    ['Timely Cautions', /^V E have great/, 'We have great'], ['“Tempted of the Devil', /^He letter, which/, 'The letter, which'], ['“We Shall Get Home', /^Onversing, just now/, 'Conversing, just now'],
+  ]);
+  for (const [t, re, to] of [['The Prevalence', /^Here are many ways/, 'There are many ways'], ['The Three “Thens” of Isaiah', /^N this passage/, 'In this passage'], ['Pruning the Vines', /^He prayer of one/, 'The prayer of one'], ['“Write the Name', /^We et is this hour/, 'Sweet is this hour'],
+    ['Pentecost and', /^He se two passages/, 'These two passages'], ['The Pastor’s Need', /^Here is a short sentence/, 'There is a short sentence'], ['Why We Have Not', /^He Holy Ghost/, 'The Holy Ghost'], ['“Steal Away', /^Ay those sweet words/, 'May those sweet words'],
+    ['“I Pray You', /^His sentence I met with in one of those\.$/, 'This sentence I met with in one of those'], ['The Eye, an Emblem', /^The EYE, AN EMBLEM OF FAITH;—/, 'The eye, an emblem of faith;—'], ['Fellowship with', /^Fellowship WITH HIS INFINITY,—/, 'Fellowship with His infinity,—']]) {
+    const c = ch(t); const k = c.blocks.findIndex((x) => typeof x === 'string' && re.test(x));
+    if (k < 0) { console.warn(`  ! opmFix: "${t}" ${re}`); continue; }
+    c.blocks[k] = c.blocks[k].replace(re, to);
+    // a first line left on its own: join the paragraph's next part
+    const nx = c.blocks[k + 1];
+    if (typeof nx === 'string' && (/^[a-z]/.test(nx) || !/[.!?:;”’]$/.test(c.blocks[k]))) c.blocks.splice(k, 2, `${c.blocks[k]} ${nx}`);
+  }
+  const intr = ch('An Interruption'); if (/^Possess your souls in quietness, beloved friends\.$/.test(intr.blocks[0])) intr.blocks.splice(0, 2, `${intr.blocks[0]} ${intr.blocks[1]}`);
+  // lines set in capitals inside an address: the words of the text, a notice, the closing words
+  const fpw = ch('The First Public');
+  const k1 = fpw.blocks.findIndex((x) => x.t === 'h' && /^“Then began men/.test(x.text));
+  if (k1 > 0) fpw.blocks.splice(k1, 2, { t: 'q', text: '“Then began men to call upon the Name of the Lord.”' });
+  const cdh = ch('Concerning the Dropping'); const k2 = cdh.blocks.findIndex((x) => x.t === 'h' && /^Exceeding great reward/.test(x.text));
+  if (k2 > 0) { cdh.blocks[k2 - 1] = textOf(cdh.blocks[k2 - 1]).replace(/—“FEAR NOT, ABRAM: I AM THY SHIELD, AND THY$/, '—'); cdh.blocks[k2] = { t: 'q', text: '“Fear not, Abram: I am thy shield, and thy exceeding great reward.”' }; }
+  mapBlocks(b, (x, c) => {
+    if (x.t !== 'h') return x;
+    if (/^Beware of the steam-roller/.test(x.text)) return { t: 'q', text: 'Beware of the Steam-Roller.' };
+    return x;
+  });
+  for (const [t, re, to] of [['“Write the Name', /^Write the name of Jesus on all your crosses\.$/, 'write the Name of Jesus on all your crosses.'], ['“Nothing to Say', /^Nothing to say\.$/, 'nothing to say.']]) {
+    const c = ch(t); const k = c.blocks.findIndex((x) => x.t === 'h' && re.test(x.text));
+    if (k > 0) c.blocks.splice(k - 1, 2, `${textOf(c.blocks[k - 1])}${to}`); else console.warn(`  ! opmFix: "${t}" closing words`);
+  }
+  mapBlocks(b, (x) => (x.t === 'h' && /^We shall get home; we shall get home\.$/.test(x.text) ? 'We shall get home; we shall get home.' : x));
+  // verse printed in small type, read as one block: one line per block again
+  const steal = ch('“Steal Away');
+  steal.blocks = steal.blocks.flatMap((x) => {
+    const t = textOf(x);
+    if (/^“?Steal away, steal away, steal away to Jesus,$/.test(t) || /^Steal away, steal away home; for Jesus waits to save you\.”?$/.test(t)) return [{ t: 'v', text: t }];
+    const m = /^(Steal away, steal away home; for Jesus waits to save you\.”) (Just this word in closing[\s\S]*)$/.exec(t);
+    return m ? [{ t: 'v', text: m[1] }, m[2]] : [x];
+  });
+  // the closing hymn, read from the page as printed (verse, set out line by line)
+  const hymn = b.chapters[b.chapters.length - 1];
+  hymn.blocks = [{ t: 'credit', text: '(No. 974 in “Our Own Hymn Book.”)' }, ...[
+    'Sweetly the holy hymn', 'Breaks on the morning air;', 'Before the world with smoke is dim', 'We meet to offer prayer.', '',
+    'While flowers are wet with dews,', 'Dew of our souls descend;', 'Ere yet the sun the day renews;', 'O Lord, Thy Spirit send!', '',
+    'Upon the battle field', 'Before the fight begins,', 'We seek, O Lord, Thy sheltering shield,', 'To guard us from our sins!', '',
+    'Ere yet our vessel sails', 'Upon the stream of day,', 'We plead, O Lord, for heavenly gales', 'To speed us on our way!', '',
+    'On the lone mountain side,', 'Before the morning’s light,', 'The Man of sorrows wept and cried,', 'And rose refresh’d with might.', '',
+    'Oh, hear us then, for we', 'Are very weak and frail!', 'We make the Saviour’s Name our plea,', 'And surely must prevail.'].filter(Boolean).map((l) => ({ t: 'v', text: l }))];
+  const lb = ch('A Life-Belt');
+  if (!lb.blocks.some((x) => /^If Thou remember me/.test(textOf(x)))) lb.blocks.push({ t: 'v', text: 'If Thou remember me.”' });
+  // slips of the fresh OCR that neither copy's reading could settle
+  replaceAll(b, [[/\bMent-one\b/g, 'Mentone'], [/(^|[\s“‘(—])[TJ](?=\s(?:pray|have|am|was|had|do|did|will|would|can|could|shall|should|know|think|thought|feel|felt|believe|say|said|see|saw|must|may|hope|trust|wish|remember|mean|cannot|never|only|recommend|beg|rejoice|replied)\b)/g, '$1I'],
+    [/\bTf\b/g, 'If'], [/\bJf\b/g, 'If'], [/\bfo (?=see|be|the|do|go|get|make|take|have|pray|God)/g, 'to '], [/\b1s\b/g, 'is'], [/\bdy\b/g, 'by'], [/\b(\w+),\.(\w)/g, '$1, $2'], [/\b([a-z]+)\.(a|to|do|of|but)\b/g, '$1 $2'],
+    [/\band_one\b/g, 'and one'], [/,_a\b/g, ', a'], [/ ~(?=[\s,.;:]|$)/g, ''], [/~(?=[a-z])/g, ''], [/(^|\s)© /g, '$1'], [/\bdoit\b/g, 'do it'], [/“The ns”/g, '“Thens”'], [/the ns”/g, 'thens”'], [/ (?:¢|t)?hexs\b/g, ' thens'],
+    [/\bOur’‘fine\b/g, 'Our fine'], [/\bWho are You-are\b/g, 'Who are you'], [/\bQweetly\b/g, 'Sweetly'], [/\bHé\b/g, 'He'], [/\[ear is a complaint/, 'Fear is a complaint'], [/\bJam so ill\b/, 'I am so ill'],
+    [/\bA vid’S prayer/, 'David’s prayer'], [/Rock Christ, recommend you/, 'Rock Christ, I recommend you'], [/\bwill be ma rage\b/, 'will be in a rage'], [/\b“Here am 1; send me/, '“Here am I; send me'], [/\bW&zte-Sunday\b/, 'White-Sunday'],
+    [/\bhat a bed!/, 'What a bed!'], [/\bhave to hie upon it\b/, 'have to lie upon it'], [/\bwhose: names\b/, 'whose names'], [/\bwill\. be glad\b/, 'will be glad'], [/\bin full\) Hebrew/, 'in full. Hebrew'], [/from which ‘to preach/, 'from which to preach'],
+    [/\bBuery branch\b/g, 'Every branch'], [/\bdis-\. tressed\b/g, 'distressed'], [/\bChnist\b/g, 'Christ'], [/\bzfon one another\b/g, 'upon one another'], [/\blke driven stubble\b/g, 'like driven stubble'], [/^“Tnspirer\b/, '“Inspirer'], [/my Harryis!/, 'my Harry is!'], [/\bsuch perl\b/, 'such peril'],
+    [/\bJoshuaservice\b/g, 'Joshua-service'], [/‘nto us\b/, 'into us'], [/“Zen I will walk/, '“Then I will walk'], [/venomed Hps\b/, 'venomed lips'], [/\bthosevaunted\b/, 'those vaunted'], [/\bis fo know\b/, 'is to know'], [/^“Tn thy Surety/, '“In thy Surety'], [/“QO Lord\b/g, '“O Lord'],
+    [/\bthe Lorp of hosts\b/, 'the LORD of hosts'], [/\bhumbled ¢khez, and\b/, 'humbled then, and'], [/\bpruningknife\b/g, 'pruning-knife'], [/\bsym- ‘pathize\b/, 'sympathize'], [/\bWilham Olney\b/, 'William Olney'], [/\bGeorge Miiller\b/g, 'George Müller'], [/\bin liketashion\b/, 'in like fashion'],
+    [/\bsteamrollers\b/g, 'steam-rollers'], [/\bbrethrén\b/g, 'brethren'], [/\brathér\b/g, 'rather'], [/\bTey have been so prudent/, 'They have been so prudent'], [/\bcan tely for salvation/, 'can rely for salvation'], [/\brosycheeked\b/, 'rosy-cheeked'], [/\bMen-tor\b/g, 'Mentor'],
+    [/\bshe did nght\b/, 'she did right'], [/\bthe childwen are\b/, 'the children are'], [/\bthe truth as I tis i/, 'the truth as it is i'], [/the three “The ns\.”/g, 'the three “Thens.”'], [/\bstriking then, ¢en, THEN\b/, 'striking then, then, THEN'],
+    [/(\w) (?=[,;:])/g, '$1']]);
+  joinHyphenBreaks(b);
+}
+/** (added here) A paragraph that a page break cut inside a word ("our public suppli-" /
+ *  "cations"): join the two parts. */
+function joinHyphenBreaks(b) {
+  let n = 0;
+  for (const c of b.chapters) for (let i = 0; i + 1 < c.blocks.length; i++) {
+    const a = c.blocks[i], z = c.blocks[i + 1];
+    if (typeof a === 'string' && typeof z === 'string' && /[a-z]-$/.test(a) && /^[a-z]/.test(z)) { c.blocks.splice(i, 2, a.slice(0, -1) + z); n++; i--; }
+  }
+  console.log(`  words joined across a page break: ${n}`);
+}
 // ───────────── C. H. Spurgeon's Prayers (1905) ─────────────
 // Two scans of the London edition: the University of Toronto copy (read by archive.org from
 // the page layout) and the Claremont copy (its OCR text is the witness).
@@ -1645,8 +1800,10 @@ const PRAYERS = [
 BOOKS.push({
   id: 'spurgeon-prayers', kind: 'ocr', title: 'C. H. Spurgeon’s Prayers', author: 'C. H. Spurgeon', year: 1905, category: 'devotional',
   description: `Twenty-six of the prayers Spurgeon offered from the pulpit of the Metropolitan Tabernacle, taken down as he prayed, with Dinsdale T. Young's introduction and Spurgeon's sermon on prayer, “The Golden Key of Prayer.” ${SCAN} the 1905 London edition, checked against a second copy.`,
-  source: 'https://archive.org/details/chspurgeonspraye00spur', ia: 'chspurgeonspraye00spur', witness: ['chspurgeonspraye0000spur'], confusables: true,
-  layout: { noise: true, conf: false }, // (no running heads, only page numbers; this OCR's confidence figures are not comparable)
+  source: 'https://archive.org/details/chspurgeonspraye00spur', ia: 'chspurgeonspraye00spur', witness: ['chspurgeonspraye0000spur'], confusables: true, majority: true,
+  // a second reading of the Toronto copy's page images (reocrPages) is a further witness
+  setup: (spec) => { spec.witness = ['chspurgeonspraye0000spur', reocrWitness('chspurgeonspraye00spur')]; },
+  layout: { noise: true, conf: false, notesNeedMark: true }, // (no running heads, only page numbers; this OCR's confidence figures are not comparable)
   from: '^THE\\s+day\\s+on\\s+which', to: '^AND\\s+OTHER\\s+AUTHORS',
   prep: (t) => smartenQuotes(t),
   chapters: anchors([
@@ -1675,7 +1832,12 @@ BOOKS.push({
     replaceAll(b, [[/^O(?: |)(thou|lord|god|jehovah)\b/i, (m, w) => `O ${w[0].toUpperCase()}${w.slice(1).toLowerCase()}`], [/^’\* \/’ UR Father, which art in heaven, hallowed V be/, '“Our Father, which art in heaven, hallowed be'],
       [/^Soile of the most/, 'Some of the most'], [/\bA mea$/, 'Amen.'], [/\bAmen,$/, 'Amen.'],
       // a word the scan lost at the end of a line (the other copy has "Thy | Word")
-      [/^Qur Father, which art in heaven, our hearts are full of gratitude to Thee for Thy We bless/, 'Our Father, which art in heaven, our hearts are full of gratitude to Thee for Thy Word. We bless']]);
+      [/^Qur Father, which art in heaven, our hearts are full of gratitude to Thee for Thy We bless/, 'Our Father, which art in heaven, our hearts are full of gratitude to Thee for Thy Word. We bless'],
+      // slips that neither other reading settled
+      [/\bangelpresences\b/, 'angel-presences'], [/\bthoug-ht\b/, 'thought'], [/\bto foia the wing\b/, 'to fold the wing'], [/\bmome;nt\b/, 'moment'], [/“Bene or asse est bene stiiduisse”/, '“Bene orasse est bene studuisse”'], [/\bT\/ie saint\b/, 'The saint'],
+      [/\bmornnig\b/, 'morning'], [/\bnow\/ that\b/, 'now that'], [/\bthese prayers are i deals of how men ought to pray\.\./, 'these prayers are ideals of how men ought to pray.'], [/\bwhen he preached It was often\b/, 'when he preached. It was often'], [/C\. H\. Spurgeon ‘s\b/g, 'C. H. Spurgeon’s'],
+      [/\bMay there be n cloud\b/, 'May there be no cloud'], [/\bthey shall be i it the world\b/, 'they shall be in the world'], [/\bour being\. 3\.i ay we give\b/, 'our being. May we give'], [/\bliving God May there\b/, 'living God. May there'], [/(\w) (?=[,;:])/g, '$1']]);
+    joinHyphenBreaks(b);
   },
 });
 
@@ -1702,7 +1864,7 @@ BOOKS.push({
   id: 'spurgeon-defence-of-calvinism', kind: 'ocr', title: 'A Defence of Calvinism', author: 'C. H. Spurgeon', year: 1897, category: 'theology',
   description: `Spurgeon's own account of why he held the doctrines of grace—“Salvation is of the Lord” as the epitome of Calvinism, election, particular redemption and final perseverance, tested by his experience and by Scripture, and their fruit in a holy life. It is chapter XVI of C. H. Spurgeon's Autobiography, vol. I (1897), compiled by his wife and his private secretary. ${SCAN} the 1897 London edition, checked against a second copy.`,
   source: 'https://archive.org/details/spurgeonsautobio01spuruoft', ia: 'spurgeonsautobio01spuruoft', witness: ['spurgeonsautobio01spuruoft', 'autobiographyofc01inspur', 'autobiographyofc01spur'], confusables: true, majority: true,
-  layout: { reocr: true, pages: [179, 191], noise: true, heads: ['C. H. Spurgeon’s Autobiography', "C. H. Spurgeon's Autobiography"] },
+  layout: { reocr: true, pages: [179, 191], noise: true, keepScraps: true, notesNeedMark: true, heads: ['C. H. Spurgeon’s Autobiography', "C. H. Spurgeon's Autobiography"] },
   from: '^CHAPTER\\s+XVI\\.$', to: '^CHAPTER\\s+XVII\\.',
   prep: (t) => smartenQuotes(loneIText(dropTitleHeads(dropRunningHeads(t), ['C. H. Spurgeon’s Autobiography', "C. H. Spurgeon's Autobiography", 'A Defence of Calvinism']))),
   chapters: anchors([['^CHAPTER\\s+XVI\\.$', 'A Defence of Calvinism']]),
@@ -1711,14 +1873,42 @@ BOOKS.push({
     scanTidy2(b, { keepRefs: true });
     fixLoneI(b);
     italicZ(b);
+    italicLetters(b);
     splitRunTogether(b);
     dropJunkBlocks(b);
     openQuotes(b);
+    const c = b.chapters[0];
+    // the compilers' note on the man at the fair (it points to other pages of the Autobiography)
+    c.blocks = c.blocks.filter((x) => !/^\(?\w?his is evidently the man mentioned in the Diary/.test(textOf(x)));
+    // readings settled by the other copies (italic words, "I", "He" and "His" that the scan misread)
+    replaceAll(b, [[/\bE cannot shape the truth\b/, 'I cannot shape the truth'], [/—C\. IL\. S\.$/, '—C. H. S.'], [/^Mey is a great thing/, 'It is a great thing'], [/\bI thank God 3 is that He early taught me ¢#e gospel/, 'I thank God that He early taught me the gospel'],
+      [/\bthey get 4 to their journey’s end\b/, 'they get to their journey’s end'], [/\bdocrincs\b/, 'docrines'], [/\bshould share is glory\b/, 'should share His glory'], [/“Grace taught my soul te pray,/, '“Grace taught my soul to pray,'], [/^And made my eyes o’er flaw;”$/, 'And made my eyes o’erflow;”'],
+      [/^“Tis grace A as kept me to this day,$/, '“’Tis grace has kept me to this day,'], [/\bcan recall the very day and hour when first I reecived\b/, 'can recall the very day and hour when first I received'], [/“How dvd you come to be a Christian\?”/, '“How did you come to be a Christian?”'],
+      [/“But how dtd son cone to seek the Lord\?”/, '“But how did you come to seek the Lord?”'], [/\bto make nec seek Him\b/, 'to make me seek Him'], [/\/\/how came L to pray\?/, 'How came I to pray?'], [/S\/ow came L to read the Scriptures\?/, 'How came I to read the Scriptures?'], [/\bThen, ma moment\b/, 'Then, in a moment'],
+      [/“\/7e shall choose our inheritance for us;”/, '“He shall choose our inheritance for us;”'], [/\bevery men who has a grain\b/, 'every man who has a grain'], [/\bit may be very truce that\b/, 'it may be very true that'], [/\bTwas born\b/, 'I was born'], [/\bor else Fie would not have seen\b/, 'or else He would not have seen'],
+      [/\bin me to Jove afterwards\b/, 'in me to love afterwards'], [/\bbecause Tam quite certain that, i God had not chosen me\b/, 'because I am quite certain that, if God had not chosen me'], [/\bchosen Elim\b/, 'chosen Him'], [/\bbefore IT was born\b/, 'before I was born'], [/\band Tie must have elected me\b/, 'and He must have elected me'],
+      [/\bfor PE never could find\b/, 'for I never could find'], [/\bSo Tam forced\b/, 'So I am forced'], [/\bIT recollect an Arminian\b/, 'I recollect an Arminian'], [/\bin which aman puts himself\b/, 'in which a man puts himself'], [/\bthe doctrine of cicction\b/, 'the doctrine of election'], [/“heir names were written/, 'Their names were written'],
+      [/\bdear to Tis soul\b/, 'dear to His soul'], [/“I have loved ¢Zee with/, '“I have loved thee with'], [/\bin the fulness of time, Ile purchased me\b/, 'in the fulness of time, He purchased me'], [/\bHe Ict His heart\b/, 'He let His heart'], [/\bwhen THe first came to me, did J not spurn\b/, 'when He first came to me, did I not spurn'],
+      [/\bdid J not drive Him away\b/, 'did I not drive Him away'], [/\bthat Tie must have loved me first\b/, 'that He must have loved me first'], [/\bbecause believed on Him\b/, 'because I believed on Him'], [/\bmy Saviour died for me lone before I believed\.‘But,”/, 'my Saviour died for me long before I believed. “But,”'], [/\bsays someone, ‘He foresaw\b/, 'says someone, “He foresaw'],
+      [/\babout my faith 2 Did He\b/, 'about my faith? Did He'], [/\bcovenant with s\/\/uZ man\b/, 'covenant with sinful man'], [/\bwhat mean by a Calvinist\b/, 'what I mean by a Calvinist'], [/“Te is one who says, Salvation is of the Lord\.” cannot find\b/, '“He is one who says, Salvation is of the Lord.” I cannot find'], [/\[t is the essence of the Bible\b/, 'It is the essence of the Bible'],
+      [/\bof I lis elect\b/, 'of His elect'], [/^“Tf ever it should come to pass,$/, '“If ever it should come to pass,'], [/\bat once when can believe\b/, 'at once when I can believe'], [/\bWhy should HT1e change\?/, 'Why should He change?'], [/\bnever, never chanve \/\/7s\. Has He told me that I lis plan\b/, 'never, never change His. Has He told me that His plan'],
+      [/\bIf so, am for ever sale\./, 'If so, I am for ever safe.'], [/^“My name from the palms of I lis hands$/, '“My name from the palms of His hands'], [/\bsaints, I think I should be of all men the most miserable, because should lack\b/, 'saints, I think I should be of all men the most miserable, because I should lack'], [/\bwho take Tis Word\b/, 'who take His Word'],
+      [/\band I challenge I heaven, and earth\b/, 'and I challenge Heaven, and earth'], [/\band to TIcaven TI appeal\b/, 'and to Heaven I appeal'], [/\bbut this know shall\/\/ happen,—$/, 'but this I know shall happen,—'], [/^“Tie sha\/\/ present my soul,$/, '“He shall present my soul,'], [/^“T[lie]{1,2} sha\/\/ present my soul,$/, '“He shall present my soul,'],
+      [/\bpromise-maker, but Hé never\b/, 'promise-maker, but He never'], [/‘The Lord w\/\/ perfect that which concerneth we,’—unworthy we, lost and ruined me\. He will yet save mes and—/, '“The Lord will perfect that which concerneth me,”—unworthy me, lost and ruined me. He will yet save me; and—'], [/^“T, among the blood-wash’d throng,$/, '“I, among the blood-wash’d throng,'],
+      [/^Shall wave the palm, und wear the crown,$/, 'Shall wave the palm, and wear the crown,'], [/\bharvests ever saw, I vo to a building\b/, 'harvests ever saw, I go to a building'], [/\beternal inthe Heavens\b/, 'eternal in the Heavens'], [/\bwhen at last I appear before I him,—$/, 'when at last I appear before Him,—'], [/^‘t lays in Heaven the topmost stone,$/, '’Tis lays in Heaven the topmost stone,'],
+      [/\bout of the question, Tlaving a Divine Person\b/, 'out of the question. Having a Divine Person'], [/\bbestowed I lis grace\b/, 'bestowed His grace'], [/\bBlessed be God, I lis elect\b/, 'Blessed be God, His elect'], [/\bbut IT will just show\b/, 'but I will just show'], [/\bIf Christ on If is cross\b/, 'If Christ on His cross'], [/\bbefore Ile came into\b/, 'before He came into'],
+      [/\bOnce again, it was Christ’s intention\b/, 'Once again, if it was Christ’s intention'], [/\bTo imagine foro moment\b/, 'To imagine for a moment'], [/\bChrist had a ready atoned\b/, 'Christ had already atoned'], [/\bGeorge Whitefield and Joha Wesley\b/, 'George Whitefield and John Wesley'], [/\bwas not worthy\.” believe there are\b/, 'was not worthy.” I believe there are'],
+      [/\bor out of Tleaven\b/, 'or out of Heaven'], [/\bfore-ordained, ‘Aad 7s true; and if I find\b/, 'fore-ordained, that is true; and if I find'], [/\bfor all his actions, ahaé is due;/, 'for all his actions, that is true;'], [/\bArt ¢hoz going in there 2\?”/, 'Art thou going in there?”'], [/\bI can vo where like, and yet be safe\b/, 'I can go where I like, and yet be safe'],
+      [/“7 could not,” said \[; “I if I went there\b/, '“I could not,” said I; “if I went there'], [/\byou do rot appreciate\b/, 'you do not appreciate'], [/© Ah!” said he\b/, '“Ah!” said he'], [/\bflock together\.” Ah, well!”/, 'flock together.” “Ah, well!”'], [/\bMy soul revolted from the man\b/, 'My soul revolted from the man'],
+      [/\bbecause Tam quite certain\b/, 'because I am quite certain'], [/\bwhen THe first came to me\b/, 'when He first came to me'], [/^’Tis lays in Heaven the topmost stone,$/, 'It lays in Heaven the topmost stone,'], [/\bby nature, an Arminian, still believed\b/, 'by nature, an Arminian, I still believed'], [/\bNew-tons\b/, 'Newtons']]);
+    // the lines of verse the scan lost: "Hallelujah!" and the last lines of a hymn
+    const k = c.blocks.findIndex((x) => x.t === 'v' && /^Of the Saviour’s family:$/.test(x.text));
+    if (k > 0 && !/^Hallelujah/.test(textOf(c.blocks[k + 1]))) c.blocks.splice(k + 1, 0, { t: 'v', text: 'Hallelujah!' });
   },
 });
 
 // A debugging aid: LAYOUT_ONLY=<archive.org id> prints the text rebuilt from the page layout and exits
-if (process.env.LAYOUT_ONLY) { process.stdout.write(layoutText(process.env.LAYOUT_ONLY, { log: false, noise: !!process.env.NOISE, reocr: !!process.env.REOCR, pages: process.env.PAGES ? process.env.PAGES.split(',').map(Number) : undefined, heads: (process.env.HEADS || '').split('|').filter(Boolean) })); process.exit(0); }
+if (process.env.LAYOUT_ONLY) { process.stdout.write(layoutText(process.env.LAYOUT_ONLY, { log: false, noise: !!process.env.NOISE, reocr: !!process.env.REOCR, sideNotes: !!process.env.SIDENOTES, pages: process.env.PAGES ? process.env.PAGES.split(',').map(Number) : undefined, heads: (process.env.HEADS || '').split('|').filter(Boolean) })); process.exit(0); }
 
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 /** Last clean-ups for every book: specks and signature marks left as paragraphs, a page number

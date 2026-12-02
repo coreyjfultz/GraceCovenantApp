@@ -6,7 +6,8 @@
  *   olney-hymns                         Olney Hymns (1779), CCEL ThML
  *   cowper-the-task                     The Task and Other Poems (1785), Project Gutenberg #3698
  *   cowper-memoir-of-early-life         Memoir of the Early Life of William Cowper (1816),
- *                                       three archive.org scans, re-read with Tesseract
+ *                                       three archive.org scans (Philadelphia 1816, London 1816
+ *                                       first and second editions), re-read with Tesseract
  *   williams-pantycelyn-english-hymns   Hosannah to the Son of David (1759) and Gloria in
  *                                       Excelsis (1772), from the 1859 London reprint, re-read
  *                                       with Tesseract; Gloria checked against the 1772 printing
@@ -553,7 +554,7 @@ function fillGaps(prim, wit, min = 8) {
       const seg = prim[i].seg;
       // not noise, and not the witness's reading of words the primary has just after
       const words = wit.slice(from, to).filter((t) => isWord(t.n));
-      if (words.filter((t) => knownWord(t.t)).length < words.length * 0.75) continue;
+      if (words.filter((t) => knownWord(t.t)).length < words.length * 0.6) continue;
       const after = new Set(prim.slice(k, k + words.length + 4).filter((t) => isWord(t.n)).map((t) => t.n));
       if (words.filter((t) => after.has(t.n)).length >= words.length * 0.5) continue;
       if (process.env.SHOW_FILLS) console.log(`    fill after "${prim.slice(Math.max(0, i - 6), i + 1).map((t) => t.t).join(' ')}": ${wit.slice(from, to).map((t) => t.t).join(' ')} || next: ${prim.slice(k, k + 6).map((t) => t.t).join(' ')}`);
@@ -678,7 +679,6 @@ function consensus(prim, wits, label, { prose = false } = {}) {
     const top = ranked[0];
     const freq = (w) => vocab().get(w.toLowerCase().replace(/[’']/g, '')) || 0;
     if (top.tok !== p && top.n >= 2 && (knownWord(top.tok.t) || !pGood)) pick = top.tok; // majority
-    else if (pGood && ranked.length === 2 && ranked[1].tok === p && false) pick = p;
     else if (pGood && !reads.some((r) => r && r.n === p.n)) {
       // two readings, both words: a common word misread as a rare one ("may pot think", "te you")
       const alt = reads.filter((r) => r && isWord(r.n) && knownWord(r.t) && editDist(r.n, p.n) === 1 && freq(r.t) >= 30 * Math.max(1, freq(p.t)));
@@ -759,7 +759,7 @@ function tidyProse(t) {
 /** One confusable-letter substitution that turns an unknown word into a common known one. */
 const OCR_SUBS = [['a', 's'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['l', 't'], ['t', 'l'], ['ii', 'u'], ['li', 'h'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['ni', 'm'], ['v', 'y'], ['y', 'v'], ['t', 'f'], ['f', 't'], ['e', 'a'], ['a', 'e'], ['c', 'o'], ['i', 'r'], ['r', 'i'], ['tb', 'th'], ['fh', 'sh'], ['ft', 'st'], ['fl', 'sl'], ['ff', 'ss'], ['fi', 'si']];
 function repairWord(w, min = 5) {
-  if (knownWord(w) || w.length < 3 || /^[A-Z][a-z]+$/.test(w) && false) return w;
+  if (knownWord(w) || w.length < 3) return w;
   const cands = new Map();
   const lw = w.toLowerCase();
   for (const [a, b] of OCR_SUBS) {
@@ -854,6 +854,28 @@ function scanProse(pages, { start, startAfter, end, headRe = /^$/ }) {
   return paras;
 }
 
+const MEMOIR_FIXES = [
+  ['the gatcheF at my back, I Was taken', 'the satchel at my back, I was taken'],
+  ['a fortane of my own', 'a fortune of my own'],
+  ['was 80 soabandoneda a wretch', 'was so abandoned a wretch'],
+  ['which could not avoid putting upon this dream ts 7', 'which I could not avoid putting upon this dream.'],
+  ['prop ounce', 'pronounce'],
+  ['and fimity quite out of sight, my ateention was suddenly culled', 'and family quite out of sight, my attention was suddenly called'],
+  ['At appeared to me', 'It appeared to me'],
+  ['by G: d’s own hand', 'by God’s own hand'],
+  ['It was long before thought', 'It was long before I thought'],
+  ['less, 1 acquiesced', 'less, I acquiesced'],
+  ['1 acquiesced, at length', 'I acquiesced, at length'],
+  ['tee of these appointments', 'The patentee of these appointments'],
+  ['left the coach upon the Tower Wharf', 'I left the coach upon the Tower Wharf'],
+  ['remember, about this time', 'I remember, about this time'],
+  ['soon as we were left alone', 'As soon as we were left alone'],
+  ['flung the phial window. This impulse, hay-.3ag served', 'flung the phial out of the window. This impulse, having served'],
+  ['the 2th of the 3rd of Romans', 'the 25th of the 3rd of Romans'],
+  ['that the reader. “cannot Overlook them.', 'that the reader cannot overlook them.'],
+  ['to’wink hard', 'to wink hard'],
+  ['attempt it, Having. no reason', 'attempt it. Having no reason'],
+];
 // Memoir of the Early Life of William Cowper: three 1816 printings scanned by Google — the
 // London first edition (primary; its scan is complete), the London second edition and the
 // Philadelphia edition (whose scans lack some pages).
@@ -862,7 +884,7 @@ const MEMOIR_HEAD = /^\W*(\d+\s*)?(MEMOIR|PREFACE|APPENDIX|PREPACE|PREFA)/i;
 async function buildMemoir(spec) {
   const copies = [];
   for (const id of MEMOIR_COPIES) copies.push(await tessPages(id));
-  const part = (start, end, startAfter) => copies.map((pages) => scanProse(pages, { start, end, startAfter, headRe: MEMOIR_HEAD }));
+  const part = (start, end, startAfter) => copies.map((pages, k) => { const r = scanProse(pages, { start, end, startAfter, headRe: MEMOIR_HEAD }); if (process.env.SHOW_PARA) console.log(`    copy ${k + 1}: ${r.length} paras, match: ${r.filter((t) => new RegExp(process.env.SHOW_PARA).test(t)).map((t) => t.slice(0, 80)).join(" || ")}`); return r; });
   const settle = (texts, label) => {
     if (process.env.DUMP_COPIES) texts.forEach((t, k) => writeFileSync(join(RAW, `${label}-copy${k + 1}.txt`), t.join('\n\n')));
     let [prim, ...wits] = texts.map(segTokens);
@@ -879,7 +901,16 @@ async function buildMemoir(spec) {
   for (let k = 0; k + 1 < paras.length; k++) {
     if (!/[.!?:;”’"—)]$/.test(paras[k]) && /^[a-z]/.test(paras[k + 1])) { paras[k] += ' ' + paras[k + 1]; paras.splice(k + 1, 1); k--; }
   }
-  paras = paras.map((t) => t.replace(/\bJ\b(?! [A-Z]\.)/g, 'I').replace(/^IT cannot/, 'I cannot').replace(/\bI I\b/g, 'I'));
+  paras = paras.map((t) => t.replace(/\bJ\b(?! [A-Z]\.)/g, 'I').replace(/^IT cannot/, 'I cannot').replace(/\bI I\b/g, 'I')
+    .replace(/“’\s*(?=[A-Z])/g, '“').replace(/“’\s*(?=[a-z])/g, ''));
+  // misreadings all the copies share or that no vote could settle, corrected from the context
+  // and the other copies' readings
+  for (const [a, b] of MEMOIR_FIXES) {
+    const k = paras.findIndex((t) => t.includes(a));
+    if (k < 0) { console.warn(`  ! memoir fix not applied: ${a}`); continue; }
+    paras[k] = paras[k].replace(a, b);
+  }
+  for (let k = 1; k < paras.length; k++) if (/^[a-z]/.test(paras[k]) && !/[.!?:”]$/.test(paras[k - 1])) { paras[k - 1] += ' ' + paras[k]; paras.splice(k, 1); k--; }
   // chapters at the turns of the story
   const CH = [
     [null, 'Childhood, Westminster and the Temple'],
@@ -975,16 +1006,336 @@ function verseHymns(lines, { headRe, firstRe, count, label }) {
   console.log(`  ${label}: ${hymns.length} hymns found (expected ${count})`);
   return hymns;
 }
+/** Small capitals in the 1859 reprint read as "GoD", "Gop", "JEsus", "Lorp": plain forms. */
+const smallCaps = (t) => t
+  .replace(/\bG[Oo][DdPp]\b/g, 'God').replace(/\bG[Oo][DdPp]’s\b/g, 'God’s')
+  .replace(/\bJ[Ee][Ss][UuVv][Ss]\b/g, 'Jesus').replace(/\bJESUS\b/g, 'Jesus').replace(/\bJHSUS\b/g, 'Jesus')
+  .replace(/\bCHRIST\b/g, 'Christ').replace(/\bJEHOVAH\b/g, 'Jehovah').replace(/\bL[Oo][Rr][DdPp]\b/g, 'Lord').replace(/\bL[Oo][Rr][DdPp]’s\b/g, 'Lord’s')
+  .replace(/\bCANAAN\b/g, 'Canaan').replace(/\bZION\b/g, 'Zion').replace(/\bSION\b/g, 'Sion').replace(/\bSATAN\b/g, 'Satan');
+/** A hymn number read from an OCR'd numeral ("XIL" → 12), or null. */
+function readRoman(t) {
+  const m = /^(?:HY\s?MN\W*)?([IVXLCivxlc1l|tT]+)/.exec(t.replace(/^[\W_]+/, ''));
+  if (!m) return null;
+  const r = m[1].replace(/[1l|tT]/g, 'I').toUpperCase().replace(/IIL$/, 'III').replace(/IL$/, 'II');
+  return ROMAN_RE.test(r) ? fromRoman(r) : null;
+}
+// Lines whose first (or last) word the 1859 scan cuts off at the page edge, read from the page
+// images and, for Gloria in Excelsis, the 1772 printing. A line of the text is replaced by the
+// one here whose other words it shares.
+const EDGE_FIXES = [
+  // Hosannah, pp. 4–5, 13
+  'Earth, Hell profound, and horrid Death', 'Such Weight immense of Wrath divine', 'Sure this the Sweat, and this the Blood',
+  'Here Treasure lies, who ever hath', 'And yet professes still to be', 'He stays himself upon the Rock', 'Where envious Satan, Death, or Hell',
+  'Come Sinners, then in numerous Throngs,', 'To Jesus wretched as ye are,', 'Nor qualify, nor first compose', 'Which would you do a thousand Times,',
+  'Come then a Sinner as thou art,', 'And thou shalt find th’ atoning Blood', 'Lov’d and embrac’d my guilty Soul',
+  'If Wealth’s our Aim, the more we seek', 'Ambition blind disturbs our Rest,', 'Thus wearied of the carnal Mind,', 'And nothing wish beside Thyself,',
+  'Had I the World and all its Wealth,', 'Without Thyself the greatest Bliss,', 'My heavy-laden Soul would wish', '’Tis only Thou that can compose',
+  'Tho’ Millions daily enter thro’,', 'And soon with Pleasure or Regret,', 'And hear that awful Word pronounc’d,', 'O! How could mortal Man appear',
+  'Had not Salvation been reveal’d', 'My guilty Head He can defend',
+  // Gloria in Excelsis, pp. 5, 7, 11, 15, 37
+  'And let me wander in the Shade', 'Feed me with that delicious Feast,', 'Which all my Troubles, Pain, and Woes,', 'Within the Bounds of dying Love',
+  'In endless Mazes, till the Dawn', 'Those Scenes my happy Thoughts shall fill,', 'The Tumults of the lower Sphere,', 'I trace a mournful dreary Ground,',
+  'Scorched, and weary, I long to see', 'No living Streams of Peace and Joy,', 'But Thorns and Briars here breed', 'Th’ Egyptian Stream, curs’d in our Fall,',
+  'That raise our Passions to a Flame', 'And here we travel Day by Day,', 'Refresh’d and strength’ned by thy Grace', 'T’ encounter all we meet.',
+  'And climb high Rocks impendent up', 'Tho’ thousand Perils meet thy Face', 'Those fearful Waters deep, are found,', 'On Trial, to be Rills.',
+  'When flowing Torrents in the Night', 'O’er Rocks impendent fall,', 'We, fearful Pilgrims, dread our Fate,', 'And tremble over all.',
+  'But when the dawning of the Day,', 'And glimmering Light draws near,', 'Celestial Ardour warms our Faith,', 'And mitigates our Fear.',
+  'And quash the Haughtiness of Foes', 'That would obstruct my Way.', 'Thou on the Cross hast publickly,', 'Made them an open Shame;',
+  'And to thy glorious Self procur’d', 'An everlasting Name.', 'Thou hast encounter’d Death and Hell,', 'In all their Strength and Might;',
+  'And purchas’d to thy chosen Race', 'Th’ eternal Bliss a Right.', 'Thou hast paid the Ransom to the full,', 'Upon the cursed Tree;',
+  'And I, a Pris’ner, daily wait', 'My glorious Liberty.',
+  'From thy dear Face one glorious Ray', 'Will chace my Troubles more away,', 'Than all the innumerable Springs', 'Of Nature, or of earthly Things.',
+  'Thy blissful Smiles my Soul renew,', 'And all my Passions strong subdue,', 'Chace all the Darkness of the Night,', 'And put my Doubts to total Flight.',
+  'These Blessings on my Soul bestow,', 'And I’ll resign the Things below,', 'Myself, and all, shall ever be', 'Devoted, sacred, Lord, to thee.',
+  'Into whose Arms I may resign', 'This longing, gaping Soul of mine?', 'Its empty Joys, its golden Stores,', 'Its Riches on the Indian Shores,',
+  'Its Glories in the highest Kind,', 'Are only Trifles to my Mind.', 'In vain they tempt, in vain they try,', 'My drooping Soul to satisfy,',
+  'They allure in vain to their Embrace,', 'While Jesus hides his lovely Face.', 'O visit me, eternal Dove!', 'And from my Soul all Doubts remove;',
+  'Rise Morning Star, illustrious, bright,', 'And dissipate the Shades of Night.', 'I long to see that happy Day,', 'When all my Fears are gone away;',
+  'Love drops in Blood from every Vein,', 'Love is the Spring of all his Pain,', 'Here, Jesus, I shall ever stay,', 'And spend my longing Hours away,',
+  'Think on thy bleeding Wounds and Pain,', 'And contemplate thy Woes again.', 'The Rage of Satan and of Sin,', 'Of Foes without, and Fears within,',
+  'Shall ne’er my conq’ring Soul remove,', 'Or from thy Cross, or from thy Love.', 'Secur’d from Harms beneath thy Shade,', 'Where Death and Hell shall ne’er invade,',
+  'Nor Sinah, with its thund’ring Noise,', 'Shall e’er disturb my happier Joys.', 'O, unmolested happy Rest!', 'Where inward Fears are all suppress’d,',
+  'There I shall love, and live secure,', 'And patiently my Cross endure.', 'Joys that allure the Mind to stray', 'Out of the safe, the narrow Way.',
+  'Whatever Treasures Princes boast,', 'In Western or on Eastern Coast,', 'Too mean to love, too weak t’ impart', 'True Satisfaction to my Heart.',
+  'Sinners, here is Abundance,', 'Streams that heals the wounded Spirit,', 'Then ten Thousand Silver Trumpets', 'Now the living Branch of Jesse',
+  'And the Negro, and the Indian,', 'Now shall cease and wholly vanish', 'Jesus, the Desire and Object', 'Come unto the living Fountain,',
+  'Hear the Call, and do not squander',
+];
+const edgeKey = (words) => words.map((w) => w.toLowerCase().replace(/[^a-z]/g, '')).filter(Boolean).join(' ');
+const EDGE_INDEX = EDGE_FIXES.map((f) => { const w = f.split(/\s+/); return { f, start: edgeKey(w.slice(1)), end: edgeKey(w.slice(0, -1)) }; });
+function edgeFix(line) {
+  const w = line.split(/\s+/);
+  if (w.length < 3) return line;
+  const ks = edgeKey(w.slice(1)), ke = edgeKey(w.slice(0, -1)), kall = edgeKey(w);
+  for (const e of EDGE_INDEX) {
+    const tol = (k) => Math.max(1, Math.floor(k.length / 12));
+    const firstOdd = !knownWord(w[0].replace(/[^A-Za-z’']/g, '')) || /^[^A-Za-z]/.test(w[0]) || w[0].length <= 2;
+    const lastOdd = !knownWord(w[w.length - 1].replace(/[^A-Za-z’']/g, ''));
+    if ((e.start.length >= 16 || (firstOdd && e.start.length >= 10)) && (editDist(ks, e.start) <= tol(e.start) || editDist(kall, e.start) <= tol(e.start))) return e.f;
+    if (lastOdd && e.end.length >= 12 && editDist(ke, e.end) <= tol(e.end)) return e.f;
+  }
+  return line;
+}
+/** Single misreadings the readings could not settle, checked against the page images. */
+const LINE_FIXES = [
+  [/\bJE8U’s\b/, 'Jesu’s'], [/nailed to the 1$/, 'nailed to the Tree'], [/could not flo$/, 'could not flow'], [/\bJEsuUs\b/, 'Jesus'],
+  [/^‘0! could/, 'O! could'], [/to be found 2$/, 'to be found?'], [/^‘7 /, ''], [/, 6 Lamb,/, ', O Lamb,'], [/the Blood -$/, 'the Blood'],
+  [/^Rhe strong/, 'The strong'], [/^HY should my wand wand’ring Feet find E$/, 'Why should my wand’ring Feet find Rest'],
+  [/, ce\.$/, ', &c.'], [/, 3c\.$/, ', &c.'], [/^RIERNAL /, 'Eternal '], [/^Oath’d in human/, 'Cloath’d in human'], [/ 1s /, ' is '],
+  [/^EHOLD /, 'Behold '], [/Earth and Mai:$/, 'Earth and Main;'], [/crucifyd/, 'crucify’d'], [/DELIV’RBER|DELIV’RER/g, 'Deliv’rer'], [/ [0-9]{1,2},?$/, ''],
+];
+/** Line openings whose first letter the page edge cut off, where only one word fits. */
+const CLIPPED_START = { Nd: 'And', Ind: 'And', Ut: 'But', Vhere: 'Where', Vhen: 'When', Vith: 'With', Vho: 'Who', Vhat: 'What', Vhy: 'Why', Vhose: 'Whose', Vhile: 'While', Nill: 'Will', Hou: 'Thou', Hy: 'Thy', Hine: 'Thine', Hat: 'That', Hen: 'Then', Ince: 'Since', Ow: 'How', Hro: 'Thro', Ere: null, OT: null };
+/** A word cut off at the page edge ("Deatl", "Vhere", "ind"): the likeliest word it was. */
+function edgeRepair(w, atStart) {
+  if (atStart && CLIPPED_START[w]) return CLIPPED_START[w];
+  if (knownWord(w) || w.length < 2) return w;
+  const c = (x) => vocab().get(x.toLowerCase()) || 0;
+  const cands = new Map();
+  const add = (x) => { if (x && /^[A-Za-z’']+$/.test(x) && knownWord(x)) cands.set(x, c(x.replace(/[’']/g, ''))); };
+  const ABC = 'abcdefghijklmnopqrstuvwxyz';
+  if (atStart) {
+    const body = w.replace(/^[^A-Za-z]+/, '');
+    add(body.length >= 3 ? body : null);
+    for (const ch of ABC) { add(ch.toUpperCase() + body); add(ch.toUpperCase() + body.slice(1)); add(ch.toUpperCase() + body.slice(2)); }
+  } else {
+    const body = w.replace(/[^A-Za-z]+$/, '');
+    for (const ch of ABC) { add(body + ch); add(body.slice(0, -1) + ch); for (const ch2 of ABC) add(body + ch + ch2); }
+  }
+  const ranked = [...cands].sort((x, y) => y[1] - x[1]);
+  if (!ranked.length || (ranked[1] && ranked[1][1] * 2 > ranked[0][1])) return w;
+  return ranked[0][0];
+}
+// Hosannah's hymns: title, the note under it, and the first line (from the book's index; the
+// scan loses the large initial of each first line and misreads some headings).
+const HOSANNAH_HYMNS = [
+  ['A Passion Hymn', 'From the Welsh, No. 223.', 'Be still, my Soul, love and behold'],
+  ['Welcome to Jesus', null, 'My Saviour is my only Life'],
+  ['Love Unspeakable', null, 'The enormous Load of human Guilt'],
+  ['Faith in Jesus', null, 'Lord, I have put my Trust in Thee'],
+  ['Matt. xi. 28, 29', null, 'Come heavy laden, come and rest'],
+  ['The Atonement', null, 'My Soul thou art immerg’d in Sin'],
+  ['The Crucifixion', 'From the Welsh, No. 198.', 'My Soul, thy dear Redeemer see'],
+  ['The Omnipotency and Mercy of God the Strength of Faith', null, 'Thou great Omnipotent, who can'],
+  ['Isaiah ii. 11', null, 'Jesus alone we will exalt'],
+  ['Communion with God', null, 'Mount up, my Soul, and humbly seek'],
+  ['Christ the King of Glory', null, 'Who is the King of Glory? Who!'],
+  ['Contentment', null, 'Why should Ambition proud and vain'],
+  ['Death', null, 'The Gate of horrid Death stands ope'],
+  ['The Cross', null, 'Look yonder to the cursed Tree'],
+  ['The Second Part', null, 'Ye Sons of Men, lift up your Heads'],
+  ['God alone', null, 'It is enough, I am content'],
+  ['Longing for Communion with God', null, 'My God, my God! who art my all'],
+  ['The Second Part', null, 'Would’st Thou divide the wat’ry Clouds'],
+  ['The Third Part', null, 'What is the World, and what is Life'],
+  ['Jesus the greatest Treasure', null, 'Jesus my Saviour reigns above'],
+  ['Isaiah ii. 16, 17, 18, 19, &c.', null, 'The Loftiness of Man shall be'],
+  ['The Wonders of redeeming Love', null, 'Lord, how to sing the glorious Theme'],
+  ['The Second Part', null, 'All hail divine mysterious Plan'],
+  ['Free Grace', 'From the Welsh, No. 80.', 'Thou, Who bestowest Pardon free'],
+  ['Christ all in all', 'From the Same, No. 75.', 'No Object here of any Kind'],
+  ['The Second Part', 'From the Same.', 'He is my Leader and my Guide'],
+  ['A Prayer for Grace', null, 'Come Holy Spirit, now descend'],
+  ['The best Treasure', 'From the Welsh, No. 234.', 'Gloomy Darkness now approaches'],
+  ['The Wonders of Redemption', 'From the Same, No. 196.', 'Behold Omnipotence itself'],
+  ['Jesus dying and conquering', 'From the Same, No. 197.', 'Amaze, my Soul, and yonder see'],
+  ['The Second Part', 'From the Same.', 'More sad or glorious is’t to see'],
+  ['1 Pet. iv. 7. The End of all Things is at Hand', 'From the Welsh.', 'The Moon and all her Train surrounding'],
+  ['Cant. iv. 8', null, 'How long shall I not bid adieu'],
+  ['Rejoicing in Hopes of Victory', 'From the Welsh, No. 128.', 'Look my Soul, unto the Mountain'],
+  ['A Prayer for Grace', null, 'Thou great Redeemer of Mankind'],
+  ['Heaven', null, 'When once I pass the Gulph of Death'],
+  ['The World a Desart', null, 'The World, wherein we dwell'],
+  ['The Sinner’s Petition', null, 'Thou Arbiter of Life and Death'],
+  ['The Turns of Fate call for redeeming Comforts', null, 'How shocking is the Scene?'],
+  ['Breathing after God', null, 'Lord, do descend and visit me'],
+  ['Against Fear. Psalm xxvii. 3', null, 'Jesus the Saviour reigns'],
+  ['Jesus All in All', null, 'Jesus, my Saviour, is enough'],
+  ['The Mysteries of Divine Love', null, 'Thou great Redeemer of Mankind'],
+  ['Faith, from Psalm xlvi. 1, 2, 3, &c.', null, 'If the Creation were defac’d'],
+  ['Hope against Hope', null, 'My Soul, and dost Thou fear to die?'],
+  ['A Prayer for Strength', null, 'Jesus the God who reigns above'],
+  ['The Fear of Death', null, 'Lord, how shall I a filthy Wretch'],
+  ['Communion with God', null, 'Let the Remainder of my Days'],
+  ['How long wilt Thou hide thy Face from me? Psalm xiii. 1', null, 'Lord Jesus, whose unfathom’d Love'],
+  ['Blood cleansing', null, 'Thou great Jehovah, eternal Mind'],
+  ['A Prayer for Communion', null, 'Not on the World, it’s Wealth, or Friends'],
+];
+const HOSANNAH_TITLES = HOSANNAH_HYMNS.map((h) => h[0]);
+/** Split Hosannah's lines into hymns by finding each hymn's first line in turn. */
+function hosannahHymns(lines) {
+  const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+  const words = (t) => t.split(/\s+/).map(norm).filter(Boolean);
+  const starts = [];
+  let pos = 0;
+  for (const [, , first] of HOSANNAH_HYMNS) {
+    const key = words(first).slice(1, 5);
+    let at = -1;
+    for (let i = pos; i < lines.length && at < 0; i++) {
+      const lw = words(lines[i].text);
+      let hit = 0;
+      for (const k of key) if (lw.some((w) => w === k || (k.length > 4 && editDist(w, k) <= 1))) hit++;
+      if (hit >= Math.min(3, key.length)) at = i;
+    }
+    if (at < 0) throw new Error(`hosannah: first line "${first}" not found`);
+    starts.push(at); pos = at + 1;
+  }
+  return HOSANNAH_HYMNS.map(([title, note, first], k) => {
+    let body = lines.slice(starts[k], k + 1 < starts.length ? starts[k + 1] : lines.length);
+    // the next hymn's heading lines (number and title, the "(From the Welsh …)" note)
+    if (k + 1 < HOSANNAH_HYMNS.length) {
+      const [t2, n2] = HOSANNAH_HYMNS[k + 1];
+      const tw = new Set(words(`${t2} ${n2 || ''}`));
+      while (body.length > 1) {
+        const last = body[body.length - 1];
+        const lw = words(last.text);
+        if (lw.length && (lw.filter((w) => tw.has(w)).length / lw.length >= 0.4 || /^\(|^[IVXLC]{1,7}[.,]/.test(last.text))) body = body.slice(0, -1); else break;
+      }
+    }
+    const h = { head: title, notes: note ? [note] : [], stanzas: [] };
+    let st = null;
+    body.forEach((l, j) => {
+      let t = l.text;
+      if (/^[*†] /.test(t) || /^(FINIS|INDEX)\W*$/.test(t)) return;
+      const num = /^(\d{1,2}|[lI])[.,]?\s+(?=[A-Z‘“'(])/.exec(t);
+      if (num) t = t.slice(num[0].length);
+      if (j === 0) t = first + (/[,;:.!?]\s*$/.exec(t)?.[0].trim() || (/[?!]$/.test(first) ? '' : ','));
+      if (!st || num || l.gap === true) { st = []; h.stanzas.push(st); }
+      st.push(t);
+    });
+    return h;
+  });
+}
 async function buildWilliams(spec) {
   const pages = await tessPages(HOSANNAH);
-  const googleOcr = readFileSync(iaText(HOSANNAH), 'utf8');
+  const google = readFileSync(iaText(HOSANNAH), 'utf8');
   const g1772 = longS((await tessPages(GLORIA_1772, { render: 400 })).map((pg) => pg.map((l) => l.text).join('\n')).join('\n'));
+  const googleHos = google.slice(google.indexOf('A Pa'), google.indexOf('FINIS'));
+  const googleGlo = google.slice(google.indexOf('Gloria in Excelsis^ dc') > 0 ? google.indexOf('Gloria in Excelsis^ dc') : google.lastIndexOf('Gloria in Excelsis'));
   const hosLines = verseLines(pages, { from: /^I\. A Passion Hymn/, to: /^INDEX\.?$/ });
   const gloLines = verseLines(pages, { from: /^HYMN I\.$/, to: /^INDEX\.?$/ });
-  const hos = verseHymns(hosLines, { headRe: /^[IVXLC](?:[IVXLCl1|]{0,6}[.,:]|[IVXLCl1|]{1,6}[.,:]?)\s+[A-Z(][A-Za-z]/, firstRe: /^[1l|\]}{\[]\s?(?![a-z])\S/, count: 51, label: 'Hosannah' });
-  const glo = verseHymns(gloLines, { headRe: /^HY\s?MN\b/, count: 72, label: 'Gloria' });
-  writeFileSync(join(RAW, 'williams-draft.json'), JSON.stringify({ hos, glo, hosLines: hosLines.slice(0, 40) }, null, 1));
-  throw new Error('williams: not finished');
+  const allLines = pages.flatMap((pg) => pg);
+  const index = indexFirstLines(allLines);
+  const collections = [
+    { name: 'Hosannah to the Son of David', lines: hosLines, headRe: /^[IVXLC](?:[IVXLCl1|fFtT]{0,6}[.,:]|[IVXLCl1|]{1,6}[.,:]?)\s+[A-Z(]/, firstRe: /^[1l|\]}{\[]\s?(?![a-z])\S/, count: 51, wits: [googleHos] },
+    { name: 'Gloria in Excelsis', lines: gloLines, headRe: /^HY\s?MN\b/, count: 72, wits: [googleGlo, g1772] },
+  ];
+  const chapters = [];
+  for (const col of collections) {
+    const hymns = col.name === 'Gloria in Excelsis' ? verseHymns(col.lines, { headRe: col.headRe, count: col.count, label: col.name }) : hosannahHymns(col.lines);
+    // numbers: as read where they fit the sequence, else the next in turn
+    // numbered in sequence; Gloria's hymn XXX ("Let me spend each precious Hour") is on a page
+    // missing from the 1859 scan, so the hymn after XXIX ("Lord, I groan under the Burden") is XXXI
+    let n = 0;
+    for (const h of hymns) { n++; if (col.name === 'Gloria in Excelsis' && n === 30) n++; h.n = n; }
+    if (col.name === 'Gloria in Excelsis' && !/Burden/.test(hymns[29].stanzas.flat().slice(0, 2).join(' '))) throw new Error('gloria: hymn XXXI is not where expected');
+    if (hymns.length !== (col.name === 'Gloria in Excelsis' ? 71 : 51)) throw new Error(`${col.name}: ${hymns.length} hymns`);
+    // stanzas the page layout ran together: split at the hymn's usual stanza length
+    for (const h of hymns) {
+      const lens = h.stanzas.map((st) => st.length).filter((x) => x > 1);
+      const mode = [...new Set(lens)].sort((x, y) => lens.filter((v) => v === y).length - lens.filter((v) => v === x).length)[0];
+      if (mode) h.stanzas = h.stanzas.flatMap((st) => (st.length > mode && st.length % mode === 0 ? Array.from({ length: st.length / mode }, (_, k) => st.slice(k * mode, (k + 1) * mode)) : [st]));
+      // a one-line "stanza" left over from a page break belongs to the stanza before
+      h.stanzas = h.stanzas.reduce((acc, st) => { if (st.length === 1 && acc.length && mode && acc[acc.length - 1].length < mode) acc[acc.length - 1].push(...st); else acc.push(st); return acc; }, []);
+    }
+    // the first line's large initial is usually lost: restore its first word from the index
+    if (col.name === 'Gloria in Excelsis') for (const h of hymns) {
+      const first = h.stanzas[0]?.[0];
+      if (!first) continue;
+      const fw = first.split(/\s+/);
+      const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+      let best = null;
+      for (const ix of index) {
+        const iw = ix.split(/\s+/);
+        for (let j = 1; j <= 2 && j < fw.length; j++) for (let k = 1; k <= 2 && k < iw.length; k++) {
+          let m = 0; while (j + m < fw.length && k + m < iw.length && norm(fw[j + m]) === norm(iw[k + m])) m++;
+          if (m >= Math.min(3, fw.length - j) && (!best || m > best.m)) best = { m, j, k, iw };
+        }
+      }
+      if (best) h.stanzas[0][0] = [...best.iw.slice(0, best.k), ...fw.slice(best.j)].join(' ');
+      else h.stanzas[0][0] = first.replace(/^[^A-Za-z(‘“]+/, '');
+    }
+    // settle the words against the other readings, line by line
+    const segs = [];
+    for (const h of hymns) for (const st of h.stanzas) for (const l of st) segs.push(l.replace(/[<>{}|\\^*_~■•]/g, ' ').replace(/\s+/g, ' ').trim());
+    const bySeg = new Map();
+    const toks = consensus(segTokens(segs), col.wits.map((w) => segTokens([w])), col.name);
+    for (const t of toks) { if (!bySeg.has(t.seg)) bySeg.set(t.seg, []); bySeg.get(t.seg).push(t); }
+    // witnesses as word lists with an index of word triples (for the page-edge repairs)
+    const witWords = col.wits.map((w) => {
+      const raw = (w.match(/[A-Za-z’']+/g) || []);
+      const n = raw.map((x) => x.toLowerCase().replace(/[^a-z]/g, ''));
+      const idx = new Map();
+      for (let q = 0; q + 3 <= n.length; q++) { const k = `${n[q]} ${n[q + 1]} ${n[q + 2]}`; idx.set(k, idx.has(k) ? null : q); }
+      return { raw, idx };
+    });
+    let si = 0;
+    const blocksOf = (h) => {
+      const out = [];
+      for (const st of h.stanzas) {
+        const ls = [];
+        const part = /^PART\s+([IVXL]+)\.?$/i.exec(st[0]?.trim() || '');
+        if (part) { out.push({ t: 'h', text: `Part ${part[1].toUpperCase()}` }); st.shift(); si++; }
+        for (let k = 0; k < st.length; k++, si++) {
+          const ts = bySeg.get(si) || [];
+          let line = ts.map((t, q) => (q && t.sp ? ' ' : '') + t.t).join('');
+          // words cut off at the page edge: first what another reading has before (after) the
+          // same three words, then the likeliest word
+          const ws = line.split(' ');
+          const nw = (x) => (x || '').toLowerCase().replace(/[^a-z]/g, '');
+          if (ws.length >= 4) {
+            const w0 = ws[0].replace(/[^A-Za-z’']/g, '');
+            if (w0 && (!knownWord(w0) || CLIPPED_START[w0] !== undefined || w0.length <= 2 && !/^(I|O|A|My|He|In|To|Be|No|So|Ye|We|Or|If|As|At|By|Do|Go|Is|It|Me|Of|On|Up|Us)$/.test(w0))) {
+              const key = ws.slice(1, 4).map(nw).join(' ');
+              for (const wt of witWords) {
+                const at = wt.idx.get(key);
+                if (at != null && at > 0) { const cand = wt.raw[at - 1]; if (knownWord(cand) && cand.length >= w0.length) { ws[0] = ws[0].replace(w0, /^[a-z]/.test(cand) ? cand[0].toUpperCase() + cand.slice(1) : cand); break; } }
+              }
+            }
+            const L = ws.length - 1, wz = ws[L].replace(/[^A-Za-z’']/g, '');
+            if (wz && !knownWord(wz)) {
+              const key = ws.slice(L - 3, L).map(nw).join(' ');
+              for (const wt of witWords) {
+                const at = wt.idx.get(key);
+                if (at != null && wt.raw[at + 3]) { const cand = wt.raw[at + 3]; if (knownWord(cand) && cand.toLowerCase().startsWith(wz.toLowerCase().slice(0, 2))) { ws[L] = ws[L].replace(wz, cand); break; } }
+              }
+            }
+          }
+          if (ws.length) { ws[0] = ws[0].replace(/^([^A-Za-z]*)([A-Za-z’']+)/, (m, pre, w) => pre + edgeRepair(w, true)); const L = ws.length - 1; ws[L] = ws[L].replace(/([A-Za-z’']+)([^A-Za-z]*)$/, (m, w, post) => edgeRepair(w, false) + post); }
+          line = ws.join(' ').replace(/ +([,.;:!?])/g, '$1').replace(/^[^A-Za-z(‘“'"]+/, '');
+          line = smallCaps(smartQuotes(line.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"))).replace(/([A-Za-z])- (?=[A-Z])/g, '$1 ');
+          const lw = line.match(/[A-Za-z]{2,}/g) || [];
+          line = edgeFix(line);
+          for (const [re, to] of LINE_FIXES) line = line.replace(re, to);
+          if (/Collection, 1774|Divine Poems, is not|publication of Gloria|taken from the Welsh of W|translated by the Author|^From Matt\./.test(line)) continue;
+          if (lw.length && lw.some((w) => knownWord(w) && w.length > 2)) ls.push(line.replace(/^[a-z]/, (ch) => ch.toUpperCase()));
+        }
+        out.push(...stanza(ls));
+      }
+      return out;
+    };
+    const title = (h) => {
+      if (process.env.SHOW_HEADS) console.log('HEAD', h.n, h.head, '/', h.stanzas[0]?.[0]);
+      const t = col.name === 'Gloria in Excelsis' ? (/Passion/.test(h.head) ? 'The Passion' : '') : HOSANNAH_TITLES[h.n - 1];
+      return `Hymn ${roman(h.n)}${t ? '. ' + t : ''}`;
+    };
+    const per = col.name === 'Gloria in Excelsis' ? 12 : 13;
+    for (let k = 0; k < hymns.length; k += per) {
+      const group = hymns.slice(k, k + per);
+      const blocks = [];
+      if (k === 0 && col.name === 'Hosannah to the Son of David') blocks.push('Hosannah to the Son of David; or, Hymns of Praise to God, for our glorious Redemption by Christ. Some few translated from the Welsh Hymn-Book, but mostly composed on new Subjects. By William Williams. Bristol: printed by John Grabham, 1759.');
+      if (k === 0 && col.name === 'Gloria in Excelsis') blocks.push('Gloria in Excelsis; or, Hymns of Praise to God and the Lamb. By W. Williams. Carmarthen: printed for the Author by John Ross, 1772.', { t: 'sig', text: '“After this I beheld, and, lo, a great multitude, which no man could number, of all nations, and kindreds, and people, and tongues, stood before the throne, and before the Lamb, clothed with white robes, and palms in their hands; and cried with a loud voice, saying, Salvation to our God which sitteth upon the throne, and unto the Lamb.” — Revelation 7:9, 10' });
+      for (const h of group) {
+        blocks.push({ t: 'h', text: title(h) });
+        for (const note of h.notes) blocks.push(note.replace(/[*†]/g, '').replace(/^\(|\)\W*$/g, '').replace(/[.\s]+$/, '').trim() + '.');
+        if (col.name === 'Gloria in Excelsis' && /Passion/.test(h.head)) blocks.push('From Matt. xxvi. xxvii. Mark xiv. xv.');
+        blocks.push(...blocksOf(h));
+        if (h.footnote && /Whitefield|WHITEFIELD|WaITEFIELD|Collection|taken from the Welsh/.test(h.footnote)) blocks.push('This hymn, taken from the Welsh of W. Williams, appeared in Mr. Whitefield’s Collection, 1774, two years after the publication of Gloria in Excelsis; but whether translated by the author, or W. Evans, the translator of Pritchard’s Divine Poems, is not quite certain. (Note in the 1859 reprint.)');
+      }
+      chapters.push({ title: `${col.name}: Hymns ${roman(group[0].n)}–${roman(group[group.length - 1].n)}`, blocks });
+    }
+  }
+  return { ...spec, chapters };
 }
 
 // ═════════════════════════════ the books ═════════════════════════════
@@ -1010,7 +1361,7 @@ const BOOKS = [
   {
     id: 'williams-pantycelyn-english-hymns', build: buildWilliams,
     title: 'Hymns of Praise: Hosannah to the Son of David and Gloria in Excelsis', author: 'William Williams (Pantycelyn)', year: 1759, category: 'hymns',
-    description: '',
+    description: 'The two collections of English hymns by the great hymn-writer of the Welsh revival: Hosannah to the Son of David (1759), some translated from his Welsh hymns and most written new, and Gloria in Excelsis (1772), written at the Countess of Huntingdon’s request for Whitefield’s orphan house in Georgia, with “O’er those gloomy hills of darkness” and the reprint’s added “Guide me, O thou great Jehovah.” From a scan of the 1859 London reprint, with Gloria in Excelsis checked against the 1772 Carmarthen edition.',
     source: 'https://archive.org/details/hosannahtosonda00willgoog',
   },
 ];
