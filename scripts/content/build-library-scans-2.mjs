@@ -272,7 +272,7 @@ function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
   const out = [];
   let para = [];
   const flush = () => {
-    const isNote = spec.footnotes !== false && ((spec.noteRe ? new RegExp(spec.noteRe) : /^\s*([*^†‡§¶]|\*\s?\*|t|f)\s+["“A-Z(]/).test(para[0]) || (spec.footnoteRe && new RegExp(spec.footnoteRe).test(para[0])));
+    const isNote = spec.footnotes !== false && !spec.layout && ((spec.noteRe ? new RegExp(spec.noteRe) : /^\s*([*^†‡§¶]|\*\s?\*|t|f)\s+["“A-Z(]/).test(para[0]) || (spec.footnoteRe && new RegExp(spec.footnoteRe).test(para[0])));
     if (para.length && !(isNote && !/^\s*@@/.test(para[0]))) out.push(...para);
     para = [];
     out.push('');
@@ -850,6 +850,7 @@ function layoutText(id, opts = {}) {
   let cur = null; // the open body paragraph
   let pending = []; // notes waiting for the end of the current paragraph
   let openNote = null; // a note that runs on to the next page
+  let lastNote = null;
   const close = () => {
     if (cur) {
       // a paragraph mostly in small type is an extract
@@ -857,6 +858,7 @@ function layoutText(id, opts = {}) {
       paras.push(cur); cur = null;
     } if (pending.length) { paras.push(...pending); pending = []; } };
   const stats = { notes: 0, quotes: 0, heads: 0 };
+  if (opts.lineFix) for (const ls of pages) for (const x of ls) x.text = opts.lineFix(x.text);
   for (let p = p0; p <= p1; p++) {
     let lines = pages[p].filter((x) => x.text.trim());
     if (!lines.length) continue;
@@ -894,7 +896,8 @@ function layoutText(id, opts = {}) {
     let notes = lines.slice(k);
     const next = pages[p + 1]?.filter((x) => x.text.trim()) || [];
     const nextTopSmall = next.length > 2 && isSmall(next, 1) && isSmall(next, 2);
-    if (notes.length && (k === 0 || notes.every((x) => x.n < 4) || nextTopSmall && !markRe.test(notes[0].text) && !openNote)) notes = [];
+    const runsOn = openNote || lastNote && notes.length && /^\W{0,2}[a-z]/.test(notes[0].text) && lastNote.page === p - 1;
+    if (notes.length && (k === 0 && !runsOn || notes.every((x) => x.n < 4) || nextTopSmall && !markRe.test(notes[0].text) && !runsOn)) notes = [];
     const body = lines.slice(0, lines.length - notes.length);
     if (process.env.DEBUG_PAGE && +process.env.DEBUG_PAGE === p) lines.forEach((x, i) => console.log(`    ${small[i] ? 'S' : ' '} ${i >= body.length ? 'N' : ' '} h${x.h} t${x.t} ${x.text.slice(0, 60)}`));
     const indent = (x) => x.l - L;
@@ -902,7 +905,7 @@ function layoutText(id, opts = {}) {
     // lines of verse: indented and ending well short of the margin, two or more together
     const verseLike = body.map((x) => indent(x) > H * 1.2 && R - x.r > H * 3 && x.n >= 2 && !/^[^a-z]*$/.test(x.text));
     const verse = verseLike.map((v, i) => v && (verseLike[i - 1] || verseLike[i + 1]) && opts.verse !== false);
-    for (let i = 1; i < body.length; i++) if (!verse[i] && verse[i - 1] && indent(body[i]) > H * 1.2 && /[a-z]/.test(body[i].text) && !(R - body[i].r > 2 * H && Math.abs(indent(body[i]) - (R - body[i].r)) < 2 * H) && opts.verse !== false) verse[i] = true;
+    for (let i = 1; i < body.length; i++) if (!verse[i] && verse[i - 1] && indent(body[i]) > H * 1.2 && R - body[i].r > H && /[a-z]/.test(body[i].text) && !(R - body[i].r > 2 * H && Math.abs(indent(body[i]) - (R - body[i].r)) < 2 * H) && opts.verse !== false) verse[i] = true;
     // a paragraph set with a hanging indent (first line out, the rest in): the second line is not a new paragraph
     const hanging = (i) => i > 0 && cur && cur.lines.length === 1 && indent(body[i - 1]) < H * 0.4 && R - body[i - 1].r < H * 1.5 && Math.abs(indent(body[i]) - indent(body[i + 1] || body[i])) < H * 0.4;
     for (const [i, x] of body.entries()) {
@@ -915,7 +918,9 @@ function layoutText(id, opts = {}) {
       const curKind = cur && (cur.kind === 'h' ? 'h' : 'p');
       // small type continuing across a page break joins the paragraph above it only if it was small too
       const smallTurn = cur && cur.kind !== 'h' && i === 0 && cur.small.length && (cur.small.filter(Boolean).length / cur.small.length > 0.5) !== small;
-      const starts = kind !== curKind || smallTurn || kind === 'h' && gap > pitch * 1.6 || kind !== 'h' && (indent(x) - (i > 0 && !verse[i - 1] ? Math.max(0, indent(body[i - 1])) : 0) > H * 0.7 && indent(x) < H * 6) && !hanging(i) || i > 0 && gap > pitch * 1.7 && kind !== 'h';
+      // the first line of a page carries on the paragraph above when that ended in a broken word or this begins in lower case
+      const carries = !process.env.NOCARRY && cur && cur.kind === 'p' && kind === 'p' && cur.lines.length && (/[a-z][-¬]\s*$/.test(cur.lines[cur.lines.length - 1]) && /^\W{0,2}[a-z]/.test(x.text) || i === 0 && /^\W{0,2}[a-z]/.test(x.text));
+      const starts = !carries && (kind !== curKind || smallTurn) || kind === 'h' && gap > pitch * 1.6 || !carries && kind !== 'h' && (indent(x) - (i > 0 && !verse[i - 1] ? Math.max(0, indent(body[i - 1])) : 0) > H * 0.7 && indent(x) < H * 6) && !hanging(i) || i > 0 && gap > pitch * 1.7 && kind !== 'h';
       if (!cur || starts) { close(); cur = { kind, lines: [], small: [] }; if (kind === 'h') stats.heads++; }
       cur.lines.push(x.text);
       cur.small.push(small);
@@ -926,10 +931,13 @@ function layoutText(id, opts = {}) {
     const NL = notes.length ? Math.min(...notes.map((x) => x.l)) : 0;
     for (const [i, x] of notes.entries()) {
       const isStart = markRe.test(x.text) && (i === 0 || x.l - NL > H * 0.3 || /[.!?:;”’"')]\s*$/.test(notes[i - 1].text));
-      if (i === 0 && openNote && !isStart) { openNote.lines.push(x.text); continue; }
+      if (i === 0 && !isStart && !openNote && lastNote && lastNote.page === p - 1 && /^\W{0,2}[a-z]/.test(x.text)) openNote = lastNote; // a note running on from the page before
+      if (i === 0 && openNote && !isStart) { openNote.lines.push(x.text); openNote.page = p; lastNote = openNote; continue; }
       if (isStart || !openNote) { openNote = { kind: 'n', lines: [] }; pending.push(openNote); stats.notes++; }
       else if (x.l - NL > H * 0.6 && i > 0 && /[.!?:”’"]\s*$/.test(notes[i - 1].text)) { openNote = { kind: 'n', lines: [], cont: true }; pending.push(openNote); }
       openNote.lines.push(x.text);
+      openNote.page = p;
+      lastNote = openNote;
     }
     if (openNote && /[.!?”’"]\s*$/.test(openNote.lines[openNote.lines.length - 1] || '.')) openNote = null;
     if (!notes.length) openNote = null;
@@ -1027,6 +1035,47 @@ function editRepair(b, minCount = 40) {
 /** Doubled single quotes for double ones (‘‘ … ’’), and the usual misreadings of them */
 const normQuotes = (t) => t.replace(/([a-z])[-+]\s*\n\s*[‘’'"“.,+*]+\s*(?=[a-z])/g, '$1-\n').replace(/([a-z])[-+]\s*[‘’'"“.,+*]+\s+(?=[a-z])/g, '$1-\n').replace(/‘‘|‘¢|¢¢|“‘|‘“/g, '“').replace(/’’|’”|”’/g, '”').replace(/(^|\s)''(?=\S)/g, '$1“').replace(/(\S)''/g, '$1”')
   .replace(/(^|[ \t])[~©+•■]+(?=\s|$)/gm, '$1').replace(/(\w)- - (?=[a-z])/g, '$1');
+/** Quotations printed with a “ at the start of every line: drop the repeated marks (keeping the
+ *  first), and a mark after a word broken at the line end. */
+function runningQuotes(text) {
+  return text.split(/\n\s*\n/).map((p) => {
+    const ls = p.split('\n');
+    for (let i = 1; i < ls.length; i++) {
+      const hy = /[-¬]\s*$/.test(ls[i - 1]);
+      const run = /^\s*[“"]/.test(ls[i]) && (/^\s*[“"]/.test(ls[i - 1]) || /^\s*[“"]/.test(ls[i + 1] || '') || hy);
+      if (hy && /^\s*[“"‘4]\s?(?=[a-z])/.test(ls[i])) ls[i] = ls[i].replace(/^\s*[“"‘4]\s?/, '');
+      else if (run) ls[i] = ls[i].replace(/^\s*[“"]\s?/, '');
+    }
+    return ls.join('\n');
+  }).join('\n\n');
+}
+/** "zv", "xv" (and "zu", "xu") read for "w": zvill → will, knoxv → know */
+function wForZv(b) {
+  const V = modernVocab();
+  let n = 0;
+  replaceAll(b, [[/\b[A-Za-z]*(?:zv|xv|zu|xu|Zv|Xv)[A-Za-z]*\b/g, (w) => {
+    if ((V.get(w.toLowerCase()) || 0) >= 2) return w;
+    const r = w.replace(/[zx][vu]/g, 'w').replace(/[ZX]v/g, 'W');
+    if ((V.get(r.toLowerCase()) || 0) >= 2) { n++; return r; }
+    return w;
+  }]]);
+  console.log(`  "zv" for "w" mended: ${n}`);
+}
+/** Join quotation blocks split at a page break (the second begins in lower case, or the first
+ *  ends with a broken word). */
+function mergeQRuns(b) {
+  let n = 0;
+  for (const c of b.chapters) {
+    const out = [];
+    for (const x of c.blocks) {
+      const p = out[out.length - 1];
+      if (p && p.t === 'q' && x.t === 'q' && (/^[a-z]/.test(x.text) || /[a-z]-$/.test(p.text))) { out[out.length - 1] = { t: 'q', text: /[a-z]-$/.test(p.text) && /^[a-z]/.test(x.text) ? p.text.slice(0, -1) + x.text : `${p.text} ${x.text}` }; n++; continue; }
+      out.push(x);
+    }
+    c.blocks = out;
+  }
+  console.log(`  quotation blocks rejoined: ${n}`);
+}
 /** A footnote kept as a quotation block after its paragraph (its mark dropped); one that is
  *  only Scripture references is dropped. */
 function noteBlock(t) {
@@ -1187,7 +1236,8 @@ BOOKS.push({
   id: 'booth-reign-of-grace', kind: 'ocr', title: 'The Reign of Grace, from Its Rise to Its Consummation', author: 'Abraham Booth', year: 1768, category: 'theology',
   description: `The London Baptist pastor's classic on Romans 5:21, "Even so might grace reign through righteousness unto eternal life": grace reigning in election, effectual calling, pardon, justification, adoption, sanctification and perseverance, in the person and work of Christ, and in the final glory of the saints. ${SCAN} the 1809 New York edition, checked against a second copy.`,
   source: 'https://archive.org/details/reignofgrace00boot', ia: 'reignofgrace00boot', witness: ['reignofgracefrom00boot'], confusables: true, notes: noteBlock, chunk: 60000,
-  layout: { heads: ['Of Grace, as it reigns', 'in our Election', 'in our Justification', 'in our Sanctification', 'in our Pardon', 'in our Calling', 'in our Adoption', 'in our Perseverance', 'in our Salvation in general', 'The Consummation of', 'the glorious reign of Grace', 'The Person of Christ', 'by whom Grace reigns', 'The Necessity and Usefulness', 'of Holiness and good Works', 'The Work of Christ', 'through which Grace reigns', 'Introduction', 'Signification, &c.', 'Preface'] },
+  pre: runningQuotes,
+  layout: { lineFix: (l) => l.replace(/^\s*(?:[*<“"‘]|f(?=\s))\s*(?=[a-z])/, ''), noteMark: /^\s*(?:[*†‡§¶|“"$]|\d{1,2}\s|[tfiJ]\s+[A-Z])/, heads: ['Of Grace, as it reigns', 'in our Election', 'in our Justification', 'in our Sanctification', 'in our Pardon', 'in our Calling', 'in our Adoption', 'in our Perseverance', 'in our Salvation in general', 'The Consummation of', 'the glorious reign of Grace', 'The Person of Christ', 'by whom Grace reigns', 'The Necessity and Usefulness', 'of Holiness and good Works', 'The Work of Christ', 'through which Grace reigns', 'Introduction', 'Signification, &c.', 'Preface'] },
   from: '^PREFACE\\s*$', to: '^FINIS\\.?\\s*$', toAfter: '^CHAP\\.\\s+XIII',
   prep: (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(t))),
   chapters: [
@@ -1197,11 +1247,83 @@ BOOKS.push({
   ],
   fix: (b) => {
     for (const c of b.chapters) { while (c.blocks[0] && (c.blocks[0].t === 'h' || isCaps(textOf(c.blocks[0])))) c.blocks.shift(); dropTitleEcho(c); }
+    wForZv(b);
+    cutAt(b.chapters[b.chapters.length - 1], /^Deacidified/);
+    // footnote references left among the verses
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !(x.t === 'v' && /^\W{0,2}(?:[tfi]\s)?(?:\d\s)?[A-Z][a-z]{1,5}[.,]?\s+[ivxlc]+[.,]/.test(x.text) && x.text.length < 60));
+    mergeQRuns(b);
     scanTidy(b);
-    scanTidy2(b, { keepRefs: true });
+    scanTidy2(b);
     dropJunkBlocks(b);
+    // drop capitals the scan lost or misread
+    const starts = [null, [/^Xhe gospel/, 'The gospel'], [/^Xhat we may/, 'That we may'], null, [/^A\.MONG/, 'Among'], [/^W E have/, 'We have'], [/^Ardon of sin/, 'Pardon of sin'], [/^Jl HE doctrine/, 'The doctrine'], [/^Jl HOSE whom/, 'Those whom'], null, [/^XlAVIXG considered/, 'Having considered'], null, [/^1HE person/, 'The person']];
+    let k = 0;
+    for (const c of b.chapters) {
+      if (/\((?:[2-9]) of \d\)$/.test(c.title)) continue;
+      const st = starts[k++];
+      if (st && st[0].test(textOf(c.blocks[0]))) c.blocks[0] = textOf(c.blocks[0]).replace(st[0], st[1]);
+    }
   },
 });
+
+// ───────────── John Newton: Cardiphonia (two volumes) ─────────────
+// The letters are grouped by correspondent, each group headed "TWENTY-SIX LETTERS TO A NOBLEMAN"
+// etc. and each letter "LETTER I."; every letter becomes a chapter. The groups as printed in the
+// contents: [number word, title, letters].
+const CARDIPHONIA = [['TWENTY-SIX', 'a Nobleman', 26], ['EIGHT', 'the Rev. Mr. S——', 8], ['ELEVEN', 'Mr. B——, &c.', 11], ['FOUR', 'the Rev. Mr. R——', 4], ['A', 'the Rev. Mr. O——', 1], ['SEVEN', 'the Rev. Mr. P——', 7], ['THREE', 'Mrs. G——', 3], ['TWO', 'Miss F——', 2], ['TWO', 'Mr. A—— B——', 2], ['FOUR', 'the Rev. Dr. ——', 4],
+  ['SEVEN', 'Mrs. ——', 7], ['FOUR', 'Mrs. T——', 4], ['FIVE', 'Mr. ——', 5], ['EIGHT', 'the Rev. Mr. ——', 8], ['FOUR', 'Mrs. P——', 4], ['SIX', 'the Rev. Mr. B——', 6], ['NINE', 'the Rev. Mr. R——', 9], ['THREE', 'Miss Th——', 3], ['SEVEN', '——', 7], ['FIVE', 'Mr. C——', 5], ['EIGHT', 'Mrs. ——', 8], ['FIVE', 'Miss D——', 5], ['THREE', 'Mrs. H——', 3], ['TWO', 'Miss P——', 2], ['FOURTEEN', 'the Rev. Mr. B——', 14]];
+/** Chapter starts for Cardiphonia groups g0…g1-1: a group heading, then its letters */
+function cardiphoniaAnchors(lines, g0, g1) {
+  const marks = [];
+  let g = -1, k = 0;
+  const groupRe = /^(A|TWO|THREE|FOUR|FIVE|SIX|SEVEN|EIGHT|NINE|TEN|ELEVEN|FOURTEEN|TWENTY[-\s]?SIX)\s+LETTERS?\s+T[O0]\b/;
+  const letterRe = /^LETTER\s+[IVXLC1l%]+\b(?!.*\bT[O0]\b)/;
+  const title = (gi, n) => { const [, who, count] = CARDIPHONIA[gi]; return count === 1 ? `To ${who}` : `To ${who.replace(/, &c\.$/, '')} — Letter ${roman(n)}`; };
+  for (let i = 0; i < lines.length; i++) {
+    const t = lines[i].trim().replace(/^[\W_]+/, '');
+    const gm = groupRe.exec(t);
+    if (gm && g + 1 < CARDIPHONIA.length && gm[1].replace(/[-\s]/, '-').startsWith(CARDIPHONIA[g + 1][0].slice(0, 3))) {
+      if (g >= 0 && k !== CARDIPHONIA[g][2]) console.warn(`  ! Cardiphonia group ${g + 1}: ${k} letters found, ${CARDIPHONIA[g][2]} expected`);
+      g++; k = 1;
+      // the group heading starts its first letter; a "LETTER I." just below it is part of the heading
+      let end = i + 1;
+      for (let j = i + 1, seen = 0; j < lines.length && seen < 6; j++) { const u = lines[j].trim(); if (!u) continue; seen++; if (/^[\W_]{0,3}LETTER\s+\S{1,4}\s*$/.test(u) && !/\bT[O0]\b/.test(u)) { end = j + 1; break; } }
+      if (g >= g0 && g < g1) marks.push({ at: i, end, title: title(g, 1) });
+      i = end - 1;
+      continue;
+    }
+    if (g >= 0 && letterRe.test(t.replace(/%/, 'I')) && CARDIPHONIA[g][2] > 1) {
+      k++;
+      if (g >= g0 && g < g1) marks.push({ at: i, end: i + 1, title: title(g, k) });
+    }
+  }
+  if (g >= 0 && k !== CARDIPHONIA[g][2]) console.warn(`  ! Cardiphonia group ${g + 1}: ${k} letters found, ${CARDIPHONIA[g][2]} expected`);
+  if (g !== CARDIPHONIA.length - 1) console.warn(`  ! Cardiphonia: ${g + 1} groups found`);
+  return marks;
+}
+const cardiphoniaFix = (b) => {
+  for (const c of b.chapters) while (c.blocks[0] && (c.blocks[0].t === 'h' || isCaps(textOf(c.blocks[0])) && textOf(c.blocks[0]).length < 60)) c.blocks.shift();
+  scanTidy(b);
+  scanTidy2(b, { keepRefs: true });
+  dropJunkBlocks(b);
+  // the closing "I am, &c." and signatures stay as printed
+};
+const cardiphonia = (vol, g0, g1, desc) => ({
+  id: `newton-cardiphonia-${vol}`, kind: 'ocr', title: `Cardiphonia, or The Utterance of the Heart, Volume ${vol}`, author: 'John Newton', year: 1781, category: 'devotional',
+  description: `${desc} ${SCAN} the 1824 Philadelphia edition, checked against a second copy.`,
+  source: 'https://archive.org/details/cardiphoniaorutt00newt_0', ia: 'cardiphoniaorutt00newt_0', witness: ['cardiphoniaorthe00newtuoft'], confusables: true, notes: noteBlock,
+  layout: {},
+  from: vol === 1 ? '^ADVERTISEMENT\\.?\\s*$' : '^CARDIPHONIA\\.?\\s*$',
+  // volume 1 ends where the eleventh group begins
+  ...(vol === 1 ? { to: '^SEVEN\\s+LETTERS\\s+TO\\s+MRS', toAfter: '^FOUR\\s+LETTERS\\s+TO\\s+THE\\s+REV\\.?\\s+DR' } : {}),
+  prep: (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(t))),
+  anchors: (lines) => [...(vol === 1 ? [{ at: 0, end: 1, title: "The Author's Advertisement" }] : []), ...cardiphoniaAnchors(lines, g0, g1)],
+  fix: cardiphoniaFix,
+});
+BOOKS.push(
+  cardiphonia(1, 0, 10, "Newton's letters of spiritual counsel, published while he was curate of Olney, \"in the course of a real correspondence\": the first half, with his advertisement and the letters to a nobleman (Lord Dartmouth) on growth in grace, faith, assurance and the Christian's conflict, and to ministers and friends."),
+  cardiphonia(2, 10, 25, "The second half of Newton's letters of spiritual counsel: letters to ladies and gentlemen in trouble, sickness and bereavement, and to ministers, on the believer's warfare, the heart's deceitfulness, Christ's sufficiency and the comforts of the gospel."),
+);
 
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 function buildOne(spec) {
