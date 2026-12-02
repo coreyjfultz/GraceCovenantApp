@@ -550,6 +550,7 @@ function fillGaps(prim, wit, min = 25) {
       // the witness's own tokens between the anchors, after the primary's unmatched ones
       const from = m[i] + 1 + (k - i - 1), to = m[k];
       const seg = prim[i].seg;
+      if (process.env.SHOW_FILLS) console.log(`    fill after "${prim.slice(Math.max(0, i - 6), i + 1).map((t) => t.t).join(' ')}": ${wit.slice(from, to).map((t) => t.t).join(' ')} || next: ${prim.slice(k, k + 6).map((t) => t.t).join(' ')}`);
       out.push(...wit.slice(from, to).map((t) => ({ ...t, seg, filled: true })));
       taken += to - from;
     }
@@ -755,13 +756,14 @@ function scanProse(pages, { start, startAfter, end, headRe = /^$/ }) {
 // Memoir of the Early Life of William Cowper: three 1816 printings scanned by Google — the
 // London first edition (primary; its scan is complete), the London second edition and the
 // Philadelphia edition (whose scans lack some pages).
-const MEMOIR_COPIES = ['memoirearlylife03cowpgoog', 'memoirearlylife01cowpgoog', 'memoirearlylife02cowpgoog'];
+const MEMOIR_COPIES = ['memoirearlylife02cowpgoog', 'memoirearlylife03cowpgoog', 'memoirearlylife01cowpgoog'];
 const MEMOIR_HEAD = /^\W*(\d+\s*)?(MEMOIR|PREFACE|APPENDIX|PREPACE|PREFA)/i;
 async function buildMemoir(spec) {
   const copies = [];
   for (const id of MEMOIR_COPIES) copies.push(await tessPages(id));
   const part = (start, end, startAfter) => copies.map((pages) => scanProse(pages, { start, end, startAfter, headRe: MEMOIR_HEAD }));
   const settle = (texts, label) => {
+    if (process.env.DUMP_COPIES) texts.forEach((t, k) => writeFileSync(join(RAW, `${label}-copy${k + 1}.txt`), t.join('\n\n')));
     let [prim, ...wits] = texts.map(segTokens);
     for (const [k, w] of wits.entries()) {
       const f = fillGaps(prim, w);
