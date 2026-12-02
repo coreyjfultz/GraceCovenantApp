@@ -264,7 +264,7 @@ function prepareOcr(spec, src = iaSrc(spec.ia), encoding = 'utf8') {
       if (junk / t.length > 0.12 && t.length > 3) return '';
       // a short line of mostly unknown "words" is a misread running head
       const ws = t.match(/[A-Za-z]{2,}/g) || [];
-      if (t.length < 70 && ws.length >= 3 && ws.filter((w) => !modernVocab().has(w.toLowerCase())).length / ws.length > 0.6) return '';
+      if (!spec.layout && t.length < 70 && ws.length >= 3 && ws.filter((w) => !modernVocab().has(w.toLowerCase())).length / ws.length > 0.6) return '';
       return l.replace(/[<>■^\\|]/g, '');
     });
   }
@@ -843,7 +843,7 @@ function layoutText(id, opts = {}) {
     for (let j = Math.max(1, i - 2); j <= Math.min(lines.length - 1, i + 2); j++) { const d = lines[j].t - lines[j - 1].t; if (d > H * 0.5 && d < H * 3) gaps.push(d); }
     if (!gaps.length) return x.h < smallH;
     const sp = median(gaps);
-    return sp < P * 0.72 || (x.h < smallH && Math.min(sp, pitchOf(lines, i)) < P * 0.9);
+    return sp < P * 0.72 || (x.h < smallH && Math.min(sp, pitchOf(lines, i)) < P * 0.9) || (sp < P * 0.82 && x.h < H * 0.97);
   };
   const markRe = opts.noteMark || NOTE_MARK;
   const paras = []; // { kind: 'p'|'h'|'q'|'n', lines: [] }
@@ -862,8 +862,9 @@ function layoutText(id, opts = {}) {
     if (!lines.length) continue;
     const wide = lines.filter((x) => x.n >= 4);
     if (!wide.length) { continue; }
-    const L = median(wide.map((x) => x.l).sort((a, b) => a - b).slice(0, Math.max(1, Math.ceil(wide.length / 3))));
-    const R = median(wide.map((x) => x.r).sort((a, b) => b - a).slice(0, Math.max(1, Math.ceil(wide.length / 3))));
+    // the text column: the second-outermost line ends (verse or a short page must not narrow it)
+    const ls = wide.map((x) => x.l).sort((a, b) => a - b), rs = wide.map((x) => x.r).sort((a, b) => b - a);
+    const L = ls[Math.min(1, ls.length - 1)], R = rs[Math.min(1, rs.length - 1)];
     // specks and marks in the margins: words outside the text column
     lines = lines.map((x) => {
       if (x.noPos) return x;
@@ -901,7 +902,7 @@ function layoutText(id, opts = {}) {
     // lines of verse: indented and ending well short of the margin, two or more together
     const verseLike = body.map((x) => indent(x) > H * 1.2 && R - x.r > H * 3 && x.n >= 2 && !/^[^a-z]*$/.test(x.text));
     const verse = verseLike.map((v, i) => v && (verseLike[i - 1] || verseLike[i + 1]) && opts.verse !== false);
-    for (let i = 1; i < body.length; i++) if (!verse[i] && verse[i - 1] && indent(body[i]) > H * 1.2 && opts.verse !== false) verse[i] = true;
+    for (let i = 1; i < body.length; i++) if (!verse[i] && verse[i - 1] && indent(body[i]) > H * 1.2 && /[a-z]/.test(body[i].text) && !(R - body[i].r > 2 * H && Math.abs(indent(body[i]) - (R - body[i].r)) < 2 * H) && opts.verse !== false) verse[i] = true;
     // a paragraph set with a hanging indent (first line out, the rest in): the second line is not a new paragraph
     const hanging = (i) => i > 0 && cur && cur.lines.length === 1 && indent(body[i - 1]) < H * 0.4 && R - body[i - 1].r < H * 1.5 && Math.abs(indent(body[i]) - indent(body[i + 1] || body[i])) < H * 0.4;
     for (const [i, x] of body.entries()) {
@@ -1026,6 +1027,14 @@ function editRepair(b, minCount = 40) {
 /** Doubled single quotes for double ones (‘‘ … ’’), and the usual misreadings of them */
 const normQuotes = (t) => t.replace(/([a-z])[-+]\s*\n\s*[‘’'"“.,+*]+\s*(?=[a-z])/g, '$1-\n').replace(/([a-z])[-+]\s*[‘’'"“.,+*]+\s+(?=[a-z])/g, '$1-\n').replace(/‘‘|‘¢|¢¢|“‘|‘“/g, '“').replace(/’’|’”|”’/g, '”').replace(/(^|\s)''(?=\S)/g, '$1“').replace(/(\S)''/g, '$1”')
   .replace(/(^|[ \t])[~©+•■]+(?=\s|$)/gm, '$1').replace(/(\w)- - (?=[a-z])/g, '$1');
+/** A footnote kept as a quotation block after its paragraph (its mark dropped); one that is
+ *  only Scripture references is dropped. */
+function noteBlock(t) {
+  t = t.replace(/^(?:\d{1,2}|[‘’'“¢*†‡§|]|[a-z](?=\s))\s?(?=\S)/, '');
+  const rest = t.replace(/\b(?:[1-3I]\s?)?[A-Z][a-z]{0,8}[.,]?\s+(?:[ivxlcIl]+|\d+)[.,]+\s*[\d,;\s\-—–&]*/g, '').replace(/[^A-Za-z]/g, '');
+  if (rest.length < 25) return null;
+  return { t: 'q', text: t };
+}
 /** Keep only the blocks of a chapter before the first one matching `re` */
 function cutAt(c, re) { const k = c.blocks.findIndex((x) => re.test(textOf(x))); if (k >= 0) c.blocks.length = k; }
 
@@ -1035,7 +1044,7 @@ BOOKS.push({
   id: 'bonar-everlasting-righteousness', kind: 'ocr', title: 'The Everlasting Righteousness', author: 'Horatius Bonar', year: 1873, category: 'theology',
   description: `"How shall man be just with God?" Bonar's clear and warm exposition of justification by the righteousness of Christ reckoned to the believer: the substitute and the completeness of his work, righteousness for the unrighteous, not faith but Christ, the pardon and peace made sure, and the holy life of the justified. ${SCAN} the 1873 New York edition, checked against a second copy.`,
   source: 'https://archive.org/details/everlastingright00bona', ia: 'everlastingright00bona', witness: ['everlastingrigh00bonagoog'], confusables: true, layout: { heads: ['The Everlasting Righteousness', 'Preface', ...BONAR_CH] },
-  notes: (t) => ({ t: 'q', text: t.replace(/^(?:\d{1,2}|[‘’'“¢*])\s?(?=\S)/, '') }),
+  notes: noteBlock,
   from: '^PREFACE,?\\s*$', to: '^MURRAY\\s+AND\\s+GIBB', prep: (t) => smartenQuotes(stripNoteMarks(dropTitleHeads(dropRunningHeads(t), ['The Everlasting Righteousness', 'Preface', ...BONAR_CH]))),
   chapters: [
     { find: '', re: '^PREFACE,?\\s*$', title: 'Preface' },
@@ -1141,7 +1150,7 @@ BOOKS.push({
 BOOKS.push({
   id: 'henry-daily-communion-with-god', kind: 'ocr', title: 'Directions for Daily Communion with God', author: 'Matthew Henry', year: 1712, category: 'devotional',
   description: `Henry's three discourses on how to begin every day with God (Psalm 5:3), how to spend the day with God (Psalm 25:5) and how to close the day with God (Psalm 4:8), with his sermon on family religion, "A Church in the House" (Romans 16:5). ${SCAN} the 1847 London edition, checked against a second copy.`,
-  source: 'https://archive.org/details/dailycommunionwi00henruoft', ia: 'dailycommunionwi00henruoft', witness: ['dailycommunionwi00henr'], confusables: true,
+  source: 'https://archive.org/details/dailycommunionwi00henruoft', ia: 'dailycommunionwi00henruoft', witness: ['dailycommunionwi00henr'], confusables: true, notes: noteBlock,
   layout: { heads: ['To the Reader', 'Directions for', 'Daily Communion with God', 'A Church in the House', 'Family Religion'] },
   from: '^TO\\s+THE\\s+READER\\.?\\s*$', to: '^A\\s+SERIOUS\\s+ADDRESS\\s+TO\\s+THOSE', toAfter: '^A\\s+CHURCH\\s+IN\\s+THE\\s+HOUSE',
   prep: (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(t))),
@@ -1158,6 +1167,8 @@ BOOKS.push({
     scanTidy2(b, { keepRefs: true });
     dropJunkBlocks(b);
     henryNumerals(b);
+    // the 1847 edition adds hymns and other pieces after Part III: not part of the Directions
+    cutAt(b.chapters[3], /^Hymn fo[re] the morning/i);
     // each discourse opens with its text
     const sigs = [null, ['My voice shalt thou hear in the morning, O LORD; in the morning will I direct my prayer unto thee, and will look up', 'Psalm 5:3', /^.{0,3}My voice shalt/], ['On thee do I wait all the day', 'Psalm 25:5', /^.{0,3}On thee do I wait/], ['I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety', 'Psalm 4:8', /^.{0,3}I will both lay me down/], ['With the church that is in their house', '1 Corinthians 16:19', /^.{0,3}With the church that is in/]];
     b.chapters.forEach((c, i) => {
@@ -1167,6 +1178,28 @@ BOOKS.push({
       const n = /PSALM|COR/.test(textOf(c.blocks[k])) ? 1 : 2; // the text may run over two blocks
       c.blocks.splice(k, n, { t: 'sig', text: `“${s0[0]}.” — ${s0[1]}` });
     });
+  },
+});
+
+// ───────────── Abraham Booth: The Reign of Grace ─────────────
+const BOOTH_CH = ['Concerning the Signification of the Term Grace', 'Of Grace, as It Reigns in Our Salvation in General', 'Of Grace, as It Reigns in Our Election', 'Of Grace, as It Reigns in Our Effectual Calling', 'Of Grace, as It Reigns in a Full, Free, and Everlasting Pardon', 'Of Grace, as It Reigns in Our Justification', 'Of Grace, as It Reigns in Our Adoption', 'Of Grace, as It Reigns in Our Sanctification', 'Concerning the Necessity and Usefulness of Holiness, and of Good Works', 'Of Grace, as It Reigns in the Perseverance of the Saints to Eternal Glory', 'Concerning the Person of Christ, by Whom Grace Reigns', 'Concerning the Work of Christ, through Which Grace Reigns', 'Concerning the Consummation of the Glorious Reign of Grace'];
+BOOKS.push({
+  id: 'booth-reign-of-grace', kind: 'ocr', title: 'The Reign of Grace, from Its Rise to Its Consummation', author: 'Abraham Booth', year: 1768, category: 'theology',
+  description: `The London Baptist pastor's classic on Romans 5:21, "Even so might grace reign through righteousness unto eternal life": grace reigning in election, effectual calling, pardon, justification, adoption, sanctification and perseverance, in the person and work of Christ, and in the final glory of the saints. ${SCAN} the 1809 New York edition, checked against a second copy.`,
+  source: 'https://archive.org/details/reignofgrace00boot', ia: 'reignofgrace00boot', witness: ['reignofgracefrom00boot'], confusables: true, notes: noteBlock, chunk: 60000,
+  layout: { heads: ['Of Grace, as it reigns', 'in our Election', 'in our Justification', 'in our Sanctification', 'in our Pardon', 'in our Calling', 'in our Adoption', 'in our Perseverance', 'in our Salvation in general', 'The Consummation of', 'the glorious reign of Grace', 'The Person of Christ', 'by whom Grace reigns', 'The Necessity and Usefulness', 'of Holiness and good Works', 'The Work of Christ', 'through which Grace reigns', 'Introduction', 'Signification, &c.', 'Preface'] },
+  from: '^PREFACE\\s*$', to: '^FINIS\\.?\\s*$', toAfter: '^CHAP\\.\\s+XIII',
+  prep: (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(t))),
+  chapters: [
+    { find: '', re: '^PREFACE\\s*$', title: 'Preface to the Second London Edition' },
+    { find: '', re: '^INTRODUCTION\\.?\\s*$', title: 'Introduction', dropAbove: '^(THE\\s+)?REIGN\\s+OF\\s+GRACE\\.?$' },
+    ...henryChapters(BOOTH_CH, { word: 'CHAP' }),
+  ],
+  fix: (b) => {
+    for (const c of b.chapters) { while (c.blocks[0] && (c.blocks[0].t === 'h' || isCaps(textOf(c.blocks[0])))) c.blocks.shift(); dropTitleEcho(c); }
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    dropJunkBlocks(b);
   },
 });
 
