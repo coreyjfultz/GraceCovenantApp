@@ -33,7 +33,7 @@ export const recommendedReading: RecommendedLink[] = [
   },
   {
     title: 'Vernon Higham — sermons',
-    description: 'Sermons by the late pastor of Heath Church, Cardiff, at Tabernacle Cardiff.',
+    description: 'Sermons by the late pastor of Heath Evangelical Church, Cardiff, on Tabernacle Cardiff’s website.',
     url: 'https://tabernaclecardiff.org/sermons/category/speaker/vernon-higham',
   },
   {
