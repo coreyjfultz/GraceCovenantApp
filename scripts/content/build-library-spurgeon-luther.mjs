@@ -347,6 +347,54 @@ function crossCorrect(book, witnesses, vocab, label = 'cross-check') {
   console.log(`  ${label}: ${fixed} of ${suspects} unknown words corrected from ${witnessFiles.length} other text(s)`);
 }
 
+/** (added here) A run of misread words ("thoug-ht", "mome;nt", "T/ie", "A mea") replaced by
+ *  the other scan's reading of the same place: found by the two words before and the first
+ *  word after it, taken only when the other reading is all dictionary words and is spelt
+ *  nearly the same. */
+function alignFix(book, witnesses) {
+  const V = modernVocab();
+  const known = (w) => (V.get(w.toLowerCase().replace(/['’]s$/, '')) || 0) >= 2;
+  const raw = witnesses.flatMap((w) => readFileSync(iaSrc(w), 'utf8').replace(/-\s*\n\s*/g, '').match(/[A-Za-z]+(?:['’][a-z]+)?/g) || []);
+  const low = raw.map((w) => w.toLowerCase());
+  const idx = new Map();
+  for (let i = 0; i + 1 < low.length; i++) { const k = low[i] + ' ' + low[i + 1]; (idx.get(k) || idx.set(k, []).get(k)).push(i); }
+  const letters = (s) => s.toLowerCase().replace(/[^a-z]/g, '');
+  let fixed = 0;
+  mapBlocks(book, (x) => {
+    let t = textOf(x);
+    const toks = [...t.matchAll(/[A-Za-z]+(?:['’][a-z]+)?/g)].map((m) => ({ w: m[0], s: m.index, e: m.index + m[0].length }));
+    const edits = [];
+    for (let i = 2; i < toks.length - 1; i++) {
+      if (known(toks[i].w)) continue;
+      // the run of doubtful words: unknown, or joined to the next by a stray sign
+      let j = i;
+      while (j + 1 < toks.length - 1 && j - i < 3 && (!known(toks[j + 1].w) || /^[;/|}{\\-]+$/.test(t.slice(toks[j].e, toks[j + 1].s)))) j++;
+      if (!known(toks[j + 1].w) || !known(toks[i - 1].w) || !known(toks[i - 2].w)) { i = j; continue; }
+      const key = toks[i - 2].w.toLowerCase() + ' ' + toks[i - 1].w.toLowerCase();
+      const after = toks[j + 1].w.toLowerCase();
+      const reads = new Set();
+      for (const q of idx.get(key) || []) for (let m = 1; m <= 4; m++) if (low[q + 2 + m] === after) { reads.add(raw.slice(q + 2, q + 2 + m).join(' ')); break; }
+      const ok = [...reads].filter((r) => r.split(' ').every((w) => known(w) && (w.length > 1 || /^[aAIO]$/.test(w))));
+      const span = t.slice(toks[i].s, toks[j].e);
+      // a reading spelt very differently is taken only when the second word after it agrees too
+      const d = ok.length === 1 ? editDistance(letters(ok[0]), letters(span)) : 99;
+      const near = d <= Math.max(2, Math.floor(letters(span).length / 3));
+      const far = !near && d <= Math.max(3, Math.floor(letters(span).length / 2)) && toks[j + 2] && [...idx.get(key) || []].some((q) => { const n = ok[0].split(' ').length; return low[q + 2 + n] === after && low[q + 3 + n] === toks[j + 2].w.toLowerCase(); });
+      if (ok.length === 1 && letters(ok[0]) !== letters(span) && (near || far)) {
+        let r = ok[0];
+        const starts = /(^|[.!?:]\s*[“‘"]?|[“‘"])\s*$/.test(t.slice(0, toks[i].s));
+        if (starts && /^[a-z]/.test(r)) r = r[0].toUpperCase() + r.slice(1);
+        if (!starts && /^[A-Z][a-z]/.test(r) && /^[a-z]/.test(toks[i].w)) r = r[0].toLowerCase() + r.slice(1);
+        edits.push([toks[i].s, toks[j].e, r]);
+        if (process.env.SHOW_FILLS) console.log(`    align: ${span} → ${r}`);
+      }
+      i = j;
+    }
+    for (const [a, z, r] of edits.reverse()) { t = t.slice(0, a) + r + t.slice(z); fixed++; }
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  console.log(`  runs of misread words taken from the other scan: ${fixed}`);
+}
 /** Real words that are common misreadings of other words ("hut" for "but", "he" for "be"):
  *  take the other scan's reading where it agrees on the words before and after. */
 const CONFUSABLE = { hut: ['but'], he: ['be'], lie: ['he', 'be'], arc: ['are'], bad: ['had'], hare: ['have'], tho: ['the'], ho: ['he', 'be'], bo: ['be'], sec: ['see'], wo: ['we'], hy: ['by'], tbe: ['the'], ail: ['all'], fiom: ['from'], bis: ['his'], tbat: ['that'], liis: ['his'], lias: ['has'], liave: ['have'], tlie: ['the'], ot: ['of'], ou: ['on'], iu: ['in'], aud: ['and'], wliich: ['which'], wbich: ['which'], lier: ['her'], tlien: ['then'], wlio: ['who'], wben: ['when'], bim: ['him'] };
@@ -455,6 +503,7 @@ function buildOcr(spec) {
   for (const c of book.chapters) for (const x of c.blocks) for (const w of textOf(x).toLowerCase().match(/[a-z]+/g) || []) vocab.set(w, (vocab.get(w) || 0) + 0.25); // the book's own frequent words (names) count a little
   if (spec.witness) crossCorrect(book, spec.witness, vocab);
   if (spec.witness && spec.confusables) crossConfusables(book, spec.witness);
+  if (spec.witness) alignFix(book, spec.witness); // (added here)
   ocrRepairWords(book, modernVocab());
   if (spec.sigFirst) for (const c of book.chapters) { sigFirst(c); mendSig(c); }
   if (spec.fix) spec.fix(book);
@@ -848,29 +897,38 @@ function isNoiseLine(text) {
 // ───────────── (added here) a fresh OCR of the page images ─────────────
 // Some scans were read by archive.org from yellowed, low-contrast pages, and whole lines came
 // out as noise. The page images are fetched (archive.org /page/n<i>.jpg), turned to black and
-// white with ImageMagick (grey, contrast stretched, thresholded) and read again with Tesseract;
-// the word boxes (TSV) are kept in <rawDir>/reocr/<id>/ and read like the _djvu.xml. Needs
-// `convert` and `tesseract` only when a page's TSV is missing.
-function reocrPages(id, count) {
+// white with ImageMagick in two ways (contrast stretched and thresholded; and an adaptive local
+// threshold, better on pale or half-empty pages) and read again with Tesseract; for each page
+// the reading with more dictionary words is used. The word boxes (TSV) are kept in
+// <rawDir>/reocr/<id>/ and read like the _djvu.xml. Needs `convert` and `tesseract` only when
+// a page's TSV is missing.
+function reocrPages(id, count, range = [0, count - 1]) {
   const dir = join(RAW, 'reocr', id);
   mkdirSync(dir, { recursive: true });
   const missing = [];
-  for (let i = 0; i < count; i++) if (!existsSync(join(dir, `n${i}.tsv`))) missing.push(String(i));
+  for (let i = range[0]; i <= range[1]; i++) if (!existsSync(join(dir, `n${i}.tsv`)) || !existsSync(join(dir, `n${i}.lat.tsv`))) missing.push(String(i));
   if (missing.length) {
     console.log(`  re-reading ${missing.length} page images of ${id} with tesseract …`);
     const list = join(dir, 'missing.txt');
     writeFileSync(list, missing.join('\n') + '\n');
-    // each page: download → black and white → tesseract TSV (four at a time); the image is then deleted
+    // each page: download → black and white (two ways) → tesseract TSV (four pages at a time); the images are then deleted
     const one = 'set -e; d="$1"; id="$2"; i="$3"; img="$d/n$i.jpg"; '
       + 'curl -sS -L --fail --retry 3 -m 300 -o "$img" "https://archive.org/download/$id/page/n$i.jpg"; '
-      + 'convert "$img" -colorspace Gray -normalize -threshold 58% "$d/n$i.png"; '
-      + 'OMP_THREAD_LIMIT=1 tesseract "$d/n$i.png" "$d/n$i.tmp" --psm 4 tsv >/dev/null 2>&1; '
-      + 'mv "$d/n$i.tmp.tsv" "$d/n$i.tsv"; rm -f "$img" "$d/n$i.png"';
+      + 'if [ ! -s "$d/n$i.tsv" ]; then convert "$img" -colorspace Gray -normalize -threshold 58% "$d/n$i.png"; '
+      + 'OMP_THREAD_LIMIT=1 tesseract "$d/n$i.png" "$d/n$i.tmp" --psm 4 tsv >/dev/null 2>&1; mv "$d/n$i.tmp.tsv" "$d/n$i.tsv"; fi; '
+      + 'convert "$img" -colorspace Gray -lat 60x60-8% "$d/n$i.lat.png"; '
+      + 'OMP_THREAD_LIMIT=1 tesseract "$d/n$i.lat.png" "$d/n$i.lattmp" --psm 4 tsv >/dev/null 2>&1; mv "$d/n$i.lattmp.tsv" "$d/n$i.lat.tsv"; '
+      + 'rm -f "$img" "$d/n$i.png" "$d/n$i.lat.png"';
     execFileSync('bash', ['-c', `xargs -P 4 -I{} bash -c '${one}' _ "$0" "$1" {} < "$2"`, dir, id, list], { stdio: 'inherit' });
   }
+  const V = modernVocab();
+  const tsvRows = (f) => readFileSync(join(dir, f), 'utf8').split('\n').slice(1).map((r) => r.split('\t')).filter((r) => r[0] === '5' && r[11] && r[11].trim());
+  const goodWords = (rows) => rows.filter((r) => /^[A-Za-z]{3,}[,.;:!?”’]?$/.test(r[11]) && (V.get(r[11].replace(/[^A-Za-z]/g, '').toLowerCase()) || 0) >= 3).length;
   const pages = [];
   for (let i = 0; i < count; i++) {
-    const rows = readFileSync(join(dir, `n${i}.tsv`), 'utf8').split('\n').slice(1).map((r) => r.split('\t')).filter((r) => r[0] === '5' && r[11] && r[11].trim());
+    if (i < range[0] || i > range[1]) { pages.push([]); continue; } // (only the pages asked for are read)
+    const a = tsvRows(`n${i}.tsv`), b = tsvRows(`n${i}.lat.tsv`);
+    const rows = goodWords(b) > goodWords(a) + 2 ? b : a;
     const byLine = new Map();
     for (const r of rows) {
       const key = `${r[2]}.${r[3]}.${r[4]}`;
@@ -902,7 +960,7 @@ const NOTE_MARK = /^\s*(?:[*†‡§¶|]|\(\d{1,2}\)|\d{1,2}\b|[a-z/]\s)/;
  * with "⟦q⟧" before a small-type extract and "⟦n⟧" before each footnote paragraph.
  */
 function layoutText(id, opts = {}) {
-  const pages = opts.reocr ? reocrPages(id, xmlPages(id).length) : xmlPages(id); // (reocr added here)
+  const pages = opts.reocr ? reocrPages(id, xmlPages(id).length, opts.pages) : xmlPages(id); // (reocr added here)
   const [p0, p1] = opts.pages || [0, pages.length - 1];
   const all = pages.slice(p0, p1 + 1).flat().filter((x) => x.n >= 5);
   const H = median(all.map((x) => x.h)); // body type height
@@ -1316,32 +1374,153 @@ function splitRunTogether(b, min = 400) {
   console.log(`  run-together words split: ${n}`);
 }
 
+// ───────────── Scripture references misread by the scan (copied from build-library-scans-2.mjs) ─────────────
+// "Psa. exviil. 27" → "Psa. cxviii. 27": the chapter numeral is read again with the letters the
+// scan confuses, and of the readings that are real chapters with that verse, the one whose KJV
+// text shares most words with the passage quoted before the reference is taken.
+const REF_BOOK = '(?:[123]\\s?)?(?:Gen|Exod|Ex|Lev|Numb|Num|Deut|Josh|Judg|Ruth|Sam|Kings|Chron|Ezra|Neh|Esth|Job|Psal|Psa|Ps|Prov|Eccles|Eccl|Cant|Isa|Jer|Lam|Ezek|Dan|Hos|Joel|Amos|Obad|Jonah|Mic|Nah|Hab|Zeph|Hag|Zech|Mal|Matth|Matt|Mat|Mark|Luke|John|Acts|Rom|Cor|Gal|Ephes|Eph|Phil|Col|Thess|Tim|Tit|Philem|Heb|James|Jam|Pet|Jude|Rev|Genesis|Exodus|Leviticus|Numbers|Deuteronomy|Joshua|Judges|Samuel|Chronicles|Nehemiah|Esther|Psalms?|Proverbs|Ecclesiastes|Isaiah|Jeremiah|Lamentations|Ezekiel|Daniel|Hosea|Micah|Habakkuk|Zechariah|Malachi|Romans|Corinthians|Galatians|Ephesians|Philippians|Colossians|Thessalonians|Timothy|Hebrews|Peter|Revelation)'; // (full names added here)
+const ROMAN_SUBS = { '}': ['l'], '|': ['l'], ']': ['l'], y: ['v'], u: ['v', 'ii'], e: ['c'], n: ['ii', 'u'], m: ['iii', 'ni'], '1': ['i', 'l'], I: ['l', 'i'], l: ['l', 'i'], t: ['i'], j: ['i'], h: ['li'], o: ['c'], r: ['v'], k: ['x'], z: ['x'], s: ['x'] };
+function romanReadings(tok) {
+  let outs = [''];
+  for (const ch of tok) {
+    const opts = [ch.toLowerCase(), ...(ROMAN_SUBS[ch] || ROMAN_SUBS[ch.toLowerCase()] || [])].filter((x) => /^[ivxlc]+$/.test(x));
+    outs = [...new Set(outs.flatMap((o) => opts.map((x) => o + x)))].slice(0, 400);
+  }
+  return outs.filter((r) => ROMAN_RE.test(r.toUpperCase()));
+}
+function fixRomanRefs(b) {
+  const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+  let fixed = 0, checked = 0;
+  const re = new RegExp(`\\b(${REF_BOOK})(\\.?,?\\s+)([A-Za-z1]{1,8})([.,]\\s*)(\\d{1,3})`, 'g');
+  mapBlocks(b, (x) => {
+    const t = textOf(x);
+    let last = 0;
+    const out = t.replace(re, (m, book, sp, tok, sep, verse, off) => {
+      const before = t.slice(last, off).split(/\s+/).map(norm).filter((w) => w.length > 2).slice(-25);
+      last = off + m.length;
+      const r0 = parseRef(`${book} i. 1`);
+      if (!r0) return m;
+      checked++;
+      const score = (rn) => { const txt = kjvText({ book: r0.book, chapter: fromRoman(rn), verse: +verse, endVerse: +verse + 2 }); if (!txt) return -1; const kw = new Set(txt.split(/\s+/).map(norm)); return before.length ? before.filter((w) => kw.has(w)).length / before.length : 0; };
+      const own = tok.toLowerCase();
+      if (/^[ivxlc]+$/.test(own) && ROMAN_RE.test(own.toUpperCase()) && score(own) >= 0) return m.replace(tok, own);
+      const cands = romanReadings(tok).map((rn) => [rn, score(rn)]).filter(([, sc]) => sc >= 0).sort((a, c) => c[1] - a[1]);
+      if (!cands.length || cands.length > 1 && cands[0][1] < 0.25 || cands[1] && cands[1][1] === cands[0][1]) return m;
+      fixed++;
+      if (process.env.SHOW_REFS) console.log(`    ref: ${book} ${tok} ${verse} → ${cands[0][0]} (${cands[0][1].toFixed(2)})`);
+      return m.replace(tok, roman(fromRoman(cands[0][0])).toLowerCase());
+    });
+    return typeof x === 'string' ? out : { ...x, text: out };
+  });
+  console.log(`  Scripture references mended: ${fixed} of ${checked}`);
+}
+
+// (added here) full book names for parseRef
+Object.assign(BOOK_ABBR, { genesis: 'GEN', exodus: 'EXO', leviticus: 'LEV', numbers: 'NUM', deuteronomy: 'DEU', joshua: 'JOS', judges: 'JDG', samuel: 'SA', chronicles: 'CH', nehemiah: 'NEH', esther: 'EST', psalms: 'PSA', proverbs: 'PRO', ecclesiastes: 'ECC', isaiah: 'ISA', jeremiah: 'JER', lamentations: 'LAM', ezekiel: 'EZK', daniel: 'DAN', hosea: 'HOS', micah: 'MIC', habakkuk: 'HAB', zechariah: 'ZEC', malachi: 'MAL', romans: 'ROM', corinthians: 'CO', galatians: 'GAL', ephesians: 'EPH', philippians: 'PHP', colossians: 'COL', thessalonians: 'TH', timothy: 'TI', hebrews: 'HEB', peter: 'PE', revelation: 'REV', matth: 'MAT', numb: 'NUM', jam: 'JAS', psal: 'PSA' });
+/** (added here) A chapter that opens with its text and reference ("“Then began men to call upon
+ *  the Name of the LORD.”—Genesis iv. 26.", perhaps over two or three paragraphs): one {t:'sig'}
+ *  block, the reference written "Genesis 4:26". The chapter numeral, often misread, is taken
+ *  from the readings that are real chapters, by the KJV text that best matches the quotation. */
+function refSig(c, maxLen = 1200) {
+  const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+  for (let k = 1; k <= 3 && k <= c.blocks.length; k++) {
+    const parts = c.blocks.slice(0, k);
+    if (parts.some((x) => typeof x !== 'string' && !['q', 'sig', 'v'].includes(x.t))) return false;
+    const t = parts.map(textOf).join(' ').replace(/\s+/g, ' ').trim();
+    if (t.length > maxLen) return false;
+    const m = new RegExp(`^[“"‘*\\s]*(.+?)[”"’'*\\s]*[—–-]+\\s*(${REF_BOOK})\\.?,?\\s+([A-Za-z1}|\\]]{1,8})\\??[.,]?\\s*([\\dIl]{1,3})(?:\\s*[,—–-]+\\s*([\\dIl]{1,3}))?\\.?\\)?$`).exec(t);
+    if (!m) continue;
+    const [, quote, book, tok, v0, e0] = m;
+    const num = (x) => (x ? +x.replace(/[Il]/g, '1') : undefined);
+    const verse = num(v0), end = num(e0);
+    const r0 = parseRef(`${book} i. 1`);
+    if (!r0) continue;
+    const qw = quote.split(/\s+/).map(norm).filter((w) => w.length > 2);
+    const score = (rn) => { const txt = kjvText({ book: r0.book, chapter: fromRoman(rn), verse, endVerse: end || verse }); if (!txt) return -1; const kw = new Set(txt.split(/\s+/).map(norm)); return qw.length ? qw.filter((w) => kw.has(w)).length / qw.length : 0; };
+    const cands = [...new Set([tok.toLowerCase(), ...romanReadings(tok)])].filter((r) => /^[ivxlc]+$/.test(r) && ROMAN_RE.test(r.toUpperCase())).map((rn) => [rn, score(rn)]).filter(([, sc]) => sc >= 0.3).sort((a, b2) => b2[1] - a[1]);
+    if (!cands.length) { console.warn(`  ! refSig: no reading for "${book} ${tok}. ${v0}" in ${c.title}`); return false; }
+    const ch = fromRoman(cands[0][0]);
+    const q = quote.replace(/^[“"‘\s]+|[”"’\s]+$/g, '').replace(/\s*—$/, '');
+    c.blocks.splice(0, k, { t: 'sig', text: `“${q}${/[.?!]$/.test(q) ? '' : '.'}” — ${kjvName(r0.book)} ${ch}:${verse}${end ? '–' + end : ''}` });
+    return true;
+  }
+  return false;
+}
+/** (added here) The first paragraph of a chapter cut after its first line (a drop capital two
+ *  lines high pushes the second line in, and it is read as verse): join them. */
+function joinFirstLine(c) {
+  const k = c.blocks[0]?.t === 'sig' ? 1 : 0;
+  const a = c.blocks[k], n = c.blocks[k + 1];
+  if (typeof a === 'string' && n && (typeof n === 'string' || n.t === 'v') && !/[.!?:;”’]$/.test(a) && a.length < 90) c.blocks.splice(k, 2, /[a-z]-$/.test(a) ? a.slice(0, -1) + textOf(n) : `${a} ${textOf(n)}`);
+}
+/** (added here) Short blocks at a chapter's start that repeat the end of its title ("the Word.",
+ *  "Soul!”"), and at its end that are the next chapter's title or number ("Glorious Liberty.",
+ *  "Prayer XII."). */
+function dropTitleEchoes(b, extra = /^$/) {
+  const core = (t) => normHead(t.replace(/^(Prayer|Chapter|Sermon)\s+[IVXLC]+\.\s*|^Sermon\.\s*/, ''));
+  let n = 0;
+  b.chapters.forEach((c, i) => {
+    const own = core(c.title);
+    while (c.blocks.length > 1 && textOf(c.blocks[0]).length < 40 && normHead(textOf(c.blocks[0])).length >= 3 && own.includes(normHead(textOf(c.blocks[0])))) { c.blocks.shift(); n++; }
+    const next = b.chapters[i + 1] ? core(b.chapters[i + 1].title) : null;
+    for (;;) {
+      const last = c.blocks[c.blocks.length - 1];
+      if (!last || c.blocks.length < 2) break;
+      const t = textOf(last), h = normHead(t);
+      const isNext = next && t.length < 60 && h.length >= 4 && (next.startsWith(h) || editDistance(h, next.slice(0, h.length)) <= Math.max(2, Math.floor(h.length / 4)));
+      if (isNext || /^\W*(Prayer|Chapter|Sermon)\s+[IVXLC1lH ]+\.?\W*$/i.test(t) || extra.test(t)) { c.blocks.pop(); n++; } else break;
+    }
+  });
+  console.log(`  title echoes dropped: ${n}`);
+}
+/** (added here) “li” read as “H” (Httle → little, Hfe → life). */
+function liForH(b) {
+  const V = modernVocab();
+  let n = 0;
+  replaceAll(b, [[/\bH([a-z]{2,})\b/g, (w, r) => { if ((V.get(w.toLowerCase()) || 0) >= 2) return w; const c = 'li' + r; if ((V.get(c) || 0) >= 5) { n++; return c; } return w; }]]);
+  console.log(`  "H" for "li" mended: ${n}`);
+}
+/** (added here) A block opening with a closing quotation mark: make it an opening one. */
+const openQuotes = (b) => replaceAll(b, [[/^”\s?(?=[A-Za-z‘])/, '“'], [/^’’?(?=[A-Za-z])/, '‘']]);
+/** (added here) Slips of the older (ABBYY) archive.org OCR: “v/” for “w”, “O’” for “o” at a
+ *  word's end (“dO’ so”, “tO’ hear”), “‘” for “e” inside a word (“sp‘ak”). */
+function abbyyTidy(b) {
+  const V = modernVocab();
+  const known = (w) => (V.get(w.toLowerCase()) || 0) >= 2;
+  replaceAll(b, [
+    [/\b([A-Za-z]*)v\/([a-z]+)\b/g, (m, a, c) => (known(a + 'w' + c) ? a + 'w' + c : m)],
+    [/\b([A-Za-z]+)O’(?=[\s,.;:!?]|$)/g, (m, a) => (known(a + 'o') ? a + 'o' : m)],
+    [/\b([a-z]+)[‘’]([a-z]+)\b/g, (m, a, c) => (!/^(s|t|ll|ve|re|d|m)$/.test(c) && known(a + 'e' + c) ? a + 'e' + c : m)],
+  ]);
+}
+
 // ───────────── C. H. Spurgeon: “Only a Prayer-Meeting!” (1901) ─────────────
-// One scan only (the 1976 reprint is not open and later than 1928). The scan has lost page v,
-// the first page of the Prefatory Note, so the note is left out.
+// One scan only (the 1976 reprint is not open and later than 1928). archive.org read it from
+// yellowed pages and lost whole lines, so the page images are read again (reocrPages) and
+// archive.org's text is the witness. The scan has lost page v, the first page of the
+// Prefatory Note, so the note is left out.
 const OPM_HEAD = ['Only a Prayer-meeting!'];
 BOOKS.push({
   id: 'spurgeon-only-a-prayer-meeting', kind: 'ocr', title: 'Only a Prayer-Meeting!', author: 'C. H. Spurgeon', year: 1901, category: 'devotional',
-  description: `Forty of Spurgeon's addresses at the Monday evening prayer-meetings of the Metropolitan Tabernacle and elsewhere: on prayer and prayer-meetings, short expositions of Scripture, homely incidents and illustrations turned to prayer, and words to sinners, saints and Sunday-school teachers, with his hymn for an early morning prayer-meeting. ${SCAN} the 1901 London edition; no second copy was available to check against.`,
-  source: 'https://archive.org/details/onlyprayermeetin0000chsp', ia: 'onlyprayermeetin0000chsp',
-  layout: { noise: true, heads: OPM_HEAD },
+  description: `Forty of Spurgeon's addresses at the prayer-meetings of the Metropolitan Tabernacle and elsewhere: on prayer and prayer-meetings, short expositions of Scripture, homely incidents and illustrations turned to prayer, and words to sinners, saints and Sunday-school teachers, with his hymn for an early morning prayer-meeting. ${SCAN} the 1901 London edition; no second copy was available to check against.`,
+  source: 'https://archive.org/details/onlyprayermeetin0000chsp', ia: 'onlyprayermeetin0000chsp', witness: ['onlyprayermeetin0000chsp'], confusables: true,
+  layout: { noise: true, reocr: true, heads: OPM_HEAD },
   notes: (t) => (/\bpage \d/.test(t) ? null : noteBlock(t)),
-  sigFirst: true,
-  from: '^“ONLY A PRAYER-MEETING!”$', to: '^THEOLOGY LIBRARY',
+  from: '^“ONLY A PRAYER-MEETING!”\\.?$', to: '^AND OTHER AUTHORS',
   prep: (t) => smartenQuotes(dropTitleHeads(dropRunningHeads(t), OPM_HEAD)),
   chapters: anchors([
-    ['^“ONLY A PRAYER-MEETING!”$', '“Only a Prayer-Meeting!”'],
-    ['^PRAYER-MEETINGS;—AS THEY WERE', 'Prayer-Meetings: As They Were, and As They Should Be'],
+    ['^“ONLY A PRAYER-MEETING!”\\.?$', '“Only a Prayer-Meeting!”'],
+    ['^PRAYER-MEETINGS\\s?;—AS THEY WERE', 'Prayer-Meetings: As They Were, and As They Should Be'],
     ['^BUSINESS\\W*PRAYERS', 'Business Prayers'],
     ['^GOD’S WILLINGNESS TO BLESS', 'God’s Willingness to Bless Saints and Sinners'],
     ['^CONFESSION OF SIN', 'Confession of Sin'],
-    ['^HIS sentence I met with', '“I Pray You to Fasten Your Grips”', { lower: true }],
+    ['^“[TI] PRAY YOU TO FASTEN', '“I Pray You to Fasten Your Grips”'],
     ['^THE FIRST PUBLIC WORSHIP', 'The First Public Worship in the World'],
     ['^CONCERNING THE DROPPING', 'Concerning the Dropping of Honeycombs'],
-    ['^\\W*DO\\w* NOT\\W+SIN', '“Do Not Sin against the Child”'],
+    ['^“DO NOT SIN AGAINST THE CHILD', '“Do Not Sin against the Child”'],
     ['^FIGHTING AND PRAYING', 'Fighting and Praying'],
     ['^ANOTHER SPIRITUAL HONEY', 'Another Spiritual Honey-Drop'],
-    ['^THREE “THENS” OF LEVITICUS', 'Three “Thens” of Leviticus XXVI'],
+    ['^THE$', 'The Three “Thens” of Leviticus XXVI', { dropAbove: '^$' }],
     ['^AN ADDRESS FOR SAD TIMES', 'An Address for Sad Times'],
     ['^“HONEY OUT OF THE ROCK', '“Honey out of the Rock”'],
     ['^THE PREVALENCE OF EVIL', 'The Prevalence of Evil an Argument in Prayer'],
@@ -1349,26 +1528,26 @@ BOOKS.push({
     ['^PRUNING THE VINES', 'Pruning the Vines'],
     ['^“WRITE THE NAME', '“Write the Name of Jesus on All Your Crosses”'],
     ['^PENTECOST AND WHITSUNTIDE', 'Pentecost and Whitsuntide'],
-    ['^THE\\w?\\W*PASTOR.S NEED', 'The Pastor’s Need of the People’s Prayers'],
-    ['^WHY \\W*\\w*\\W* HAVE\\W* NOT', 'Why Ye Have Not'],
+    ['^THE PASTOR.S NEED', 'The Pastor’s Need of the People’s Prayers'],
+    ['^WHY WE HAVE NOT', 'Why We Have Not'],
     ['^AN INTERRUPTION IMPROVED', 'An Interruption Improved'],
     ['^FISHING\\.', 'Fishing'],
-    ['^N proclaiming the Gospel', '“Trespassers, Beware!”', { lower: true }],
+    ['^“TRESPASSERS, BEWARE', '“Trespassers, Beware!”'],
     ['^THE SILENT STEAM-ROLLER', 'The Silent Steam-Roller'],
     ['^THE STEAM-ROLLER AND THE STONE', 'The Steam-Roller and the Stone-Roller'],
     ['^TWO COMMON DANGERS', 'Two Common Dangers'],
     ['^A LITTLE SERMON FROM THE', 'A Little Sermon from the Painter’s Brazier'],
-    ['^A\\W*LIFE-BELT', 'A Life-Belt for Daily Use'],
+    ['^A LIFE-BELT FOR DAILY', 'A Life-Belt for Daily Use'],
     ['^THE EYE, AN EMBLEM OF FAITH\\.$', 'The Eye, an Emblem of Faith'],
-    ['^EAR FRIENDS,—When I stood up', '“Nothing to Say”', { lower: true }],
+    ['^“NOTHING TO\\W*SAY', '“Nothing to Say”'],
     ['^FASTING AND BACKSLIDING', 'Fasting and Backsliding'],
     ['^PREACHING TO SINNERS', 'Preaching to Sinners'],
-    ['^AND SAINTS\\.$', 'A Full Christ for Empty Sinners and Saints'],
-    ['^⟦v⟧“Return! O wanderer', '“Steal Away to Jesus”', { lower: true }],
-    ['^AN ADDRESS TO SUNDAY-SCHOO', 'An Address to Sunday-School Teachers'],
+    ['^A FULL CHRIST FOR EMPTY SINNERS$', 'A Full Christ for Empty Sinners and Saints'],
+    ['^“STEAL AWAY TO JESUS', '“Steal Away to Jesus”'],
+    ['^AN ADDRESS TO SUNDAY-SCHOOL', 'An Address to Sunday-School Teachers'],
     ['^FELLOWSHIP WITH GOD.S GREATNESS', 'Fellowship with God’s Greatness'],
     ['^TIMELY CAUTIONS', 'Timely Cautions'],
-    ['^HE letter, which I am about to read', '“Tempted of the Devil”', { lower: true }],
+    ['^“TEMPTED OF THE DEVIL', '“Tempted of the Devil”'],
     ['^“WE SHALL GET HOME; WE SHALL GET', '“We Shall Get Home; We Shall Get Home”'],
     ['^C\\. H\\. SPURGEON.S HYMN FOR AN EARLY', 'C. H. Spurgeon’s Hymn for an Early Morning Prayer-Meeting'],
   ]),
@@ -1378,6 +1557,9 @@ BOOKS.push({
     italicZ(b);
     splitRunTogether(b);
     dropJunkBlocks(b);
+    dropTitleEchoes(b);
+    openQuotes(b);
+    for (const c of b.chapters) { joinFirstLine(c); refSig(c); }
   },
 });
 // ───────────── C. H. Spurgeon's Prayers (1905) ─────────────
@@ -1424,16 +1606,70 @@ BOOKS.push({
     ['^The\\s+Golden\\s+Key\\s+of\\s+Prayer\\.?$', 'Sermon. The Golden Key of Prayer'],
   ]),
   fix: (b) => {
+    // the introduction runs on into the table of contents: end it at the signature
+    const intro = b.chapters[0];
+    const sig = intro.blocks.findIndex((x) => /^Dinsdale T\. Young\.?$/i.test(textOf(x)));
+    if (sig > 0) intro.blocks.splice(sig, intro.blocks.length - sig, { t: 'credit', text: 'Dinsdale T. Young.' });
     scanTidy(b);
     scanTidy2(b, { keepRefs: true });
     italicZ(b);
+    liForH(b);
     splitRunTogether(b);
     dropJunkBlocks(b);
+    dropTitleEchoes(b, /^(yet tL He that i\.|He that i\.|it in the da)/);
+    abbyyTidy(b);
+    openQuotes(b);
+    // a page break after "C. H." in the first sentence of the introduction
+    if (/C\. H\.$/.test(textOf(intro.blocks[0]))) intro.blocks.splice(0, 2, `${textOf(intro.blocks[0])} ${textOf(intro.blocks[1])}`);
+    for (const c of b.chapters) { joinFirstLine(c); refSig(c); }
+    // the opening words of each prayer (a drop capital, then small capitals)
+    replaceAll(b, [[/^O(?: |)(thou|lord|god|jehovah)\b/i, (m, w) => `O ${w[0].toUpperCase()}${w.slice(1).toLowerCase()}`], [/^’\* \/’ UR Father, which art in heaven, hallowed V be/, '“Our Father, which art in heaven, hallowed be'],
+      [/^Soile of the most/, 'Some of the most'], [/\bA mea$/, 'Amen.'], [/\bAmen,$/, 'Amen.'],
+      // a word the scan lost at the end of a line (the other copy has "Thy | Word")
+      [/^Qur Father, which art in heaven, our hearts are full of gratitude to Thee for Thy We bless/, 'Our Father, which art in heaven, our hearts are full of gratitude to Thee for Thy Word. We bless']]);
+  },
+});
+
+// ───────────── C. H. Spurgeon: “A Defence of Calvinism” (Autobiography, vol. I, chapter XVI) ─────────────
+// The London edition of 1897 (University of Toronto copy), its pages read again (the
+// archive.org reading of this copy is poor); witnesses: archive.org's text of the same copy,
+// and two copies of the same plates issued in America (Cincinnati, 1898; Chicago, 1899).
+/** (added here) “I” read as “|”, “[” or “]” before a word, in the raw text (before the
+ *  converter drops those signs). */
+const loneIText = (t) => t.replace(/(^|[ \t“‘(—])[|\[\]](?=[ \t]+[a-z])/gm, '$1I');
+/** (added here) “I” read as “[”, “]”, “|”, “1”, “J” or “T” before a word. */
+function fixLoneI(b) {
+  let n = 0;
+  const VERB = 'am|have|had|was|do|did|will|would|can|cannot|could|shall|should|know|knew|think|thought|feel|felt|believe|believed|say|said|see|saw|must|may|might|hope|trust|fear|wish|remember|find|found|took|take|took|went|go|came|come|met|heard|hear|love|bless|thank|pray|ask|tell|told|suppose|preach|rather|only|never|always|also|then|now|own|myself|cried|called|beg|mean|confess|feel|seek|sought|desire|delight|rejoice|sat|stood|reply|replied';
+  replaceAll(b, [
+    [/(^|[\s“‘(—])[\[\]|1](?=\s+[a-z])/g, (m, a) => { n++; return a + 'I'; }],
+    [new RegExp(`(^|[\\s“‘(—])[JT](?=\\s+(?:${VERB})\\b)`, 'g'), (m, a) => { n++; return a + 'I'; }],
+    [/(^|[\s“‘(—])(?:IJ|Ij|lJ)(?=\s+[a-z])/g, (m, a) => { n++; return a + 'I'; }],
+    [/(^|[\s“‘(—])\[(?=[a-z]{2,})/g, (m, a) => { n++; return a + 'I'; }],
+  ]);
+  console.log(`  "I" mended: ${n}`);
+}
+BOOKS.push({
+  id: 'spurgeon-defence-of-calvinism', kind: 'ocr', title: 'A Defence of Calvinism', author: 'C. H. Spurgeon', year: 1897, category: 'theology',
+  description: `Spurgeon's own account of why he held the doctrines of grace—“Salvation is of the Lord” as the epitome of Calvinism, election, particular redemption and final perseverance, tested by his experience and by Scripture, and their fruit in a holy life. It is chapter XVI of C. H. Spurgeon's Autobiography, vol. I (1897), compiled by his wife and his private secretary. ${SCAN} the 1897 London edition, checked against a second copy.`,
+  source: 'https://archive.org/details/spurgeonsautobio01spuruoft', ia: 'spurgeonsautobio01spuruoft', witness: ['spurgeonsautobio01spuruoft', 'autobiographyofc01inspur', 'autobiographyofc01spur'], confusables: true,
+  layout: { reocr: true, pages: [179, 191], noise: true, heads: ['C. H. Spurgeon’s Autobiography', "C. H. Spurgeon's Autobiography"] },
+  from: '^CHAPTER\\s+XVI\\.$', to: '^CHAPTER\\s+XVII\\.',
+  prep: (t) => smartenQuotes(loneIText(dropTitleHeads(dropRunningHeads(t), ['C. H. Spurgeon’s Autobiography', "C. H. Spurgeon's Autobiography", 'A Defence of Calvinism']))),
+  chapters: anchors([['^CHAPTER\\s+XVI\\.$', 'A Defence of Calvinism']]),
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    fixLoneI(b);
+    italicZ(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
   },
 });
 
 // A debugging aid: LAYOUT_ONLY=<archive.org id> prints the text rebuilt from the page layout and exits
-if (process.env.LAYOUT_ONLY) { process.stdout.write(layoutText(process.env.LAYOUT_ONLY, { log: false, noise: !!process.env.NOISE, reocr: !!process.env.REOCR, heads: (process.env.HEADS || '').split('|').filter(Boolean) })); process.exit(0); }
+if (process.env.LAYOUT_ONLY) { process.stdout.write(layoutText(process.env.LAYOUT_ONLY, { log: false, noise: !!process.env.NOISE, reocr: !!process.env.REOCR, pages: process.env.PAGES ? process.env.PAGES.split(',').map(Number) : undefined, heads: (process.env.HEADS || '').split('|').filter(Boolean) })); process.exit(0); }
 
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 /** Last clean-ups for every book: specks and signature marks left as paragraphs, a page number

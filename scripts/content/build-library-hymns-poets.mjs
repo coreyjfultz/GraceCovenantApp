@@ -421,9 +421,9 @@ function buildTask(spec) {
 // settled by vote: a word read the same way by most readings wins; failing that, a known word
 // beats an unknown one. Punctuation that only one reading has (a speck read as "." or ":") is
 // dropped when the others agree it is not there.
-const TOKEN_RE = /[A-Za-zÆæſ]+(?:['’][A-Za-z]+)*|[.,;:!?()“”‘’"'—–-]/g;
+const TOKEN_RE = /[A-Za-zÆæſ]+(?:['’][A-Za-z]+)*|\d+(?:st|nd|rd|th|d)?|[.,;:!?()“”‘’"'—–-]/g;
 const normTok = (t) => (/[A-Za-z]/.test(t) ? t.toLowerCase().replace(/ſ/g, 's').replace(/[’']/g, "'") : t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/–/g, '-'));
-const isWord = (t) => /[A-Za-z]/.test(t);
+const isWord = (t) => /[A-Za-z0-9]/.test(t);
 function tokenize(str, seg = 0) {
   const out = [];
   let last = 0;
@@ -506,6 +506,7 @@ function alignTokens(a, b) {
 }
 /** Is a word (or an elided form like "lov'd", "o'er") in the vocabulary? */
 function knownWord(w) {
+  if (/^\d+(st|nd|rd|th|d)?$/.test(w)) return true;
   const x = w.toLowerCase().replace(/ſ/g, 's').replace(/’/g, "'");
   if (known(x.replace(/'/g, ''))) return true;
   const parts = x.split("'");
@@ -535,7 +536,7 @@ function detok(tokens, by = 'ps') {
 }
 /** Where the primary lacks a passage a witness has (a page missing from its scan), take the
  *  witness's tokens. Returns the filled token list and the number of tokens taken. */
-function fillGaps(prim, wit, min = 25) {
+function fillGaps(prim, wit, min = 8) {
   const m = alignTokens(prim, wit);
   const out = [];
   let taken = 0;
@@ -546,10 +547,15 @@ function fillGaps(prim, wit, min = 25) {
     while (k < prim.length && m[k] < 0 && k - i < 6) k++;
     if (k >= prim.length || m[k] < 0) continue;
     const run = m[k] - m[i] - 1 - (k - i - 1);
-    if (run >= min) {
+    if (run >= min && run <= 800 && prim[i].n === wit[m[i]].n && prim[k].n === wit[m[k]].n && (isWord(prim[i].n) || isWord(prim[k].n))) {
       // the witness's own tokens between the anchors, after the primary's unmatched ones
       const from = m[i] + 1 + (k - i - 1), to = m[k];
       const seg = prim[i].seg;
+      // not noise, and not the witness's reading of words the primary has just after
+      const words = wit.slice(from, to).filter((t) => isWord(t.n));
+      if (words.filter((t) => knownWord(t.t)).length < words.length * 0.75) continue;
+      const after = new Set(prim.slice(k, k + words.length + 4).filter((t) => isWord(t.n)).map((t) => t.n));
+      if (words.filter((t) => after.has(t.n)).length >= words.length * 0.5) continue;
       if (process.env.SHOW_FILLS) console.log(`    fill after "${prim.slice(Math.max(0, i - 6), i + 1).map((t) => t.t).join(' ')}": ${wit.slice(from, to).map((t) => t.t).join(' ')} || next: ${prim.slice(k, k + 6).map((t) => t.t).join(' ')}`);
       out.push(...wit.slice(from, to).map((t) => ({ ...t, seg, filled: true })));
       taken += to - from;
@@ -568,12 +574,30 @@ function consensus(prim, wits, label, { prose = false } = {}) {
   const out = [];
   const near = (x, y) => editDist(x, y) <= (Math.max(x.length, y.length) > 6 ? 2 : 1);
   const sentenceStart = (i) => i === 0 || prim[i].ps || /^[.?!]$/.test(prim[i - 1].n) || (/^["']$/.test(prim[i - 1].n) && (i < 2 || /^[.?!]$/.test(prim[i - 2].n)));
-  const drop = (i) => { stats.dropped++; if (prim[i + 1]) prim[i + 1] = { ...prim[i + 1], ps: prim[i + 1].ps || prim[i].ps, sp: prim[i + 1].sp || prim[i].sp }; };
+  // the witness's tokens lying between the readings of the primary's nearest aligned neighbours
+  const gapTokens = (k, i, j = i) => {
+    const m = maps[k];
+    let a = i - 1; while (a >= 0 && m[a] < 0 && i - a < 8) a--;
+    let b = j + 1; while (b < prim.length && m[b] < 0 && b - j < 8) b++;
+    if (a < 0 || b >= prim.length || m[a] < 0 || m[b] < 0 || m[b] - m[a] > 12) return [];
+    return wits[k].slice(m[a] + 1, m[b]);
+  };
+  const drop = (i) => {
+    stats.dropped++;
+    const nx = prim[i + 1];
+    if (nx) prim[i + 1] = { ...nx, ps: nx.ps || prim[i].ps, sp: nx.sp || prim[i].sp || (isWord(nx.n) && out.length > 0 && isWord(out[out.length - 1].n)) };
+  };
   for (let i = 0; i < prim.length; i++) {
     const p = prim[i];
     const reads = maps.map((m, k) => (m[i] >= 0 ? wits[k][m[i]] : null));
     const around = maps.map((m) => (i === 0 || m[i - 1] >= 0) && (i + 1 >= prim.length || m[i + 1] >= 0));
     const absent = reads.filter((r, k) => !r && around[k]).length;
+    if (isWord(p.n)) reads.forEach((r, k) => {
+      if (r) return;
+      const g = gapTokens(k, i).filter((t) => isWord(t.n));
+      if (g.length === 1 && (!knownWord(p.t) || near(g[0].n, p.n))) reads[k] = g[0];
+    });
+    const nAround = around.filter(Boolean).length;
     let ps = p.ps;
     if (prose && i > 0) {
       const aligned = reads.filter(Boolean);
@@ -588,20 +612,24 @@ function consensus(prim, wits, label, { prose = false } = {}) {
       // punctuation: drop when the other readings agree it is not there
       const agree = reads.filter((r) => r && r.n === p.n).length;
       const crowded = [prim[i - 1], prim[i + 1]].some((q) => q && /^[.,;:!?]$/.test(q.n) && q.seg === p.seg);
-      if (agree === 0 && (wits.length >= 2 ? absent >= 2 : absent === 1 && crowded)) { prim[i] = { ...p, ps }; drop(i); continue; }
+      const nextLower = prim[i + 1] && /^[a-z]/.test(prim[i + 1].t) && prim[i + 1].seg === p.seg;
+      const stray = absent >= 2 || (absent === 1 && absent === nAround && (crowded || (nextLower && /[.:‘'"“]/.test(p.t))));
+      if (agree === 0 && (wits.length >= 2 ? stray : absent === 1 && crowded)) { prim[i] = { ...p, ps }; drop(i); continue; }
       const alt = reads.filter((r) => r && !isWord(r.n) && r.n !== p.n);
       if (alt.length >= 2 && alt.every((r) => r.n === alt[0].n) && agree === 0) { out.push({ ...p, t: alt[0].t, n: alt[0].n, ps }); stats.replaced++; continue; }
       out.push({ ...p, ps });
       continue;
     }
     const pGood = knownWord(p.t);
+    if (process.env.DEBUG_TOK && new RegExp(process.env.DEBUG_TOK).test(p.t)) console.log('    DEBUG', i, JSON.stringify(prim.slice(i - 3, i + 4).map((t) => t.t)), reads.map((r) => r && r.t), maps.map((m) => [m[i - 1], m[i], m[i + 1]]), 'good', pGood, 'around', around);
     // a stray word (a speck read as "j", "ee") that no other reading has
-    const nAround = around.filter(Boolean).length;
-    if (!pGood && p.n.length <= 3 && reads.every((r) => !r) && nAround >= 1 && absent === nAround) { prim[i] = { ...p, ps }; drop(i); continue; }
-    if (!pGood) {
+    // a stray word (a speck read as "j", "ee") that no other reading has
+    if (reads.every((r) => !r) && nAround >= 1 && absent === nAround && (!pGood || (nAround >= 2 && p.n.length <= 3))) { prim[i] = { ...p, ps }; drop(i); continue; }
+    const brokenAfter = !!prim[i + 1] && /^[-—.]$/.test(prim[i + 1].n) && !!prim[i + 2] && isWord(prim[i + 2].n) && !knownWord(prim[i + 2].t);
+    if (!pGood || brokenAfter) {
       // the primary ran two words together ("ofmy") or split one ("pre sently")
       let fixed = null;
-      for (const [k, m] of maps.entries()) {
+      if (!pGood) for (const [k, m] of maps.entries()) {
         const j = m[i]; if (j < 0) continue;
         const w = wits[k];
         for (const [x, y] of [[j, j + 1], [j - 1, j]]) {
@@ -611,28 +639,33 @@ function consensus(prim, wits, label, { prose = false } = {}) {
         }
         if (fixed) break;
       }
-      if (!fixed && !(/^[A-Z]/.test(p.t) && !sentenceStart(i))) {
-        // no other reading to go by: two common words run together ("toentertain")
-        const c = (w) => vocab().get(w) || 0;
-        let best = null;
-        for (let k = 1; k < p.n.length; k++) {
-          const x = p.n.slice(0, k), y = p.n.slice(k);
-          if ((x.length < 2 && !['a', 'i'].includes(x)) || (y.length < 2 && y !== 'a')) continue;
-          const sc = Math.min(c(x), c(y));
-          if (sc >= 30 && (!best || sc > best.sc)) best = { sc, x: p.t.slice(0, k), y: p.t.slice(k) };
-        }
-        if (best) fixed = [{ t: best.x, n: normTok(best.x) }, { t: best.y, n: normTok(best.y) }];
-      }
       if (fixed) {
         const t0 = sentenceStart(i) ? fixed[0].t[0].toUpperCase() + fixed[0].t.slice(1) : fixed[0].t;
         out.push({ ...p, t: t0, n: normTok(t0), ps }, { ...p, t: fixed[1].t, n: fixed[1].n, sp: true, ps: false });
         stats.split++;
         continue;
       }
-      const nx = prim[i + 1];
-      if (nx && isWord(nx.n) && nx.seg === p.seg) {
-        const wn = maps.map((m, k) => (m[i + 1] >= 0 ? wits[k][m[i + 1]] : null)).find((r) => r && isWord(r.n) && near(p.n + nx.n, r.n) && knownWord(r.t) && !knownWord(nx.t));
-        if (wn && reads.every((r) => !r || r === wn)) { prim[i + 1] = { ...nx, t: /^[A-Z]/.test(p.t) ? wn.t[0].toUpperCase() + wn.t.slice(1) : wn.t, n: wn.n, sp: p.sp, ps: ps || nx.ps }; stats.joined++; continue; }
+      // the primary broke one word into pieces ("un com. — tton", "dis- Gfac"): two or three
+      // of its words (with marks between) that together make a word another reading has
+      let joinedTo = null;
+      for (let span = 2, j = i + 1, acc = p.n; span <= 3 && j < prim.length && j - i <= 5; j++) {
+        const q = prim[j];
+        if (q.seg !== p.seg) break;
+        if (!isWord(q.n)) { if (/^[-.—,:]$/.test(q.n)) continue; break; }
+        acc += q.n;
+        const cands = [];
+        for (let x = i; x <= j; x++) maps.forEach((m, k) => { if (m[x] >= 0) cands.push(wits[k][m[x]]); });
+        maps.forEach((m, k) => cands.push(...gapTokens(k, i, j)));
+        const wn = cands.find((r) => r && isWord(r.n) && r.n.length >= 3 && near(acc, r.n) && knownWord(r.t) && !knownWord(q.t) + !knownWord(p.t) >= 1 && !(knownWord(p.t) && p.n === r.n));
+        if (wn) { joinedTo = { wn, j }; break; }
+        span++;
+      }
+      if (joinedTo) {
+        const { wn, j } = joinedTo;
+        const t = sentenceStart(i) || /^[A-Z]/.test(wn.t) && /^[A-Z]/.test(p.t) ? wn.t[0].toUpperCase() + wn.t.slice(1) : wn.t.toLowerCase() === wn.t ? wn.t : wn.t;
+        out.push({ ...p, t, n: normTok(t), ps }); stats.joined++;
+        if (prim[j + 1] && j + 1 < prim.length) prim[j + 1] = { ...prim[j + 1], sp: prim[j + 1].sp || true };
+        i = j; continue;
       }
     }
     // words: votes by normalized form
@@ -643,10 +676,39 @@ function consensus(prim, wits, label, { prose = false } = {}) {
     const ranked = [...votes.values()].sort((x, y) => y.n - x.n);
     let pick = p;
     const top = ranked[0];
+    const freq = (w) => vocab().get(w.toLowerCase().replace(/[’']/g, '')) || 0;
     if (top.tok !== p && top.n >= 2 && (knownWord(top.tok.t) || !pGood)) pick = top.tok; // majority
+    else if (pGood && ranked.length === 2 && ranked[1].tok === p && false) pick = p;
+    else if (pGood && !reads.some((r) => r && r.n === p.n)) {
+      // two readings, both words: a common word misread as a rare one ("may pot think", "te you")
+      const alt = reads.filter((r) => r && isWord(r.n) && knownWord(r.t) && editDist(r.n, p.n) === 1 && freq(r.t) >= 30 * Math.max(1, freq(p.t)));
+      if (alt.length && alt.every((r) => r.n === alt[0].n)) pick = alt[0];
+    }
     else if (!pGood) {
       const goods = ranked.filter((v) => v.tok !== p && knownWord(v.tok.t));
       if (goods.length && (goods.length === 1 || goods[0].n > goods[1].n)) pick = goods[0].tok;
+      else if (!goods.length) {
+        // no reading is a known word: one letter misread in one of them ("Jeaus" → "Jesus")?
+        const fixes = ranked.map((v) => repairWord(v.tok.t)).filter((t) => knownWord(t));
+        if (fixes.length && fixes.every((t) => t.toLowerCase() === fixes[0].toLowerCase())) pick = { t: fixes[0], n: normTok(fixes[0]) };
+      }
+    }
+    if (pick === p && !pGood && !(/^[A-Z]/.test(p.t) && !/^I[a-z]/.test(p.t) && !sentenceStart(i))) {
+      // no other reading to go by: two common words run together ("toentertain")
+      const SHORT_OK = new Set(['a', 'i', 'an', 'as', 'at', 'be', 'by', 'do', 'he', 'if', 'in', 'is', 'it', 'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we']);
+      const c = (w) => vocab().get(w) || 0;
+      let best = null;
+      for (let k = 1; k < p.n.length; k++) {
+        const x = p.n.slice(0, k), y = p.n.slice(k);
+        if ((x.length < 3 && !SHORT_OK.has(x)) || (y.length < 3 && !SHORT_OK.has(y))) continue;
+        const sc = Math.min(c(x), c(y));
+        if (sc >= 10 && (!best || sc > best.sc)) best = { sc, x: p.t.slice(0, k), y: p.t.slice(k) };
+      }
+      if (best) {
+        out.push({ ...p, t: best.x, n: normTok(best.x), ps }, { ...p, t: best.y, n: normTok(best.y), sp: true, ps: false });
+        stats.split++;
+        continue;
+      }
     }
     if (pick !== p) {
       let t = pick.t.replace(/ſ/g, 's');
@@ -661,7 +723,7 @@ function consensus(prim, wits, label, { prose = false } = {}) {
     if (i + 1 < prim.length) {
       const ins = maps.map((m, k) => (m[i] >= 0 && m[i + 1] >= 0 ? (m[i + 1] === m[i] + 2 ? wits[k][m[i] + 1] : m[i + 1] === m[i] + 1 ? 'none' : null) : null)).filter(Boolean);
       const w = ins[0];
-      const ok = w && w !== 'none' && ins.every((x) => x !== 'none' && x.n === w.n) && isWord(w.n) && knownWord(w.t) && w.n !== p.n && w.n !== prim[i + 1].n;
+      const ok = w && w !== 'none' && ins.every((x) => x !== 'none' && x.n === w.n) && isWord(w.n) && knownWord(w.t) && w.n !== p.n && w.n !== prim[i + 1].n && w.n !== out[out.length - 1]?.n;
       if (ok && (ins.length >= 2 || (ins.length === 1 && /^(i|a|the|of|to|and|in|he|it|is|was|my|me|be|by|as|at|that|not|this)$/.test(w.n)))) { out.push({ ...w, sp: true, seg: p.seg, ps: false }); stats.inserted++; }
     }
   }
@@ -669,8 +731,32 @@ function consensus(prim, wits, label, { prose = false } = {}) {
   return out;
 }
 
+/** Last tidy-up of a settled prose paragraph: spacing round punctuation, quotation marks,
+ *  doubled words, words still broken at an old line end ("per- persuaded"). */
+const NEVER_DOUBLED = new Set(['i', 'a', 'an', 'the', 'and', 'of', 'to', 'in', 'my', 'me', 'is', 'it', 'was', 'now', 'he', 'his', 'for', 'with', 'on', 'at', 'by', 'not', 'be']);
+function tidyProse(t) {
+  t = t.replace(/\b([A-Za-z]+)(?:-+[.:,]?\s*-*|\s+-\s*|-\.?\s+)([A-Za-z]+)\b/g, (m, a, b) => {
+    if (!/-/.test(m) || /^[A-Za-z]+-[A-Za-z]+$/.test(m)) return m;
+    if (knownWord(a + b)) return /^[A-Z]/.test(b) && !/^[A-Z]/.test(a) ? a + b.toLowerCase() : a + b;
+    if (b.toLowerCase().startsWith(a.toLowerCase()) && knownWord(b)) return b;
+    if (knownWord(a) && knownWord(b)) return `${a}-${b}`;
+    return m;
+  });
+  t = t.replace(/\b([A-Za-z]+) \1\b/gi, (m, a) => (NEVER_DOUBLED.has(a.toLowerCase()) ? a : m));
+  t = t.replace(/ +([,.;:!?])/g, '$1').replace(/([,.;:!?])(?=[A-Za-z])/g, (m, c, off) => (/\d/.test(t[off - 1]) ? m : c + ' '))
+    .replace(/[“"] +/g, '“').replace(/ +”/g, '”').replace(/\s*—\s*/g, '—').replace(/—-+|-+—/g, '—')
+    .replace(/([.,;:!?])\s*[.,;:]+(?=\s|$)/g, '$1').replace(/^[\s.,;:'’‘-]+/, '').replace(/\s{2,}/g, ' ');
+  t = smartQuotes(t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'")).trim();
+  // specks read as a full stop or a quotation mark in mid-sentence ("laughed at. his stories",
+  // "this long” interval", "persuade ‘myself")
+  t = t.replace(/\b([a-z]{2,})\. (?=[a-z]{2,})/g, (m, w) => (/^(viz|ver|ch|chap|vol|ibid|ie|eg|pp|ff|cf|esq|sen|jun)$/.test(w) ? m : `${w} `));
+  if ((t.match(/“/g) || []).length !== (t.match(/”/g) || []).length) t = t.replace(/(?<=[a-z,;]) [“”](?=[a-z])|(?<=[a-z])” (?=[a-z])/g, ' ');
+  t = t.replace(/(?<=[a-z,;] )‘(?=[a-z]+[\s,;.])(?![^’]*’)/g, '');
+  return t;
+}
+
 /** One confusable-letter substitution that turns an unknown word into a common known one. */
-const OCR_SUBS = [['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['l', 't'], ['t', 'l'], ['ii', 'u'], ['li', 'h'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['ni', 'm'], ['v', 'y'], ['y', 'v'], ['t', 'f'], ['f', 't'], ['e', 'a'], ['a', 'e'], ['c', 'o'], ['i', 'r'], ['r', 'i'], ['tb', 'th'], ['fh', 'sh'], ['ft', 'st'], ['fl', 'sl'], ['ff', 'ss'], ['fi', 'si']];
+const OCR_SUBS = [['a', 's'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['l', 't'], ['t', 'l'], ['ii', 'u'], ['li', 'h'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['ni', 'm'], ['v', 'y'], ['y', 'v'], ['t', 'f'], ['f', 't'], ['e', 'a'], ['a', 'e'], ['c', 'o'], ['i', 'r'], ['r', 'i'], ['tb', 'th'], ['fh', 'sh'], ['ft', 'st'], ['fl', 'sl'], ['ff', 'ss'], ['fi', 'si']];
 function repairWord(w, min = 5) {
   if (knownWord(w) || w.length < 3 || /^[A-Z][a-z]+$/.test(w) && false) return w;
   const cands = new Map();
@@ -712,17 +798,30 @@ function scanProse(pages, { start, startAfter, end, headRe = /^$/ }) {
     if (!body.length) continue;
     const hs = body.map((l) => l.h).sort((a, b) => a - b);
     const medH = hs[hs.length >> 1];
+    // the text block: where most lines begin and end; a line outside it, or one whose few
+    // letters are spread thin, is noise from the page edge or the gutter
+    const med = (xs) => xs.sort((a, b) => a - b)[xs.length >> 1];
+    const long = body.filter((l) => l.text.length > 20);
+    const blockL = long.length ? med(long.map((l) => l.x)) : 0, blockR = long.length ? med(long.map((l) => l.x + l.w)) : 1e9;
+    const dens = long.length ? med(long.map((l) => l.text.replace(/[^A-Za-z]/g, '').length / l.w)) : 0;
+    const lastLong = body.findLastIndex((l) => l.text.length > 20);
     body.forEach((l, k) => {
       const t = l.text.trim();
       const letters = t.replace(/[^A-Za-z]/g, '').length;
-      if (k === 0 && (/^[\W\dIVXLCivxlcoOSs$&]{1,6}$/.test(t) || headRe.test(t) || (t.length < 30 && /\d/.test(t) && letters < 12))) return; // running head / page number
+      if (k === 0 && !/^[A-Z]+\.?$/.test(t) && (/^[\W\dIVXLCivxlcoOSs$&]{1,6}$/.test(t) || headRe.test(t) || (t.length < 30 && /\d/.test(t) && letters < 12))) return; // running head / page number
       if (k === body.length - 1 && t.length <= 6 && l.x > 400) return; // signature mark
       if (letters < 3 && t.length < 8) return; // a speck
+      const realWord = (t.match(/[A-Za-z]{3,}/g) || []).some((w) => knownWord(w)) || /^[A-Z]{4,}\.?$/.test(t) || /\d{3}/.test(t);
+      // a line of mostly non-words ("i ll a we _ a oe a aaa") is noise
+      const ws = t.match(/[A-Za-z]{2,}/g) || [];
+      if (ws.length >= 3 && ws.filter((w) => knownWord(w)).length / ws.length < (k === body.length - 1 || k === 0 ? 0.6 : 0.4)) { if (process.env.SHOW_JUNK) console.log(`    junk p${pi}: ${t}`); return; }
+      if (long.length >= 5 && !realWord && (l.x > blockR - medH || l.x + l.w < blockL + medH || (letters / l.w < dens * 0.4 && letters < 12) || (k > lastLong && l.w < (blockR - blockL) * 0.3 && letters < 5))) { if (process.env.SHOW_JUNK) console.log(`    junk p${pi}: ${t}`); return; }
       // indentation, measured against the neighbouring lines (pages are often a little skewed)
       const near = body.slice(Math.max(1, k - 4), k + 5).filter((m) => m !== l).map((m) => m.x).sort((a, b) => a - b);
       const ref = near.length ? near[near.length >> 1] : l.x;
       const nearR = body.slice(Math.max(1, k - 4), k + 5).filter((m) => m !== l).map((m) => m.x + m.w).sort((a, b) => a - b);
       const refR = nearR.length ? nearR[nearR.length >> 1] : l.x + l.w;
+      if (process.env.SHOW_PAGE && new RegExp(process.env.SHOW_PAGE).test(t)) console.log(`    p${pi} k${k}: ${despeck(t)}`);
       lines.push({ text: despeck(t), indent: l.x - ref > medH * 0.45, short: refR - (l.x + l.w) > medH * 1.5, page: pi });
     });
   }
@@ -739,13 +838,14 @@ function scanProse(pages, { start, startAfter, end, headRe = /^$/ }) {
     if (k && cur && (l.indent || (prev.short && /[.!?:”"’]$/.test(prev.text) && /^[“"‘]?[A-Z]/.test(l.text)))) { paras.push(cur); cur = ''; }
     if (!cur) { cur = l.text; continue; }
     // a word broken at the line end: "provi-" / "dences"; the hyphen is often misread as ":", "." or "="
-    const hy = /([A-Za-z]+)([-:.=~¬])$/.exec(cur);
-    const nx = /^([a-z]+)/.exec(l.text);
+    const hy = /([A-Za-z]+)([-:.=~¬]|-[-.:,=~]+)$/.exec(cur);
+    const nx = /^[‘'`"]?([a-z]+)/.exec(l.text);
     if (hy && nx) {
       const joined = hy[1] + nx[1];
       const both = knownWord(hy[1]) && knownWord(nx[1]);
-      if (hy[2] === '-') cur = knownWord(joined) || !both ? cur.slice(0, -1) + l.text : cur + l.text;
-      else if (knownWord(joined) || !both) cur = cur.slice(0, -1) + l.text;
+      const rest = l.text.replace(/^[‘'`"]/, '');
+      if (hy[2][0] === '-') cur = knownWord(joined) || !both ? cur.slice(0, -hy[2].length) + rest : cur.slice(0, -hy[2].length + 1) + rest;
+      else if (knownWord(joined) || !both) cur = cur.slice(0, -hy[2].length) + rest;
       else cur += ' ' + l.text;
     } else cur += ' ' + l.text;
   }
@@ -770,12 +870,31 @@ async function buildMemoir(spec) {
       if (f.taken) console.log(`  ${label}: ${f.taken} tokens the first copy lacks taken from copy ${k + 2}`);
       prim = f.tokens;
     }
-    return detok(consensus(prim, wits, label, { prose: true }));
+    return detok(consensus(prim, wits, label, { prose: true })).map(tidyProse).filter((t) => /[a-z]{2}/.test(t));
   };
-  const memoir = settle(part(/recollect, that till/, /^APPENDIX/, /July 4, 18/), 'memoir');
-  const letters = settle(part(/Letter to Lady H\w+, .?dated Hunt/, /^N[oO0]\.?\s*I[IlL1]\b|^Observations on|this opinion seems/, /preceding Memoir\.$/), 'letters');
-  writeFileSync(join(RAW, 'memoir-draft.txt'), memoir.join('\n\n') + '\n\n=====\n\n' + letters.join('\n\n'));
-  throw new Error('memoir: not finished');
+  let paras = settle(part(/recollect, that till/, /^APPENDIX|^Extracts from Mr|^N[oO]\.\s*I[,.:]?\s*$/, /July 4, 18/), 'memoir');
+  // paragraph clean-up: noise fragments out; a paragraph that stops mid-sentence joins the next
+  paras = paras.filter((t) => t.split(/\s+/).length >= 3 || /[.!?”]$/.test(t));
+  for (let k = 0; k + 1 < paras.length; k++) {
+    if (!/[.!?:;”’"—)]$/.test(paras[k]) && /^[a-z]/.test(paras[k + 1])) { paras[k] += ' ' + paras[k + 1]; paras.splice(k + 1, 1); k--; }
+  }
+  paras = paras.map((t) => t.replace(/\bJ\b(?! [A-Z]\.)/g, 'I').replace(/^IT cannot/, 'I cannot').replace(/\bI I\b/g, 'I'));
+  // chapters at the turns of the story
+  const CH = [
+    [null, 'Childhood, Westminster and the Temple'],
+    [/^By this time, my patrimony/, 'The Clerkship and the Temptation'],
+    [/^To this moment I had felt no concern/, 'Conviction of Sin'],
+    [/^My brother instantly observed the change/, 'At St. Albans: Despair and Deliverance'],
+    [/^I now employed my brother to seek out/, 'Cambridge and Huntingdon'],
+  ];
+  const chapters = [];
+  for (const t of paras) {
+    const c = CH.find(([re], k) => k > 0 && re.test(t));
+    if (c || !chapters.length) chapters.push({ title: (c || CH[0])[1], blocks: [] });
+    chapters[chapters.length - 1].blocks.push(t);
+  }
+  if (chapters.length !== CH.length) throw new Error(`memoir: ${chapters.length} chapters (a chapter opening was not found)`);
+  return { ...spec, chapters };
 }
 const HOSANNAH = 'hosannahtosonda00willgoog';
 const GLORIA_1772 = 'bim_eighteenth-century_gloria-in-excelsis-or-h_williams-william_1772';
@@ -802,8 +921,8 @@ const BOOKS = [
   {
     id: 'cowper-memoir-of-early-life', build: buildMemoir,
     title: 'Memoir of the Early Life of William Cowper', author: 'William Cowper', year: 1816, category: 'biography',
-    description: '',
-    source: 'https://archive.org/details/memoirearlylife03cowpgoog',
+    description: 'Cowper’s own account, written for his friends after his recovery, of his schooldays and years in the Temple, the despair and attempts on his life that came with his appointment to the House of Lords in 1763, his conversion under Dr. Cotton’s care at St. Albans through Romans 3:25, and his settling at Huntingdon with the Unwins. From a scan of the 1816 Philadelphia edition, checked against two copies of the 1816 London edition (the first and second editions).',
+    source: 'https://archive.org/details/memoirearlylife02cowpgoog',
   },
   {
     id: 'williams-pantycelyn-english-hymns', build: buildWilliams,
