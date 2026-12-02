@@ -1,7 +1,3 @@
 # Content still being prepared or reviewed — `npm run content:index` leaves these out of the app.
 # One pattern per line: commentary/devotional ids, "topical", or library file names (regex).
 # Remove a line once that content has been checked.
-^cowper-memoir-of-early-life\.book$
-^cowper-the-task\.book$
-^olney-hymns\.book$
-^williams-pantycelyn-english-hymns\.book$

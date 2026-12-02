@@ -92,7 +92,11 @@ export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onB
       case 'q':
         return { ...base, fontSize: fontSize * 0.94, marginBottom: fontSize * 0.9, paddingLeft: fontSize, borderLeftWidth: 2, borderLeftColor: colors.verseNum };
       case 'v':
-        return { ...base, paddingLeft: fontSize * 1.2, fontStyle: 'italic' };
+        // a whole stanza (lines separated by "\n") reads as a hymn verse with a gap after it;
+        // single verse lines quoted inside prose stay italic and close together
+        return b.text.includes('\n')
+          ? { ...base, paddingLeft: fontSize * 0.6, marginBottom: fontSize * 0.9 }
+          : { ...base, paddingLeft: fontSize * 1.2, fontStyle: 'italic' };
       case 'sig':
         return { ...base, fontSize: fontSize * 0.98, color: colors.muted, fontStyle: 'italic', textAlign: 'center', marginVertical: fontSize * 0.8, paddingHorizontal: fontSize };
       case 'credit':

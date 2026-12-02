@@ -742,6 +742,8 @@ function tidyProse(t) {
     if (knownWord(a) && knownWord(b)) return `${a}-${b}`;
     return m;
   });
+  t = t.replace(/\b([A-Za-z]+)(?:- [“"‘]|—)([A-Za-z]+)\b/g, (m, a, b) => (b.toLowerCase().startsWith(a.toLowerCase()) && knownWord(b) ? b : m));
+  t = t.replace(/(?<=[a-z,;] )(Of|Own|And|The|To|In|That|It|Is|Was|With|For|By|From)\b(?! [A-Z])/g, (w) => w.toLowerCase());
   t = t.replace(/\b([A-Za-z]+) \1\b/gi, (m, a) => (NEVER_DOUBLED.has(a.toLowerCase()) ? a : m));
   t = t.replace(/ +([,.;:!?])/g, '$1').replace(/([,.;:!?])(?=[A-Za-z])/g, (m, c, off) => (/\d/.test(t[off - 1]) ? m : c + ' '))
     .replace(/[“"] +/g, '“').replace(/ +”/g, '”').replace(/\s*—\s*/g, '—').replace(/—-+|-+—/g, '—')
@@ -845,8 +847,9 @@ function scanProse(pages, { start, startAfter, end, headRe = /^$/ }) {
       const joined = hy[1] + nx[1];
       const both = knownWord(hy[1]) && knownWord(nx[1]);
       const rest = l.text.replace(/^[‘'`"]/, '');
-      if (hy[2][0] === '-') cur = knownWord(joined) || !both ? cur.slice(0, -hy[2].length) + rest : cur.slice(0, -hy[2].length + 1) + rest;
-      else if (knownWord(joined) || !both) cur = cur.slice(0, -hy[2].length) + rest;
+      // keep the hyphen when both halves are words and the joined form is not ("shoe-buckles")
+      if (hy[2][0] === '-') cur = knownWord(joined) || !both ? cur.slice(0, cur.length - hy[2].length) + rest : cur.slice(0, cur.length - hy[2].length) + '-' + rest;
+      else if (knownWord(joined) || !both) cur = cur.slice(0, cur.length - hy[2].length) + rest;
       else cur += ' ' + l.text;
     } else cur += ' ' + l.text;
   }
@@ -856,7 +859,6 @@ function scanProse(pages, { start, startAfter, end, headRe = /^$/ }) {
 
 const MEMOIR_FIXES = [
   ['the gatcheF at my back, I Was taken', 'the satchel at my back, I was taken'],
-  ['a fortane of my own', 'a fortune of my own'],
   ['was 80 soabandoneda a wretch', 'was so abandoned a wretch'],
   ['which could not avoid putting upon this dream ts 7', 'which I could not avoid putting upon this dream.'],
   ['prop ounce', 'pronounce'],
@@ -864,8 +866,6 @@ const MEMOIR_FIXES = [
   ['At appeared to me', 'It appeared to me'],
   ['by G: d’s own hand', 'by God’s own hand'],
   ['It was long before thought', 'It was long before I thought'],
-  ['less, 1 acquiesced', 'less, I acquiesced'],
-  ['1 acquiesced, at length', 'I acquiesced, at length'],
   ['tee of these appointments', 'The patentee of these appointments'],
   ['left the coach upon the Tower Wharf', 'I left the coach upon the Tower Wharf'],
   ['remember, about this time', 'I remember, about this time'],
@@ -873,8 +873,6 @@ const MEMOIR_FIXES = [
   ['flung the phial window. This impulse, hay-.3ag served', 'flung the phial out of the window. This impulse, having served'],
   ['the 2th of the 3rd of Romans', 'the 25th of the 3rd of Romans'],
   ['that the reader. “cannot Overlook them.', 'that the reader cannot overlook them.'],
-  ['to’wink hard', 'to wink hard'],
-  ['attempt it, Having. no reason', 'attempt it. Having no reason'],
 ];
 // Memoir of the Early Life of William Cowper: three 1816 printings scanned by Google — the
 // London first edition (primary; its scan is complete), the London second edition and the
@@ -1082,6 +1080,13 @@ const LINE_FIXES = [
   [/^‘0! could/, 'O! could'], [/to be found 2$/, 'to be found?'], [/^‘7 /, ''], [/, 6 Lamb,/, ', O Lamb,'], [/the Blood -$/, 'the Blood'],
   [/^Rhe strong/, 'The strong'], [/^HY should my wand wand’ring Feet find E$/, 'Why should my wand’ring Feet find Rest'],
   [/, ce\.$/, ', &c.'], [/, 3c\.$/, ', &c.'], [/^RIERNAL /, 'Eternal '], [/^Oath’d in human/, 'Cloath’d in human'], [/ 1s /, ' is '],
+  [/(\w),? c\.$/, '$1, &c.'],
+  // first lines whose large initial the scan lost (from the book's index)
+  [/^R’D with the World and all it’s vain$/, 'Tir’d with the World and all it’s vain'], [/^L RD, when I make/, 'Lord, when I make'],
+  [/^\(Go\? of Mercy, only Saviour,$/, 'God of Mercy, only Saviour,'], [/^under the Burden$/i, 'Lord, I groan under the Burden'], [/^age, and complain;$/i, 'Of my Bondage, and complain;'],
+  [/^LL the wide immense Creation,$/, 'All the wide immense Creation,'], [/^ARK! the Voice/, 'Hark! the Voice'], [/^TIE’D with a trifling World,$/, 'Tir’d with a trifling World,'],
+  [/^Am daunted all the Day$/, 'I am daunted all the Day'], [/^Could I but abide$/, 'O could I but abide'], [/^World,$/, 'O miserable World,'],
+  [/^HAV’N be amaz’d!/, 'Heav’n be amaz’d!'], [/^M God and my Saviour, my Comfort and$/, 'My God and my Saviour, my Comfort and All,'], [/^WAKE, my Soul, and rise$/, 'Awake, my Soul, and rise'],
   [/^EHOLD /, 'Behold '], [/Earth and Mai:$/, 'Earth and Main;'], [/crucifyd/, 'crucify’d'], [/DELIV’RBER|DELIV’RER/g, 'Deliv’rer'], [/ [0-9]{1,2},?$/, ''],
 ];
 /** Line openings whose first letter the page edge cut off, where only one word fits. */
@@ -1307,7 +1312,7 @@ async function buildWilliams(spec) {
           const lw = line.match(/[A-Za-z]{2,}/g) || [];
           line = edgeFix(line);
           for (const [re, to] of LINE_FIXES) line = line.replace(re, to);
-          if (/Collection, 1774|Divine Poems, is not|publication of Gloria|taken from the Welsh of W|translated by the Author|^From Matt\./.test(line)) continue;
+          if (/Collection, 1774|Divine Poems, is not|publication of Gloria|taken from the Welsh of W|translated by the Author|^From Matt\.|^Luke xxii/.test(line)) continue;
           if (lw.length && lw.some((w) => knownWord(w) && w.length > 2)) ls.push(line.replace(/^[a-z]/, (ch) => ch.toUpperCase()));
         }
         out.push(...stanza(ls));
@@ -1328,7 +1333,7 @@ async function buildWilliams(spec) {
       for (const h of group) {
         blocks.push({ t: 'h', text: title(h) });
         for (const note of h.notes) blocks.push(note.replace(/[*†]/g, '').replace(/^\(|\)\W*$/g, '').replace(/[.\s]+$/, '').trim() + '.');
-        if (col.name === 'Gloria in Excelsis' && /Passion/.test(h.head)) blocks.push('From Matt. xxvi. xxvii. Mark xiv. xv.');
+        if (col.name === 'Gloria in Excelsis' && /Passion/.test(h.head)) blocks.push('From Matt. xxvi. xxvii. Mark xiv. xv. Luke xxii. xxiii. John xviii. xix.');
         blocks.push(...blocksOf(h));
         if (h.footnote && /Whitefield|WHITEFIELD|WaITEFIELD|Collection|taken from the Welsh/.test(h.footnote)) blocks.push('This hymn, taken from the Welsh of W. Williams, appeared in Mr. Whitefield’s Collection, 1774, two years after the publication of Gloria in Excelsis; but whether translated by the author, or W. Evans, the translator of Pritchard’s Divine Poems, is not quite certain. (Note in the 1859 reprint.)');
       }
