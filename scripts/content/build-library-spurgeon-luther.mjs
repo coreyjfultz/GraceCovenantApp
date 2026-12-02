@@ -913,6 +913,7 @@ function xmlPages(id) {
       // (added here) the OCR's confidence in each word, where the file gives it
       const ws = [...ln.matchAll(/<WORD coords="(-?\d+),(-?\d+),(-?\d+),(-?\d+)[^"]*"([^>]*)>([^<]*)<\/WORD>/g)].map((m) => ({ l: +m[1], b: +m[2], r: +m[3], t: +m[4], c: /x-confidence="(\d+)"/.exec(m[5]) ? +/x-confidence="(\d+)"/.exec(m[5])[1] : 100, w: decXml(m[6]) })).filter((w) => w.w.trim());
       if (!ws.length) continue;
+      if (ws.every((w) => w.l > 0)) ws.sort((a, c) => a.l - c.l); // (added here) a line's words from left to right
       lines.push({ text: ws.map((w) => w.w).join(' '), words: ws, l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), t: Math.min(...ws.map((w) => w.t)), b: Math.max(...ws.map((w) => w.b)), h: median(ws.map((w) => w.b - w.t)), n: ws.length, page: pageNo });
     }
     // lines without a position (coords 0) stay where the OCR put them
@@ -993,6 +994,12 @@ function reocrPages(id, count, range = [0, count - 1]) {
   }
   return pages;
 }
+/** (added here) The same for some pages only. */
+function reocrWitnessRange(id, range) {
+  const out = join(RAW, 'ia', `${id}.reocr-${range.join('-')}.txt`);
+  if (!existsSync(out)) writeFileSync(out, reocrPages(id, xmlPages(id).length, range).map((ls) => ls.map((x) => x.text).join('\n')).join('\n\n'));
+  return `${id}.reocr-${range.join('-')}`;
+}
 /** (added here) The plain text of the fresh OCR, page by page, written next to the archive.org
  *  texts as <id>.reocr.txt; returns the id to pass as a witness. */
 function reocrWitness(id) {
@@ -1062,10 +1069,15 @@ function layoutText(id, opts = {}) {
         // lines whose text starts at the column's edge with a few words (a side-note) before it
         const twoCol = lines.map((x) => !leftOf(x).length && startsAtEdge(x));
         if (twoCol.filter(Boolean).length < 3) twoCol.fill(false); // a page of full-width text
+        // lines of full-width text (no wide space before the main column), and the lines set
+        // under them at the same left edge (a paragraph's short last line): never side-notes
+        const fullLine = (x) => { const k = x.words.findIndex((w) => w.l >= mainLeft - 18); return x.words[0].l < mainLeft - 100 && k > 0 && x.words.slice(0, k + 1).every((w, i, a) => i === 0 || w.l - a[i - 1].r < 55) && x.r > mainLeft + 300; };
+        const fullRun = lines.map(fullLine);
+        for (let i = 1; i < lines.length; i++) if (!fullRun[i] && fullRun[i - 1] && Math.abs(lines[i].words[0].l - lines[i - 1].words[0].l) <= 20 && lines[i].t - lines[i - 1].t < lines[i - 1].h * 2.6) fullRun[i] = true;
         for (let changed = true; changed;) {
           changed = false;
           lines.forEach((x, i) => {
-            if (twoCol[i] || !(twoCol[i - 1] || twoCol[i + 1])) return;
+            if (twoCol[i] || fullRun[i] || !(twoCol[i - 1] || twoCol[i + 1])) return;
             const lf = leftOf(x), m = mainOf(x);
             if (lf.length + m.length < x.words.length) return; // a word across the gutter: a full-width line
             const gap = lf.length && m.length ? m[0].l - lf[lf.length - 1].r : 0;
@@ -1904,6 +1916,50 @@ BOOKS.push({
     // the lines of verse the scan lost: "Hallelujah!" and the last lines of a hymn
     const k = c.blocks.findIndex((x) => x.t === 'v' && /^Of the Saviour’s family:$/.test(x.text));
     if (k > 0 && !/^Hallelujah/.test(textOf(c.blocks[k + 1]))) c.blocks.splice(k + 1, 0, { t: 'v', text: 'Hallelujah!' });
+  },
+});
+
+// ───────────── Martin Luther: A Simple Way to Pray (1535), Kistler's translation (1917) ─────────────
+// "Simple Instructions for Prayer, to Peter, the Barber, at Wittenberg", section III of Luther's
+// Prayers, translated by Charles E. Kistler (Reading, Pa., 1917): the only English translation
+// before 1929 found (see the report). One scan: archive.org's reading of it, laid out from the
+// _djvu.xml, with a fresh reading of the same pages (reocrPages) as the witness. Kistler set numbered captions in the margin beside each
+// prayer (his index, not Luther's words): they are left out (layout option sideNotes), as are
+// his paragraph letters (a., b., …).
+BOOKS.push({
+  id: 'luther-simple-way-to-pray', kind: 'ocr', title: 'A Simple Way to Pray', author: 'Martin Luther', year: 1535, category: 'devotional',
+  description: `Luther's letter to his barber, Master Peter, on how he himself prays: making the Lord's Prayer, the Ten Commandments and the Creed a guide for the heart, each commandment a “four-strand wreath” of instruction, thanksgiving, confession and prayer. In Charles E. Kistler's translation, “Simple Instructions for Prayer, to Peter, the Barber,” from his Luther's Prayers. ${SCAN} the 1917 Reading, Pa., edition; no second copy was available to check against.`,
+  source: 'https://archive.org/details/luthersprayers0000unse', ia: 'luthersprayers0000unse', witness: ['luthersprayers0000unse'], confusables: true,
+  layout: { pages: [41, 71], noise: true, sideNotes: true, notesNeedMark: true },
+  setup: (spec) => { reocrPages(spec.ia, xmlPages(spec.ia).length, [41, 71]); spec.witness = ['luthersprayers0000unse', reocrWitnessRange('luthersprayers0000unse', [41, 71])]; },
+  from: '^SIMPLE\\s+INSTRUCTIONS\\s+FOR\\s+PRAYER', to: '^(?:IV\\.|PRAYERS\\s+FOR\\s+ENLIGHTENMENT)',
+  prep: (t) => smartenQuotes(dropRunningHeads(t)),
+  chapters: anchors([
+    ['^SIMPLE\\s+INSTRUCTIONS\\s+FOR\\s+PRAYER', 'Simple Instructions for Prayer, to Peter, the Barber, at Wittenberg'],
+    ['^A\\s+Plain\\s+Form\\s+In\\s+Which', 'A Plain Form in Which a Person Should Meditate on the Ten Commandments'],
+    ['^(?:⟦q⟧)?Simple\\s+Suggestions\\s+to\\s+Meditate', 'Simple Suggestions to Meditate on the Creed'],
+  ]),
+  fix: (b) => {
+    // small type (Luther's instructions) and the prayers alike are the text
+    mapBlocks(b, (x) => (x.t === 'q' ? x.text : x));
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    italicZ(b);
+    italicLetters(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
+    mapBlocks(b, (x) => {
+      let t = textOf(x);
+      // Kistler's note at the head, and his paragraph letters
+      if (/^a\. Note: /.test(t)) return { t: 'q', text: t.replace(/^a\. /, '') };
+      t = t.replace(/^(?:[a-h]|©)\.\s+(?=[A-Z“‘])/, '');
+      // the words prayed over: petitions, commandments, articles
+      if (/^(Hallowed be Thy [Nn]ame|Thy kingdom come|Thy will be done on earth|Give us this day our daily bread|And forgive us our trespasses|And lead us not into temptation|But deliver us from evil)\b[^]*[.:]?$/.test(t) && t.length < 80 && b.chapters.indexOf(b.chapters.find((c) => c.blocks.includes(x))) === 0) return { t: 'h', text: t.replace(/:$/, '.') };
+      if (/^The (First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Ninth and Tenth) (Commandment|Article|Command-? ?ments?):?\s*-?$/.test(t)) return { t: 'h', text: t.replace(/\s*[:-]+\s*$/, '').replace(/Command- ?ments/, 'Commandments') };
+      return typeof x === 'string' ? t : { ...x, text: t };
+    });
+    joinHyphenBreaks(b);
   },
 });
 
