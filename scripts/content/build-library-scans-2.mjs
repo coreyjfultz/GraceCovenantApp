@@ -909,7 +909,7 @@ function layoutText(id, opts = {}) {
     const next = pages[p + 1]?.filter((x) => x.text.trim()) || [];
     const nextTopSmall = next.length > 2 && isSmall(next, 1) && isSmall(next, 2);
     const runsOn = openNote || lastNote && notes.length && /^\W{0,2}[a-z]/.test(notes[0].text) && lastNote.page === p - 1;
-    if (notes.length && (k === 0 && !runsOn || notes.every((x) => x.n < 4) || nextTopSmall && !markRe.test(notes[0].text) && !runsOn)) notes = [];
+    if (notes.length && (opts.noNotes || k === 0 && !runsOn || notes.every((x) => x.n < 4) || nextTopSmall && !markRe.test(notes[0].text) && !runsOn)) notes = [];
     const body = lines.slice(0, lines.length - notes.length);
     if (process.env.DEBUG_PAGE && +process.env.DEBUG_PAGE === p) lines.forEach((x, i) => console.log(`    ${small[i] ? 'S' : ' '} ${i >= body.length ? 'N' : ' '} h${x.h} t${x.t} ${x.text.slice(0, 60)}`));
     const indent = (x) => x.l - L;
@@ -1185,7 +1185,7 @@ BOOKS.push({
     });
     replaceAll(b, [[/teréAXeorau/g, 'τετέλεσται'], [/\bevpnxa\b/g, 'εὕρηκα'], [/ 2\?/g, '?'], [/(with God) 2’/g, '$1?’'], [/\bswbstitution\b/g, 'substitution'], [/\bswbstetution\b/g, 'substitution'], [/\bswre\b/g, 'sure'], [/\bwpon\b/g, 'upon'], [/\bheht\b/g, 'light'], [/\btmputeth\b/g, 'imputeth'], [/\bxxxu\b/g, 'xxxii'],
       [/\bstreneth\b/g, 'strength'], [/\bsemiidolatrous\b/g, 'semi-idolatrous'], [/by faith—l ee we/, 'by faith we'], [/ought ee, to know/, 'ought to know'], [/\btooy\b/, 'too'], [/sinner’sroom/g, 'sinner’s room'], [/\bsub-\. stitute\b/g, 'substitute'], [/\bsubsti-\. lute\b/g, 'substitute'], [/\bJesws\b/g, 'Jesus'], [/\bavyjveryxe\b/g, 'ἀνήνεγκεν'], [/\bbea pleasure\b/g, 'be a pleasure'],
-      [/\bmputation\b/g, 'imputation'], [/\bbelheveth\b/g, 'believeth'], [/\bcownted\b/g, 'counted'], [/\bwnrighteous\b/g, 'unrighteous'], [/\bbusi- ness\b/g, 'business'], [/\bActs xu\. 39/g, 'Acts xiii. 39'], [/\(eds Suxatocvvny\)/g, '(εἰς δικαιοσύνην)'], [/\bdesobedience\b/g, 'disobedience'], [/^v Because He hath poureD our His soul/, 'Because He hath poured out His soul'], [/\bhistories mities\b/g, 'histories'], [/^if He shalliipesstienell:$/, 'He shall be satisfied:'], [/ ~(?=\s|$)/g, ''], [/(\w)_ /g, '$1 '], [/ _(\w)/g, ' $1'], [/^- /, '']]);
+      [/\bmputation\b/g, 'imputation'], [/\bbelheveth\b/g, 'believeth'], [/\bcownted\b/g, 'counted'], [/\bwnrighteous\b/g, 'unrighteous'], [/\bbusi- ness\b/g, 'business'], [/\bActs xu\. 39/g, 'Acts xiii. 39'], [/^(?:ae\? Lot, On,|Coat E® ivy, LU|Ll ¢ vy I Ceu.*)$/, ''], [/\(eds Suxatocvvny\)/g, '(εἰς δικαιοσύνην)'], [/\bdesobedience\b/g, 'disobedience'], [/^v Because He hath poureD our His soul/, 'Because He hath poured out His soul'], [/\bhistories mities\b/g, 'histories'], [/^if He shalliipesstienell:$/, 'He shall be satisfied:'], [/ ~(?=\s|$)/g, ''], [/(\w)_ /g, '$1 '], [/ _(\w)/g, ' $1'], [/^- /, '']]);
   },
 });
 
@@ -1256,10 +1256,10 @@ BOOKS.push({
   source: 'https://archive.org/details/pleasantnessare00henrgoog', ia: 'pleasantnessare00henrgoog', layout: { heads: ['The Pleasantness of', 'A Religious Life'], capsHeads: true },
   // the only other scan (1787, long s, read poorly) is used just to mend words the 1830 scan misread
   setup: (spec) => { spec.witness = [derivedWitness('bim_eighteenth-century_the-pleasantness-of-a-re_henry-matthew_1787', (t) => t.replace(/ſ/g, 's'))]; },
-  from: '^THE\\s+PLEASANTNESS\\s*$', toAfter: '^CHAPTER\\s+VII', to: '^THE\\s+END\\.?\\s*$',
+  from: '^(?:⟦[a-z]⟧)?TOWER,\\s+J', toAfter: '^CHAPTER\\s+VII', to: '^THE\\s+END\\.?\\s*$',
   prep: (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(normQuotes(t)))),
   chapters: [
-    { find: '', re: '^THE\\s+PLEASANTNESS\\s*$', title: 'Introduction: The Text Opened', after: '^TOWER' },
+    { find: '', re: '^THE\\s+PLEASANTNESS\\s*$', title: 'Introduction: The Text Opened' },
     ...henryChapters(PLEASANT_CH),
   ],
   fix: (b) => {
@@ -1272,16 +1272,27 @@ BOOKS.push({
     joinBroken(b);
     editRepair(b);
     dropJunkBlocks(b);
-    replaceAll(b, [[/(\w)- - ?(?=[a-z])/g, '$1'], [/([,’”;:.]) - (?=[a-z‘“])/g, '$1 '], [/ - (?=[a-z])/g, ' '], [/ ’ (?=[a-z])/g, ' '], [/\s-none‘to\b/g, ' none to'], [/\bTRvE\b/g, 'True'], [/\bthem\. bling\b/g, 'trembling'], ...[['wp', 'up'], ['indetd', 'indeed'], ['amd', 'and'], ['doatiag', 'doating'], ['eterniay', 'eternity'], ['stil', 'still'], ['jhumorsome', 'humorsome'], ['alk', 'all'], ['ef', 'of'], ['ts', 'is'], ['ftom', 'from'], ['joey', 'joy'], ['rejviced', 'rejoiced'], ['trem bling', 'trembling'], ['insteace', 'instead'], ['owa', 'own'], ['fountam', 'fountain'], ['andpiritual', 'and spiritual'], ['sucha', 'such a'], ['afffiction', 'affliction'], ['theful', 'that'], ['ofa', 'of a'], ['witha', 'with a'], ['tathe', 'to the'], ['yuu', 'you'], ['tm', 'in'], ['diffculties', 'difficulties'], ['ourselvegby', 'ourselves by'], ['insuminer', 'in summer'], ['importumty', 'importunity'], ['mah', 'man'], ['shaddi', 'Shaddai'], ['iosensible', 'insensible'], ['lovk', 'look'], ['ys', 'us'], ['usa', 'us a'], ['goon', 'go on'], ['réligion', 'religion'], ['a ther’', 'other'], ['may\\. go on', 'may go on'], ['Ged', 'God'], ['Chiist', 'Christ'], ['Ohrist', 'Christ']].map(([a, c]) => [new RegExp(`(?<![A-Za-z])${a}(?![A-Za-z])`, 'g'), c]), [/\baH\b/g, 'all'], [/([.”’?!])\s+\d$/g, '$1'], [/\bitis\b/g, 'it is'], [/\bItis\b/g, 'It is']]);
-    const f = intro.blocks[0];
-    if (typeof f === 'string' && /Her ways are ways of pleasantness/.test(f)) intro.blocks[0] = { t: 'sig', text: '“Her ways are ways of pleasantness, and all her paths are peace.” — Proverbs 3:17' };
+    replaceAll(b, [[/(\w)- - ?(?=[a-z])/g, '$1'], [/([,’”;:.]) - (?=[a-z‘“])/g, '$1 '], [/ - (?=[a-z])/g, ' '], [/ ’ (?=[a-z])/g, ' '], [/\s-none‘to\b/g, ' none to'], [/\bTRvE\b/g, 'True'], [/\bthem\. bling\b/g, 'trembling'], [/painful and cic Cee COE oe ER one le aE AS unsatisfying/, 'painful and unsatisfying'], ...[['wp', 'up'], ['indetd', 'indeed'], ['amd', 'and'], ['doatiag', 'doating'], ['eterniay', 'eternity'], ['stil', 'still'], ['jhumorsome', 'humorsome'], ['alk', 'all'], ['ef', 'of'], ['ts', 'is'], ['ftom', 'from'], ['joey', 'joy'], ['rejviced', 'rejoiced'], ['trem bling', 'trembling'], ['insteace', 'instead'], ['owa', 'own'], ['fountam', 'fountain'], ['andpiritual', 'and spiritual'], ['sucha', 'such a'], ['afffiction', 'affliction'], ['theful', 'that'], ['ofa', 'of a'], ['witha', 'with a'], ['tathe', 'to the'], ['yuu', 'you'], ['tm', 'in'], ['diffculties', 'difficulties'], ['ourselvegby', 'ourselves by'], ['insuminer', 'in summer'], ['importumty', 'importunity'], ['mah', 'man'], ['shaddi', 'Shaddai'], ['iosensible', 'insensible'], ['lovk', 'look'], ['ys', 'us'], ['usa', 'us a'], ['goon', 'go on'], ['réligion', 'religion'], ['a ther’', 'other'], ['may\\. go on', 'may go on'], ['Ged', 'God'], ['Chiist', 'Christ'], ['Ohrist', 'Christ']].map(([a, c]) => [new RegExp(`(?<![A-Za-z])${a}(?![A-Za-z])`, 'g'), c]), [/\baH\b/g, 'all'], [/([.”’?!])\s+\d$/g, '$1'], [/\bitis\b/g, 'it is'], [/\bItis\b/g, 'It is']]);
+    // the 1830 edition adds a hymn after THE END
+    cutAt(b.chapters[b.chapters.length - 1], /^meditation of him shall be sweet/);
+    replaceAll(b, [[/^- he prospect of the recompense/, 'The prospect of the recompense']]);
+    // the title page ahead of the text, and the text set as an epigraph
+    const textAt = intro.blocks.findIndex((x) => /Her ways are ways of pleasantness/.test(textOf(x)));
+    if (textAt >= 0) intro.blocks.splice(0, textAt + 1, { t: 'sig', text: '“Her ways are ways of pleasantness, and all her paths are peace.” — Proverbs 3:17' });
+    // chapter IV's opening paragraph was read as a heading run into the text
+    for (const c of b.chapters) {
+      const first = c.blocks[0];
+      if (first && typeof first !== 'string' && /^The DOCTRINE FURTHER PROVED BY EXPERIENCE/i.test(first.text)) c.blocks[0] = first.text.replace(/^The DOCTRINE FURTHER PROVED BY EXPERIENCE\w?\s*/i, '');
+    }
+    // misread drop capitals at chapter openings, and a few other slips of this one scan
+    replaceAll(b, [[/^Havine found/, 'Having found'], [/privileges so with which it 1s attended/, 'privileges with which it is attended'], [/^‘Tae practice/, 'The practice'], [/^“Surrer me/, '“Suffer me'], [/^Concernrne this/, 'Concerning this'], [/have ° 9 great deal/, 'have a great deal'], [/\b1s\b/g, 'is']]);
   },
 });
 
 const COMM_CH = ['The Names by Which This Ordinance Is Usually Called', 'The Nature of This Ordinance', 'An Invitation to This Ordinance', 'Helps for Self-Examination before We Come to This Ordinance', 'Instructions for Renewing Our Covenants with God in Our Preparation for This Ordinance', 'Helps for Meditation and Prayer in Our Preparation for This Ordinance', 'Directions in What Frame of Spirit We Should Come to, and Attend upon, This Ordinance', 'Some Account of the Affecting Sights That Are to Be Seen by Faith in This Ordinance', 'Some Account of the Precious Benefits Which Are to Be Received by Faith in This Ordinance', 'Helps for the Exciting of Those Pious and Devout Affections Which Should Be Working in Us While We Attend This Ordinance', 'Directions Concerning the Solemn Vows We Are to Make to God in This Ordinance', 'Directions Concerning the Frame of Our Spirits When We Come Away from This Ordinance', 'An Exhortation to Order the Conversation Aright after This Ordinance', 'Some Words of Comfort Which This Ordinance Speaks to Serious Christians'];
 BOOKS.push({
   id: 'henry-communicants-companion', kind: 'ocr', title: "The Communicant's Companion", author: 'Matthew Henry', year: 1704, category: 'devotional',
-  description: `"Instructions for the right receiving of the Lord's Supper": Henry's full and warm guide to the sacrament — its names and nature, an invitation to it, self-examination, renewing our covenant with God, meditation and prayer beforehand, the frame of spirit at the table, the sights and benefits faith finds there, the vows made in it, and the life that should follow. ${SCAN} the 1831 Glasgow edition (without its introductory essay by John Brown), checked against two other copies.`,
+  description: `"Instructions for the right receiving of the Lord's Supper": Henry's full and warm guide to the sacrament — its names and nature, an invitation to it, self-examination, renewing our covenant with God, meditation and prayer beforehand, the frame of spirit at the table, the sights and benefits faith finds there, the vows made in it, and the life that should follow. ${SCAN} the 1831 Glasgow edition (without its introductory essay by John Brown), checked against a second copy.`,
   source: 'https://archive.org/details/communicantscomp00henr_0', ia: 'communicantscomp00henr_0', witness: ['communicantscom00henr', 'communicantscomp00henruoft'], confusables: true,
   layout: { heads: ["Communicant's Companion", 'The Communicant’s Companion', 'To the Reader', ...COMM_CH] },
   pre: (t) => t.replace(/¬\s*\n/g, '-\n'),
@@ -1308,7 +1319,7 @@ BOOKS.push({
 BOOKS.push({
   id: 'henry-daily-communion-with-god', kind: 'ocr', title: 'Directions for Daily Communion with God', author: 'Matthew Henry', year: 1712, category: 'devotional',
   description: `Henry's three discourses on how to begin every day with God (Psalm 5:3), how to spend the day with God (Psalm 25:5) and how to close the day with God (Psalm 4:8), with his sermon on family religion, "A Church in the House" (Romans 16:5). ${SCAN} the 1847 London edition, checked against a second copy.`,
-  source: 'https://archive.org/details/dailycommunionwi00henruoft', ia: 'dailycommunionwi00henruoft', witness: ['dailycommunionwi00henr'], confusables: true, notes: noteBlock,
+  source: 'https://archive.org/details/dailycommunionwi00henruoft', ia: 'dailycommunionwi00henruoft', witness: ['dailycommunionwi00henr'], confusables: true, notes: noteBlock, chunk: 60000,
   layout: { heads: ['To the Reader', 'Directions for', 'Daily Communion with God', 'A Church in the House', 'Family Religion'] },
   from: '^TO\\s+THE\\s+READER\\.?\\s*$', to: '^A\\s+SERIOUS\\s+ADDRESS\\s+TO\\s+THOSE', toAfter: '^A\\s+CHURCH\\s+IN\\s+THE\\s+HOUSE',
   prep: (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(t))),
@@ -1327,6 +1338,7 @@ BOOKS.push({
     henryNumerals(b);
     // the 1847 edition adds hymns and other pieces after Part III: not part of the Directions
     cutAt(b.chapters[3], /^Hymn fo[re] the morning/i);
+    cutAt(b.chapters[4], /^A serious ADDRESS TO THOSE WHO PROFANE/i);
     // each discourse opens with its text
     const sigs = [null, ['My voice shalt thou hear in the morning, O LORD; in the morning will I direct my prayer unto thee, and will look up', 'Psalm 5:3', /^.{0,3}My voice shalt/], ['On thee do I wait all the day', 'Psalm 25:5', /^.{0,3}On thee do I wait/], ['I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety', 'Psalm 4:8', /^.{0,3}I will both lay me down/], ['With the church that is in their house', '1 Corinthians 16:19', /^.{0,3}With the church that is in/]];
     b.chapters.forEach((c, i) => {
@@ -1373,7 +1385,7 @@ BOOKS.push({
     replaceAll(b, [[/A golden ihisend of Eat penyor must run/, 'A golden thread of heart prayer must run'], [/ddressing ourselves to God in short/, 'addressing ourselves to God in short'],
       [/^But am a sinner; I was shapen in iniquity, n sin did my mother conceive me\. nerciful to me a sinner\.$/, 'But I am a sinner; I was shapen in iniquity, and in sin did my mother conceive me. God be merciful to me a sinner.'],
       [/^i ver me from the wrath to come, through esus, who died/, 'O deliver me from the wrath to come, through Christ Jesus, who died'],
-      [/let no evil touch percdeb vy\. 7,19\./, 'let no evil touch us. Job v. 7, 19.'], [/call upon thee as long as wa and till we die/, 'call upon thee as long as we live; and till we die'], [/so Tong as we live/, 'so long as we live']]);
+      [/let no evil touch percdeb vy\. 7,19\./, 'let no evil touch us. Job v. 7, 19.'], [/call upon thee as long as wa and till we die/, 'call upon thee as long as we live; and till we die'], [/so Tong as we live/, 'so long as we live'], [/\bthoua Father\b/g, 'thou a Father'], [/^fe thou my chief good/, 'Be thou my chief good']]);
     joinBroken(b);
     fixRomanRefs(b);
     // a reference broken at a page end: "… Psa. lxxxiii." / "18." in the next paragraph
@@ -1402,7 +1414,9 @@ BOOKS.push({
   fix: (b) => {
     for (const c of b.chapters) { while (c.blocks[0] && (c.blocks[0].t === 'h' || isCaps(textOf(c.blocks[0])))) c.blocks.shift(); dropTitleEcho(c); }
     wForZv(b);
-    cutAt(b.chapters[b.chapters.length - 1], /^Deacidified/);
+    cutAt(b.chapters[b.chapters.length - 1], /^(Deacidified|Page$|CONTENTS)/);
+    replaceAll(b, [[/^a\. booth;$/, 'A. Booth.']]);
+    replaceAll(b, [[/glory \}\. For the Dt i ty/g, 'glory. For the Deity'], [/\s\}(?=[\s.,;:])/g, '']]);
     // footnote references left among the verses
     for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !(x.t === 'v' && /^\W{0,2}(?:[tfi]\s)?(?:\d\s)?[A-Z][a-z]{1,5}[.,]?\s+[ivxlc]+[.,]/.test(x.text) && x.text.length < 60));
     mergeQRuns(b);
@@ -1434,7 +1448,7 @@ function cardiphoniaAnchors(lines, g0, g1) {
   const letterRe = /^LETTER\s+[IVXLC1l%]+\b(?!.*\bT[O0]\b)/;
   const title = (gi, n) => { const [, who, count] = CARDIPHONIA[gi]; return count === 1 ? `To ${who}` : `To ${who.replace(/, &c\.$/, '')} — Letter ${roman(n)}`; };
   for (let i = 0; i < lines.length; i++) {
-    const t = lines[i].trim().replace(/^[\W_]+/, '');
+    const t = lines[i].trim().replace(/^⟦[a-z]⟧/, '').replace(/^[\W_]+/, '');
     const gm = groupRe.exec(t);
     if (gm && g + 1 < CARDIPHONIA.length && gm[1].replace(/[-\s]/, '-').startsWith(CARDIPHONIA[g + 1][0].slice(0, 3))) {
       if (g >= 0 && k !== CARDIPHONIA[g][2]) console.warn(`  ! Cardiphonia group ${g + 1}: ${k} letters found, ${CARDIPHONIA[g][2]} expected`);
@@ -1483,9 +1497,9 @@ const cardiphoniaFix = (b) => {
 };
 const cardiphonia = (vol, g0, g1, desc) => ({
   id: `newton-cardiphonia-${vol}`, kind: 'ocr', title: `Cardiphonia, or The Utterance of the Heart, Volume ${vol}`, author: 'John Newton', year: 1781, category: 'devotional',
-  description: `${desc} ${SCAN} the 1824 Philadelphia edition, checked against a second copy.`,
+  description: `${desc} ${SCAN} the undated Philadelphia edition of the Presbyterian Board of Publication, checked against a second copy.`,
   source: 'https://archive.org/details/cardiphoniaorutt00newt_0', ia: 'cardiphoniaorutt00newt_0', witness: ['cardiphoniaorthe00newtuoft'], confusables: true, notes: noteBlock,
-  layout: {},
+  layout: { noNotes: true },
   from: vol === 1 ? '^ADVERTISEMENT\\.?\\s*$' : '^CARDIPHONIA\\.?\\s*$',
   // volume 1 ends where the eleventh group begins
   ...(vol === 1 ? { to: '^SEVEN\\s+LETTERS\\s+TO\\s+MRS', toAfter: '^FOUR\\s+LETTERS\\s+TO\\s+THE\\s+REV\\.?\\s+DR' } : {}),
@@ -1513,6 +1527,7 @@ function marrowNotesTidy(b) {
   let n = 0, m = 0;
   mapBlocks(b, (x) => {
     if ((x.t === 'q' && !/^Note\.—/.test(x.text) || typeof x === 'string') && /^(?:[a-z]\s+|\/)(?=[A-Z“"(])/.test(textOf(x))) { n++; return marrowNote(textOf(x)); }
+    if (x.t === 'q' && /^(Evan|Nom|Neo|Ant|Nomol)\.\s/.test(x.text)) return x.text; // dialogue set in small type by mistake
     if (typeof x === 'string') {
       const t = x.replace(/([,;:.”’)])\s?\/\s(?=[a-z])/g, '$1 ').replace(/(?<=[a-z,;:”’)])\s([b-hj-np-uw-z])(?=\s+[a-z]|[,;:.]\s)/g, () => { m++; return ''; });
       return t;
@@ -1522,8 +1537,8 @@ function marrowNotesTidy(b) {
   console.log(`  notes recognised: ${n}; stray note marks removed: ${m}`);
 }
 BOOKS.push({
-  id: 'marrow-of-modern-divinity', kind: 'ocr', title: 'The Marrow of Modern Divinity, with Notes by Thomas Boston', author: 'Edward Fisher, with notes by Thomas Boston', year: 1645, category: 'theology',
-  description: `The dialogue between Evangelista, a minister of the gospel, Nomista, a legalist, Antinomista, an antinomian, and Neophitus, a young Christian, on the covenant of works and the covenant of grace, the law of Christ and the soul's rest in God — with the second part on the ten commandments and the difference between law and gospel — and Thomas Boston's notes, which made it the text of the Marrow controversy; Boston's notes follow the passages they explain. ${SCAN} Boston's Whole Works, vol. 7 (Aberdeen, 1848), checked against a second copy of that volume and two other printings with the notes.`,
+  id: 'marrow-of-modern-divinity', kind: 'ocr', title: 'The Marrow of Modern Divinity, with Notes by Thomas Boston', author: 'Edward Fisher', year: 1645, category: 'theology',
+  description: `The dialogue between Evangelista, a minister of the gospel, Nomista, a legalist, Antinomista, an antinomian, and Neophitus, a young Christian, on the covenant of works and the covenant of grace, the law of Christ and the soul's rest in God — with the second part on the ten commandments and the difference between law and gospel — and Thomas Boston's notes, which made it the text of the Marrow controversy; Boston's notes follow the passages they explain. ${SCAN} the 1850 Aberdeen edition (Boston's Whole Works, vol. 7), checked against a second copy.`,
   source: 'https://archive.org/details/wholeworksoflate07bost', ia: 'wholeworksoflate07bost', witness: ['wholeworkslater10bostgoog', 'marrowofmode00fish', 'marrowofmodern00fish'], confusables: true,
   layout: { anchorNotes: true, verse: false, heads: ['The Marrow of', 'Modern Divinity', 'Preface', 'Recommendations', 'Dedication', 'To the Reader'], noteMark: /^\s*(?:[a-z/]\s+[A-Z"“(]|\d{1,2}\s+[A-Z"“(]|[*†‡§])/ },
   notes: marrowNote, chunk: 70000,
@@ -1561,15 +1576,29 @@ BOOKS.push({
     let dly = 0;
     replaceAll(b, [[/\bNorn\.(?=\s)/g, 'Nom.'], [/\bEvangei\.ista\b/g, 'Evangelista'], [/\bNoMOLOGiSTA\b/g, 'Nomologista'], [/\bNomologists, a Pratler/g, 'Nomologista, a Pratler'],
       [/^in\. And whereas the third/, 'iii. And whereas the third'], [/^vn\. And whereas/, 'vii. And whereas'], [/^vni\. And whereas/, 'viii. And whereas'],
-      [/^dly, We are to consider/, () => `${['2', '3'][dly++] || ''}dly, We are to consider`], [/\{\.Or\.\)/g, '(Or.)'], [/\bvvoid\b/g, 'word']]);
+      [/^dly, We are to consider/, () => `${['2', '3'][dly++] || ''}dly, We are to consider`], [/\{\.Or\.\)/g, '(Or.)'], [/^Note\.—dEven so/, 'Note.—Even so'], [/\bvvoid\b/g, 'word']]);
   },
 });
 
 // ═════════════════════════════ main (keep last) ═════════════════════════════
+/** Last clean-ups for every book: specks and signature marks left as paragraphs, a page number
+ *  left at the end of a paragraph ("… Acts xvii. 28. 4"), empty headings. */
+function finalTidy(b) {
+  let n = 0;
+  for (const c of b.chapters) c.blocks = c.blocks.filter((x) => {
+    const t = textOf(x).trim();
+    const drop = (t.replace(/[^A-Za-z]/g, '').length < 4 && !/^(Amen|I am)\b/i.test(t) && !/\d/.test(t)) || /^Vol\.\s+[IVX]+\.\s+\d+\s*[a-z]?$/.test(t) || x.t === 'h' && /^(The|Page|Of|A)\.?$/i.test(t);
+    if (drop) n++;
+    return !drop;
+  });
+  replaceAll(b, [[/(?<![ivxlc]\.)(?<=[.!?”’)])\s+\d{1,2}$/g, ''], [/\s+$/g, '']]);
+  console.log(`  final tidy: ${n} specks dropped`);
+}
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);
   if (spec.setup) spec.setup(spec);
   const book = buildOcr(spec);
+  finalTidy(book);
   if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
   checkBook(book);
   writeBook(book);
