@@ -24,6 +24,19 @@
  * Marginal notes, advertisements, errata, tables and indexes are dropped. Spelling otherwise stays
  * as printed.
  *
+ * Additions over puritans-3: witnesses are applied one at a time, cleanest first (William Orme's
+ * 1830 Practical Works, then scans of the first printings); a single illegible word may also be
+ * restored from three words of context on one side and one on the other (looseWitness, on by
+ * default); keepHeads keeps a division's heading (a whole proposition) as its summary; `texts`
+ * turns a treatise's Scripture text into the text line of its first chapter.
+ *
+ * Books: A Christian Directory parts III (Ecclesiastics) and IV (Politics, with the Moral
+ * Prognostication and the Reformed Liturgy) from Gutenberg; from EEBO-TCP: The Life of Faith (two
+ * volumes), Directions and Persuasions to a Sound Conversion, The Right Method for a Settled Peace
+ * of Conscience, A Treatise of Knowledge and Love Compared, The Crucifying of the World, A Treatise
+ * of Death, God's Goodness Vindicated, The Mischiefs of Self-Ignorance, Confirmation and
+ * Restauration.
+ *
  * Output: content/library/<id>.book. Run `npm run content:index` afterwards.
  */
 import { execFileSync } from 'node:child_process';
@@ -478,8 +491,11 @@ function tcpBook(file, spec, rep) {
       subs.forEach((s, i) => {
         if (DIV_SKIP.test(s.attrs.type || '')) return;
         const own = kids(s, 'head')[0];
-        const body = { name: 'x', attrs: {}, children: [...s.children.filter((k) => k !== own), ...(after.get(s) || [])] };
-        chapters.push({ title: (ch.titles && ch.titles[i]) || divTitle(s) || `${ch.title || ''} ${i + 1}`.trim(), prefix: ch.titles?.[i] ? '' : ch.prefix, noArg: !!ch.titles?.[i], blocks: tcpBlocks(body, rep) });
+        const body = { name: 'x', attrs: {}, children: [...s.children.filter((k) => k !== own || ch.keepHeads), ...(after.get(s) || [])] };
+        const blocks = tcpBlocks(body, rep);
+        // (added here) keepHeads: a division headed by a whole proposition keeps it, as an indented summary
+        if (ch.keepHeads && blocks[0]?.t === 'h') blocks[0] = { t: 'q', text: blocks[0].text };
+        chapters.push({ title: (ch.titles && ch.titles[i]) || divTitle(s) || `${ch.title || ''} ${i + 1}`.trim(), prefix: ch.titles?.[i] ? '' : ch.prefix, noArg: !!ch.titles?.[i], blocks });
       });
     } else {
       const own = kids(div, 'head')[0];
@@ -626,7 +642,12 @@ function finishGaps(b) {
  * every such place agrees. OCR of 17th-century type reads long s as f, so f and s are not told
  * apart when matching; the restored word is then spelled as the text's own vocabulary has it.
  */
-function witnessFill(book, witnessFiles, rep) {
+/**
+ * (Added here:) with `loose`, a single illegible word that the three-words-each-side test leaves
+ * open is also restored when three words on one side and one on the other agree with the witness
+ * (four words of context in all, as in the strict test) and that place is the only one found.
+ */
+function witnessFill(book, witnessFiles, rep, loose = false) {
   const norm = (s) => s.toLowerCase().replace(/ſ/g, 's').replace(/f/g, 's').replace(/[^a-z•◦‹◊›]+/g, ' ').trim();
   const W = witnessFiles.map((f) => readFileSync(f, 'utf8')).join(' ').replace(/-\s*\n\s*/g, '').replace(/ſ/g, 's');
   const raw = W.replace(/[^A-Za-z]+/g, ' ').trim().split(' ');
@@ -649,8 +670,9 @@ function witnessFill(book, witnessFiles, rep) {
     if (!/[•◦]|‹◊›/.test(t0)) return x;
     const t = t0.replace(GAP, (gap, off, all) => {
       tried++;
-      const left = norm(all.slice(Math.max(0, off - 80), off)).split(' ').filter(Boolean).slice(-2);
-      const right = norm(all.slice(off + gap.length, off + gap.length + 60)).split(' ').filter(Boolean).slice(0, 2);
+      const left3 = norm(all.slice(Math.max(0, off - 100), off)).split(' ').filter(Boolean).slice(-3);
+      const right3 = norm(all.slice(off + gap.length, off + gap.length + 80)).split(' ').filter(Boolean).slice(0, 3);
+      const left = left3.slice(-2), right = right3.slice(0, 2);
       if (left.length < 2 || right.length < 2 || /[•◦‹]/.test(left.join('') + right.join(''))) return gap;
       const hits = index.get(left.join(' ')) || [];
       const fills = new Set();
@@ -659,6 +681,10 @@ function witnessFill(book, witnessFiles, rep) {
           const q = p + 2 + n;
           if (words[q] === right[0] && words[q + 1] === right[1]) fills.add(raw.slice(p + 2, q).join(' '));
         }
+      }
+      if (loose && !fills.size && !/\s/.test(gap) && left3.length === 3 && right3.length === 3 && !/[•◦‹]/.test(left3.join('') + right3.join(''))) {
+        for (const p of hits) if (words[p - 1] === left3[0] && words[p + 3] === right[0]) fills.add(raw[p + 2]);
+        for (const r of index.get(right.join(' ')) || []) if (words[r - 2] === left[1] && words[r + 2] === right3[2]) fills.add(raw[r - 1]);
       }
       if (fills.size !== 1) return gap;
       const f = [...fills][0];
@@ -733,7 +759,7 @@ function buildTcp(spec) {
     const files = spec.witness.flatMap((id) => { try { return [witnessSrc(id)]; } catch { console.warn(`  ! witness ${id} not available`); return []; } });
     // each witness in turn, the cleanest first: a reading found only once in that witness is taken
     // before a noisier witness can contradict it with an OCR misreading
-    for (const f of files) witnessFill(book, [f], rep);
+    for (const f of files) witnessFill(book, [f], rep, spec.looseWitness !== false);
   }
   const st = tcpStats(book);
   finishGaps(book);
@@ -1179,6 +1205,13 @@ const directoryNotes = (t) => t
   .filter((p) => !/^\s*\[(\d+|Sidenote:)/.test(p) && !/^\s*FOOTNOTES:\s*$/.test(p) && !/^\s*Transcriber.s Note/i.test(p))
   .join('\n\n')
   .replace(/\[\d+\]/g, '');
+// In the Reformed Liturgy the rubrics (directions to the minister) are indented by one space:
+// set them as indented paragraphs, apart from the prayers.
+const liturgyRubrics = (t) => directoryNotes(t).split(/\n\s*\n/).map((p) => {
+  const ls = p.split('\n').filter((l) => l.trim());
+  return ls.length && ls.every((l) => /^ \S/.test(l)) ? ls.map((l) => '    ' + l.trim()).join('\n') : p;
+}).join('\n\n');
+const PROGNOSTICATION_TITLE = 'First, what shall befall the churches on earth, till their concord, by the restitution of their primitive purity, simplicity, and charity: secondly, how that restitution is likely to be made, (if ever,) and what shall befall them thenceforth unto the end, in that golden age of love. Written by Richard Baxter; when by the King’s commission, we (in vain) treated for concord, 1661. And now published, not to instruct the proud that scorn to learn; nor to make them wise, who will not be made wise: but to instruct the sons of love and peace, in their duties and expectations. To tell posterity, that the things which befall them were foretold; and that the evil might have been prevented, and blessed peace on earth attained, if men had been but willing; and had not shut their eyes and hardened their hearts against the beams of light and love.';
 const CD3 = ['Of the Worship of God in General', 'Directions about the Manner of Worship, to Avoid All Corruptions', 'Directions about the Christian Covenant with God, and Baptism', 'Directions about the Profession of Our Religion to Others', 'Directions about Vows and Particular Covenants with God', 'Directions to the People concerning Their Duty to Their Pastors', 'Directions for the Discovery of the Truth among Contenders, and the Escape of Heresy', 'Directions for the Union and Communion of Saints, and against Schism', 'How to Behave Ourselves in the Public Assemblies', 'Directions about Our Communion with Holy Souls Departed', 'Directions about Our Communion with the Holy Angels'];
 // the 174 ecclesiastical cases of conscience, in groups by subject: [first question, title]
 const CD3_CASES = [
@@ -1203,9 +1236,9 @@ const CD4 = ['General Rules for an Upright Conversation', "Memorandums to Civil 
 BOOKS.push(
   {
     id: 'baxter-christian-directory-ecclesiastics', kind: 'text', title: 'A Christian Directory, Part III: Christian Ecclesiastics', author: 'Richard Baxter', year: 1673, category: 'puritan',
-    description: "Directions to pastors and people about worship, baptism and the Christian covenant, vows, the duty owed to ministers, the escape of heresy, the communion of saints and the avoiding of schism, with Baxter's 174 cases of conscience about church matters — ending with his directions for a minister's studies and his famous list of books for a poor man's library. Text of the 1846 Practical Works; Baxter's footnotes and side-notes are omitted.",
+    description: "Directions to pastors and people about worship, baptism and the Christian covenant, vows, the duty owed to ministers, the escape of heresy, the communion of saints and the avoiding of schism, with Baxter's 174 cases of conscience about church matters, ending with his directions for a student's studies and his lists of books, from “the poorest or smallest library that is tolerable” upward. Text of the 1846 Practical Works; Baxter's footnotes and side-notes are omitted.",
     source: 'https://www.gutenberg.org/ebooks/44655', gut: ['achristiandirect44655gut', '44655-0.txt'], chunk: 45000,
-    from: '^READER,$', to: '^\\*\\*\\* END OF', prep: directoryNotes,
+    from: '^READER,$', to: '^End of the Project Gutenberg|^\\*\\*\\* END OF', prep: directoryNotes,
     chapters: [
       { find: '', re: '^READER,$', title: 'To the Reader' },
       ...CD3.map((t, i) => ({ find: '', re: `^CHAPTER ${roman(i + 1)}\\.$`, title: `Chapter ${roman(i + 1)}. ${t}` })),
@@ -1220,7 +1253,14 @@ BOOKS.push(
     id: 'baxter-christian-directory-politics', kind: 'text', title: 'A Christian Directory, Part IV: Christian Politics', author: 'Richard Baxter', year: 1673, category: 'puritan',
     description: "Baxter's directions for our duties to rulers and to our neighbours: subjects and magistrates, lawyers, physicians, schoolmasters and soldiers, forgiving injuries, scandal, peace, honesty in contracts and trade, slander, charity, restitution and self-judging; with his Moral Prognostication on the future of the churches and the Reformed Liturgy he offered at the Savoy Conference in 1661. Text of the 1846 Practical Works; Baxter's footnotes and side-notes are omitted.",
     source: 'https://www.gutenberg.org/ebooks/43967', gut: ['achristiandirect43967gut', '43967-0.txt'], chunk: 45000,
-    from: '^READER,$', to: '^END OF VOL\\. I\\.', prep: directoryNotes,
+    from: '^READER,$', to: '^END OF VOL\\. I\\.', prep: liturgyRubrics,
+    fix: (b) => {
+      // the Prognostication's title page, set in capitals: one paragraph in place of the scattered lines
+      const c = b.chapters.find((x) => x.title === 'A Moral Prognostication: To the Reader');
+      const i = c.blocks.findIndex((x) => textOf(x) === 'Reader,');
+      c.blocks.splice(0, i + 1, { t: 'q', text: PROGNOSTICATION_TITLE });
+      for (const x of b.chapters) if (/^A Moral Prognostication, I\./.test(x.title)) while (x.blocks[0]?.t === 'h') x.blocks.shift();
+    },
     chapters: [
       { find: '', re: '^READER,$', title: 'To the Reader' },
       ...CD4.map((t, i) => ({ find: '', re: `^CHAPTER ${roman(i + 1)}\\.$`, title: `Chapter ${roman(i + 1)}. ${t}` })),
@@ -1243,7 +1283,7 @@ BOOKS.push(
 
 // ───────────── EEBO-TCP treatises ─────────────
 const LF2 = ['How to Strengthen Faith, and the Natural Truths Presupposed', 'The True Method of Enquiry into the Supernatural Evidences of Faith', 'The Evidences of Faith', "The Image of God's Wisdom", "The Image of God's Goodness", "The Image of God's Power", 'The Means of Making All This Infallibly Known to Us', 'The Rest of the Directions for Strengthening Faith', 'General Directions for Exercising the Life of Faith'];
-const LF3 = ['The Particular Cases in Which Faith Must Be Used; and How to Live by Faith on God', 'How to Live by Faith on Jesus Christ', 'How to Live by Faith on the Holy Ghost', "How to Exercise Faith upon God's Commandments, for Duty", "How to Live by Faith upon God's Promises", "How Faith Must Be Exercised on God's Threatenings and Judgments", 'How to Exercise Faith about Pardon of Sin and Justification', 'The Dangerous Errors Which Hinder the Work of Faith', 'How to Live by Faith in the Exercise of Other Graces and Duties', 'Practical Directions to Live by Faith a Life of Holiness or Love', 'Of the Order of Graces and Duties', 'How to Use Faith against Particular Sins', 'What Sins the Best Should Most Watchfully Avoid', 'How to Live by Faith in Prosperity', 'How to Be Poor in Spirit, and Escape the Pride of Prosperity', 'How to Escape the Sin of Fulness or Luxury by Faith', 'How to Conquer Sloth and Idleness by the Life of Faith', 'How by Faith to Overcome Unmercifulness to the Needy', 'How to Live by Faith in Adversity', 'How to Live by Faith in Troubles of Conscience', 'How to Live by Faith in the Public Worship of God', 'How to Pray in Faith', 'How to Live by Faith towards Children and Other Relations', 'How by Faith to Order Our Affections to Public Societies and the Unconverted', 'How to Live by Faith in the Love of One Another, against Self-love', 'How by Faith to Follow the Saints, and Profit by Their Examples', 'How to Receive the Sentence of Death, and How to Die by Faith', 'How by Faith to Look Aright to the Coming of Christ in Glory'];
+const LF3 = ['The Cases in Which Faith Must Be Used; Living by Faith on God', 'How to Live by Faith on Jesus Christ', 'How to Live by Faith on the Holy Ghost', "How to Exercise Faith upon God's Commandments, for Duty", "How to Live by Faith upon God's Promises", "How Faith Must Be Exercised on God's Threatenings and Judgments", 'How to Exercise Faith about Pardon of Sin and Justification', 'The Dangerous Errors Which Hinder the Work of Faith', 'How to Live by Faith in the Exercise of Other Graces and Duties', 'Practical Directions to Live by Faith a Life of Holiness or Love', 'Of the Order of Graces and Duties', 'How to Use Faith against Particular Sins', 'What Sins the Best Should Most Watchfully Avoid', 'How to Live by Faith in Prosperity', 'How to Be Poor in Spirit, and Escape the Pride of Prosperity', 'How to Escape the Sin of Fulness or Luxury by Faith', 'How to Conquer Sloth and Idleness by the Life of Faith', 'How by Faith to Overcome Unmercifulness to the Needy', 'How to Live by Faith in Adversity', 'How to Live by Faith in Troubles of Conscience', 'How to Live by Faith in the Public Worship of God', 'How to Pray in Faith', 'How to Live by Faith towards Children and Other Relations', 'How by Faith to Order Our Affections to Public Societies and the Unconverted', 'How to Live by Faith in the Love of One Another, against Self-love', 'How by Faith to Follow the Saints, and Profit by Their Examples', 'How to Receive the Sentence of Death, and How to Die by Faith', 'How by Faith to Look Aright to the Coming of Christ in Glory'];
 const LF_NOTE = 'From the first edition of 1670, in its original spelling.';
 const lfParts = (from, to) => LF3.slice(from, to).map((t, k) => ({ path: `2.3.${from + k + 1}`, title: `Part III, Chapter ${roman(from + k + 1)}. ${t}` }));
 BOOKS.push(
@@ -1251,7 +1291,8 @@ BOOKS.push(
     id: 'baxter-life-of-faith-1', kind: 'tcp', title: 'The Life of Faith, Volume 1', author: 'Richard Baxter', year: 1670, category: 'puritan',
     description: `Baxter's sermon on Hebrews 11:1, "Faith is the substance of things hoped for, the evidence of things not seen", preached before Charles II, with its fuller application; his instructions for confirming believers in the Christian faith; and the first chapters of his directions for living by faith — on God, on Christ, on the Holy Ghost, on God's commands, promises and threatenings, and for pardon and justification. ${LF_NOTE}`,
     source: tcpSource('A26951'), tcp: ['A26951'], regularise: true, chunk: 45000,
-    witness: ['lifeoffaithinthr00baxt', 'lifeoffait00baxt', 'lifefaithinthre00baxtgoog', 'practicalworksof12baxtuoft'],
+    texts: [{ chapter: /^Part I, Chapter I\./, ref: 'Hebrews 11:1' }, { head: 'Part I. The Additional Sermon', ref: 'Hebrews 11:1' }],
+    witness: ['practicalworksof12baxtuoft', 'lifeoffaithinthr00baxt', 'lifeoffait00baxt', 'lifefaithinthre00baxtgoog', 'bim_eighteenth-century_works-the-practical-wo_baxter-richard_1707_3'],
     parts: [{ tcp: 'A26951', chapters: [
       { path: '1.4', title: 'Dedication to Richard Hampden' }, { path: '1.5', title: 'The Preface' },
       { path: '2.1', split: true, introOnly: true, introTitle: 'Part I, Chapter I. The Sermon before the King: The Nature of Faith (Hebrews 11:1)' },
@@ -1265,7 +1306,7 @@ BOOKS.push(
     id: 'baxter-life-of-faith-2', kind: 'tcp', title: 'The Life of Faith, Volume 2', author: 'Richard Baxter', year: 1670, category: 'puritan',
     description: `The rest of Baxter's directions for living by faith: errors that hinder it, the order of graces and duties, faith against particular sins, in prosperity and adversity, in troubles of conscience, in worship and prayer, towards children, neighbours and the church, in following the saints, in dying, and in looking for Christ's coming in glory. ${LF_NOTE}`,
     source: tcpSource('A26951'), tcp: ['A26951'], regularise: true, chunk: 45000,
-    witness: ['lifeoffaithinthr00baxt', 'lifeoffait00baxt', 'lifefaithinthre00baxtgoog', 'practicalworksof12baxtuoft'],
+    witness: ['practicalworksof12baxtuoft', 'lifeoffaithinthr00baxt', 'lifeoffait00baxt', 'lifefaithinthre00baxtgoog', 'bim_eighteenth-century_works-the-practical-wo_baxter-richard_1707_3'],
     parts: [{ tcp: 'A26951', chapters: lfParts(7, 28) }],
   },
 );
@@ -1275,7 +1316,7 @@ BOOKS.push({
   id: 'baxter-sound-conversion', kind: 'tcp', title: 'Directions and Persuasions to a Sound Conversion', author: 'Richard Baxter', year: 1658, category: 'puritan',
   description: 'Written as a sequel to A Call to the Unconverted, for those who have begun to turn: twelve directions to keep the work of conversion from miscarrying — right understanding, searching the Scriptures, serious consideration, true humiliation, closing with Christ, mortifying the flesh, resignation to God, and resolute turning without delay — with persuasions against the half-conversions that deceive so many. From the first edition of 1658, in its original spelling.',
   source: tcpSource('A26915'), tcp: ['A26915'], regularise: true, chunk: 45000,
-  witness: ['directiona00baxt'],
+  witness: ['practicalworksof08baxtuoft', 'directiona00baxt'],
   parts: [{ tcp: 'A26915', chapters: [
     { path: '1.2', title: 'The Preface' },
     { path: '2.1', split: true, introTitle: 'The Introduction: The Danger of Half-Conversions', titles: numbered(SC, 'Direction') },
@@ -1286,8 +1327,8 @@ const RM = ['Discover the True Cause of Your Doubts and Troubles', 'Discern How 
 BOOKS.push({
   id: 'baxter-peace-of-conscience', kind: 'tcp', title: 'The Right Method for a Settled Peace of Conscience and Spiritual Comfort', author: 'Richard Baxter', year: 1653, category: 'puritan',
   description: "Baxter's thirty-two directions for troubled and doubting Christians, written for a friend in distress: the grounds of comfort in God, in Christ and in the covenant of grace, the nature of faith and assurance, melancholy, the use of signs and experiences, and the answer of twenty common doubts — ending in delight in God and cheerful obedience as the height of the Christian life. From the first edition of 1653, in its original spelling.",
-  source: tcpSource('A27009'), tcp: ['A27009'], regularise: true, chunk: 45000,
-  witness: ['rightmese00baxt'],
+  source: tcpSource('A27009'), tcp: ['A27009'], regularise: true, chunk: 45000, minChars: 400,
+  witness: ['practicalworksof09baxtuoft', 'rightmese00baxt'],
   parts: [{ tcp: 'A27009', chapters: [
     { path: '1.3', title: 'Dedication to Colonel John Bridges and Mrs Margaret Bridges' }, { path: '1.4', title: 'To the Poor in Spirit' },
     { path: '2.1', split: true, introTitle: 'The Introduction', titles: numbered(RM, 'Direction') },
@@ -1300,6 +1341,8 @@ BOOKS.push({
   id: 'baxter-knowledge-and-love', kind: 'tcp', title: 'A Treatise of Knowledge and Love Compared', author: 'Richard Baxter', year: 1689, category: 'puritan',
   description: 'One of Baxter\'s last books, on 1 Corinthians 8:2–3, "If any man think that he knoweth any thing, he knoweth nothing yet as he ought to know. But if any man love God, the same is known of him": first against the proud pretence of knowledge that divides the churches, then on true saving knowledge as that which makes us lovers of God. From the first edition of 1689, in its original spelling.',
   source: tcpSource('A27051'), tcp: ['A27051'], regularise: true, chunk: 45000,
+  texts: [{ head: 'Part I. The Text', ref: '1 Corinthians 8:2–3' }, { head: 'Part II' }],
+  witness: ['practicalworksof15baxtuoft'],
   parts: [{ tcp: 'A27051', chapters: [
     { path: '1.2', title: 'Dedication to Sir Henry Ashhurst and Lady Diana Ashhurst' }, { path: '1.3', title: 'To the Reader' },
     { path: '2.1', split: true, introTitle: 'Part I. The Text', titles: numbered(KL1, 'Part I, Chapter') },
@@ -1311,8 +1354,9 @@ const CW = ['The Text and Its Occasion', 'The Doctrines: Carnal Glorying Renounc
 BOOKS.push({
   id: 'baxter-crucifying-of-the-world', kind: 'tcp', title: 'The Crucifying of the World by the Cross of Christ', author: 'Richard Baxter', year: 1658, category: 'puritan',
   description: 'On Galatians 6:14, "God forbid that I should glory, save in the cross of our Lord Jesus Christ, by whom the world is crucified unto me, and I unto the world": what it is to be dead to the world and the world to us, how the cross of Christ does it, its marks, motives and benefits, and the Christian\'s true glorying — with Baxter\'s long preface to the nobility, gentry and all the rich, directing them how they may be richer. From the first edition of 1658, in its original spelling.',
-  source: tcpSource('A26905'), tcp: ['A26905'], regularise: true, sigFirst: true, chunk: 45000,
-  witness: ['crorl00baxt'],
+  source: tcpSource('A26905'), tcp: ['A26905'], regularise: true, chunk: 45000,
+  texts: [{ head: 'The Text', ref: 'Galatians 6:14' }],
+  witness: ['practicalworksof09baxtuoft', 'crorl00baxt', 'bim_eighteenth-century_works-the-practical-wo_baxter-richard_1707_3'],
   parts: [{ tcp: 'A26905', chapters: [
     { path: '1.2', title: 'Dedication to Thomas Foley' }, { path: '1.3', title: 'The Preface to the Nobility, Gentry, and All That Have the Riches of This World' },
     { path: '2.1', split: true, introOnly: true, introTitle: 'The Text' },
@@ -1326,6 +1370,7 @@ BOOKS.push({
   id: 'baxter-treatise-of-death', kind: 'tcp', title: 'A Treatise of Death, the Last Enemy to Be Destroyed', author: 'Richard Baxter', year: 1660, category: 'puritan',
   description: 'Preached in part at the funeral of Elizabeth Baker, on 1 Corinthians 15:26, "The last enemy that shall be destroyed is death": wherein the enmity of death consists, how Christ conquers it, ten directions for overcoming the fear of death, and the comfort of the resurrection — with some imitable passages of her life. From the first edition of 1660, in its original spelling.',
   source: tcpSource('A27048'), tcp: ['A27048'], regularise: true, chunk: 45000,
+  texts: [{ head: 'The Text', ref: '1 Corinthians 15:26' }],
   witness: ['tcp:A27061', 'treadeathl00baxt'],
   parts: [{ tcp: 'A27048', chapters: [
     { path: '1.2', title: 'Dedication to the Mayor, Aldermen and Citizens of Worcester' },
@@ -1336,12 +1381,15 @@ BOOKS.push({
     { path: '2.1.9', split: true, titles: ['Section IX. Use 7: Ten Directions for Overcoming the Enmity and Fear of Death', 'Section IX. Use 8: Consolation, That Death Shall Be Conquered', "Section IX. Use 9: The Resurrection of Christ, and the Lord's Day", 'Section IX. Use 10: Long and Pray for the Coming of Christ'] },
     { path: '2.2', title: 'Some Imitable Passages of the Life of Elizabeth Baker' },
   ] }],
+  // the running title printed after the last line
+  fix: (b) => { const c = b.chapters.at(-1); if (/Treatise of DEATH\.?$/.test(textOf(c.blocks.at(-1)))) c.blocks.pop(); },
 });
 
 BOOKS.push({
   id: 'baxter-gods-goodness-vindicated', kind: 'tcp', title: "God's Goodness Vindicated", author: 'Richard Baxter', year: 1671, category: 'puritan',
   description: 'A short pastoral tract "for the help of such (especially in melancholy) as are tempted to deny" the goodness of God and to think him cruel because of the damnation of so many: counsel for the melancholy, twenty questions that set God\'s goodness in its true light, the false opinions that feed the temptation, and plain advice to the tempted. From the first edition of 1671, in its original spelling.',
   source: tcpSource('A26935'), tcp: ['A26935'], regularise: true, minChars: 300,
+  witness: ['practicalworksof08baxtuoft'],
   parts: [{ tcp: 'A26935', chapters: [
     { path: '1.2', title: 'The Publisher to the Reader' },
     { path: '2.1', title: 'The Case Stated, and Counsel for the Melancholy' },
@@ -1356,7 +1404,8 @@ BOOKS.push({
   id: 'baxter-self-ignorance', kind: 'tcp', title: 'The Mischiefs of Self-Ignorance and the Benefits of Self-Acquaintance', author: 'Richard Baxter', year: 1662, category: 'puritan',
   description: 'Sermons preached at St Dunstan\'s in the West on 2 Corinthians 13:5, "Know ye not your own selves?": the mischiefs of not knowing ourselves, the reasons for self-study, a searching address to the unrenewed and to believers about their sins and their graces, and the hindrances of self-knowledge with directions against each — with Baxter\'s farewell letter to his people at Kidderminster. From the first edition of 1662, in its original spelling.',
   source: tcpSource('A26955'), tcp: ['A26955'], regularise: true, chunk: 45000,
-  witness: ['practicalworksof16baxtuoft', 'onmischiefsofsel00baxt', 'miscselfi00baxt'],
+  texts: [{ chapter: /^The Text Opened/, ref: '2 Corinthians 13:5', text: 'Know ye not your own selves?' }],
+  witness: ['practicalworksof16baxtuoft', 'onmischiefsofsel00baxt', 'miscselfi00baxt', 'bim_eighteenth-century_works-the-practical-wo_baxter-richard_1707_2'],
   parts: [{ tcp: 'A26955', chapters: [
     { path: '1.2', title: 'Dedication to Anne, Countess of Balcarres' }, { path: '1.3', title: 'Postscript' },
     { path: '1.4', title: 'To My Dearly Beloved, the Inhabitants of Kidderminster' },
@@ -1364,11 +1413,57 @@ BOOKS.push({
   ] }],
 });
 
+const CR = ['Infants of Believers to Be Admitted into the Church by Baptism', 'Privileges of Adult Members of Which Infants Are Not Capable', 'The Continuance of Infant Privileges Belongs to the Adult State', 'The Title of Adult Members Differs from That of Infants', 'Profession of Personal Faith the Condition of Adult Privileges', 'What Profession Is Required', 'The Profession to Be Tried and Approved by the Pastors', "Pastors Bound by Christ's Laws in Judging It", 'The Judging Power of Ministers, People and Magistrates', 'A Ministerial Investiture to Follow the Approbation', 'Three Sorts of Investiture: of the Unbaptized, the Confirmed and the Restored', 'Confirmation a Strengthening Ordinance', 'Imposition of Hands a Lawful and Convenient Ceremony', 'The Lives of the Baptized to Be Enquired After', 'Profession Need Not Be Made before the Whole Congregation', 'Admission to Be Known to and Approved by the Church', 'A Register of Adult Members', 'Those Admitted to Communion without Explicit Confirmation', 'The Mischiefs of Neglecting This Transition', 'The Benefits of Confirming All Who Enter the Adult State'];
+BOOKS.push({
+  id: 'baxter-confirmation-and-restauration', kind: 'tcp', title: 'Confirmation and Restauration the Necessary Means of Reformation and Reconciliation', author: 'Richard Baxter', year: 1658, category: 'puritan',
+  description: 'Baxter\'s case that those baptized in infancy should not be admitted to the Lord\'s Supper and the privileges of adult church members without a credible personal profession of faith and repentance, examined and approved by their pastors — "confirmation", or "restoration" for those who have fallen — in twenty propositions on its warrant, manner and benefits, as the means of healing the corruptions and divisions of the churches. From the first edition of 1658, in its original spelling.',
+  source: tcpSource('A76157'), tcp: ['A76157'], regularise: true, chunk: 45000, minChars: 300,
+  witness: ['practicalworksof14baxtuoft', 'confirest00baxt'],
+  parts: [{ tcp: 'A76157', chapters: [
+    { path: '1.2', title: 'To the Reader' },
+    { path: '2.1', split: true, keepHeads: true, titles: ['The Question Stated', ...numbered(CR, 'Proposition')] },
+    { path: '2.2', title: 'Postscript' },
+    { path: '2.3', title: 'Postscript: Dr Hammond on Confirmation' },
+  ] }],
+});
+
 // ═════════════════════════════ main ═════════════════════════════
+/**
+ * Last touches to a TCP book (added here): a paragraph whose first word is set wholly in capitals
+ * after the drop capital ("THE world is …") is given ordinary case; and the Scripture text of a
+ * treatise, left as a heading and a quotation over its first chapter, becomes the chapter's text
+ * line ("… — Galatians 6:14"). spec.texts: [{ head, ref } | { chapter: RegExp, ref, text? }];
+ * an entry with a head and no ref only removes that heading.
+ */
+function tidyTcpBook(book, spec) {
+  mapBlocks(book, (x) => {
+    if (typeof x === 'object' && x.t === 'h') return x;
+    const t = textOf(x).replace(/^([“"‘(\[]?)([A-Z])([A-Z]{1,9})(?=[\s,;:]+[a-z(])/, (m, p, a, b) => (ROMAN_RE.test(a + b) ? m : p + a + b.toLowerCase()));
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  for (const tx of spec.texts || []) {
+    let done = false;
+    for (const c of book.chapters) {
+      if (done) break;
+      if (tx.chapter && !tx.chapter.test(c.title)) continue;
+      const i = tx.head ? c.blocks.findIndex((x) => typeof x === 'object' && x.t === 'h' && x.text === tx.head) : c.blocks.findIndex((x) => typeof x === 'object' && x.t === 'q');
+      if (i < 0 || (!tx.head && i > 0)) continue;
+      done = true;
+      if (!tx.ref) { c.blocks.splice(i, 1); continue; }
+      const k = tx.head ? i + 1 : i;
+      const q = c.blocks[k];
+      if (!q || q.t !== 'q') throw new Error(`${spec.id}: no text after "${tx.head}"`);
+      const verse = (tx.text || q.text).replace(/[\s—–\]-]+$/, '');
+      c.blocks.splice(i, k - i + 1, { t: 'sig', text: `${verse} — ${tx.ref}` });
+    }
+    if (!done) throw new Error(`${spec.id}: text ${tx.head || tx.chapter} not found`);
+  }
+  return book;
+}
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);
   let book;
-  if (spec.kind === 'tcp') book = buildTcp(spec);
+  if (spec.kind === 'tcp') book = tidyTcpBook(buildTcp(spec), spec);
   else if (spec.kind === 'text') book = buildText(spec);
   else throw new Error(`unknown kind ${spec.kind}`);
   if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
