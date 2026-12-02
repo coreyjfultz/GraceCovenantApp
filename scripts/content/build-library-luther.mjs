@@ -151,7 +151,8 @@ const written = [];
 function writeBook(book) {
   mapText(book.chapters, (t) => tidyText(t));
   for (const c of book.chapters) {
-    while (c.blocks.length && isH(c.blocks[c.blocks.length - 1])) c.blocks.pop(); // no trailing headings
+    // no trailing headings or "THE END"
+    while (c.blocks.length && (isH(c.blocks[c.blocks.length - 1]) || /^(the )?end\.?$/i.test(tx(c.blocks[c.blocks.length - 1])))) c.blocks.pop();
   }
   book.chapters = book.chapters.filter((c) => c.blocks.some((x) => !isH(x)));
   const ordered = {
@@ -331,9 +332,13 @@ BOOKS.push({
   source: page('largecatechism'),
   build(spec) {
     const chs = convertCcel(spec.id, lutherSrc('largecatechism'), ['--min-chars', '0']);
+    const PARTS = { 'OF THE CREED': 'The Creed', 'OF PRAYER': 'Prayer', 'OF BAPTISM': 'Baptism', 'OF THE SACRAMENT OF THE ALTAR': 'The Sacrament of the Altar' };
     for (const c of chs) {
-      c.title = c.title.replace(/\.$/, '').replace(/^Part (\w+)\. (.+)$/, (m, n, t) => `Part ${n}: ${t.toLowerCase().replace(/(^|\s)(\w)/g, (q, s, ch) => s + ch.toUpperCase()).replace(/ (Of|The) /g, (q) => q.toLowerCase())}`);
-      c.title = c.title.replace(/^Part (\w+): Of /, 'Part $1: ');
+      c.title = c.title.replace(/\.$/, '').replace(/^Part (\w+)\. (.+)$/, (m, n, t) => `Part ${n}: ${PARTS[t.toUpperCase()] || t}`);
+      // the text of each commandment, printed at its head, is a quotation
+      if (/Commandments?$/.test(c.title)) {
+        c.blocks = c.blocks.map((x, i) => (i < 3 && typeof x === 'string' && /^Thou shalt/.test(x) && x.length < 300 ? { t: 'q', text: x } : x));
+      }
     }
     // "First." (part number above a heading) → part of the heading
     for (const c of chs) {
@@ -362,7 +367,11 @@ BOOKS.push({
       // "I. Of Sin." / "Article I." lines become headings
       c.blocks = c.blocks.map((x) => (typeof x === 'string' && x.length < 90 && /^((?:[IVX]+|Article [IVX]+)\.\s+[A-Z][^.]*\.?|(?:[IVX]+|Article [IVX]+)\.)$/.test(x.trim()) ? { t: 'h', text: x.trim().replace(/\.$/, '') } : x));
     }
-    // The second part's articles: CCEL lists Article I inside "The Second Part"
+    // CCEL keeps the second part's first article under the part's own title
+    for (const c of chs) {
+      if (c.title === 'Part Second') c.title = 'Part Second, Article I. Of Christ and Faith';
+      else if (/^Article (II|III|IV)\. /.test(c.title)) c.title = `Part Second, ${c.title}`;
+    }
     return chs;
   },
 });
@@ -409,11 +418,12 @@ BOOKS.push({
       }
       let t = c.text.replace(/\s*Answer:$/, '').replace(/^Answer:$/, '');
       if (!t) continue;
-      t = t.replace(/^'(.*)'$/s, '“$1”').replace(/'/g, '’').replace(/\bshed on\. us\b/, 'shed on us').replace(/betrayed, took bread\//, 'betrayed, took bread;');
+      t = t.replace(/(^|[\s(\[—])'/g, '$1‘').replace(/'(?=[\s.,;:)\]]|$)/g, '’').replace(/'/g, '’').replace(/‘([^‘’]*)’/g, '“$1”')
+        .replace(/\bshoes, house\. home\b/, 'shoes, house, home').replace(/\bshed on\. us\b/, 'shed on us').replace(/betrayed, took bread\//, 'betrayed, took bread;');
       // a cell continued over a page break: no sentence end, or the next starts in lower case
       if (prev && !c.small && !prev.small && (/^[a-z]/.test(t) || !/[.!?:;”’\]]$/.test(tx(ch.blocks[ch.blocks.length - 1])))) {
         const last = ch.blocks.length - 1;
-        const joined = `${tx(ch.blocks[last])} ${t}`.replace(/^‘(.*)’$/s, '“$1”');
+        const joined = `${tx(ch.blocks[last])} ${t}`;
         ch.blocks[last] = typeof ch.blocks[last] === 'string' ? joined : { ...ch.blocks[last], text: joined };
         prev = c;
         continue;
@@ -423,6 +433,8 @@ BOOKS.push({
     }
     // a commandment, article or petition is a quotation; the commandments under their heading
     for (const c of chapters) {
+      // a Bible text in single quotes (one or two cells long) → double quotes, closed where the page left it open
+      c.blocks = c.blocks.map((x) => (typeof x === 'string' ? x.replace(/^‘([^‘’]*(?:’[a-z][^‘’]*)*)’?$/s, '“$1”') : x));
       for (let i = 1; i < c.blocks.length; i++) {
         if (isH(c.blocks[i - 1]) && typeof c.blocks[i] === 'string' && !/\?$/.test(c.blocks[i]) && /^(The (First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth) (Commandment|Article|Petition))/.test(c.blocks[i - 1].text)) {
           c.blocks[i] = { t: 'q', text: c.blocks[i] };
@@ -448,7 +460,7 @@ BOOKS.push({
   build(spec) {
     const chs = convertCcel(spec.id, lutherSrc('sermons'), ['--level', '1', '--min-chars', '0']);
     for (const c of chs) {
-      c.title = c.title.replace(/ & /g, ' and ').replace(/’s Holy/, '’s Holy');
+      c.title = c.title.replace(/ & /g, ' and ').replace(/'/g, '’');
       c.blocks = c.blocks.filter((x) => !(isH(x) && /^by Martin Luther/i.test(x.text))
         && !/^The following (short )?sermon is taken from/.test(tx(x))
         && !/^This article was made available on the Internet/.test(tx(x)));
@@ -458,10 +470,10 @@ BOOKS.push({
       const k = c.blocks.findIndex((x) => typeof x === 'string' && /^(\d )?[A-Za-z]+\.? ?[0-9xivl]+[.:]\s?[0-9][0-9\-–,]*[.:]\s/.test(x));
       if (k >= 0 && k < 3) {
         const m = c.blocks[k].match(/^((?:\d )?[A-Za-z]+)\.? ?([0-9xivl]+)[.:]\s?([0-9][0-9\-–,]*)[.:]\s+(.*)$/s);
-        const bk = BOOK_NAMES[m[1].toUpperCase()] || (m[1][0].toUpperCase() + m[1].slice(1).toLowerCase());
+        const bk = BOOK_NAMES[m[1].toUpperCase()] || m[1].toLowerCase().replace(/(^|\s)([a-z])/g, (q, sp, ch) => sp + ch.toUpperCase());
         const chap = /^\d+$/.test(m[2]) ? m[2] : fromRoman(m[2]);
         c.blocks.splice(k, 1);
-        c.blocks.unshift({ t: 'sig', text: `“${m[4].trim().replace(/[.]$/, '')}.” — ${bk} ${chap}:${m[3].replace(/-/g, '–')}` });
+        c.blocks.unshift({ t: 'sig', text: `“${m[4].trim().replace(/[.\s]+$/, '')}.” — ${bk} ${chap}:${m[3].replace(/-/g, '–')}` });
       }
       c.blocks = c.blocks.map((x) => (isH(x) ? { t: 'h', text: x.text.replace(/:$/, '').replace(/ & /g, ' and ').replace(/^SECTION/, 'Section') } : x));
     }
@@ -481,7 +493,8 @@ BOOKS.push({
         .replace(/^The Epistle of Saint Jude$/, 'The Epistle of St. Jude').replace(/: Chapter ([IVX]+)\.?$/, ', Chapter $1');
       // Gillett's footnotes (a quote block beginning "*") and their markers
       c.blocks = c.blocks.filter((x) => !(typeof x !== 'string' && x.t === 'q' && /^\*/.test(x.text)))
-        .filter((x) => !(isH(x) && /^(The (First|Second) Epistle General|St\. Peter|Of)$/i.test(x.text)) && !/^OF$/.test(tx(x)));
+        .filter((x) => !(isH(x) && /^(The (First|Second) Epistle General|St\. Peter|Saint Jude|Of)$/i.test(x.text)) && !/^OF$/.test(tx(x)))
+        .map((x) => (typeof x === 'string' && /^PRINTED AT WITTEMBERG BY HANS LUFFT/.test(x) ? 'Printed at Wittemberg by Hans Lufft, 1524.' : x));
       mapText([c], (t) => t.replace(/(\S)\*+(?=[\s,.;:)]|$)/g, '$1'));
     }
     return chs;
@@ -537,7 +550,14 @@ BOOKS.push({
     const chs = convertCcel(spec.id, lutherSrc('galatians'), ['--level', '1', '--min-chars', '0']);
     for (const c of chs) {
       c.title = c.title.replace(/^Preface$/, 'Translator’s Preface').replace(/^From Luther’s Introduction, 1538$/, 'From Luther’s Introduction (1538)');
+      c.title = c.title.replace(/^Chapter [IVX]+\. Galatians (\d)$/, 'Galatians $1');
       c.blocks = c.blocks.filter((x) => !(isH(x) && (/^chapter [ivx]+$/i.test(x.text) || normTitle(x.text) === normTitle(c.title))));
+    }
+    // Luther's one-sentence introduction stands at the head of chapter 1
+    const k = chs.findIndex((c) => c.title.startsWith('From Luther’s Introduction'));
+    if (k >= 0 && chs[k + 1]) {
+      chs[k + 1].blocks.unshift({ t: 'h', text: 'From Luther’s Introduction, 1538' }, { t: 'q', text: tx(chs[k].blocks[0]) }, ...chs[k].blocks.slice(1));
+      chs.splice(k, 1);
     }
     return chs;
   },
