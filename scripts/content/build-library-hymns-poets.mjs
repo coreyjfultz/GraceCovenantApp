@@ -32,9 +32,9 @@
  *
  * Output: content/library/<id>.book. Run `npm run content:index` afterwards.
  */
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { execFile, execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpus, tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -72,23 +72,63 @@ function rawPath(sub, url) {
 const ccelSrc = (work) => rawPath(`ccel/${work.replace('/', '_')}.xml`, `https://ccel.org/ccel/${work}.xml`);
 const gutSrc = (n) => rawPath(`gut/pg${n}.txt`, `https://gutenberg.pglaf.org/cache/epub/${n}/pg${n}.txt`);
 const iaPdf = (id) => rawPath(`pdf/${id}.pdf`, `https://archive.org/download/${id}/${id}.pdf`);
-/** Tesseract's reading of every page image of an archive.org PDF; pages separated by "\f". */
-function tessPages(id) {
-  const out = join(RAW, 'tess', `${id}.txt`);
+/**
+ * Tesseract's reading of every page of an archive.org PDF, as pages of lines
+ * { text, x, y, w, h } (pixel boxes, so indentation can be seen). Cached in <rawDir>/tess/.
+ * `render`: rasterize the pages at this resolution (for scans stored as layered images);
+ * otherwise each page's own (largest) image is read at its scanned resolution.
+ */
+async function tessPages(id, { render } = {}) {
+  const out = join(RAW, 'tess', `${id}.tsv`);
   if (!existsSync(out)) {
     const pdf = iaPdf(id);
     mkdirSync(dirname(out), { recursive: true });
     const tmp = mkdtempSync(join(tmpdir(), 'tess-'));
-    console.log(`  reading the page images of ${id} with tesseract (a few minutes)`);
-    execFileSync('pdfimages', ['-png', pdf, join(tmp, 'p')]);
-    const pages = readdirSync(tmp).filter((f) => f.endsWith('.png')).sort();
-    const texts = pages.map((f) => {
-      try { return execFileSync('tesseract', [join(tmp, f), '-'], { stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }).toString(); } catch { return ''; }
-    });
+    console.log(`  reading the pages of ${id} with tesseract (a few minutes)`);
+    let images;
+    if (render) {
+      execFileSync('pdftoppm', ['-r', String(render), '-gray', '-png', pdf, join(tmp, 'p')]);
+      images = readdirSync(tmp).filter((f) => f.endsWith('.png')).sort().map((f) => ({ page: +/(\d+)\.png$/.exec(f)[1], file: join(tmp, f) }));
+    } else {
+      execFileSync('pdfimages', ['-p', '-png', pdf, join(tmp, 'p')]);
+      const byPage = new Map();
+      for (const f of readdirSync(tmp).filter((f) => f.endsWith('.png'))) {
+        const page = +/^p-(\d+)-/.exec(f)[1];
+        const size = statSync(join(tmp, f)).size;
+        if (!byPage.has(page) || byPage.get(page).size < size) byPage.set(page, { page, file: join(tmp, f), size });
+      }
+      images = [...byPage.values()].sort((a, b) => a.page - b.page);
+    }
+    const tsv = new Array(images.length);
+    let next = 0;
+    const worker = async () => {
+      while (next < images.length) {
+        const k = next++;
+        tsv[k] = await new Promise((res) => execFile('tesseract', [images[k].file, '-', 'tsv'], { env: { ...process.env, OMP_THREAD_LIMIT: '1' }, timeout: 300000, maxBuffer: 1 << 26 }, (err, stdout) => res(err ? '' : stdout)));
+      }
+    };
+    await Promise.all(Array.from({ length: Math.max(1, Math.min(4, cpus().length)) }, worker));
     rmSync(tmp, { recursive: true, force: true });
-    writeFileSync(out, texts.join('\n\f\n'));
+    writeFileSync(out, images.map((im, k) => tsv[k].split('\n').slice(1).filter(Boolean).map((l) => `${im.page}\t${l}`).join('\n')).join('\n') + '\n');
   }
-  return readFileSync(out, 'utf8').split('\f');
+  // page → lines
+  const pages = new Map();
+  for (const row of readFileSync(out, 'utf8').split('\n')) {
+    const f = row.split('\t');
+    if (f.length < 13 || f[1] !== '5' || !f[12].trim()) continue; // words only
+    const [page, , , block, par, line, , x, y, w, h] = f.map(Number);
+    if (!pages.has(page)) pages.set(page, new Map());
+    const key = `${block}.${par}.${line}`;
+    const L = pages.get(page);
+    if (!L.has(key)) L.set(key, { words: [], x: Infinity, y: Infinity, r: 0, b: 0, tx: Infinity, tr: 0 });
+    const l = L.get(key);
+    l.words.push(f[12]); l.x = Math.min(l.x, x); l.y = Math.min(l.y, y); l.r = Math.max(l.r, x + w); l.b = Math.max(l.b, y + h);
+    // the edges of the line's real words (not specks read as "-", "|", "_")
+    if (/[A-Za-z0-9]{2}|^[AIaO]$/.test(f[12])) { l.tx = Math.min(l.tx, x); l.tr = Math.max(l.tr, x + w); }
+  }
+  return [...pages.keys()].sort((a, b) => a - b).map((p) => [...pages.get(p).values()]
+    .map((l) => ({ text: l.words.join(' '), x: l.tx < Infinity ? l.tx : l.x, y: l.y, w: (l.tr || l.r) - (l.tx < Infinity ? l.tx : l.x), h: l.b - l.y }))
+    .sort((a, b) => a.y - b.y));
 }
 
 // ───────────────────────────── shared helpers ─────────────────────────────
@@ -372,6 +412,377 @@ function buildTask(spec) {
   return { ...spec, chapters };
 }
 
+// ═════════════════════════════ OCR consensus ═════════════════════════════
+// The scanned books are read from one copy (the "primary", whose paragraphs and verse lines
+// give the structure) and corrected word by word against the other readings ("witnesses":
+// other copies, or another OCR of the same pages). Each witness's token stream (words and
+// punctuation marks) is aligned with the primary's — anchored on word triples that occur once
+// in both, with a small edit-distance alignment between anchors — and every token is then
+// settled by vote: a word read the same way by most readings wins; failing that, a known word
+// beats an unknown one. Punctuation that only one reading has (a speck read as "." or ":") is
+// dropped when the others agree it is not there.
+const TOKEN_RE = /[A-Za-zÆæſ]+(?:['’][A-Za-z]+)*|[.,;:!?()“”‘’"'—–-]/g;
+const normTok = (t) => (/[A-Za-z]/.test(t) ? t.toLowerCase().replace(/ſ/g, 's').replace(/[’']/g, "'") : t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/–/g, '-'));
+const isWord = (t) => /[A-Za-z]/.test(t);
+function tokenize(str, seg = 0) {
+  const out = [];
+  let last = 0;
+  for (const m of str.matchAll(TOKEN_RE)) {
+    out.push({ t: m[0], n: normTok(m[0]), sp: m.index === 0 || /\s/.test(str.slice(last, m.index)) || m.index > last, seg });
+    last = m.index + m[0].length;
+  }
+  return out;
+}
+function editDist(a, b) {
+  const m = a.length, n = b.length;
+  if (!m) return n; if (!n) return m;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+/** Align token lists a and b: returns m with m[i] = index in b aligned to a[i], or -1. */
+function alignTokens(a, b) {
+  const m = new Array(a.length).fill(-1);
+  const subCost = (x, y) => {
+    if (x.n === y.n) return 0;
+    const wx = isWord(x.n), wy = isWord(y.n);
+    if (wx !== wy) return 3;
+    if (!wx) return 1;
+    const d = editDist(x.n, y.n);
+    return d <= Math.max(1, Math.ceil(Math.max(x.n.length, y.n.length) / 2)) ? 1 : 2.2;
+  };
+  const gapCost = (x) => (isWord(x.n) ? 1 : 0.6);
+  const dp = (a0, a1, b0, b1) => {
+    const R = a1 - a0, C = b1 - b0;
+    if (!R || !C) return;
+    if (R * C > 4e6) return; // too far apart to align: leave unmatched
+    const D = Array.from({ length: R + 1 }, () => new Float32Array(C + 1));
+    const T = Array.from({ length: R + 1 }, () => new Uint8Array(C + 1));
+    for (let i = 1; i <= R; i++) { D[i][0] = D[i - 1][0] + gapCost(a[a0 + i - 1]); T[i][0] = 1; }
+    for (let j = 1; j <= C; j++) { D[0][j] = D[0][j - 1] + gapCost(b[b0 + j - 1]); T[0][j] = 2; }
+    for (let i = 1; i <= R; i++) for (let j = 1; j <= C; j++) {
+      const s = D[i - 1][j - 1] + subCost(a[a0 + i - 1], b[b0 + j - 1]);
+      const u = D[i - 1][j] + gapCost(a[a0 + i - 1]);
+      const l = D[i][j - 1] + gapCost(b[b0 + j - 1]);
+      if (s <= u && s <= l) { D[i][j] = s; T[i][j] = 0; } else if (u <= l) { D[i][j] = u; T[i][j] = 1; } else { D[i][j] = l; T[i][j] = 2; }
+    }
+    let i = R, j = C;
+    while (i > 0 && j > 0) {
+      if (T[i][j] === 0) { if (subCost(a[a0 + i - 1], b[b0 + j - 1]) < 3) m[a0 + i - 1] = b0 + j - 1; i--; j--; } else if (T[i][j] === 1) i--; else j--;
+    }
+  };
+  // anchors: word triples found exactly once in each list
+  const grams = (arr) => {
+    const g = new Map();
+    const ws = []; arr.forEach((x, i) => { if (isWord(x.n)) ws.push(i); });
+    for (let k = 0; k + 2 < ws.length; k++) { const key = `${arr[ws[k]].n} ${arr[ws[k + 1]].n} ${arr[ws[k + 2]].n}`; g.set(key, g.has(key) ? -1 : ws[k]); }
+    return g;
+  };
+  const ga = grams(a), gb = grams(b);
+  const pairs = [];
+  for (const [k, i] of ga) { const j = gb.get(k); if (i >= 0 && j != null && j >= 0) pairs.push([i, j]); }
+  pairs.sort((x, y) => x[0] - y[0]);
+  // longest increasing subsequence in b
+  const tails = [], prevIdx = new Array(pairs.length);
+  pairs.forEach((p, k) => {
+    let lo = 0, hi = tails.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (pairs[tails[mid]][1] < p[1]) lo = mid + 1; else hi = mid; }
+    prevIdx[k] = lo ? tails[lo - 1] : -1; tails[lo] = k;
+  });
+  const chain = [];
+  for (let k = tails.length ? tails[tails.length - 1] : -1; k >= 0; k = prevIdx[k]) chain.unshift(pairs[k]);
+  let pa = 0, pb = 0;
+  for (const [i, j] of chain) {
+    if (i < pa || j < pb) continue;
+    dp(pa, i, pb, j);
+    m[i] = j; pa = i + 1; pb = j + 1;
+  }
+  dp(pa, a.length, pb, b.length);
+  return m;
+}
+/** Is a word (or an elided form like "lov'd", "o'er") in the vocabulary? */
+function knownWord(w) {
+  const x = w.toLowerCase().replace(/ſ/g, 's').replace(/’/g, "'");
+  if (known(x.replace(/'/g, ''))) return true;
+  const parts = x.split("'");
+  if (parts.length === 2) {
+    const [a, b] = parts;
+    if (b === 'd') return known(a + 'ed') || known(a + 'd') || known(a.replace(/y$/, 'ied')) || known(a + 'ied');
+    if (b === 'st') return known(a + 'est') || known(a + 'st');
+    if (b === 's') return known(a);
+    if (b === 'n') return known(a + 'en');
+    if (a === 'o' || a === 'th' || a === 'e') return known(b) || ['er', 'en', 'ee'].includes(b);
+    return known(a) && known(b);
+  }
+  return false;
+}
+/** Segments (paragraphs or verse lines) → one token list; the first token of each segment is
+ *  marked `ps` (paragraph start) and every token carries its segment number. */
+const segTokens = (segs) => segs.flatMap((s, k) => tokenize(s, k).map((t, j) => ({ ...t, ps: j === 0 })));
+/** Tokens → segments, split where `ps` is set (prose) or by segment number (verse). */
+function detok(tokens, by = 'ps') {
+  const out = [];
+  let cur = null, seg = null;
+  for (const t of tokens) {
+    if (!cur || (by === 'ps' ? t.ps : t.seg !== seg)) { cur = []; out.push(cur); seg = t.seg; }
+    cur.push(t);
+  }
+  return out.map((ts) => ts.map((t, k) => (k && t.sp ? ' ' : '') + t.t).join(''));
+}
+/** Where the primary lacks a passage a witness has (a page missing from its scan), take the
+ *  witness's tokens. Returns the filled token list and the number of tokens taken. */
+function fillGaps(prim, wit, min = 25) {
+  const m = alignTokens(prim, wit);
+  const out = [];
+  let taken = 0;
+  for (let i = 0; i < prim.length; i++) {
+    out.push(prim[i]);
+    if (m[i] < 0) continue;
+    let k = i + 1;
+    while (k < prim.length && m[k] < 0 && k - i < 6) k++;
+    if (k >= prim.length || m[k] < 0) continue;
+    const run = m[k] - m[i] - 1 - (k - i - 1);
+    if (run >= min) {
+      // the witness's own tokens between the anchors, after the primary's unmatched ones
+      const from = m[i] + 1 + (k - i - 1), to = m[k];
+      const seg = prim[i].seg;
+      out.push(...wit.slice(from, to).map((t) => ({ ...t, seg, filled: true })));
+      taken += to - from;
+    }
+  }
+  return { tokens: out, taken };
+}
+/**
+ * Settle the primary's tokens against the witnesses' (all from segTokens). In prose mode the
+ * paragraph breaks are voted too (a break that most readings show). Returns the token list.
+ */
+function consensus(prim, wits, label, { prose = false } = {}) {
+  prim = prim.slice();
+  const maps = wits.map((w) => alignTokens(prim, w));
+  const stats = { replaced: 0, dropped: 0, inserted: 0, split: 0, joined: 0, breaks: 0 };
+  const out = [];
+  const near = (x, y) => editDist(x, y) <= (Math.max(x.length, y.length) > 6 ? 2 : 1);
+  const sentenceStart = (i) => i === 0 || prim[i].ps || /^[.?!]$/.test(prim[i - 1].n) || (/^["']$/.test(prim[i - 1].n) && (i < 2 || /^[.?!]$/.test(prim[i - 2].n)));
+  const drop = (i) => { stats.dropped++; if (prim[i + 1]) prim[i + 1] = { ...prim[i + 1], ps: prim[i + 1].ps || prim[i].ps, sp: prim[i + 1].sp || prim[i].sp }; };
+  for (let i = 0; i < prim.length; i++) {
+    const p = prim[i];
+    const reads = maps.map((m, k) => (m[i] >= 0 ? wits[k][m[i]] : null));
+    const around = maps.map((m) => (i === 0 || m[i - 1] >= 0) && (i + 1 >= prim.length || m[i + 1] >= 0));
+    const absent = reads.filter((r, k) => !r && around[k]).length;
+    let ps = p.ps;
+    if (prose && i > 0) {
+      const aligned = reads.filter(Boolean);
+      const yes = (p.ps ? 1 : 0) + aligned.filter((r) => r.ps).length;
+      const n = 1 + aligned.length;
+      const afterStop = /^[.?!:"'”’]$/.test(prim[i - 1].n);
+      const nps = n >= 3 ? yes * 2 > n : n === 2 ? p.ps || (yes >= 1 && afterStop) : p.ps;
+      if (nps !== p.ps) stats.breaks++;
+      ps = nps;
+    }
+    if (!isWord(p.n)) {
+      // punctuation: drop when the other readings agree it is not there
+      const agree = reads.filter((r) => r && r.n === p.n).length;
+      const crowded = [prim[i - 1], prim[i + 1]].some((q) => q && /^[.,;:!?]$/.test(q.n) && q.seg === p.seg);
+      if (agree === 0 && (wits.length >= 2 ? absent >= 2 : absent === 1 && crowded)) { prim[i] = { ...p, ps }; drop(i); continue; }
+      const alt = reads.filter((r) => r && !isWord(r.n) && r.n !== p.n);
+      if (alt.length >= 2 && alt.every((r) => r.n === alt[0].n) && agree === 0) { out.push({ ...p, t: alt[0].t, n: alt[0].n, ps }); stats.replaced++; continue; }
+      out.push({ ...p, ps });
+      continue;
+    }
+    const pGood = knownWord(p.t);
+    // a stray word (a speck read as "j", "ee") that no other reading has
+    const nAround = around.filter(Boolean).length;
+    if (!pGood && p.n.length <= 3 && reads.every((r) => !r) && nAround >= 1 && absent === nAround) { prim[i] = { ...p, ps }; drop(i); continue; }
+    if (!pGood) {
+      // the primary ran two words together ("ofmy") or split one ("pre sently")
+      let fixed = null;
+      for (const [k, m] of maps.entries()) {
+        const j = m[i]; if (j < 0) continue;
+        const w = wits[k];
+        for (const [x, y] of [[j, j + 1], [j - 1, j]]) {
+          if (!w[x] || !w[y] || !isWord(w[x].n) || !isWord(w[y].n)) continue;
+          if ((x === j + 0 && m[i + 1] === y) || (y === j && m[i - 1] === x)) continue;
+          if (near(w[x].n + w[y].n, p.n) && knownWord(w[x].t) && knownWord(w[y].t)) { fixed = [w[x], w[y]]; break; }
+        }
+        if (fixed) break;
+      }
+      if (!fixed && !(/^[A-Z]/.test(p.t) && !sentenceStart(i))) {
+        // no other reading to go by: two common words run together ("toentertain")
+        const c = (w) => vocab().get(w) || 0;
+        let best = null;
+        for (let k = 1; k < p.n.length; k++) {
+          const x = p.n.slice(0, k), y = p.n.slice(k);
+          if ((x.length < 2 && !['a', 'i'].includes(x)) || (y.length < 2 && y !== 'a')) continue;
+          const sc = Math.min(c(x), c(y));
+          if (sc >= 30 && (!best || sc > best.sc)) best = { sc, x: p.t.slice(0, k), y: p.t.slice(k) };
+        }
+        if (best) fixed = [{ t: best.x, n: normTok(best.x) }, { t: best.y, n: normTok(best.y) }];
+      }
+      if (fixed) {
+        const t0 = sentenceStart(i) ? fixed[0].t[0].toUpperCase() + fixed[0].t.slice(1) : fixed[0].t;
+        out.push({ ...p, t: t0, n: normTok(t0), ps }, { ...p, t: fixed[1].t, n: fixed[1].n, sp: true, ps: false });
+        stats.split++;
+        continue;
+      }
+      const nx = prim[i + 1];
+      if (nx && isWord(nx.n) && nx.seg === p.seg) {
+        const wn = maps.map((m, k) => (m[i + 1] >= 0 ? wits[k][m[i + 1]] : null)).find((r) => r && isWord(r.n) && near(p.n + nx.n, r.n) && knownWord(r.t) && !knownWord(nx.t));
+        if (wn && reads.every((r) => !r || r === wn)) { prim[i + 1] = { ...nx, t: /^[A-Z]/.test(p.t) ? wn.t[0].toUpperCase() + wn.t.slice(1) : wn.t, n: wn.n, sp: p.sp, ps: ps || nx.ps }; stats.joined++; continue; }
+      }
+    }
+    // words: votes by normalized form
+    const votes = new Map();
+    const add = (tok, w) => { if (!tok || !isWord(tok.n)) return; const v = votes.get(tok.n) || { n: 0, tok }; v.n += w; votes.set(tok.n, v); };
+    add(p, 1.01); // the primary wins ties
+    reads.forEach((r) => add(r, 1));
+    const ranked = [...votes.values()].sort((x, y) => y.n - x.n);
+    let pick = p;
+    const top = ranked[0];
+    if (top.tok !== p && top.n >= 2 && (knownWord(top.tok.t) || !pGood)) pick = top.tok; // majority
+    else if (!pGood) {
+      const goods = ranked.filter((v) => v.tok !== p && knownWord(v.tok.t));
+      if (goods.length && (goods.length === 1 || goods[0].n > goods[1].n)) pick = goods[0].tok;
+    }
+    if (pick !== p) {
+      let t = pick.t.replace(/ſ/g, 's');
+      // capital or not: as most readings of this word have it (the primary breaks a tie)
+      const same = reads.filter((r) => r && r.n === pick.n);
+      const up = same.filter((r) => /^[A-Z]/.test(r.t)).length + (/^[A-Z]/.test(p.t) ? 0.5 : 0);
+      const capital = sentenceStart(i) || /^[A-Z][A-Z]/.test(p.t) || up * 2 > same.length + 0.5;
+      t = capital ? t[0].toUpperCase() + t.slice(1) : /^[A-Z][a-z’']*$/.test(t) ? t.toLowerCase() : t;
+      out.push({ ...p, t, n: normTok(t), ps }); stats.replaced++;
+    } else out.push({ ...p, ps });
+    // a word the other readings (at least two) all have right after this one, which the primary lacks
+    if (i + 1 < prim.length) {
+      const ins = maps.map((m, k) => (m[i] >= 0 && m[i + 1] >= 0 ? (m[i + 1] === m[i] + 2 ? wits[k][m[i] + 1] : m[i + 1] === m[i] + 1 ? 'none' : null) : null)).filter(Boolean);
+      const w = ins[0];
+      const ok = w && w !== 'none' && ins.every((x) => x !== 'none' && x.n === w.n) && isWord(w.n) && knownWord(w.t) && w.n !== p.n && w.n !== prim[i + 1].n;
+      if (ok && (ins.length >= 2 || (ins.length === 1 && /^(i|a|the|of|to|and|in|he|it|is|was|my|me|be|by|as|at|that|not|this)$/.test(w.n)))) { out.push({ ...w, sp: true, seg: p.seg, ps: false }); stats.inserted++; }
+    }
+  }
+  console.log(`  ${label}: ${prim.length} tokens; ${stats.replaced} replaced, ${stats.split} split, ${stats.joined} joined, ${stats.dropped} dropped, ${stats.inserted} inserted${prose ? `, ${stats.breaks} paragraph breaks changed` : ''} (${wits.length} other reading${wits.length > 1 ? 's' : ''})`);
+  return out;
+}
+
+/** One confusable-letter substitution that turns an unknown word into a common known one. */
+const OCR_SUBS = [['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['l', 't'], ['t', 'l'], ['ii', 'u'], ['li', 'h'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['ni', 'm'], ['v', 'y'], ['y', 'v'], ['t', 'f'], ['f', 't'], ['e', 'a'], ['a', 'e'], ['c', 'o'], ['i', 'r'], ['r', 'i'], ['tb', 'th'], ['fh', 'sh'], ['ft', 'st'], ['fl', 'sl'], ['ff', 'ss'], ['fi', 'si']];
+function repairWord(w, min = 5) {
+  if (knownWord(w) || w.length < 3 || /^[A-Z][a-z]+$/.test(w) && false) return w;
+  const cands = new Map();
+  const lw = w.toLowerCase();
+  for (const [a, b] of OCR_SUBS) {
+    for (let i = lw.indexOf(a); i >= 0; i = lw.indexOf(a, i + 1)) {
+      const c = lw.slice(0, i) + b + lw.slice(i + a.length);
+      const n = vocab().get(c) || 0;
+      if (n >= min) cands.set(c, n);
+    }
+  }
+  const ranked = [...cands].sort((x, y) => y[1] - x[1]);
+  if (!ranked.length || (ranked[1] && ranked[1][1] * 3 > ranked[0][1])) return w;
+  const r = ranked[0][0];
+  return /^[A-Z]/.test(w) ? r[0].toUpperCase() + r.slice(1) : r;
+}
+
+// ═════════════════════════════ scanned books ═════════════════════════════
+/** Strip scanning specks a line begins or ends with ("_", "|", "~", "¢" …). */
+const SPECK = '_|~¢©®•■«»';
+function despeck(t) {
+  let prev;
+  do {
+    prev = t;
+    t = t.trim()
+      .replace(/\s+[_|~¢©®•■«»{}\\\[\]]+$/, '').replace(/\s+[-.,:;'`!*=]$/, '').replace(/[_|~¢©®•■«»]+$/, '')
+      .replace(/^[_|~¢©®•■«»{}\\]+\s*/, '').replace(/^[-.,:;'`!*=]\s+/, '');
+  } while (t !== prev);
+  return t.replace(/\s[_|~¢©®•■«»]+(?=\s)/g, '');
+}
+/**
+ * The prose of a scanned copy between two lines, as paragraphs: running heads, page numbers and
+ * printer's signatures dropped, line-end hyphens rejoined, paragraph breaks from indentation.
+ */
+function scanProse(pages, { start, startAfter, end, headRe = /^$/ }) {
+  const lines = [];
+  for (const [pi, pg] of pages.entries()) {
+    const body = pg.filter((l) => l.text.replace(/[^A-Za-z]/g, '').length >= 2 || /\d/.test(l.text));
+    if (!body.length) continue;
+    const hs = body.map((l) => l.h).sort((a, b) => a - b);
+    const medH = hs[hs.length >> 1];
+    body.forEach((l, k) => {
+      const t = l.text.trim();
+      const letters = t.replace(/[^A-Za-z]/g, '').length;
+      if (k === 0 && (/^[\W\dIVXLCivxlcoOSs$&]{1,6}$/.test(t) || headRe.test(t) || (t.length < 30 && /\d/.test(t) && letters < 12))) return; // running head / page number
+      if (k === body.length - 1 && t.length <= 6 && l.x > 400) return; // signature mark
+      if (letters < 3 && t.length < 8) return; // a speck
+      // indentation, measured against the neighbouring lines (pages are often a little skewed)
+      const near = body.slice(Math.max(1, k - 4), k + 5).filter((m) => m !== l).map((m) => m.x).sort((a, b) => a - b);
+      const ref = near.length ? near[near.length >> 1] : l.x;
+      const nearR = body.slice(Math.max(1, k - 4), k + 5).filter((m) => m !== l).map((m) => m.x + m.w).sort((a, b) => a - b);
+      const refR = nearR.length ? nearR[nearR.length >> 1] : l.x + l.w;
+      lines.push({ text: despeck(t), indent: l.x - ref > medH * 0.45, short: refR - (l.x + l.w) > medH * 1.5, page: pi });
+    });
+  }
+  let i0 = lines.findIndex((l) => start.test(l.text));
+  if (i0 < 0 && startAfter) { i0 = lines.findLastIndex((l) => startAfter.test(l.text)) + 1; if (i0 > 0) console.log(`    (opening not in this copy; starting after ${startAfter})`); else i0 = -1; }
+  if (i0 < 0) throw new Error(`scan: start ${start} not found`);
+  let i1 = lines.findIndex((l, k) => k > i0 && end.test(l.text));
+  if (i1 < 0) i1 = lines.length;
+  const paras = [];
+  let cur = '';
+  const part = lines.slice(i0, i1);
+  for (const [k, l] of part.entries()) {
+    const prev = part[k - 1];
+    if (k && cur && (l.indent || (prev.short && /[.!?:”"’]$/.test(prev.text) && /^[“"‘]?[A-Z]/.test(l.text)))) { paras.push(cur); cur = ''; }
+    if (!cur) { cur = l.text; continue; }
+    // a word broken at the line end: "provi-" / "dences"; the hyphen is often misread as ":", "." or "="
+    const hy = /([A-Za-z]+)([-:.=~¬])$/.exec(cur);
+    const nx = /^([a-z]+)/.exec(l.text);
+    if (hy && nx) {
+      const joined = hy[1] + nx[1];
+      const both = knownWord(hy[1]) && knownWord(nx[1]);
+      if (hy[2] === '-') cur = knownWord(joined) || !both ? cur.slice(0, -1) + l.text : cur + l.text;
+      else if (knownWord(joined) || !both) cur = cur.slice(0, -1) + l.text;
+      else cur += ' ' + l.text;
+    } else cur += ' ' + l.text;
+  }
+  if (cur) paras.push(cur);
+  return paras;
+}
+
+// Memoir of the Early Life of William Cowper: three 1816 printings scanned by Google — the
+// London first edition (primary; its scan is complete), the London second edition and the
+// Philadelphia edition (whose scans lack some pages).
+const MEMOIR_COPIES = ['memoirearlylife03cowpgoog', 'memoirearlylife01cowpgoog', 'memoirearlylife02cowpgoog'];
+const MEMOIR_HEAD = /^\W*(\d+\s*)?(MEMOIR|PREFACE|APPENDIX|PREPACE|PREFA)/i;
+async function buildMemoir(spec) {
+  const copies = [];
+  for (const id of MEMOIR_COPIES) copies.push(await tessPages(id));
+  const part = (start, end, startAfter) => copies.map((pages) => scanProse(pages, { start, end, startAfter, headRe: MEMOIR_HEAD }));
+  const settle = (texts, label) => {
+    let [prim, ...wits] = texts.map(segTokens);
+    for (const [k, w] of wits.entries()) {
+      const f = fillGaps(prim, w);
+      if (f.taken) console.log(`  ${label}: ${f.taken} tokens the first copy lacks taken from copy ${k + 2}`);
+      prim = f.tokens;
+    }
+    return detok(consensus(prim, wits, label, { prose: true }));
+  };
+  const memoir = settle(part(/recollect, that till/, /^APPENDIX/, /July 4, 18/), 'memoir');
+  const letters = settle(part(/Letter to Lady H\w+, .?dated Hunt/, /^N[oO0]\.?\s*I[IlL1]\b|^Observations on|this opinion seems/, /preceding Memoir\.$/), 'letters');
+  writeFileSync(join(RAW, 'memoir-draft.txt'), memoir.join('\n\n') + '\n\n=====\n\n' + letters.join('\n\n'));
+  throw new Error('memoir: not finished');
+}
+const HOSANNAH = 'hosannahtosonda00willgoog';
+const GLORIA_1772 = 'bim_eighteenth-century_gloria-in-excelsis-or-h_williams-william_1772';
+async function buildWilliams(spec) {
+  const main = await tessPages(HOSANNAH);
+  const g1772 = await tessPages(GLORIA_1772, { render: 400 });
+  throw new Error('williams: not finished');
+}
+
 // ═════════════════════════════ the books ═════════════════════════════
 const BOOKS = [
   {
@@ -386,11 +797,23 @@ const BOOKS = [
     description: 'Cowper’s long poem in blank verse, begun as a playful “task” on the sofa and growing into six books of country walks, winter evenings and reflections on nature, society and the grace of God; with “John Gilpin,” the “Epistle to Joseph Hill” and “To Mary.” From Henry Morley’s edition (his introduction omitted), as transcribed by Project Gutenberg.',
     source: 'https://www.gutenberg.org/ebooks/3698',
   },
+  {
+    id: 'cowper-memoir-of-early-life', build: buildMemoir,
+    title: 'Memoir of the Early Life of William Cowper', author: 'William Cowper', year: 1816, category: 'biography',
+    description: '',
+    source: 'https://archive.org/details/memoirearlylife03cowpgoog',
+  },
+  {
+    id: 'williams-pantycelyn-english-hymns', build: buildWilliams,
+    title: 'Hymns of Praise: Hosannah to the Son of David and Gloria in Excelsis', author: 'William Williams (Pantycelyn)', year: 1759, category: 'hymns',
+    description: '',
+    source: 'https://archive.org/details/hosannahtosonda00willgoog',
+  },
 ];
 
 for (const spec of BOOKS) {
   if (ONLY && !ONLY.includes(spec.id)) continue;
   console.log(`\n${spec.id}`);
-  const book = spec.build(spec);
+  const book = await spec.build(spec);
   writeBook(book);
 }

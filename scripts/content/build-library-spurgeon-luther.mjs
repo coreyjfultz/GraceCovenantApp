@@ -812,7 +812,8 @@ function xmlPages(id) {
   return xml.split('<OBJECT ').slice(1).map((pg, pageNo) => {
     const lines = [];
     for (const ln of pg.split('<LINE').slice(1)) {
-      const ws = [...ln.matchAll(/<WORD coords="(-?\d+),(-?\d+),(-?\d+),(-?\d+)[^"]*"[^>]*>([^<]*)<\/WORD>/g)].map((m) => ({ l: +m[1], b: +m[2], r: +m[3], t: +m[4], w: decXml(m[5]) })).filter((w) => w.w.trim());
+      // (added here) the OCR's confidence in each word, where the file gives it
+      const ws = [...ln.matchAll(/<WORD coords="(-?\d+),(-?\d+),(-?\d+),(-?\d+)[^"]*"([^>]*)>([^<]*)<\/WORD>/g)].map((m) => ({ l: +m[1], b: +m[2], r: +m[3], t: +m[4], c: /x-confidence="(\d+)"/.exec(m[5]) ? +/x-confidence="(\d+)"/.exec(m[5])[1] : 100, w: decXml(m[6]) })).filter((w) => w.w.trim());
       if (!ws.length) continue;
       lines.push({ text: ws.map((w) => w.w).join(' '), words: ws, l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), t: Math.min(...ws.map((w) => w.t)), b: Math.max(...ws.map((w) => w.b)), h: median(ws.map((w) => w.b - w.t)), n: ws.length, page: pageNo });
     }
@@ -824,6 +825,13 @@ function xmlPages(id) {
     for (const x of lines) { const p = out[out.length - 1]; if (p && Math.abs(p.t - x.t) < Math.min(p.h, x.h) * 0.5 && x.l > p.r) { p.text += ' ' + x.text; p.words = [...p.words, ...x.words]; p.r = x.r; p.b = Math.max(p.b, x.b); p.n += x.n; } else out.push({ ...x }); }
     return out;
   });
+}
+/** (added here) The share of a line's words that are dictionary words. */
+function knownShare(text) {
+  const ws = text.match(/[A-Za-z]{2,}/g) || [];
+  if (!ws.length) return 0;
+  const V = modernVocab();
+  return ws.filter((w) => (V.get(w.toLowerCase()) || 0) >= 3).length / ws.length;
 }
 /** (added here) A line of scanning noise: mostly signs, or mostly words that are not words. */
 function isNoiseLine(text) {
@@ -837,6 +845,53 @@ function isNoiseLine(text) {
   const known = ws.filter((w) => (V.get(w.toLowerCase()) || 0) >= 3 && (w.length > 2 || /^(an|as|at|be|by|do|go|he|if|in|is|it|me|my|no|of|oh|on|or|so|to|up|us|we|ye)$/i.test(w))).length;
   return known / ws.length < 0.5;
 }
+// ───────────── (added here) a fresh OCR of the page images ─────────────
+// Some scans were read by archive.org from yellowed, low-contrast pages, and whole lines came
+// out as noise. The page images are fetched (archive.org /page/n<i>.jpg), turned to black and
+// white with ImageMagick (grey, contrast stretched, thresholded) and read again with Tesseract;
+// the word boxes (TSV) are kept in <rawDir>/reocr/<id>/ and read like the _djvu.xml. Needs
+// `convert` and `tesseract` only when a page's TSV is missing.
+function reocrPages(id, count) {
+  const dir = join(RAW, 'reocr', id);
+  mkdirSync(dir, { recursive: true });
+  const missing = [];
+  for (let i = 0; i < count; i++) if (!existsSync(join(dir, `n${i}.tsv`))) missing.push(String(i));
+  if (missing.length) {
+    console.log(`  re-reading ${missing.length} page images of ${id} with tesseract …`);
+    const list = join(dir, 'missing.txt');
+    writeFileSync(list, missing.join('\n') + '\n');
+    // each page: download → black and white → tesseract TSV (four at a time); the image is then deleted
+    const one = 'set -e; d="$1"; id="$2"; i="$3"; img="$d/n$i.jpg"; '
+      + 'curl -sS -L --fail --retry 3 -m 300 -o "$img" "https://archive.org/download/$id/page/n$i.jpg"; '
+      + 'convert "$img" -colorspace Gray -normalize -threshold 58% "$d/n$i.png"; '
+      + 'OMP_THREAD_LIMIT=1 tesseract "$d/n$i.png" "$d/n$i.tmp" --psm 4 tsv >/dev/null 2>&1; '
+      + 'mv "$d/n$i.tmp.tsv" "$d/n$i.tsv"; rm -f "$img" "$d/n$i.png"';
+    execFileSync('bash', ['-c', `xargs -P 4 -I{} bash -c '${one}' _ "$0" "$1" {} < "$2"`, dir, id, list], { stdio: 'inherit' });
+  }
+  const pages = [];
+  for (let i = 0; i < count; i++) {
+    const rows = readFileSync(join(dir, `n${i}.tsv`), 'utf8').split('\n').slice(1).map((r) => r.split('\t')).filter((r) => r[0] === '5' && r[11] && r[11].trim());
+    const byLine = new Map();
+    for (const r of rows) {
+      const key = `${r[2]}.${r[3]}.${r[4]}`;
+      const w = { l: +r[6], t: +r[7], r: +r[6] + +r[8], b: +r[7] + +r[9], c: Math.round(+r[10]), w: r[11] };
+      (byLine.get(key) || byLine.set(key, []).get(key)).push(w);
+    }
+    const lines = [...byLine.values()].map((ws) => ({ text: ws.map((w) => w.w).join(' '), words: ws, l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), t: Math.min(...ws.map((w) => w.t)), b: Math.max(...ws.map((w) => w.b)), h: median(ws.map((w) => w.b - w.t)), n: ws.length, page: i }));
+    lines.sort((a, c) => (Math.abs(a.t - c.t) < Math.min(a.h, c.h) * 0.5 ? a.l - c.l : a.t - c.t));
+    const out = [];
+    for (const x of lines) { const p = out[out.length - 1]; if (p && Math.abs(p.t - x.t) < Math.min(p.h, x.h) * 0.5 && x.l > p.r) { p.text += ' ' + x.text; p.words = [...p.words, ...x.words]; p.r = x.r; p.b = Math.max(p.b, x.b); p.n += x.n; } else out.push({ ...x }); }
+    pages.push(out);
+  }
+  return pages;
+}
+/** (added here) The plain text of the fresh OCR, page by page, written next to the archive.org
+ *  texts as <id>.reocr.txt; returns the id to pass as a witness. */
+function reocrWitness(id) {
+  const out = join(RAW, 'ia', `${id}.reocr.txt`);
+  if (!existsSync(out)) writeFileSync(out, reocrPages(id, xmlPages(id).length).map((ls) => ls.map((x) => x.text).join('\n')).join('\n\n'));
+  return `${id}.reocr`;
+}
 const NOTE_MARK = /^\s*(?:[*†‡§¶|]|\(\d{1,2}\)|\d{1,2}\b|[a-z/]\s)/;
 /**
  * Rebuild the text of an archive.org scan from its page layout. Options:
@@ -847,7 +902,7 @@ const NOTE_MARK = /^\s*(?:[*†‡§¶|]|\(\d{1,2}\)|\d{1,2}\b|[a-z/]\s)/;
  * with "⟦q⟧" before a small-type extract and "⟦n⟧" before each footnote paragraph.
  */
 function layoutText(id, opts = {}) {
-  const pages = xmlPages(id);
+  const pages = opts.reocr ? reocrPages(id, xmlPages(id).length) : xmlPages(id); // (reocr added here)
   const [p0, p1] = opts.pages || [0, pages.length - 1];
   const all = pages.slice(p0, p1 + 1).flat().filter((x) => x.n >= 5);
   const H = median(all.map((x) => x.h)); // body type height
@@ -882,7 +937,23 @@ function layoutText(id, opts = {}) {
     let lines = pages[p].filter((x) => x.text.trim());
     // (added here) show-through and specks read as lines of non-words: drop them before the
     // text column is measured
-    if (opts.noise) lines = lines.filter((x) => !isNoiseLine(x.text));
+    // (added here) specks beside a line, set off from it by a wide space: drop them
+    if (opts.noise) lines = lines.map((x) => {
+      if (x.noPos || x.words.length < 2) return x;
+      const ws = [...x.words];
+      const h = median(ws.map((w) => w.b - w.t)) || 30;
+      const weak = (w) => w.c < 50 && !(/[A-Za-z]{2}/.test(w.w) && knownShare(w.w) === 1);
+      while (ws.length > 1 && ws[1].l - ws[0].r > h * 1.6 && weak(ws[0])) ws.shift();
+      while (ws.length > 1 && ws[ws.length - 1].l - ws[ws.length - 2].r > h * 1.6 && weak(ws[ws.length - 1])) ws.pop();
+      if (ws.length === x.words.length) return x;
+      if (process.env.SHOW_NOISE) console.error(`    edge specks p${p}: ${x.text}  →  ${ws.map((w) => w.w).join(' ')}`);
+      return { ...x, words: ws, text: ws.map((w) => w.w).join(' '), l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), n: ws.length };
+    });
+    if (opts.noise) lines = lines.filter((x) => {
+      const keep = !isNoiseLine(x.text) && (opts.conf === false || median(x.words.map((w) => w.c)) >= (opts.minConf ?? 40) || x.n >= 3 && knownShare(x.text) >= 0.75 || knownShare(x.text) === 1 && /[A-Za-z]{3}/.test(x.text));
+      if (!keep && process.env.SHOW_NOISE && !isNoiseLine(x.text)) console.error(`    noise p${p}: ${x.text}`);
+      return keep;
+    });
     prevPageLines = pageLines0;
     const pageLines = []; // body lines of this page: { para, idx }
     pageLines0 = pageLines;
@@ -1178,5 +1249,228 @@ function cutAt(c, re) { const k = c.blocks.findIndex((x) => re.test(textOf(x)));
 
 
 // ═════════════════════════════ the books ═════════════════════════════
-// (defined below; a debugging aid: LAYOUT_ONLY=<archive.org id> prints the rebuilt page text and exits)
-if (process.env.LAYOUT_ONLY) { process.stdout.write(layoutText(process.env.LAYOUT_ONLY, { log: false, noise: !!process.env.NOISE, heads: (process.env.HEADS || '').split('|').filter(Boolean) })); process.exit(0); }
+
+/** (added here) Chapter anchors by regex: [re, title, extra options] → prepareOcr chapters. */
+const anchors = (list) => list.map(([re, title, o = {}]) => ({ find: '', re, title, mixed: true, ...o }));
+/** (added here) Mend the first words of chapters whose drop capital the scan lost: [chapter
+ *  title (start), regex, replacement]. */
+function mendStarts(b, list) {
+  for (const [title, re, to] of list) {
+    const c = b.chapters.find((x) => x.title.startsWith(title));
+    if (!c) { console.warn(`  ! mendStarts: no chapter "${title}"`); continue; }
+    const k = c.blocks.findIndex((x) => typeof x === 'string' || x.t === 'q' || x.t === 'sig');
+    const x = c.blocks[k];
+    if (!re.test(textOf(x))) { console.warn(`  ! mendStarts: "${title}" begins ${textOf(x).slice(0, 50)}`); continue; }
+    const t = textOf(x).replace(re, to);
+    c.blocks[k] = typeof x === 'string' ? t : { ...x, text: t };
+  }
+}
+
+/** (added here) Italic letters the scan read wrongly: “i” read as “z” (zf → if, wzth → with,
+ *  Thzs → This) and “x” as “z” (ezercise): take the reading that is a common word. */
+function italicZ(b) {
+  const V = modernVocab();
+  const cnt = (w) => V.get(w.toLowerCase()) || 0;
+  let n = 0;
+  replaceAll(b, [[/\b[A-Za-z]*z[A-Za-z]*\b/g, (w) => {
+    if (cnt(w) >= 2) return w;
+    for (const to of ['i', 'x']) { const r = w.replace(/z/g, to); if (cnt(r) >= 5) { n++; return r; } }
+    return w;
+  }]]);
+  console.log(`  italic letters mended: ${n}`);
+}
+/** (added here) Words run together by the scan (“Iam”, “sucha”, “Wecantruly”): an unknown word
+ *  that splits into common words. */
+const TWO_LETTER = new Set(['am', 'an', 'as', 'at', 'be', 'by', 'do', 'go', 'he', 'if', 'in', 'is', 'it', 'me', 'my', 'no', 'of', 'oh', 'on', 'or', 'so', 'to', 'up', 'us', 'we', 'ye']);
+function splitRunTogether(b, min = 400) {
+  const V = modernVocab();
+  const ABBR = /^(ver|vers|rom|cor|gen|lev|num|deut|sam|isa|jer|ezek|dan|hos|mat|matt|heb|pet|rev|eph|col|gal|phil|tit|chap|ibid|viz|etc|esq)$/;
+  const cnt = (w) => (w === 'a' || w === 'i' ? 1e6 : w.length === 2 ? (TWO_LETTER.has(w) ? 1e5 : 0) : w.length < 2 || ABBR.test(w) ? 0 : V.get(w) || 0);
+  let n = 0;
+  // every split into known words; the best has the longest longest word, then the commonest rarest word
+  const splits = (l) => {
+    if (!l) return [[]];
+    const out = [];
+    for (let j = 1; j <= l.length; j++) { const p = l.slice(0, j); if (cnt(p) >= min) for (const r of splits(l.slice(j))) out.push([p, ...r]); }
+    return out;
+  };
+  const best = (l) => {
+    if (l.length > 16) return null;
+    const all = splits(l).filter((ps) => ps.length >= 2 && ps.length <= 3 && ps.filter((x) => x.length === 1).length <= 1);
+    all.sort((x, y) => Math.max(...y.map((q) => q.length)) - Math.max(...x.map((q) => q.length)) || Math.min(...y.map(cnt)) - Math.min(...x.map(cnt)));
+    return all[0] || null;
+  };
+  replaceAll(b, [[/\b[A-Za-z]{3,}\b/g, (w) => {
+    const l = w.toLowerCase();
+    if ((V.get(l) || 0) > 0) return w;
+    const parts = best(l);
+    if (!parts) return w;
+    // a capitalised word may be a name: split it only after a common first word ("Weare", "Iam")
+    if (/^[A-Z]/.test(w) && !/^(i|a|we|be|it|as|in|if|so|he|my|no|of|on|to|the|and|but|for|let|can|you)$/.test(parts[0])) return w;
+    n++;
+    let k = 0;
+    const out = parts.map((p) => { const o = w.slice(k, k + p.length); k += p.length; return p === 'i' ? 'I' : o; });
+    if (process.env.SHOW_FILLS) console.log(`    split: ${w} → ${out.join(' ')}`);
+    return out.join(' ');
+  }]]);
+  console.log(`  run-together words split: ${n}`);
+}
+
+// ───────────── C. H. Spurgeon: “Only a Prayer-Meeting!” (1901) ─────────────
+// One scan only (the 1976 reprint is not open and later than 1928). The scan has lost page v,
+// the first page of the Prefatory Note, so the note is left out.
+const OPM_HEAD = ['Only a Prayer-meeting!'];
+BOOKS.push({
+  id: 'spurgeon-only-a-prayer-meeting', kind: 'ocr', title: 'Only a Prayer-Meeting!', author: 'C. H. Spurgeon', year: 1901, category: 'devotional',
+  description: `Forty of Spurgeon's addresses at the Monday evening prayer-meetings of the Metropolitan Tabernacle and elsewhere: on prayer and prayer-meetings, short expositions of Scripture, homely incidents and illustrations turned to prayer, and words to sinners, saints and Sunday-school teachers, with his hymn for an early morning prayer-meeting. ${SCAN} the 1901 London edition; no second copy was available to check against.`,
+  source: 'https://archive.org/details/onlyprayermeetin0000chsp', ia: 'onlyprayermeetin0000chsp',
+  layout: { noise: true, heads: OPM_HEAD },
+  notes: (t) => (/\bpage \d/.test(t) ? null : noteBlock(t)),
+  sigFirst: true,
+  from: '^“ONLY A PRAYER-MEETING!”$', to: '^THEOLOGY LIBRARY',
+  prep: (t) => smartenQuotes(dropTitleHeads(dropRunningHeads(t), OPM_HEAD)),
+  chapters: anchors([
+    ['^“ONLY A PRAYER-MEETING!”$', '“Only a Prayer-Meeting!”'],
+    ['^PRAYER-MEETINGS;—AS THEY WERE', 'Prayer-Meetings: As They Were, and As They Should Be'],
+    ['^BUSINESS\\W*PRAYERS', 'Business Prayers'],
+    ['^GOD’S WILLINGNESS TO BLESS', 'God’s Willingness to Bless Saints and Sinners'],
+    ['^CONFESSION OF SIN', 'Confession of Sin'],
+    ['^HIS sentence I met with', '“I Pray You to Fasten Your Grips”', { lower: true }],
+    ['^THE FIRST PUBLIC WORSHIP', 'The First Public Worship in the World'],
+    ['^CONCERNING THE DROPPING', 'Concerning the Dropping of Honeycombs'],
+    ['^\\W*DO\\w* NOT\\W+SIN', '“Do Not Sin against the Child”'],
+    ['^FIGHTING AND PRAYING', 'Fighting and Praying'],
+    ['^ANOTHER SPIRITUAL HONEY', 'Another Spiritual Honey-Drop'],
+    ['^THREE “THENS” OF LEVITICUS', 'Three “Thens” of Leviticus XXVI'],
+    ['^AN ADDRESS FOR SAD TIMES', 'An Address for Sad Times'],
+    ['^“HONEY OUT OF THE ROCK', '“Honey out of the Rock”'],
+    ['^THE PREVALENCE OF EVIL', 'The Prevalence of Evil an Argument in Prayer'],
+    ['^\\W*THE THREE “THENS” OF ISAIAH', 'The Three “Thens” of Isaiah’s Temple Vision'],
+    ['^PRUNING THE VINES', 'Pruning the Vines'],
+    ['^“WRITE THE NAME', '“Write the Name of Jesus on All Your Crosses”'],
+    ['^PENTECOST AND WHITSUNTIDE', 'Pentecost and Whitsuntide'],
+    ['^THE\\w?\\W*PASTOR.S NEED', 'The Pastor’s Need of the People’s Prayers'],
+    ['^WHY \\W*\\w*\\W* HAVE\\W* NOT', 'Why Ye Have Not'],
+    ['^AN INTERRUPTION IMPROVED', 'An Interruption Improved'],
+    ['^FISHING\\.', 'Fishing'],
+    ['^N proclaiming the Gospel', '“Trespassers, Beware!”', { lower: true }],
+    ['^THE SILENT STEAM-ROLLER', 'The Silent Steam-Roller'],
+    ['^THE STEAM-ROLLER AND THE STONE', 'The Steam-Roller and the Stone-Roller'],
+    ['^TWO COMMON DANGERS', 'Two Common Dangers'],
+    ['^A LITTLE SERMON FROM THE', 'A Little Sermon from the Painter’s Brazier'],
+    ['^A\\W*LIFE-BELT', 'A Life-Belt for Daily Use'],
+    ['^THE EYE, AN EMBLEM OF FAITH\\.$', 'The Eye, an Emblem of Faith'],
+    ['^EAR FRIENDS,—When I stood up', '“Nothing to Say”', { lower: true }],
+    ['^FASTING AND BACKSLIDING', 'Fasting and Backsliding'],
+    ['^PREACHING TO SINNERS', 'Preaching to Sinners'],
+    ['^AND SAINTS\\.$', 'A Full Christ for Empty Sinners and Saints'],
+    ['^⟦v⟧“Return! O wanderer', '“Steal Away to Jesus”', { lower: true }],
+    ['^AN ADDRESS TO SUNDAY-SCHOO', 'An Address to Sunday-School Teachers'],
+    ['^FELLOWSHIP WITH GOD.S GREATNESS', 'Fellowship with God’s Greatness'],
+    ['^TIMELY CAUTIONS', 'Timely Cautions'],
+    ['^HE letter, which I am about to read', '“Tempted of the Devil”', { lower: true }],
+    ['^“WE SHALL GET HOME; WE SHALL GET', '“We Shall Get Home; We Shall Get Home”'],
+    ['^C\\. H\\. SPURGEON.S HYMN FOR AN EARLY', 'C. H. Spurgeon’s Hymn for an Early Morning Prayer-Meeting'],
+  ]),
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    italicZ(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+  },
+});
+// ───────────── C. H. Spurgeon's Prayers (1905) ─────────────
+// Two scans of the London edition: the University of Toronto copy (read by archive.org from
+// the page layout) and the Claremont copy (its OCR text is the witness).
+const PRAYERS = [
+  ['Help from on High', '^Help\\s+from\\s+on\\s+High'],
+  ['Thanks Be unto God', '^Thanks\\s+be\\s+unto\\s+God'],
+  ['The Love without Measure or End', '^The\\s+Love\\s+Without\\s+Measure'],
+  ['The All-Prevailing Plea', '^The\\s+All\\W*Prevailing\\s+Plea'],
+  ['To the King Eternal', '^To\\s+the\\s+King\\s+Eterna'],
+  ['The Wonders of Calvary', '^The\\s+Wonders\\s+of\\s+Calvary'],
+  ['“Let All the People Praise Thee”', '^\\W*Let\\s+all\\s+the\\s+People\\s+Praise'],
+  ['A Prayer for Holiness', '^A\\s+Prayer\\s+for\\s+Holiness'],
+  ['Glorious Liberty', '^OUR\\s+Father,\\s+we\\s+bless\\s+Thy\\s+name\\s+that', { lower: true }],
+  ['The Music of Praise', '^The\\s+Music\\s+of\\s+Praise'],
+  ['Under the Blood', '^Under\\s+the\\s+Blood'],
+  ['On Holy Ground', '^On\\s+Holy\\s+Ground'],
+  ['The Wings of Prayer', '^(?:⟦v⟧)?The\\s+Wings\\s+of\\s+Prayer'],
+  ['“Bless the Lord, O My Soul!”', '^\\W*Bless\\s+the\\s+Lord,\\s+O\\s+my'],
+  ['The Peace of God', '^The\\s+Peace\\s+of\\s+God'],
+  ['He Ever Liveth', '^He\\s+Ever\\s+Liveth'],
+  ['To Be Like Christ', '^To\\s+be\\s+like\\s+Christ'],
+  ['O, for More Grace!', '^OUR\\s+Father,\\s+Thou\\s+dost\\s+hear\\s+us\\s+when', { lower: true }],
+  ['God’s Unspeakable Gift', '^God\\W{1,2}s\\s+Unspeakable\\s+Gift'],
+  ['The Great Sacrifice', '^The\\s+Great\\s+Sacrifice'],
+  ['Boldness at the Throne of Grace', '^Boldness\\s+at\\s+the\\s+Throne'],
+  ['The Presence of God', '^The\\s+Presence\\s+of\\s+God'],
+  ['The Look of Faith', '^The\\s+Look\\s+of\\s+Faith'],
+  ['“Deliver Us from Evil”', '^\\W*Deliver\\s+us\\s+from\\s+Evil'],
+  ['The Washing of Water by the Word', '^The\\s+Washing\\s+of\\s+Water'],
+  ['Prayer Answered and Unanswered', '^(?:⟦v⟧)?Prayer\\s+Answered\\s+and'],
+];
+BOOKS.push({
+  id: 'spurgeon-prayers', kind: 'ocr', title: 'C. H. Spurgeon’s Prayers', author: 'C. H. Spurgeon', year: 1905, category: 'devotional',
+  description: `Twenty-six of the prayers Spurgeon offered from the pulpit of the Metropolitan Tabernacle, taken down as he prayed, with Dinsdale T. Young's introduction and Spurgeon's sermon on prayer, “The Golden Key of Prayer.” ${SCAN} the 1905 London edition, checked against a second copy.`,
+  source: 'https://archive.org/details/chspurgeonspraye00spur', ia: 'chspurgeonspraye00spur', witness: ['chspurgeonspraye0000spur'], confusables: true,
+  layout: { noise: true, conf: false }, // (no running heads, only page numbers; this OCR's confidence figures are not comparable)
+  from: '^THE\\s+day\\s+on\\s+which', to: '^AND\\s+OTHER\\s+AUTHORS',
+  prep: (t) => smartenQuotes(t),
+  chapters: anchors([
+    ['^THE\\s+day\\s+on\\s+which', 'Introduction, by Dinsdale T. Young', { lower: true }],
+    ...PRAYERS.map(([t, re, o], i) => [re, `Prayer ${roman(i + 1)}. ${t}`, { after: i === 0 ? '^DINSDALE\\s+T\\.\\s+YOUNG' : undefined, ...o }]),
+    ['^The\\s+Golden\\s+Key\\s+of\\s+Prayer\\.?$', 'Sermon. The Golden Key of Prayer'],
+  ]),
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    italicZ(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+  },
+});
+
+// A debugging aid: LAYOUT_ONLY=<archive.org id> prints the text rebuilt from the page layout and exits
+if (process.env.LAYOUT_ONLY) { process.stdout.write(layoutText(process.env.LAYOUT_ONLY, { log: false, noise: !!process.env.NOISE, reocr: !!process.env.REOCR, heads: (process.env.HEADS || '').split('|').filter(Boolean) })); process.exit(0); }
+
+// ═════════════════════════════ main (keep last) ═════════════════════════════
+/** Last clean-ups for every book: specks and signature marks left as paragraphs, a page number
+ *  left at the end of a paragraph ("… Acts xvii. 28. 4"), empty headings. */
+function finalTidy(b) {
+  let n = 0;
+  for (const c of b.chapters) c.blocks = c.blocks.filter((x) => {
+    const t = textOf(x).trim();
+    const drop = (t.replace(/[^A-Za-z]/g, '').length < 4 && !/^(Amen|I am)\b/i.test(t) && !/\d/.test(t)) || /^Vol\.\s+[IVX]+\.\s+\d+\s*[a-z]?$/.test(t) || x.t === 'h' && /^(The|Page|Of|A)\.?$/i.test(t);
+    if (drop) n++;
+    return !drop;
+  });
+  replaceAll(b, [[/(?<![ivxlc]\.)(?<=[.!?”’)])\s+\d{1,2}$/g, ''], [/\s+$/g, '']]);
+  console.log(`  final tidy: ${n} specks dropped`);
+}
+function buildOne(spec) {
+  console.log(`\n${spec.id} (${spec.kind})`);
+  if (spec.setup) spec.setup(spec);
+  const book = buildOcr(spec);
+  finalTidy(book);
+  if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
+  checkBook(book);
+  writeBook(book);
+}
+function checkBook(b) {
+  const problems = [];
+  for (const c of b.chapters) {
+    if (!c.blocks.length) problems.push(`empty chapter "${c.title}"`);
+    for (const x of c.blocks) {
+      const t = textOf(x);
+      if (/<\/?[a-z][^>]*>/i.test(t)) problems.push(`markup in "${c.title}": ${t.slice(0, 60)}`);
+      if (/\u0000|�/.test(t)) problems.push(`bad character in "${c.title}"`);
+      if (/[\^\\|{}<>]/.test(t)) problems.push(`junk character in "${c.title}": ${t.slice(Math.max(0, t.search(/[\^\\|{}<>]/) - 40), t.search(/[\^\\|{}<>]/) + 20)}`);
+    }
+  }
+  if (problems.length) console.warn('  ! ' + problems.slice(0, 12).join('\n  ! ') + (problems.length > 12 ? `\n  ! … ${problems.length - 12} more` : ''));
+}
+const failed = [];
+for (const spec of BOOKS) if ((!ONLY && !spec.skip) || ONLY?.includes(spec.id)) { try { buildOne(spec); } catch (e) { console.error(`  ! ${spec.id} failed: ${e.stack}`); failed.push(spec.id); } }
+if (failed.length) { console.error(`\nFailed: ${failed.join(', ')}`); process.exitCode = 1; }
