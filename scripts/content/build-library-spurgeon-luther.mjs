@@ -26,8 +26,19 @@
  * agrees on the words around them; and a run of words the two scans read differently is taken
  * from the second scan when only its reading is made of dictionary words ("I le" → "He").
  *
+ * With two or more other readings, a word every other reading has otherwise in the same place
+ * is taken from them, and a lone "I" they all have is put back (majorityFix).
+ *
+ * Some scans were read badly by archive.org (yellowed pages, whole lines lost), so their page
+ * images are read again here with Tesseract (reocrPages: the page images are downloaded,
+ * thresholded with ImageMagick and the word boxes kept in <rawDir>/reocr/<id>/); the fresh
+ * reading is the text, or a further witness. `convert` (ImageMagick) and `tesseract` are needed
+ * only when those files are missing from <rawDir>.
+ *
  * The OCR, vocabulary and layout helpers are copied from build-library-scans-2.mjs (itself
- * sharing them with build-library-later-writers.mjs); that script is not changed.
+ * sharing them with build-library-later-writers.mjs); that script is not changed. Additions in
+ * this copy are marked "(added here)". Remaining slips are mended by hand, book by book, from the
+ * other readings or the page images.
  *
  * Output: content/library/<id>.book. Run `npm run content:index` afterwards.
  */
@@ -79,7 +90,10 @@ function mapBlocks(b, fn) {
 }
 // Last-pass fixes for two misreads every scan here makes: "hut" for "but", and an opening
 // quotation mark read as "u" (", u What must I do"). Other words are left to the cross-check.
-const finalFix = (t) => t.replace(/\bhut\b/g, 'but').replace(/([,:;.!?—] )u (?=[A-Z][a-z])/g, '$1“');
+// Also a dropped space after a short word before "a"/"the" ("isa king's son", "tothe horns").
+const finalFix = (t) =>
+  t.replace(/\bhut\b/g, 'but').replace(/([,:;.!?—] )u (?=[A-Z][a-z])/g, '$1“')
+    .replace(/\b(is|as)a\b(?= [a-z’'-])/g, '$1 a').replace(/\btothe\b/g, 'to the');
 function writeBook(book) {
   mapBlocks(book, (x) => (typeof x === 'string' ? finalFix(x) : { ...x, text: finalFix(x.text) }));
   const ordered = {
@@ -1071,7 +1085,7 @@ function layoutText(id, opts = {}) {
         if (twoCol.filter(Boolean).length < 3) twoCol.fill(false); // a page of full-width text
         // lines of full-width text (no wide space before the main column), and the lines set
         // under them at the same left edge (a paragraph's short last line): never side-notes
-        const fullLine = (x) => { const k = x.words.findIndex((w) => w.l >= mainLeft - 18); return x.words[0].l < mainLeft - 100 && k > 0 && x.words.slice(0, k + 1).every((w, i, a) => i === 0 || w.l - a[i - 1].r < 55) && x.r > mainLeft + 300; };
+        const fullLine = (x) => { const k = x.words.findIndex((w) => w.l >= mainLeft - 18); return x.words[0].l < mainLeft - 100 && k > 0 && x.words.slice(0, k).filter((w) => /[A-Za-z]{2}/.test(w.w)).length >= 3 && x.words.slice(0, k + 1).every((w, i, a) => i === 0 || w.l - a[i - 1].r < 55) && x.r > mainLeft + 300; };
         const fullRun = lines.map(fullLine);
         for (let i = 1; i < lines.length; i++) if (!fullRun[i] && fullRun[i - 1] && Math.abs(lines[i].words[0].l - lines[i - 1].words[0].l) <= 20 && lines[i].t - lines[i - 1].t < lines[i - 1].h * 2.6) fullRun[i] = true;
         for (let changed = true; changed;) {
@@ -1081,15 +1095,18 @@ function layoutText(id, opts = {}) {
             const lf = leftOf(x), m = mainOf(x);
             if (lf.length + m.length < x.words.length) return; // a word across the gutter: a full-width line
             const gap = lf.length && m.length ? m[0].l - lf[lf.length - 1].r : 0;
-            if ((!m.length && lf.length <= 3 && Math.max(...lf.map((w) => w.r)) < mainLeft - 8) || (m.length && startsAtEdge(x) && lf.length <= 3 && gap >= 55)) { twoCol[i] = true; changed = true; }
+            const nw = lf.filter((w) => /[A-Za-z]{2}/.test(w.w)).length; // words, not specks
+            const mw = m.filter((w) => /[A-Za-z]{2}/.test(w.w));
+            if ((!mw.length && nw <= 3) || (mw.length && startsAtEdge(x) && nw <= 3 && (gap >= 55 || nw <= 1 && gap >= 25))) { twoCol[i] = true; changed = true; }
           });
         }
+        if (process.env.DEBUG_SIDE && +process.env.DEBUG_SIDE === p) lines.forEach((x, i) => console.error(`    ml${mainLeft} ${twoCol[i] ? 'T' : ' '}${fullRun[i] ? 'F' : ' '} ${x.words[0].l} ${x.text.slice(0, 60)}`));
         lines = lines.flatMap((x, i) => {
           if (!twoCol[i]) return [x];
           const lf = leftOf(x), m = mainOf(x);
           if (!lf.length) return [x];
           if (process.env.SHOW_NOISE) console.error(`    side-note p${p}: ${lf.map((w) => w.w).join(' ')}   ||  ${m.map((w) => w.w).join(' ').slice(0, 40)}`);
-          if (!m.length) return [];
+          if (!m.some((w) => /[A-Za-z]{2}/.test(w.w))) return [];
           return [{ ...x, words: m, text: m.map((w) => w.w).join(' '), l: Math.min(...m.map((w) => w.l)), n: m.length }];
         });
       }
@@ -1134,7 +1151,7 @@ function layoutText(id, opts = {}) {
     const headNorms = (opts.heads || []).map(normHead);
     const core = normHead(head.text.replace(/^\S{1,4}\s+|\s+\S{1,4}$/g, ''));
     if (headNorms.length && core.length >= 5 && lines.length > 3 && (/[a-z]{2}/.test(head.text) || /\d/.test(head.text) || opts.capsHeads) && headNorms.some((h) => Math.abs(h.length - core.length) <= 4 && editDistance(h, core) <= Math.max(2, Math.floor(h.length / 5)))) lines = lines.slice(1);
-    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3 && !(opts.keepScraps && !/\d/.test(head.text) && knownShare(head.text) >= 0.75)) lines = lines.slice(1); // (keepScraps added here: a line of verse is not a page number)
+    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3 && !(opts.keepScraps && !/\d/.test(head.text) && knownShare(head.text) >= 0.75) && !(!/\d/.test(head.text) && head.n >= 5 && knownShare(head.text) >= 0.75)) lines = lines.slice(1); // (added here: a line of verse, or a line of text beginning “I …”, is not a page number)
     // signature marks and specks at the foot
     while (lines.length && lines[lines.length - 1].text.replace(/\s/g, '').length <= 6 && !/[a-z]{3}/.test(lines[lines.length - 1].text)) lines.pop();
     // a scrap of a few words well below the text (a library stamp, show-through)
@@ -1757,7 +1774,7 @@ function opmFix(b) {
   replaceAll(b, [[/\bMent-one\b/g, 'Mentone'], [/(^|[\s“‘(—])[TJ](?=\s(?:pray|have|am|was|had|do|did|will|would|can|could|shall|should|know|think|thought|feel|felt|believe|say|said|see|saw|must|may|hope|trust|wish|remember|mean|cannot|never|only|recommend|beg|rejoice|replied)\b)/g, '$1I'],
     [/\bTf\b/g, 'If'], [/\bJf\b/g, 'If'], [/\bfo (?=see|be|the|do|go|get|make|take|have|pray|God)/g, 'to '], [/\b1s\b/g, 'is'], [/\bdy\b/g, 'by'], [/\b(\w+),\.(\w)/g, '$1, $2'], [/\b([a-z]+)\.(a|to|do|of|but)\b/g, '$1 $2'],
     [/\band_one\b/g, 'and one'], [/,_a\b/g, ', a'], [/ ~(?=[\s,.;:]|$)/g, ''], [/~(?=[a-z])/g, ''], [/(^|\s)© /g, '$1'], [/\bdoit\b/g, 'do it'], [/“The ns”/g, '“Thens”'], [/the ns”/g, 'thens”'], [/ (?:¢|t)?hexs\b/g, ' thens'],
-    [/\bOur’‘fine\b/g, 'Our fine'], [/\bWho are You-are\b/g, 'Who are you'], [/\bQweetly\b/g, 'Sweetly'], [/\bHé\b/g, 'He'], [/\[ear is a complaint/, 'Fear is a complaint'], [/\bJam so ill\b/, 'I am so ill'],
+    [/\bOur’‘fine\b/g, 'Our fine'], [/\bYou-are proposing\b/g, 'You are proposing'], [/\bQweetly\b/g, 'Sweetly'], [/\bHé\b/g, 'He'], [/\[ear is a complaint/, 'Fear is a complaint'], [/\bJam so ill\b/, 'I am so ill'],
     [/\bA vid’S prayer/, 'David’s prayer'], [/Rock Christ, recommend you/, 'Rock Christ, I recommend you'], [/\bwill be ma rage\b/, 'will be in a rage'], [/\b“Here am 1; send me/, '“Here am I; send me'], [/\bW&zte-Sunday\b/, 'White-Sunday'],
     [/\bhat a bed!/, 'What a bed!'], [/\bhave to hie upon it\b/, 'have to lie upon it'], [/\bwhose: names\b/, 'whose names'], [/\bwill\. be glad\b/, 'will be glad'], [/\bin full\) Hebrew/, 'in full. Hebrew'], [/from which ‘to preach/, 'from which to preach'],
     [/\bBuery branch\b/g, 'Every branch'], [/\bdis-\. tressed\b/g, 'distressed'], [/\bChnist\b/g, 'Christ'], [/\bzfon one another\b/g, 'upon one another'], [/\blke driven stubble\b/g, 'like driven stubble'], [/^“Tnspirer\b/, '“Inspirer'], [/my Harryis!/, 'my Harry is!'], [/\bsuch perl\b/, 'such peril'],
@@ -1766,7 +1783,16 @@ function opmFix(b) {
     [/\bsteamrollers\b/g, 'steam-rollers'], [/\bbrethrén\b/g, 'brethren'], [/\brathér\b/g, 'rather'], [/\bTey have been so prudent/, 'They have been so prudent'], [/\bcan tely for salvation/, 'can rely for salvation'], [/\brosycheeked\b/, 'rosy-cheeked'], [/\bMen-tor\b/g, 'Mentor'],
     [/\bshe did nght\b/, 'she did right'], [/\bthe childwen are\b/, 'the children are'], [/\bthe truth as I tis i/, 'the truth as it is i'], [/the three “The ns\.”/g, 'the three “Thens.”'], [/\bstriking then, ¢en, THEN\b/, 'striking then, then, THEN'],
     [/(\w) (?=[,;:])/g, '$1']]);
+  replaceAll(b, [[/([a-z])_(?= )/g, '$1'], [/ _(?=,? )/g, ''], [/ ° (?=[A-Z])/g, ' '], [/\bwe can,? Clearly read\b/, 'we can clearly read']]);
+  strayPeriods(b);
   joinHyphenBreaks(b);
+}
+/** (added here) A speck read as a full stop between two words of one sentence ("such as
+ *  shall. not distract"): a full stop between lower-case words, not after an abbreviation. */
+function strayPeriods(b) {
+  let n = 0;
+  replaceAll(b, [[/\b([a-z]{1,15})\. (?=[a-z]{2,})/g, (m, w) => (/^(etc|viz|ver|vers|chap|ch|cf|ibid|vol|pp?|no|st|ed|i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii|xiv|xv|xvi|xvii|xviii|xix|xx|e|g)$/.test(w) ? m : (n++, `${w} `))]]);
+  console.log(`  stray full stops dropped: ${n}`);
 }
 /** (added here) A paragraph that a page break cut inside a word ("our public suppli-" /
  *  "cations"): join the two parts. */
@@ -1827,7 +1853,7 @@ BOOKS.push({
     // the introduction runs on into the table of contents: end it at the signature
     const intro = b.chapters[0];
     const sig = intro.blocks.findIndex((x) => /^Dinsdale T\. Young\.?$/i.test(textOf(x)));
-    if (sig > 0) intro.blocks.splice(sig, intro.blocks.length - sig, { t: 'credit', text: 'Dinsdale T. Young.' });
+    if (sig > 0) intro.blocks.splice(sig, intro.blocks.length - sig); else console.warn('  ! prayers: the introduction’s signature');
     scanTidy(b);
     scanTidy2(b, { keepRefs: true });
     italicZ(b);
@@ -1837,19 +1863,27 @@ BOOKS.push({
     dropTitleEchoes(b, /^(yet tL He that i\.|He that i\.|it in the da)/);
     abbyyTidy(b);
     openQuotes(b);
+    // a library stamp read as text
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/He that i\. it in the da|^yet t\w? He that i\.|^it in the da$/.test(textOf(x)));
+    // the lines from Tupper quoted in the sermon (long lines wrapped, in small type): one quotation
+    const ser = b.chapters[b.chapters.length - 1];
+    const q0 = ser.blocks.findIndex((x) => x.t === 'q' && /^“Man, regard thy prayers/.test(x.text));
+    if (q0 > 0) { let q1 = q0; while (ser.blocks[q1 + 1]?.t === 'q') q1++; ser.blocks.splice(q0, q1 - q0 + 1, { t: 'q', text: ser.blocks.slice(q0, q1 + 1).map((x) => x.text).join(' ') }); } else console.warn('  ! prayers: the Tupper quotation');
     // a page break after "C. H." in the first sentence of the introduction
     if (/C\. H\.$/.test(textOf(intro.blocks[0]))) intro.blocks.splice(0, 2, `${textOf(intro.blocks[0])} ${textOf(intro.blocks[1])}`);
     for (const c of b.chapters) { joinFirstLine(c); refSig(c); }
     // the opening words of each prayer (a drop capital, then small capitals)
     replaceAll(b, [[/^O(?: |)(thou|lord|god|jehovah)\b/i, (m, w) => `O ${w[0].toUpperCase()}${w.slice(1).toLowerCase()}`], [/^’\* \/’ UR Father, which art in heaven, hallowed V be/, '“Our Father, which art in heaven, hallowed be'],
-      [/^Soile of the most/, 'Some of the most'], [/\bA mea$/, 'Amen.'], [/\bAmen,$/, 'Amen.'],
+      [/^Soile of the most/, 'Some of the most'], [/\bA mea$/, 'Amen.'], [/\bAmen,$/, 'Amen.'], [/\? “$/, '?”'],
       // a word the scan lost at the end of a line (the other copy has "Thy | Word")
       [/^Qur Father, which art in heaven, our hearts are full of gratitude to Thee for Thy We bless/, 'Our Father, which art in heaven, our hearts are full of gratitude to Thee for Thy Word. We bless'],
       // slips that neither other reading settled
       [/\bangelpresences\b/, 'angel-presences'], [/\bthoug-ht\b/, 'thought'], [/\bto foia the wing\b/, 'to fold the wing'], [/\bmome;nt\b/, 'moment'], [/“Bene or asse est bene stiiduisse”/, '“Bene orasse est bene studuisse”'], [/\bT\/ie saint\b/, 'The saint'],
       [/\bmornnig\b/, 'morning'], [/\bnow\/ that\b/, 'now that'], [/\bthese prayers are i deals of how men ought to pray\.\./, 'these prayers are ideals of how men ought to pray.'], [/\bwhen he preached It was often\b/, 'when he preached. It was often'], [/C\. H\. Spurgeon ‘s\b/g, 'C. H. Spurgeon’s'],
-      [/\bMay there be n cloud\b/, 'May there be no cloud'], [/\bthey shall be i it the world\b/, 'they shall be in the world'], [/\bour being\. 3\.i ay we give\b/, 'our being. May we give'], [/\bliving God May there\b/, 'living God. May there'], [/(\w) (?=[,;:])/g, '$1']]);
+      [/\bif there be any praise\. if there be\b/, 'if there be any praise, if there be'], [/\bMay there be n cloud\b/, 'May there be no cloud'], [/\bthey shall be i it the world\b/, 'they shall be in the world'], [/\bour being\. 3\.i ay we give\b/, 'our being. May we give'], [/\bliving God May there\b/, 'living God. May there'], [/(\w) (?=[,;:])/g, '$1']]);
+    strayPeriods(b);
     joinHyphenBreaks(b);
+    if (sig > 0) intro.blocks.push({ t: 'credit', text: 'Dinsdale T. Young.' }); // (set again here: the junk filter would take it for noise)
   },
 });
 
@@ -1912,7 +1946,7 @@ BOOKS.push({
       [/\bOnce again, it was Christ’s intention\b/, 'Once again, if it was Christ’s intention'], [/\bTo imagine foro moment\b/, 'To imagine for a moment'], [/\bChrist had a ready atoned\b/, 'Christ had already atoned'], [/\bGeorge Whitefield and Joha Wesley\b/, 'George Whitefield and John Wesley'], [/\bwas not worthy\.” believe there are\b/, 'was not worthy.” I believe there are'],
       [/\bor out of Tleaven\b/, 'or out of Heaven'], [/\bfore-ordained, ‘Aad 7s true; and if I find\b/, 'fore-ordained, that is true; and if I find'], [/\bfor all his actions, ahaé is due;/, 'for all his actions, that is true;'], [/\bArt ¢hoz going in there 2\?”/, 'Art thou going in there?”'], [/\bI can vo where like, and yet be safe\b/, 'I can go where I like, and yet be safe'],
       [/“7 could not,” said \[; “I if I went there\b/, '“I could not,” said I; “if I went there'], [/\byou do rot appreciate\b/, 'you do not appreciate'], [/© Ah!” said he\b/, '“Ah!” said he'], [/\bflock together\.” Ah, well!”/, 'flock together.” “Ah, well!”'], [/\bMy soul revolted from the man\b/, 'My soul revolted from the man'],
-      [/\bbecause Tam quite certain\b/, 'because I am quite certain'], [/\bwhen THe first came to me\b/, 'when He first came to me'], [/^’Tis lays in Heaven the topmost stone,$/, 'It lays in Heaven the topmost stone,'], [/\bby nature, an Arminian, still believed\b/, 'by nature, an Arminian, I still believed'], [/\bNew-tons\b/, 'Newtons']]);
+      [/\bbecause Tam quite certain\b/, 'because I am quite certain'], [/\bwhen THe first came to me\b/, 'when He first came to me'], [/^’Tis lays in Heaven the topmost stone,$/, 'It lays in Heaven the topmost stone,'], [/\bby nature, an Arminian, still believed\b/, 'by nature, an Arminian, I still believed'], [/\bNew-tons\b/, 'Newtons'], [/\beternal\. immutable\b/, 'eternal, immutable'], [/\bat once\. for instance\b/, 'at once. For instance'], [/\bye holy angels\. rend it down\b/, 'ye holy angels; rend it down']]);
     // the lines of verse the scan lost: "Hallelujah!" and the last lines of a hymn
     const k = c.blocks.findIndex((x) => x.t === 'v' && /^Of the Saviour’s family:$/.test(x.text));
     if (k > 0 && !/^Hallelujah/.test(textOf(c.blocks[k + 1]))) c.blocks.splice(k + 1, 0, { t: 'v', text: 'Hallelujah!' });
@@ -1959,9 +1993,80 @@ BOOKS.push({
       if (/^The (First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Ninth and Tenth) (Commandment|Article|Command-? ?ments?):?\s*-?$/.test(t)) return { t: 'h', text: t.replace(/\s*[:-]+\s*$/, '').replace(/Command- ?ments/, 'Commandments') };
       return typeof x === 'string' ? t : { ...x, text: t };
     });
+    lutherFix(b);
+    strayPeriods(b);
     joinHyphenBreaks(b);
   },
 });
+/** (added here) The structure of Luther's text in Kistler's setting, and the places where the
+ *  side-notes ran into the text or the scan misread it (settled from the page images). */
+function lutherFix(b) {
+  const [c1, c2, c3] = b.chapters;
+  const at = (c, re) => c.blocks.findIndex((x) => re.test(textOf(x)));
+  // 1. The Lord's Prayer, said through once, then prayed petition by petition
+  let k = at(c1, /^He has taught us to pray:$/);
+  if (k > 0) c1.blocks.splice(k - 1, 2, `${textOf(c1.blocks[k - 1])} He has taught us to pray:`);
+  k = at(c1, /^Our Father Who art in heaven\.$/);
+  const k2 = at(c1, /^Give us this day our daily bread\. And forgive us/);
+  const k3 = at(c1, /^with the first petition:$/);
+  if (k > 0 && k2 > k && k3 === k2 + 1) {
+    const lines = ['Our Father Who art in heaven.', 'Hallowed be Thy Name.', 'Thy kingdom come.', 'Thy will be done on earth as it is in heaven.', 'Give us this day our daily bread.', 'And forgive us our trespasses, as we forgive those who trespass against us.', 'And lead us not into temptation.', 'But deliver us from evil. Amen.'];
+    c1.blocks.splice(k, k3 - k + 1, ...lines.map((l) => ({ t: 'v', text: l })), 'After this, repeat a part or as much as you desire, beginning with the first petition:');
+  } else console.warn('  ! lutherFix: the Lord’s Prayer');
+  for (const [re, head] of [[/^(And forgive us our trespasses as we forgive those who trespass against us\.) (O dear God)\.and (Father) (enter not[\s\S]*)$/, 1], [/^(And lead us not into temptation\.) (O )Dear( God and Father, keep us[\s\S]*)$/, 2]]) {
+    const j = at(c1, re);
+    if (j < 0) { console.warn(`  ! lutherFix: petition ${head}`); continue; }
+    const m = re.exec(textOf(c1.blocks[j]));
+    c1.blocks.splice(j, 1, { t: 'h', text: m[1] }, head === 1 ? `${m[2]} and ${m[3]}, ${m[4]}` : `${m[2]}dear${m[3]}`);
+  }
+  k = at(c1, /^over him\.$/);
+  if (k > 0) c1.blocks.splice(k - 1, 2, `${textOf(c1.blocks[k - 1])} over him.`);
+  k = at(c1, /^Amen\.$/);
+  if (k > 0) c1.blocks[k] = { t: 'h', text: 'Amen.' };
+  // 2. The Ten Commandments: each commandment's words set apart
+  c2.blocks = c2.blocks.filter((x) => !/^Medidate On The Ten Commandments\.$/.test(textOf(x)));
+  k = at(c2, /I also turn Second Commandment into a four-strand wreath, The Second Commandment:$/);
+  if (k >= 0) {
+    const m = /^([\s\S]*?Amen\.) (After this, [\s\S]*?) The Second Commandment:$/.exec(textOf(c2.blocks[k]));
+    c2.blocks.splice(k, 3, m[1], m[2].replace('turn Second', 'turn the Second'), { t: 'h', text: 'The Second Commandment' }, { t: 'q', text: 'Thou shalt not take the Name of the Lord Thy God in vain.' });
+  } else console.warn('  ! lutherFix: the Second Commandment');
+  for (const [re, to] of [[/^I am the Lord Thy God\.$/, 0], [/^Remember the Sabbath to keep it holy\.$/, 0], [/^Honor thy father and mother\.$/, 0], [/^Thou shalt not kill\.$/, 0], [/^Thou shalt not steal\.$/, 0], [/^Thou shalt not bear false witness against thy neighbor\.$/, 0], [/^Thou shalt not covet thy neighbor’s house\.$/, 0], [/^Thou shalt not covet thy neighbor’s wife/, 0]]) {
+    const j = at(c2, re); if (j < 0) { console.warn(`  ! lutherFix: ${re}`); continue; }
+    c2.blocks[j] = { t: 'q', text: textOf(c2.blocks[j]) };
+  }
+  k = at(c2, /^Thou shalt not commit adultery\. Dear God, here/);
+  if (k >= 0) { const t = textOf(c2.blocks[k]); c2.blocks.splice(k, 1, { t: 'q', text: 'Thou shalt not commit adultery.' }, t.replace(/^Thou shalt not commit adultery\. /, '')); }
+  k = at(c2, /^He who thus uses the Sabbath, keeps it holy\. He who$/);
+  if (k >= 0 && /^to do this, is worse/.test(textOf(c2.blocks[k + 1]))) c2.blocks.splice(k, 2, `He who thus uses the Sabbath, keeps it holy. He who fails ${textOf(c2.blocks[k + 1])}`);
+  k = at(c2, /^89\. I confess my great and shameful sin/);
+  if (k >= 0 && /^;\._, left it without praise/.test(textOf(c2.blocks[k + 1]))) c2.blocks.splice(k, 2, 'I confess my great and shameful sin continued throughout my life against this commandment. I have not only failed to call upon Thy holy Name, and left it without praise and honor, but I have also been ungrateful for this gift, and have disgracefully misused it in such sins as swearing, lying, deceiving, etc. I am sorry on account of this and I pray for grace and forgiveness.');
+  else console.warn('  ! lutherFix: the confession under the Second Commandment');
+  k = at(c2, /^I ask for help and strength that I may henceforth learn this commandment well\./);
+  if (k >= 0) { const m = /^([\s\S]*?Amen\.) a\. (As I said[\s\S]*)$/.exec(textOf(c2.blocks[k])); if (m) c2.blocks.splice(k, 1, m[1], m[2]); }
+  k = at(c2, /^continue with the other commandments/); if (k >= 0) c2.blocks[k] = `Thus I ${textOf(c2.blocks[k])}`;
+  k = at(c2, /give us in this command-$/); if (k >= 0) c2.blocks[k] = textOf(c2.blocks[k]).replace(/command-$/, 'commandment.');
+  k = at(c2, /^I ask for help and strength to become devout and keep Thy commandments\. a\. These/);
+  if (k >= 0) { const m = /^([\s\S]*?commandments\.) a\. (These are[\s\S]*)$/.exec(textOf(c2.blocks[k])); c2.blocks.splice(k, 1, m[1], m[2]); }
+  // 3. The Creed
+  k = at(c3, /^I believe in God the Father Almighty, Maker of heaven and earth\. Eternal God/);
+  if (k >= 0) { const t = textOf(c3.blocks[k]); c3.blocks.splice(k, 1, { t: 'q', text: 'I believe in God the Father Almighty, Maker of heaven and earth.' }, t.replace(/^I believe in God the Father Almighty, Maker of heaven and earth\. /, '').replace(/^Eternal God, Thou teachest me what Lam, whence/, 'Eternal God, Thou teachest me what I am, whence')); }
+  for (const re of [/^I believe in Jesus Christ, God’s only/, /^I believe in the Holy Ghost; the holy Christian Church/]) { const j = at(c3, re); if (j >= 0) c3.blocks[j] = { t: 'q', text: textOf(c3.blocks[j]) }; else console.warn(`  ! lutherFix: ${re}`); }
+  k = at(c3, /^129\. I thank Thee, dear God and Father/);
+  if (k >= 0) c3.blocks[k] = 'I thank Thee, dear God and Father, that Thou hast called and permitted me to come into Thy Church. I confess and lament my unbelief and thanklessness in not appreciating all these blessings. Grant me a true and firm faith that will continue until I shall arrive where all things abide forever, which will be after the resurrection of the dead, in everlasting life. Amen.';
+  else console.warn('  ! lutherFix: the prayer under the Third Article');
+  k = at(c1, /^First, when I feel that I have become cold and indifferent to prayer through hostile thoughts and occupations$/);
+  if (k >= 0 && /^the devil and the flesh always oppose/.test(textOf(c1.blocks[k + 1]))) c1.blocks.splice(k, 2, `${textOf(c1.blocks[k])} (since ${textOf(c1.blocks[k + 1])}`);
+  else console.warn('  ! lutherFix: "(since the devil"');
+  k = at(c1, /^note that you must always emphasize the Amen/); if (k >= 0) c1.blocks[k] = `Finally ${textOf(c1.blocks[k])}`;
+  mapBlocks(b, (x) => (x.t === 'h' ? { t: 'h', text: x.text.replace(/:$/, '') } : x));
+  replaceAll(b, [[/\bis engaged day Despise and night in malice and_? evil Man’s deeds, practices intrigues and strange Malice schemes\b/, 'is engaged day and night in malice and evil deeds, practices intrigues and strange schemes'], [/^102\. I thank Thee for Thine unspeakable for love,/, 'I thank Thee for Thine unspeakable love,'],
+    [/^\d{2,3}\. (?=[A-Z])/, '']]);
+  replaceAll(b, [[/\biħstructions\b/, 'instructions'], [/\buncerwee tainties\b/, 'uncertainties'], [/\bbe grudges\b/, 'begrudges'], [/\border est\b/, 'orderest'], [/\bcon trary\b/, 'contrary'], [/\btoward me and i nine\./, 'toward me and mine.'], [/\bpermit test\b/, 'permittest'], [/\bwhatevér\b/, 'whatever'],
+    [/\bsinhed\b/, 'sinned'], [/\ball the world \+© Zive us grace\b/, 'all the world to give us grace'], [/\bshall (?:Observance )?P‘kept holy\b/, 'shall be kept holy'], [/\bshortcomigs\b/, 'shortcomings'], [/\bthat L am included\b/, 'that I am included'], [/\bI pray\. ‘Thee, dear Father, -henceforth\b/, 'I pray Thee, dear Father, henceforth'],
+    [/\bthe body and its ET life\./, 'the body and its life.'], [/\bBut Since Thou hast commanded\b/, 'But since Thou hast commanded'], [/\bas much as you\. desire\b/, 'as much as you desire'], [/\bour tréspasses\b/, 'our trespasses'], [/\bholy lifé\b/, 'holy life'], [/\btheir\.prayers\b/, 'their prayers'], [/\bwhile he\. shaves\b/, 'while he shaves'],
+    [/\basa good and\b/, 'as a good and'], [/\band°/g, 'and'], [/\bus\.as our God\b/, 'us as our God'], [/\band-have\b/, 'and have'], [/ ~ ?/g, ' '], [/\bAnd\.\.besides\b/, 'And besides'], [/\bor’as\b/, 'or as'], [/\bbecome’fervent\b/, 'become fervent'], [/\bme-a true\b/, 'me a true'], [/\bpray,-nevertheless\b/, 'pray, nevertheless'],
+    [/\bThy Name, and Will, and to destroy Thy kingdom\b/, 'Thy Name, and destroy Thy kingdom'], [/\b38\. A confession\b/, '3. A confession'], [/\bthanks to Thee for them\. \+$/, 'thanks to Thee for them.'], [/ -$/, ''], [/\beach oné\b/, 'each one'], [/\bI confess All my sins\b/, 'I confess all my sins'], [/‘with my countless idolatries/, 'with my countless idolatries'], [/\bdear God\.and\b/g, 'dear God and'], [/God’s only ‘Son/, 'God’s only Son'], [/^Here thy great light/, 'Here Thy great light'], [/\s{2,}/g, ' ']]);
+}
 
 // A debugging aid: LAYOUT_ONLY=<archive.org id> prints the text rebuilt from the page layout and exits
 if (process.env.LAYOUT_ONLY) { process.stdout.write(layoutText(process.env.LAYOUT_ONLY, { log: false, noise: !!process.env.NOISE, reocr: !!process.env.REOCR, sideNotes: !!process.env.SIDENOTES, pages: process.env.PAGES ? process.env.PAGES.split(',').map(Number) : undefined, heads: (process.env.HEADS || '').split('|').filter(Boolean) })); process.exit(0); }
