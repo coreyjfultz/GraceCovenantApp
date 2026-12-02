@@ -243,11 +243,6 @@ const SERMONS = [
     no: 1039, vol: 18, ocr: 'metropolitantab13spurgoog', ccelWords: true, title: '“Pray without Ceasing”',
     sig: '“Pray without ceasing.” — 1 Thessalonians 5:17', date: `Delivered on Lord’s-day Morning, March 10th, 1872, at the ${MTP}.`,
   },
-  {
-    no: 1154, vol: 20, ocr: 'metropolitantab01spurgoog', ccelWords: true,
-    sig: '“Now when Daniel knew that the writing was signed, he went into his house; and his windows being open in his chamber toward Jerusalem, he kneeled upon his knees three times a day, and prayed, and gave thanks before his God, as he did aforetime.” — Daniel 6:10',
-    date: `Delivered at the ${MTP}.`,
-  },
   { no: 1435, vol: 24 },
   { no: 1469, vol: 25 },
   { no: 1480, vol: 25 },
@@ -266,19 +261,34 @@ const SERMONS = [
     date: `Intended for reading on Lord’s-day, June 11th, 1893; delivered at the ${MTP}, on Lord’s-day Evening, June 2nd, 1889.`,
   },
   {
-    no: 2437, vol: 41, ocr: 'metropolitantabe4141chsp', title: 'Prayer, the Proof of Godliness',
+    no: 2426, vol: 41, ocr: 'metropolitantabe4141chsp',
+    sig: '“Wilt thou not revive us again: that thy people may rejoice in thee?” — Psalm 85:6',
+    date: `Intended for reading on Lord’s-day, August 18th, 1895; delivered at the ${MTP}, on Lord’s-day Evening, August 14th, 1887.`,
+  },
+  {
+    no: 2437, vol: 41, ocr: 'metropolitantabe4141chsp', title: 'Prayer, the Proof of Godliness', fix: [['Ttis no task', 'It is no task'], ['engirdsit', 'engirds it']],
     sig: '“For this shall every one that is godly pray unto thee in a time when thou mayest be found.” — Psalm 32:6',
     date: `Intended for reading on Lord’s-day, November 3rd, 1895; delivered at the ${MTP}, on Thursday Evening, October 27th, 1887.`,
+  },
+  {
+    no: 2696, vol: 46, ocr: 'metropolitantabe0046chsp',
+    sig: '“When the poor and needy seek water, and there is none, and their tongue faileth for thirst, I the Lord will hear them, I the God of Israel will not forsake them.” — Isaiah 41:17',
+    date: `Intended for reading on Lord’s-day, October 14th, 1900; delivered at the ${MTP}, on Thursday Evening, September 8th, 1881.`,
   },
   {
     no: 2800, vol: 48, ocr: 'metropolitantabe0048chsp', title: '“Pray, Always Pray”',
     sig: '“At that day ye shall ask in my name: and I say not unto you, that I will pray the Father for you: for the Father himself loveth you, because ye have loved me, and have believed that I came out from God.” — John 16:26-27',
     date: `Intended for reading on Lord’s-day, October 12th, 1902; delivered at the ${MTP}, on Lord’s-day Evening, November 3rd, 1878.`,
   },
+  {
+    no: 2869, vol: 50, ocr: 'metropolitantabe0050chsp',
+    sig: '“Therefore hath thy servant found in his heart to pray this prayer unto thee.” — 2 Samuel 7:27',
+    date: `Published on Thursday, February 4th, 1904; delivered at the ${MTP}, on Lord’s-day Evening, January 16th, 1876.`,
+  },
 ];
 const SPURGEON = {
   id: 'spurgeon-sermons-on-prayer', kind: 'spurgeon', title: 'Spurgeon on Prayer: Sermons', author: 'C. H. Spurgeon', year: 1861, category: 'sermons',
-  description: `A new selection of ${SERMONS.length} of Spurgeon's sermons on prayer from the Metropolitan Tabernacle Pulpit, preached between 1861 and 1889 — among them "Intercessory Prayer," "Order and Argument in Prayer," "Pleading," "The Throne of Grace," "Pray without Ceasing," "Daniel Facing the Lions' Den," "Prayer Perfumed with Praise," "The Holy Spirit's Intercession" and "The Secret of Power in Prayer." From CCEL's transcription and, for five sermons, from scans of the original volumes.`,
+  description: `A new selection of ${SERMONS.length} of Spurgeon's sermons on prayer from the Metropolitan Tabernacle Pulpit, preached between 1861 and 1889 — among them "Intercessory Prayer," "Order and Argument in Prayer," "Pleading," "The Throne of Grace," "Pray without Ceasing," "Prayer Perfumed with Praise," "The Holy Spirit's Intercession," "The Secret of Power in Prayer" and "A Prayer for Revival." From CCEL's transcription and, for ${SERMONS.filter((x) => x.ocr).length} sermons that CCEL gives only in a modernised adaptation, from scans of the original volumes.`,
   source: 'https://www.ccel.org/ccel/spurgeon',
 };
 
@@ -413,7 +423,7 @@ const knownTok = (core) => (/-/.test(core) ? core.toLowerCase().split('-').every
 /** Words the OCR ran together ("Whenaman", "itis"): the split into two or three common words. */
 function segment(core) {
   const k = core.toLowerCase();
-  if (k.length < 4 || !/^[a-z]+$/.test(k) || known(k)) return null;
+  if (k.length < 3 || !/^[a-z]+$/.test(k) || known(k)) return null;
   const best = new Array(k.length + 1).fill(null);
   best[0] = [];
   for (let i = 0; i < k.length; i++) {
@@ -445,7 +455,7 @@ function scanLines(id) {
     if (/^VOL\.?\s+[XLVI]+/i.test(t)) return false;
     const letters = (t.match(/[A-Za-z]/g) || []).length;
     const upper = (t.match(/[A-Z]/g) || []).length;
-    if (t.length < 90 && letters >= 6 && upper / letters >= 0.75 && /\d|\.$/.test(t)) return false; // running head
+    if (t.length < 90 && letters >= 6 && upper / letters >= 0.75 && /\d/.test(t)) return false; // running head
     if (t.length < 25 && letters / t.length < 0.5) return false;
     return true;
   });
@@ -471,11 +481,19 @@ function scanLines(id) {
     const t = l
       .replace(/\*\*|'\*|\*'|''|‘‘|’’|«|»|„/g, '"').replace(/‘¢|¢/g, '“')
       .replace(/[\^|\\*~•■□©{}<>_]/g, ' ')
-      .replace(/\s+([,;:.?!])/g, '$1').replace(/--/g, '—');
-    for (const raw of t.split(/\s+|(?<=—)(?=[A-Za-z“‘"'])/)) {
-      if (!raw) continue;
+      .replace(/\s+([,;:.?!])/g, '$1').replace(/--/g, '—').replace(/([a-z])([,;])(?=[a-z])/g, '$1$2 ');
+    const raws = t.split(/\s+|(?<=—)(?=[A-Za-z“‘"'])/).filter(Boolean);
+    for (let r = 0; r < raws.length; r++) {
+      let raw = raws[r];
       const key = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
-      if (!key) { if (tokens.length) tokens[tokens.length - 1].text += raw.replace(/[A-Za-z0-9]/g, ''); continue; }
+      if (!key) {
+        // a mark standing alone: an opening quotation mark belongs to the next word, others to the last
+        const prevText = tokens.length ? tokens[tokens.length - 1].text : '';
+        const opens = /^[“‘]+$/.test(raw) || /^["']+$/.test(raw) && (!prevText || /[,.;:!?—]$/.test(prevText)) && /^[A-Z]/.test(raws[r + 1] || '');
+        if (opens && r + 1 < raws.length) { raws[r + 1] = raw + raws[r + 1]; continue; }
+        if (tokens.length) tokens[tokens.length - 1].text += raw.replace(/[A-Za-z0-9]/g, '');
+        continue;
+      }
       const { lead, core, trail } = splitTok(raw);
       const parts = segment(core);
       if (parts) parts.forEach((p, i) => tokens.push({ text: (i === 0 ? lead : '') + p + (i === parts.length - 1 ? trail : ''), key: p.toLowerCase() }));
@@ -622,8 +640,17 @@ function ocrSermon(spec, c) {
     if (k >= 0 && paraOf(k) !== curPara) { if (cur.length) paras.push(cur); cur = []; curPara = paraOf(k); }
     cur.push(text);
   };
+  // a run of three or more unmatched words in capitals is a running head the line filter missed
+  const headRun = new Set();
+  for (let i = 0; i < o.length;) {
+    let j = i;
+    while (j < o.length && oToW[j] < 0 && isCaps(splitTok(o[j].text).core)) j++;
+    if (j - i >= 3) for (let q = i; q < j; q++) headRun.add(q);
+    i = j > i ? j : i + 1;
+  }
   for (const [i, k] of ops) {
     if (i >= 0 && (i < first || i > last)) continue;
+    if (headRun.has(i)) { dropped++; log.push(`- dropped "${o[i].text}" (running head)`); continue; }
     if (i < 0) {
       // a CCEL word with nothing in the scan
       if (spec.ccelWords && k > firstW && k < lastW) { emit(w[k].core, k); fixes++; log.push(`+ ${w[k].core}`); }
@@ -641,11 +668,11 @@ function ocrSermon(spec, c) {
     const wt = w[k];
     let outCore = core;
     if (tok.key === wt.key) {
-      if (/-/.test(wt.core) && !/-/.test(core)) outCore = wt.core; // a compound joined at a line end
+      if (/-/.test(wt.core) && !/-/.test(core) && vocab().hyph.has(wt.core.toLowerCase())) outCore = wt.core; // a compound joined at a line end
     } else if (knownTok(core) && !/\d/.test(tok.key) || isSubseq(wt.key, tok.key) && tok.key.length - wt.key.length >= 2 && /^[a-z]+$/.test(tok.key) || britToUs(tok.key) === britToUs(wt.key)) {
       // a real word (or the printed word that the adaptation shortened or respelled): keep it,
       // unless it is a one-letter misreading of a commoner word ("bad" for "had")
-      if (known(tok.key) && tok.key.length === wt.key.length && known(wt.key) && editDistance(tok.key, wt.key, 1) === 1 && !SAME_PAIRS.has(`${tok.key}|${wt.key}`) && !(OLD_FORMS[wt.key] || []).includes(tok.key) && freq(wt.key) > 4 * freq(tok.key)) {
+      if (known(tok.key) && tok.key.length <= 4 && tok.key.length === wt.key.length && known(wt.key) && editDistance(tok.key, wt.key, 1) === 1 && !SAME_PAIRS.has(`${tok.key}|${wt.key}`) && !(OLD_FORMS[wt.key] || []).includes(tok.key) && freq(wt.key) > 4 * freq(tok.key)) {
         outCore = adaptCase(core, wt.core); fixes++; log.push(`${core} → ${outCore}`);
       }
     } else {
@@ -674,7 +701,11 @@ function ocrSermon(spec, c) {
   }
   const report = [`    scan words mended: ${fixes}, dropped: ${dropped}, unclear kept: ${kept}; CCEL runs of 4+ words missing from the scan: ${gaps.length}`];
   if (VERBOSE) report.push(...log.map((l) => `      ${l}`), ...gaps.map((g) => `      gap: ${g}`));
-  const blocks = paras.map((p) => tidyScanText(p.join(' '))).filter(Boolean);
+  const blocks = paras.map((p) => {
+    let t = p.join(' ');
+    for (const [a, b] of spec.fix || []) t = t.split(a).join(b);
+    return tidyScanText(t);
+  }).filter(Boolean);
   return { title: sermonTitle(spec, c), blocks: [{ t: 'sig', text: spec.sig }, spec.date, ...blocks], report };
 }
 /** Is this scan line a running head, page number, sermon number or printer's mark? */
@@ -684,7 +715,7 @@ function furniture(t) {
   if (/^[\dIl|]{1,4}[.,]?$/.test(t)) return true;
   if (/^VOL\.?\s+[XLVI]+/i.test(t)) return true;
   const letters = (t.match(/[A-Za-z]/g) || []).length, upper = (t.match(/[A-Z]/g) || []).length;
-  if (t.length < 90 && letters >= 6 && upper / letters >= 0.75 && /\d|\.$/.test(t)) return true;
+  if (t.length < 90 && letters >= 6 && upper / letters >= 0.75 && /\d/.test(t)) return true;
   return t.length < 25 && letters / t.length < 0.5;
 }
 /**
@@ -747,7 +778,9 @@ function tidyScanText(t) {
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
     .replace(/\s*—\s*/g, '—').replace(/\s+-\s+/g, '—')
     .replace(/,"(?=[A-Za-z])/g, ', "')
-    .replace(/\s{2,}/g, ' ').trim();
+    .replace(/\s{2,}/g, ' ').trim()
+    // a quotation mark with a stray space inside it: "said, " If" / "pray . "
+    .replace(/(^|[\s(—])"\s+(?=[A-Za-z‘'])/g, '$1"').replace(/([A-Za-z.,;:!?’'])\s+"(?=[\s,.;:!?)—]|$)/g, '$1"');
   // straight quotes → typographic, alternating within the paragraph where the side is unclear
   let open = false;
   t = t.replace(/(^|.)"(?=(.|$))/g, (m, before, after) => {

@@ -372,9 +372,11 @@ function alignFix(book, witnesses) {
       if (!known(toks[j + 1].w) || !known(toks[i - 1].w) || !known(toks[i - 2].w)) { i = j; continue; }
       const key = toks[i - 2].w.toLowerCase() + ' ' + toks[i - 1].w.toLowerCase();
       const after = toks[j + 1].w.toLowerCase();
-      const reads = new Set();
-      for (const q of idx.get(key) || []) for (let m = 1; m <= 4; m++) if (low[q + 2 + m] === after) { reads.add(raw.slice(q + 2, q + 2 + m).join(' ')); break; }
-      const ok = [...reads].filter((r) => r.split(' ').every((w) => known(w) && (w.length > 1 || /^[aAIO]$/.test(w))));
+      const votes = new Map();
+      for (const q of idx.get(key) || []) for (let m = 1; m <= 4; m++) if (low[q + 2 + m] === after) { const r = raw.slice(q + 2, q + 2 + m).join(' '); votes.set(r, (votes.get(r) || 0) + 1); break; }
+      // the readings made of dictionary words; with several, the one most copies agree on
+      const good = [...votes].filter(([r]) => r.split(' ').every((w) => known(w) && (w.length > 1 || /^[aAIO]$/.test(w)))).sort((a2, b2) => b2[1] - a2[1]);
+      const ok = good.length === 1 || good.length > 1 && good[0][1] > good[1][1] ? [good[0][0]] : good.map(([r]) => r);
       const span = t.slice(toks[i].s, toks[j].e);
       // a reading spelt very differently is taken only when the second word after it agrees too
       const d = ok.length === 1 ? editDistance(letters(ok[0]), letters(span)) : 99;
@@ -394,6 +396,52 @@ function alignFix(book, witnesses) {
     return typeof x === 'string' ? t : { ...x, text: t };
   });
   console.log(`  runs of misread words taken from the other scan: ${fixed}`);
+}
+/** (added here) With two or more other copies: a word that every other copy reads otherwise,
+ *  in the same place (the same two words before and the same word after), takes their
+ *  reading — real-word misreadings ("Jake" for "take", "Tie" for "He") included. */
+function majorityFix(book, witnesses) {
+  if (witnesses.length < 2) return;
+  const V = modernVocab();
+  const known = (w) => (V.get(w.toLowerCase().replace(/['’]s$/, '')) || 0) >= 2;
+  const wit = witnesses.map((w) => {
+    const raw = readFileSync(iaSrc(w), 'utf8').replace(/-\s*\n\s*/g, '').match(/[A-Za-z]+(?:['’][a-z]+)?/g) || [];
+    const low = raw.map((x) => x.toLowerCase());
+    const idx = new Map();
+    for (let i = 0; i + 1 < low.length; i++) { const k = low[i] + ' ' + low[i + 1]; (idx.get(k) || idx.set(k, []).get(k)).push(i); }
+    return { raw, low, idx };
+  });
+  let fixed = 0;
+  mapBlocks(book, (x) => {
+    let t = textOf(x);
+    const toks = [...t.matchAll(/[A-Za-z]+(?:['’][a-z]+)?/g)].map((m) => ({ w: m[0], s: m.index, e: m.index + m[0].length }));
+    const edits = [];
+    for (let i = 2; i + 2 < toks.length; i++) {
+      const key = toks[i - 2].w.toLowerCase() + ' ' + toks[i - 1].w.toLowerCase(), after = toks[i + 1].w.toLowerCase(), after2 = toks[i + 2].w.toLowerCase();
+      // a lone "I" the scan lost ("for a time, | would scarcely"): every copy has it here
+      const here = toks[i].w.toLowerCase();
+      if ([toks[i - 2], toks[i - 1], toks[i], toks[i + 1]].every((k) => known(k.w)) && wit.every(({ low, idx }) => (idx.get(key) || []).filter((q) => low[q + 2] === 'i' && low[q + 3] === here && low[q + 4] === after).length === 1)) {
+        edits.push([toks[i].s, toks[i].s, 'I ']);
+        if (process.env.SHOW_FILLS) console.log(`    majority: ${key} [+I] ${here} ${after}`);
+        continue;
+      }
+      if (![toks[i - 2], toks[i - 1], toks[i + 1], toks[i + 2]].every((k) => known(k.w))) continue;
+      // in each copy, exactly one place with the same two words before and two after
+      const per = wit.map(({ raw, low, idx }) => (idx.get(key) || []).filter((q) => low[q + 3] === after && low[q + 4] === after2).map((q) => raw[q + 2]));
+      if (per.some((r) => r.length !== 1)) continue;
+      const rs = per.map((r) => r[0]);
+      const same = (a, c) => a.toLowerCase().replace(/’/g, "'") === c.toLowerCase().replace(/’/g, "'");
+      if (!rs.every((r) => r === rs[0]) || !known(rs[0]) || same(rs[0], toks[i].w)) continue;
+      if (toks[i].w.length > 3 && editDistance(rs[0].toLowerCase(), toks[i].w.toLowerCase()) > Math.max(2, Math.floor(toks[i].w.length / 2))) continue; // not the same word
+      let r = rs[0];
+      if (/^[A-Z]/.test(toks[i].w) && /^[a-z]/.test(r) && /(^|[.!?:]\s*[“‘"]?|[“‘"])\s*$/.test(t.slice(0, toks[i].s))) r = r[0].toUpperCase() + r.slice(1);
+      edits.push([toks[i].s, toks[i].e, r]);
+      if (process.env.SHOW_FILLS) console.log(`    majority: ${key} [${toks[i].w} → ${r}] ${after} ${after2}`);
+    }
+    for (const [a, z, r] of edits.reverse()) { t = t.slice(0, a) + r + t.slice(z); fixed++; }
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  console.log(`  words every other copy reads otherwise: ${fixed}`);
 }
 /** Real words that are common misreadings of other words ("hut" for "but", "he" for "be"):
  *  take the other scan's reading where it agrees on the words before and after. */
@@ -504,6 +552,7 @@ function buildOcr(spec) {
   if (spec.witness) crossCorrect(book, spec.witness, vocab);
   if (spec.witness && spec.confusables) crossConfusables(book, spec.witness);
   if (spec.witness) alignFix(book, spec.witness); // (added here)
+  if (spec.witness && spec.majority) majorityFix(book, spec.witness); // (added here)
   ocrRepairWords(book, modernVocab());
   if (spec.sigFirst) for (const c of book.chapters) { sigFirst(c); mendSig(c); }
   if (spec.fix) spec.fix(book);
@@ -1636,7 +1685,7 @@ BOOKS.push({
 // and two copies of the same plates issued in America (Cincinnati, 1898; Chicago, 1899).
 /** (added here) “I” read as “|”, “[” or “]” before a word, in the raw text (before the
  *  converter drops those signs). */
-const loneIText = (t) => t.replace(/(^|[ \t“‘(—])[|\[\]](?=[ \t]+[a-z])/gm, '$1I');
+const loneIText = (t) => t.replace(/(^|[ \t“‘(—])[|\[\]](?=[ \t]+[a-z])/gm, '$1I').replace(/(^|[ \t“‘(—,;])1(?=[ \t]+(?:am|have|had|was|do|did|will|would|can|cannot|could|shall|should|know|knew|think|thought|feel|felt|believe|believed|say|said|see|saw|must|may|might|hope|trust|remember|took|went|came|heard|love|pray|prayed|asked|suppose)\b)/gm, '$1I');
 /** (added here) “I” read as “[”, “]”, “|”, “1”, “J” or “T” before a word. */
 function fixLoneI(b) {
   let n = 0;
@@ -1652,7 +1701,7 @@ function fixLoneI(b) {
 BOOKS.push({
   id: 'spurgeon-defence-of-calvinism', kind: 'ocr', title: 'A Defence of Calvinism', author: 'C. H. Spurgeon', year: 1897, category: 'theology',
   description: `Spurgeon's own account of why he held the doctrines of grace—“Salvation is of the Lord” as the epitome of Calvinism, election, particular redemption and final perseverance, tested by his experience and by Scripture, and their fruit in a holy life. It is chapter XVI of C. H. Spurgeon's Autobiography, vol. I (1897), compiled by his wife and his private secretary. ${SCAN} the 1897 London edition, checked against a second copy.`,
-  source: 'https://archive.org/details/spurgeonsautobio01spuruoft', ia: 'spurgeonsautobio01spuruoft', witness: ['spurgeonsautobio01spuruoft', 'autobiographyofc01inspur', 'autobiographyofc01spur'], confusables: true,
+  source: 'https://archive.org/details/spurgeonsautobio01spuruoft', ia: 'spurgeonsautobio01spuruoft', witness: ['spurgeonsautobio01spuruoft', 'autobiographyofc01inspur', 'autobiographyofc01spur'], confusables: true, majority: true,
   layout: { reocr: true, pages: [179, 191], noise: true, heads: ['C. H. Spurgeon’s Autobiography', "C. H. Spurgeon's Autobiography"] },
   from: '^CHAPTER\\s+XVI\\.$', to: '^CHAPTER\\s+XVII\\.',
   prep: (t) => smartenQuotes(loneIText(dropTitleHeads(dropRunningHeads(t), ['C. H. Spurgeon’s Autobiography', "C. H. Spurgeon's Autobiography", 'A Defence of Calvinism']))),

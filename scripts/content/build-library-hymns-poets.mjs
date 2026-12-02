@@ -685,11 +685,11 @@ function consensus(prim, wits, label, { prose = false } = {}) {
       if (alt.length && alt.every((r) => r.n === alt[0].n)) pick = alt[0];
     }
     else if (!pGood) {
-      const goods = ranked.filter((v) => v.tok !== p && knownWord(v.tok.t));
+      const goods = ranked.filter((v) => v.tok !== p && knownWord(v.tok.t) && (v.n >= 2 || editDist(v.tok.n, p.n) <= Math.max(2, Math.ceil(p.n.length / 2))));
       if (goods.length && (goods.length === 1 || goods[0].n > goods[1].n)) pick = goods[0].tok;
       else if (!goods.length) {
         // no reading is a known word: one letter misread in one of them ("Jeaus" → "Jesus")?
-        const fixes = ranked.map((v) => repairWord(v.tok.t)).filter((t) => knownWord(t));
+        const fixes = /^[A-Z]/.test(p.t) && !sentenceStart(i) ? [] : ranked.map((v) => repairWord(v.tok.t)).filter((t) => knownWord(t) && editDist(t.toLowerCase(), p.n) <= 2);
         if (fixes.length && fixes.every((t) => t.toLowerCase() === fixes[0].toLowerCase())) pick = { t: fixes[0], n: normTok(fixes[0]) };
       }
     }
@@ -749,7 +749,8 @@ function tidyProse(t) {
   t = smartQuotes(t.replace(/[“”]/g, '"').replace(/[‘’]/g, "'")).trim();
   // specks read as a full stop or a quotation mark in mid-sentence ("laughed at. his stories",
   // "this long” interval", "persuade ‘myself")
-  t = t.replace(/\b([a-z]{2,})\. (?=[a-z]{2,})/g, (m, w) => (/^(viz|ver|ch|chap|vol|ibid|ie|eg|pp|ff|cf|esq|sen|jun)$/.test(w) ? m : `${w} `));
+  t = t.replace(/\b([a-z]{2,}|a)\. (?=[a-z]{2,})/g, (m, w) => (/^(viz|ver|ch|chap|vol|ibid|ie|eg|pp|ff|cf|esq|sen|jun)$/.test(w) ? m : `${w} `))
+    .replace(/\b(of|a|the|to|in|and|my|his|her|with|for|by|from|at|an|into|upon|our|their|your|its)\. (?=[A-Z][a-z])/g, '$1 ');
   if ((t.match(/“/g) || []).length !== (t.match(/”/g) || []).length) t = t.replace(/(?<=[a-z,;]) [“”](?=[a-z])|(?<=[a-z])” (?=[a-z])/g, ' ');
   t = t.replace(/(?<=[a-z,;] )‘(?=[a-z]+[\s,;.])(?![^’]*’)/g, '');
   return t;
@@ -896,11 +897,93 @@ async function buildMemoir(spec) {
   if (chapters.length !== CH.length) throw new Error(`memoir: ${chapters.length} chapters (a chapter opening was not found)`);
   return { ...spec, chapters };
 }
+// William Williams's English hymns, from the 1859 London reprint of both collections (one
+// scan, read with Tesseract and checked against archive.org's own OCR of the same pages); the
+// Gloria in Excelsis hymns are also checked against the 1772 Carmarthen printing (long s).
 const HOSANNAH = 'hosannahtosonda00willgoog';
 const GLORIA_1772 = 'bim_eighteenth-century_gloria-in-excelsis-or-h_williams-william_1772';
+const iaText = (id) => rawPath(`ia/${id}.txt`, `https://archive.org/download/${id}/${id}_djvu.txt`);
+/** The long s read as "f": "fhall" → "shall" where only the s-form is a word. */
+function longS(text) {
+  return text.replace(/[A-Za-zſ]+/g, (w) => {
+    w = w.replace(/ſ/g, 's');
+    if (knownWord(w) || !/f/.test(w)) return w;
+    const fs = [...w.matchAll(/f/g)].map((m) => m.index).slice(0, 4);
+    let best = null;
+    for (let mask = 1; mask < 1 << fs.length; mask++) {
+      const c = [...w]; fs.forEach((at, k) => { if (mask & (1 << k)) c[at] = 's'; });
+      const v = c.join('');
+      if (knownWord(v) && (!best || (vocab().get(v.toLowerCase()) || 0) > (vocab().get(best.toLowerCase()) || 0))) best = v;
+    }
+    return best || w;
+  });
+}
+/** Verse pages → lines with stanza breaks (a wider gap, or a stanza number) and page breaks. */
+function verseLines(pages, { from, to }) {
+  const out = [];
+  for (const [pi, pg] of pages.entries()) {
+    let lines = pg.filter((l) => /[A-Za-z]{2}/.test(l.text) || /^\W*\d+\W*$/.test(l.text.trim()));
+    if (!lines.length) continue;
+    // running head: a page number in brackets, or the collection's name
+    if (/^\W*[\dIl]{1,3}\W*$/.test(lines[0].text.trim()) || /^Gloria in Excelsis, ?(&|d)c/i.test(lines[0].text.trim())) lines = lines.slice(1);
+    const pitches = lines.slice(1).map((l, k) => l.y - lines[k].y).filter((d) => d > 0).sort((a, b) => a - b);
+    const pitch = pitches.length ? pitches[Math.floor(pitches.length * 0.3)] : 90;
+    lines.forEach((l, k) => {
+      const t = l.text.trim();
+      const letters = t.replace(/[^A-Za-z]/g, '').length;
+      if (letters < 2 && !/^\d+$/.test(t)) return;
+      const ws = t.match(/[A-Za-z]{2,}/g) || [];
+      if (ws.length >= 2 && ws.filter((w) => knownWord(w)).length / ws.length < 0.34 && letters < 25) return; // noise
+      out.push({ text: t, x: l.x, y: l.y, h: l.h, page: pi, gap: k === 0 ? 'page' : l.y - lines[k - 1].y > pitch * 1.45 });
+    });
+  }
+  const i0 = out.findIndex((l) => from.test(l.text));
+  const i1 = out.findIndex((l, k) => k > i0 && to.test(l.text));
+  if (i0 < 0) throw new Error(`verse: start ${from} not found`);
+  return out.slice(i0, i1 < 0 ? out.length : i1);
+}
+/** First lines from a collection's index: "XIV. Look yonder to the cursed Tree, ...... 14". */
+function indexFirstLines(lines) {
+  return lines.map((l) => /^[\W]*[IVXLCl1|]{1,8}[.,:]?\s+([A-Z][^.]*?[A-Za-z!?’,;]+)[ ,;.!?]*(\.{2,}|…|\s\.\s|$)/.exec(l.text)).filter(Boolean).map((m) => m[1].replace(/[,;]\s*$/, ''));
+}
+/**
+ * Split verse lines into hymns: a heading line opens each ("HYMN XII." or "XII. Contentment."),
+ * stanzas break at a wider gap or a stanza number. Returns [{ head, notes, stanzas }].
+ */
+function verseHymns(lines, { headRe, firstRe, count, label }) {
+  const hymns = [];
+  let cur = null, st = null;
+  for (const [k, l] of lines.entries()) {
+    let t = l.text;
+    if (headRe.test(t) && l.x > 150) {
+      cur = { head: t, notes: [], stanzas: [] }; hymns.push(cur); st = null;
+      continue;
+    }
+    // a hymn whose heading was misread: its first stanza (numbered 1) begins after one that has ended
+    if (firstRe && firstRe.test(t) && cur && cur.stanzas.length >= 2 && !(lines[k - 1] && headRe.test(lines[k - 1].text))) {
+      cur = { head: '', notes: [], stanzas: [] }; hymns.push(cur); st = null;
+    }
+    if (!cur) continue;
+    if (/^\(.*\)\W*$/.test(t) && !cur.stanzas.length) { cur.notes.push(t); continue; }
+    if (/^[*†]\s/.test(t) || /^\* /.test(t)) { cur.footnote = (cur.footnote || '') + t; continue; }
+    if (/^(FINIS|INDEX)\W*$/.test(t)) continue;
+    const num = /^(\d{1,2}|[lI])[.,]?\s+(?=[A-Z‘“'(])/.exec(t);
+    if (num) t = t.slice(num[0].length);
+    if (!st || num || l.gap === true) { st = []; cur.stanzas.push(st); }
+    st.push(t);
+  }
+  console.log(`  ${label}: ${hymns.length} hymns found (expected ${count})`);
+  return hymns;
+}
 async function buildWilliams(spec) {
-  const main = await tessPages(HOSANNAH);
-  const g1772 = await tessPages(GLORIA_1772, { render: 400 });
+  const pages = await tessPages(HOSANNAH);
+  const googleOcr = readFileSync(iaText(HOSANNAH), 'utf8');
+  const g1772 = longS((await tessPages(GLORIA_1772, { render: 400 })).map((pg) => pg.map((l) => l.text).join('\n')).join('\n'));
+  const hosLines = verseLines(pages, { from: /^I\. A Passion Hymn/, to: /^INDEX\.?$/ });
+  const gloLines = verseLines(pages, { from: /^HYMN I\.$/, to: /^INDEX\.?$/ });
+  const hos = verseHymns(hosLines, { headRe: /^[IVXLC](?:[IVXLCl1|]{0,6}[.,:]|[IVXLCl1|]{1,6}[.,:]?)\s+[A-Z(][A-Za-z]/, firstRe: /^[1l|\]}{\[]\s?(?![a-z])\S/, count: 51, label: 'Hosannah' });
+  const glo = verseHymns(gloLines, { headRe: /^HY\s?MN\b/, count: 72, label: 'Gloria' });
+  writeFileSync(join(RAW, 'williams-draft.json'), JSON.stringify({ hos, glo, hosLines: hosLines.slice(0, 40) }, null, 1));
   throw new Error('williams: not finished');
 }
 
