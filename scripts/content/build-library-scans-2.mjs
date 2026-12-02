@@ -851,6 +851,7 @@ function layoutText(id, opts = {}) {
   let pending = []; // notes waiting for the end of the current paragraph
   let openNote = null; // a note that runs on to the next page
   let lastNote = null;
+  let prevPageLines = [], pageLines0 = [];
   const close = () => {
     if (cur) {
       // a paragraph mostly in small type is an extract
@@ -861,7 +862,9 @@ function layoutText(id, opts = {}) {
   if (opts.lineFix) for (const ls of pages) for (const x of ls) x.text = opts.lineFix(x.text);
   for (let p = p0; p <= p1; p++) {
     let lines = pages[p].filter((x) => x.text.trim());
+    prevPageLines = pageLines0;
     const pageLines = []; // body lines of this page: { para, idx }
+    pageLines0 = pageLines;
     if (!lines.length) continue;
     const wide = lines.filter((x) => x.n >= 4);
     if (!wide.length) { continue; }
@@ -891,9 +894,17 @@ function layoutText(id, opts = {}) {
     if (!lines.length) continue;
     // footnotes: the trailing run of small-type lines (unless the small type runs on at the top
     // of the next page: then it is an extract)
-    const small = lines.map((x, i) => isSmall(lines, i));
+    const small0 = lines.map((x, i) => isSmall(lines, i));
+    // a single line misjudged among small-type lines is small type too
+    const small = small0.map((v, i) => v || (i > 0 && small0[i - 1] && (i + 1 >= lines.length || small0[i + 1]) && lines[i].h < H * 1.05));
     let k = lines.length;
     while (k > 0 && small[k - 1]) k--;
+    // the footnotes begin below a wider space: lines between it and the small type are notes too
+    if (k < lines.length) {
+      for (let j = Math.max(1, k - 4); j < k; j++) {
+        if (lines[j].t - lines[j - 1].t > P * 1.4 && lines[j].h < H * 1.02 && small.slice(j).filter(Boolean).length >= (lines.length - j) * 0.6) { k = j; break; }
+      }
+    }
     let notes = lines.slice(k);
     const next = pages[p + 1]?.filter((x) => x.text.trim()) || [];
     const nextTopSmall = next.length > 2 && isSmall(next, 1) && isSmall(next, 2);
@@ -949,20 +960,24 @@ function layoutText(id, opts = {}) {
       for (const n of fresh) {
         if (n.cont) { if (target) { n.anchored = true; target.after.push(n); } continue; }
         target = null;
-        const mk = /^\s*([a-z/]|\d{1,2}|[*†‡§])\s/.exec(n.lines[0])?.[1];
+        const mk = /^\s*(?:([a-z]|\d{1,2}|[*†‡§])\s|(\/))/.exec(n.lines[0])?.slice(1).find(Boolean);
         if (!mk) continue;
         const alts = mk === 'f' || mk === '/' ? ['f', '/'] : mk === 'l' ? ['l', '1', 'I'] : [mk];
         const esc = alts.map((a) => a.replace(/[*/]/g, (c) => '\\' + c)).join('|');
         const weak = /^[aio]$/.test(mk); // also words: only where a word cannot be
         const re = new RegExp(`(^|[\\s,.;:!?)"”’'])(${esc})(?=${weak ? '[,.;:!?)"”’]|\\s*$|\\s+[A-Z]' : '[\\s,.;:!?)"”’]|$'})`);
-        for (let k = from; k < pageLines.length; k++) {
-          const pl = pageLines[k];
+        // the mark is on this page, or now and then near the foot of the page before
+        const search = [...pageLines.slice(from), ...(from === 0 && !weak ? prevPageLines.slice(-30) : [])];
+        for (let k = 0; k < search.length; k++) {
+          const pl = search[k];
           const line = pl.para.lines[pl.idx];
           const m = re.exec(line);
           if (!m) continue;
+          // not a numeral in a Scripture reference ("Gen. i. 27")
+          if (/[A-Z][a-z]{1,6}\.\s*$/.test(line.slice(0, m.index + m[1].length)) || /^\.\s*\d/.test(line.slice(m.index + m[0].length))) continue;
           pl.para.lines[pl.idx] = line.slice(0, m.index) + m[1] + line.slice(m.index + m[0].length).replace(/^\s+(?=[,.;:!?)])/, '');
           n.anchored = true; (pl.para.after ||= []).push(n); target = pl.para; stats.anchored = (stats.anchored || 0) + 1;
-          from = k;
+          if (k + from < pageLines.length) from = k + from;
           break;
         }
       }
@@ -1327,7 +1342,7 @@ BOOKS.push({
 const METHOD_CH = ['Of the First Part of Prayer, Which Is Address to God, and Adoration of Him, with Suitable Acknowledgments, Professions, and Preparatory Requests', 'Of the Second Part of Prayer, Which Is Confession of Sin, Complaints of Ourselves, and Humble Professions of Repentance', 'Of the Third Part of Prayer, Which Is Petition and Supplication for the Good Things Which We Stand in Need Of', 'Of the Fourth Part of Prayer, Which Is Thanksgiving for the Mercies We Have Received from God, and the Many Favours of His We Are Interested In, and Have and Hope for Benefit By', 'Of the Fifth Part of Prayer, Which Is Intercession, or Address and Supplication to God for Others', 'Of Addresses to God upon Particular Occasions, Whether Domestic or Public', 'Of the Conclusion of Our Prayers', "A Paraphrase on the Lord's Prayer, in Scripture Expressions", 'Some Short Forms of Prayer, for the Use of Those Who May Not Be Able to Collect for Themselves out of the Foregoing Materials'];
 BOOKS.push({
   id: 'henry-method-for-prayer', kind: 'ocr', title: 'A Method for Prayer', author: 'Matthew Henry', year: 1710, category: 'devotional',
-  description: `"With Scripture expressions proper to be used under each head": Henry's arrangement of the words of Scripture under every part of prayer — address and adoration, confession, petition, thanksgiving, intercession, prayers for particular occasions, and the conclusion — with a paraphrase of the Lord's Prayer and short forms of prayer for those who cannot yet frame their own. ${SCAN} the Philadelphia edition of the Presbyterian Board of Publication, checked against the 1834 Glasgow edition.`,
+  description: `"With Scripture expressions proper to be used under each head": Henry's arrangement of the words of Scripture under every part of prayer — address and adoration, confession, petition, thanksgiving, intercession, prayers for particular occasions, and the conclusion — with a paraphrase of the Lord's Prayer and short forms of prayer for those who cannot yet frame their own. ${SCAN} the undated Philadelphia edition of the Presbyterian Board of Publication (a few damaged lines restored from the 1834 Glasgow edition), checked against a second copy.`,
   source: 'https://archive.org/details/methodforprayerw0000henr', ia: 'methodforprayerw0000henr', witness: ['a587258300henruoft'], confusables: true, notes: noteBlock,
   layout: { verse: false, capsHeads: true, heads: ['Short Forms of Prayer', 'Petitions and Requests', 'Occasional Addresses', 'Confession of Sin', 'Intercession for Others', 'Thanksgivings for Mercy', 'Adoration of God', 'The Lord’s Prayer', 'A Paraphrase on', 'And Address to Him', 'The Conclusion of Prayer'] },
   from: '^TO\\s+THE\\s+READER\\.?\\s*$', to: '^THE\\s+END\\.?\\s*$', toAfter: '^CHAPTER\\s+IX',
@@ -1348,6 +1363,17 @@ BOOKS.push({
       // the chapter headings repeated at the head of the text, and drop capitals
       [/^Of the third part of prayer, which is Petition and Supplication for the good things which we stand in need of\.\s*/, ''], [/^Of addresses to God upon particular occasions, whether domestic or public,?\s*/, ''],
       [/^OvR spirits/, 'Our spirits'], [/^Havine given/, 'Having given'], [/^Ovr Lord Jesus/, 'Our Lord Jesus'], [/^Iv is made/, 'It is made'], [/^Tuer Lord’s prayer/, 'The Lord’s prayer'], [/^O Gop, thou/, 'O God, thou']]);
+    // damaged lines in this copy's preface and in two of the short forms, restored from the 1834 Glasgow edition
+    const pre = b.chapters[0];
+    pre.blocks = pre.blocks.filter((x) => !/^\S{0,4}\s?TO THE READER\.?$/.test(textOf(x)));
+    const k5 = pre.blocks.findIndex((x) => /^\. 56\. Yet through the infirmity/.test(textOf(x)));
+    if (k5 >= 0) pre.blocks[k5] = 'In mental prayer, thoughts are words, and they are the first-born of the soul, which are to be consecrated to God. But if, when we pray alone, we see cause, for the better fixing of our minds, and exciting of our devotions, to clothe our conceptions with words; if the conceptions be the genuine products of the new nature, one would think words should not be far to seek, Verbaque praevisam rem non invita sequuntur. Nay, if the groanings be such as cannot be uttered, “he that searcheth the heart, knows them to be the mind of the Spirit, and will accept of them,” Rom. viii. 26, 27, “and answer the voice of our breathing,” Lam. iii. 56. Yet through the infirmity of the flesh, and the aptness of our hearts to wander and trifle, it is often necessary that words should go first, and be kept in mind for the directing and exciting of devout actions; and in order thereunto, the assistance here offered I hope will be of some use.';
+    const k6 = pre.blocks.findIndex((x) => /^to God, our minds must attend them/.test(textOf(x)));
+    if (k6 >= 0 && /^and this the scripture directs/.test(textOf(pre.blocks[k6 + 1]))) pre.blocks.splice(k6, 2, `When we join with others in prayer, who are our mouth to God, our minds must attend them, by an intelligent believing concurrence with that which is the sense and scope, and substance, of what they say, and affections working in us suitable thereunto: ${textOf(pre.blocks[k6 + 1])}`);
+    replaceAll(b, [[/A golden ihisend of Eat penyor must run/, 'A golden thread of heart prayer must run'], [/ddressing ourselves to God in short/, 'addressing ourselves to God in short'],
+      [/^But am a sinner; I was shapen in iniquity, n sin did my mother conceive me\. nerciful to me a sinner\.$/, 'But I am a sinner; I was shapen in iniquity, and in sin did my mother conceive me. God be merciful to me a sinner.'],
+      [/^i ver me from the wrath to come, through esus, who died/, 'O deliver me from the wrath to come, through Christ Jesus, who died'],
+      [/let no evil touch percdeb vy\. 7,19\./, 'let no evil touch us. Job v. 7, 19.'], [/call upon thee as long as wa and till we die/, 'call upon thee as long as we live; and till we die'], [/so Tong as we live/, 'so long as we live']]);
     joinBroken(b);
     fixRomanRefs(b);
     // a reference broken at a page end: "… Psa. lxxxiii." / "18." in the next paragraph
@@ -1477,10 +1503,24 @@ BOOKS.push(
 // a, b, c …; each note follows, as a quotation block headed "Note.", the paragraph that carries
 // its mark.
 const marrowNote = (t) => {
-  t = t.replace(/^(?:[a-z/]|\d{1,2}|[*†‡§])\s+/, '').trim();
+  t = t.replace(/^(?:[a-z]\s+|\/\s*|\d{1,2}\s+|[*†‡§]\s*)/, '').trim();
   if (!t) return null;
   return { t: 'q', text: `Note.—${t}` };
 };
+/** Notes the layout could not tell from extracts (a small-type block that begins with a note
+ *  mark) are made notes; marks left in the text where no note was placed are removed. */
+function marrowNotesTidy(b) {
+  let n = 0, m = 0;
+  mapBlocks(b, (x) => {
+    if ((x.t === 'q' && !/^Note\.—/.test(x.text) || typeof x === 'string') && /^(?:[a-z]\s+|\/)(?=[A-Z“"(])/.test(textOf(x))) { n++; return marrowNote(textOf(x)); }
+    if (typeof x === 'string') {
+      const t = x.replace(/([,;:.”’)])\s?\/\s(?=[a-z])/g, '$1 ').replace(/(?<=[a-z,;:”’)])\s([b-hj-np-uw-z])(?=\s+[a-z]|[,;:.]\s)/g, () => { m++; return ''; });
+      return t;
+    }
+    return x;
+  });
+  console.log(`  notes recognised: ${n}; stray note marks removed: ${m}`);
+}
 BOOKS.push({
   id: 'marrow-of-modern-divinity', kind: 'ocr', title: 'The Marrow of Modern Divinity, with Notes by Thomas Boston', author: 'Edward Fisher, with notes by Thomas Boston', year: 1645, category: 'theology',
   description: `The dialogue between Evangelista, a minister of the gospel, Nomista, a legalist, Antinomista, an antinomian, and Neophitus, a young Christian, on the covenant of works and the covenant of grace, the law of Christ and the soul's rest in God — with the second part on the ten commandments and the difference between law and gospel — and Thomas Boston's notes, which made it the text of the Marrow controversy; Boston's notes follow the passages they explain. ${SCAN} Boston's Whole Works, vol. 7 (Aberdeen, 1848), checked against a second copy of that volume and two other printings with the notes.`,
@@ -1512,9 +1552,16 @@ BOOKS.push({
     { find: '', re: '^THE\\s+DIFFERENCE\\s+BETWEEN\\s+THE\\s+LAW', title: 'The Difference between the Law and the Gospel' },
   ],
   fix: (b) => {
+    replaceAll(b, [[/(?:^|\s)(?:THE|The)\s+MARROW\s+OF\s+(?=[a-z])/g, ' '], [/\s*MODERN\s+DIVINITY\.?\s+(?=[a-z])/g, ' '], [/^\s+|\s+$/g, '']]);
     scanTidy(b);
     scanTidy2(b, { keepRefs: true });
     dropJunkBlocks(b);
+    marrowNotesTidy(b);
+    joinAcrossNotes(b);
+    let dly = 0;
+    replaceAll(b, [[/\bNorn\.(?=\s)/g, 'Nom.'], [/\bEvangei\.ista\b/g, 'Evangelista'], [/\bNoMOLOGiSTA\b/g, 'Nomologista'], [/\bNomologists, a Pratler/g, 'Nomologista, a Pratler'],
+      [/^in\. And whereas the third/, 'iii. And whereas the third'], [/^vn\. And whereas/, 'vii. And whereas'], [/^vni\. And whereas/, 'viii. And whereas'],
+      [/^dly, We are to consider/, () => `${['2', '3'][dly++] || ''}dly, We are to consider`], [/\{\.Or\.\)/g, '(Or.)'], [/\bvvoid\b/g, 'word']]);
   },
 });
 
