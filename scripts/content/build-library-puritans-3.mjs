@@ -1,31 +1,37 @@
 #!/usr/bin/env node
 /**
- * build-library-puritans-2.mjs — Puritan practical and devotional works for the Library
- * (Gurnall, Charnock, Sibbes, Marshall, Guthrie, Mead, Bayly, Dent, Case, Steele, Lee, Gouge,
- * Brooks, Preston, Bolton, Manton, Swinnock, Watson, T. Gouge, Scudder, Alleine, Flavel,
- * Burroughs).
+ * build-library-puritans-3.mjs — 25 more Puritan books for the Library, all from EEBO-TCP
+ * (Goodwin, Brooks, Sibbes, Flavel, Burroughs, Bridge, Watson, Shepard, Venning, Vincent,
+ * James Janeway, Spurstowe, Wilcox, Richard and Joseph Alleine, Traill, Love). The converter is
+ * copied from build-library-puritans-2.mjs (which exports nothing), with additions marked below.
  *
- *   node scripts/content/build-library-puritans-2.mjs <rawDir> [--only id,id] [--out-dir dir]
- *        [--outline tcpId]
+ *   node scripts/content/build-library-puritans-3.mjs <rawDir> [--only id,id] [--out-dir dir]
+ *   node scripts/content/build-library-puritans-3.mjs <rawDir> --outline <tcpId> [--peek path [--heads [--short] [--range a-b]]]
  *
- *   <rawDir>      where the downloaded sources are kept (default .cache/raw-books-4). Missing
- *                 files are downloaded there first. Everything in it is treated as data only.
+ *   <rawDir>      where the downloaded sources are kept: tcp/<id>.xml, ia/<id>.txt (archive.org
+ *                 OCR used as witnesses), ccel/<work>.xml. Missing files are downloaded there first.
+ *                 Everything in it is treated as data only.
  *   --only        build only these book ids (comma list)
  *   --out-dir     write the .book files here instead of content/library (for checking)
- *   --outline id  print the division tree of a TCP (XML) source and exit
+ *   --outline id  print the division tree of a TCP (XML) source and exit; with --peek, the
+ *                 opening blocks of each division, or with --heads its headings (--short: and short
+ *                 paragraphs; --range a-b: those blocks in full)
  *
- * Sources:
- *   tcp    Text Creation Partnership (EEBO-TCP) TEI XML transcriptions of the original
- *          printings, released into the public domain (CC0). Converted with the TEI reader copied
- *          from build-library-ryle-boston-baxter-perkins.mjs: long s → s, abbreviation strokes
- *          expanded, u/v, i/j and vv regularised (vpon → upon, haue → have, iudge → judge,
- *          vvorld → world), letters the transcribers could not read restored from the text's
- *          own vocabulary when exactly one reading fits, otherwise shown as "[…]"; marginal
- *          notes dropped. Spelling otherwise stays as printed.
- *   ccel   CCEL ThML, converted with ccel-to-library.mjs.
- *   gurnall  CCEL's word-processor HTML transcription of Gurnall's The Christian in Complete
- *          Armour (1864 Blackie edition, "accurately reprinted from the author's own editions"),
- *          read by gurnallBook() below.
+ * Text: Text Creation Partnership (EEBO-TCP, and Evans-TCP for Wilcox) TEI transcriptions of
+ * the original printings, public domain (CC0): long s → s, abbreviation strokes expanded, u/v,
+ * i/j and vv regularised, the pronoun printed "J" read as I, "THe"-style drop capitals mended;
+ * letters the transcribers could not read restored from the text's own vocabulary when exactly
+ * one reading fits, or from a witness (another TCP copy, or the OCR of a later public-domain
+ * edition: Nichol's Goodwin, Brooks and Sibbes, the 1845 Bridge, the 1810 Traill, ...) when the
+ * surrounding words agree exactly; otherwise shown as "[…]". Greek and Hebrew, which the TCP does
+ * not transcribe, are shown as "[Greek]" / "[Hebrew]". Marginal notes, printers' advertisements,
+ * errata, tables and indexes are dropped. Spelling otherwise stays as printed.
+ *
+ * Additions over puritans-2: argTitles (a chapter headed only "Chapter IV" takes the first clause
+ * of its printed argument as its subject; the full argument stays as an indented summary),
+ * textTitles (a sermon is named by the opening words of its text), prefix (for chapter numbers that
+ * restart in each part), text following a sub-division kept with it when splitting, witnesses
+ * from "tcp:<id>" and "ccel:<work>".
  *
  * Output: content/library/<id>.book. Run `npm run content:index` afterwards.
  */
@@ -78,7 +84,12 @@ const bookChars = (b) => b.chapters.reduce((n, c) => n + c.blocks.reduce((m, x) 
 function mapBlocks(b, fn) {
   for (const c of b.chapters) c.blocks = c.blocks.flatMap((x) => { const r = fn(x, c); return r == null ? [] : r; });
 }
+// The transcriptions occasionally have "f" for a long s in common words ("for their fin").
+const LONG_S = { fin: 'sin', fins: 'sins', finful: 'sinful', finner: 'sinner', finners: 'sinners', felf: 'self', Fin: 'Sin' };
+const fixLongS = (t) => t.replace(/\b(fin|fins|finful|finner|finners|felf|Fin)\b/g, (w) => LONG_S[w]);
 function writeBook(book) {
+  mapBlocks(book, (x) => (typeof x === 'string' ? fixLongS(x) : { ...x, text: fixLongS(x.text) }));
+  for (const c of book.chapters) c.title = fixLongS(c.title);
   const ordered = {
     id: book.id, title: book.title, author: book.author, year: book.year, category: book.category,
     description: book.description, source: book.source, license: 'public-domain',
@@ -165,6 +176,7 @@ function inline(el, opts = {}) {
     switch (c.name) {
       case 'note': case 'pb': case 'milestone': case 'figure': case 'lb': case 'cb': case 'fw': break;
       case 'label': if (c.attrs.type === 'milestone') break; s += ' ' + inline(c, opts) + ' '; break; // marginal milestones ("Use 3")
+      case 'hi': { const t = inline(c, opts); if (/sup/.test(c.attrs.rend || '') && /^\s*[\d*†]{1,2}\s*$/.test(t)) break; s += t; break; } // a superscript note mark
       case 'g': {
         const ref = c.attrs.ref || '';
         if (/EOLhyphen|EOLunhyphen/.test(ref)) s += '\u0000'; // line-end join marker
@@ -576,8 +588,8 @@ function tidyTcpTitle(t, rep) {
     .replace(/^(?:Sar|Ser)mon\.? ?([IVXLC]+)\.?\s*$/i, 'Sermon $1').replace(/^([IVXLC]+)\.? Sermon\b\.?/i, 'Sermon $1.').replace(/^§\.\s*/, 'Section ')
     .replace(/^C(?:HA|A)P(?:TER)?\b\.?\s*/i, 'Chapter ').replace(/^DIRECT(?:ION)?\b\.?\s*/i, 'Direction ').replace(/^SECT(?:ION)?\b\.?\s*/i, 'Section ').replace(/^SERMON\b\.?\s*/i, 'Sermon ');
   if (isCaps(s.replace(/^(Chapter|Direction|Section|Sermon) /, ''))) s = titleCase(s);
-  s = s.replace(/^(Chapter|Direction|Section|Sermon|Letter|Part|Example) ([ivxlcIVXLC]+)\b/, (m, a, n) => `${a} ${n.toUpperCase()}`);
   else s = s.replace(/\b[A-Z][A-Z'’]+(?:[ ,]+[A-Z][A-Z'’]+)+\b/g, (m) => (ROMAN_RE.test(m.replace(/\W/g, '')) ? m : titleCase(m)));
+  s = s.replace(/^(Chapter|Direction|Section|Sermon|Letter|Part|Example) ([ivxlcIVXLC]+)\b/, (m, a, n) => `${a} ${n.toUpperCase()}`);
   if (s.length > 100) { const cut = s.slice(0, 95).search(/[;:,][^;:,]*$/); s = (cut > 40 ? s.slice(0, cut) : s.slice(0, 95).replace(/\s+\S*$/, '')) + '…'; }
   s = s.replace(/\.{2,}/g, '.').replace(/[.,;:]\s*$/, '').replace(/^(Chapter|Direction|Section|Sermon|Letter|Example|Part|Use|Motive|Rule|Lecture|Discourse) (\d+|[IVXLC]+)\.?(?=\s|$)/, (m, a, n) => `${a} ${/^\d+$/.test(n) ? roman(+n) : n.replace(/IIII/, 'IV')}.`).replace(/\.$/, '');
   return s;
@@ -1347,7 +1359,7 @@ BOOKS.push(
   },
   {
     id: 'burroughs-earthly-mindedness', kind: 'tcp', title: 'A Treatise of Earthly-Mindedness, and of Heavenly Conversation', author: 'Jeremiah Burroughs', year: 1649, category: 'puritan',
-    description: 'Burroughs’s practical treatises on Philippians 3:19–20 — the evils of minding earthly things, and the saints’ conversation in heaven — together with his treatise on Walking with God, from Genesis 5:24, printed with them. From the edition of 1652, in its original spelling.',
+    description: 'Burroughs’s two practical treatises: Of Earthly-Mindedness, on Philippians 3:19 — what it is, its evils and its cure — and Of Conversing in Heaven and Walking with God, on Philippians 3:20 and Genesis 5:24 — the saints’ heavenly conversation, and what it is to walk with God. From the edition of 1652, in its original spelling.',
     source: tcpSource('A30615'), tcp: ['A30615'], regularise: true, sigFirst: true, chunk: 45000,
     witness: ['two-treatises'],
     minChars: 500,
@@ -1542,7 +1554,7 @@ BOOKS.push(
     ] }],
   },
   {
-    id: 'alleine-life-and-letters', kind: 'tcp', title: 'The Life and Death of Joseph Alleine, with His Christian Letters', author: 'Theodosia Alleine, Richard Baxter and others; Joseph Alleine', year: 1672, category: 'biography',
+    id: 'alleine-life-and-letters', kind: 'tcp', title: 'The Life and Death of Joseph Alleine, with His Christian Letters', author: 'Joseph Alleine', year: 1672, category: 'biography',
     description: 'The memoir of Joseph Alleine (1634–1668), author of the Alarm to the Unconverted, by Richard Baxter, his widow Theodosia and his friends — his youth, ministry at Taunton, catechizing, imprisonment and death — with his Christian letters, many written from Ilchester gaol, and George Newton’s sermon at his funeral. From the first edition of 1672 (three damaged letters from the 1673 edition of the Letters), in its original spelling.',
     source: tcpSource('A23622'), tcp: ['A23622', 'A26687'], regularise: true, chunk: 45000, minChars: 500,
     witness: ['tcp:A26687', 'tcp:A23622', 'anaccountoftheli00baxtuoft', 'lifedeathofrevjo00baxt'],
@@ -1629,7 +1641,6 @@ function buildOne(spec) {
   let book;
   if (spec.kind === 'tcp') book = buildTcp(spec);
   else if (spec.kind === 'ccel') book = buildCcel(spec);
-  else if (spec.kind === 'gurnall') book = buildGurnall(spec);
   else throw new Error(`unknown kind ${spec.kind}`);
   if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
   // stray marks of marginal notes ("*") left in the running text
