@@ -861,6 +861,7 @@ function layoutText(id, opts = {}) {
   if (opts.lineFix) for (const ls of pages) for (const x of ls) x.text = opts.lineFix(x.text);
   for (let p = p0; p <= p1; p++) {
     let lines = pages[p].filter((x) => x.text.trim());
+    const pageLines = []; // body lines of this page: { para, idx }
     if (!lines.length) continue;
     const wide = lines.filter((x) => x.n >= 4);
     if (!wide.length) { continue; }
@@ -881,7 +882,7 @@ function layoutText(id, opts = {}) {
     const headNorms = (opts.heads || []).map(normHead);
     const core = normHead(head.text.replace(/^\S{1,4}\s+|\s+\S{1,4}$/g, ''));
     if (headNorms.length && core.length >= 5 && lines.length > 3 && (/[a-z]{2}/.test(head.text) || /\d/.test(head.text) || opts.capsHeads) && headNorms.some((h) => Math.abs(h.length - core.length) <= 4 && editDistance(h, core) <= Math.max(2, Math.floor(h.length / 5)))) lines = lines.slice(1);
-    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)/i.test(head.text) && lines.length > 3) lines = lines.slice(1);
+    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3) lines = lines.slice(1);
     // signature marks and specks at the foot
     while (lines.length && lines[lines.length - 1].text.replace(/\s/g, '').length <= 6 && !/[a-z]{3}/.test(lines[lines.length - 1].text)) lines.pop();
     // a scrap of a few words well below the text (a library stamp, show-through)
@@ -909,7 +910,7 @@ function layoutText(id, opts = {}) {
     // a paragraph set with a hanging indent (first line out, the rest in): the second line is not a new paragraph
     const hanging = (i) => i > 0 && cur && cur.lines.length === 1 && indent(body[i - 1]) < H * 0.4 && R - body[i - 1].r < H * 1.5 && Math.abs(indent(body[i]) - indent(body[i + 1] || body[i])) < H * 0.4;
     for (const [i, x] of body.entries()) {
-      if (verse[i]) { close(); paras.push({ kind: 'v', lines: [x.text] }); stats.verse = (stats.verse || 0) + 1; continue; }
+      if (verse[i]) { close(); const v = { kind: 'v', lines: [x.text] }; paras.push(v); pageLines.push({ para: v, idx: 0 }); stats.verse = (stats.verse || 0) + 1; continue; }
       const small = isSmall(body, i) && x.n >= 3;
       const centred = indent(x) > 2 * H && R - x.r > 2 * H && Math.abs(indent(x) - (R - x.r)) < 4 * H;
       const isHead = centred && (x.text.length < 70 || /^[^a-z]*$/.test(x.text));
@@ -923,12 +924,14 @@ function layoutText(id, opts = {}) {
       const starts = !carries && (kind !== curKind || smallTurn) || kind === 'h' && gap > pitch * 1.6 || !carries && kind !== 'h' && (indent(x) - (i > 0 && !verse[i - 1] ? Math.max(0, indent(body[i - 1])) : 0) > H * 0.7 && indent(x) < H * 6) && !hanging(i) || i > 0 && gap > pitch * 1.7 && kind !== 'h';
       if (!cur || starts) { close(); cur = { kind, lines: [], small: [] }; if (kind === 'h') stats.heads++; }
       cur.lines.push(x.text);
+      pageLines.push({ para: cur, idx: cur.lines.length - 1 });
       cur.small.push(small);
       // a short last line ends a paragraph (not a heading)
       if (kind !== 'h' && R - x.r > H * 4 && /[.!?:;”’"')]\s*$/.test(x.text)) close();
     }
     // notes of this page
     const NL = notes.length ? Math.min(...notes.map((x) => x.l)) : 0;
+    const pendingBefore = pending.length;
     for (const [i, x] of notes.entries()) {
       const isStart = markRe.test(x.text) && (i === 0 || x.l - NL > H * 0.3 || /[.!?:;”’"')]\s*$/.test(notes[i - 1].text));
       if (i === 0 && !isStart && !openNote && lastNote && lastNote.page === p - 1 && /^\W{0,2}[a-z]/.test(x.text)) openNote = lastNote; // a note running on from the page before
@@ -939,6 +942,32 @@ function layoutText(id, opts = {}) {
       openNote.page = p;
       lastNote = openNote;
     }
+    // notes placed after the paragraph that carries their mark ("covenant of works, d")
+    if (opts.anchorNotes) {
+      const fresh = pending.slice(pendingBefore).filter((n) => n.lines.length);
+      let from = 0, target = null;
+      for (const n of fresh) {
+        if (n.cont) { if (target) { n.anchored = true; target.after.push(n); } continue; }
+        target = null;
+        const mk = /^\s*([a-z/]|\d{1,2}|[*†‡§])\s/.exec(n.lines[0])?.[1];
+        if (!mk) continue;
+        const alts = mk === 'f' || mk === '/' ? ['f', '/'] : mk === 'l' ? ['l', '1', 'I'] : [mk];
+        const esc = alts.map((a) => a.replace(/[*/]/g, (c) => '\\' + c)).join('|');
+        const weak = /^[aio]$/.test(mk); // also words: only where a word cannot be
+        const re = new RegExp(`(^|[\\s,.;:!?)"”’'])(${esc})(?=${weak ? '[,.;:!?)"”’]|\\s*$|\\s+[A-Z]' : '[\\s,.;:!?)"”’]|$'})`);
+        for (let k = from; k < pageLines.length; k++) {
+          const pl = pageLines[k];
+          const line = pl.para.lines[pl.idx];
+          const m = re.exec(line);
+          if (!m) continue;
+          pl.para.lines[pl.idx] = line.slice(0, m.index) + m[1] + line.slice(m.index + m[0].length).replace(/^\s+(?=[,.;:!?)])/, '');
+          n.anchored = true; (pl.para.after ||= []).push(n); target = pl.para; stats.anchored = (stats.anchored || 0) + 1;
+          from = k;
+          break;
+        }
+      }
+      pending = pending.filter((n) => !n.anchored);
+    }
     if (openNote && /[.!?”’"]\s*$/.test(openNote.lines[openNote.lines.length - 1] || '.')) openNote = null;
     if (!notes.length) openNote = null;
     if (!cur && pending.length) close();
@@ -946,7 +975,9 @@ function layoutText(id, opts = {}) {
   close();
   if (opts.log !== false) console.log(`  layout: ${p1 - p0 + 1} pages, body height ${H}, ${stats.notes} footnotes, ${stats.quotes} small-type extracts, ${stats.heads} heading lines`);
   if (stats.verse) console.log(`  layout: ${stats.verse} lines of verse`);
-  return paras.map((x) => (x.kind === 'q' ? '⟦q⟧' : x.kind === 'n' ? '⟦n⟧' : x.kind === 'v' ? '⟦v⟧' : '') + x.lines.join('\n')).join('\n\n');
+  if (stats.anchored) console.log(`  layout: ${stats.anchored} footnotes placed by their marks`);
+  const ser = (x) => (x.kind === 'q' ? '⟦q⟧' : x.kind === 'n' ? '⟦n⟧' : x.kind === 'v' ? '⟦v⟧' : '') + x.lines.join('\n');
+  return paras.flatMap((x) => [x, ...(x.after || [])]).filter((x) => x.lines.length).map(ser).join('\n\n');
 }
 
 // ═════════════════════════════ the books ═════════════════════════════
@@ -999,7 +1030,7 @@ function joinBroken(b) {
   const V = modernVocab();
   const cnt = (w) => V.get(w.toLowerCase()) || 0;
   let n = 0;
-  replaceAll(b, [[/\b([A-Za-z]{2,})[-‐]?\s([a-z]{2,})\b/g, (m, a, c) => { if (cnt(a + c) >= 1 && (cnt(a) < 2 || cnt(c) < 2)) { n++; return a + c; } return m; }]]);
+  replaceAll(b, [[/\b([A-Za-z]{2,})((?:[-‐:;]{1,2})?\s)(?=([a-z]{2,})\b)/g, (m, a, sep, c) => { if (cnt(a + c) >= 1 && (cnt(a) < 2 || cnt(c) < 2)) { n++; return a; } return m; }]]);
   console.log(`  broken words joined: ${n}`);
 }
 const CONFUSED = {};
@@ -1076,6 +1107,28 @@ function mergeQRuns(b) {
   }
   console.log(`  quotation blocks rejoined: ${n}`);
 }
+/** A paragraph split by a page break with a footnote between ("… so sensible," / note /
+ *  "that can be imagined …"): join the two parts and put the note after them. */
+function joinAcrossNotes(b) {
+  let n = 0;
+  for (const c of b.chapters) {
+    const out = [];
+    for (const x of c.blocks) {
+      if (typeof x === 'string' && /^[a-z]/.test(x)) {
+        let k = out.length - 1;
+        while (k >= 0 && out[k].t === 'q') k--;
+        if (k >= 0 && typeof out[k] === 'string' && !/[.!?:”’]$/.test(out[k])) {
+          const notes = out.splice(k + 1);
+          out[k] = /[a-z]-$/.test(out[k]) ? out[k].slice(0, -1) + x : `${out[k]} ${x}`;
+          out.push(...notes); n++; continue;
+        }
+      }
+      out.push(x);
+    }
+    c.blocks = out;
+  }
+  console.log(`  paragraphs rejoined across a footnote: ${n}`);
+}
 /** A footnote kept as a quotation block after its paragraph (its mark dropped); one that is
  *  only Scripture references is dropped. */
 function noteBlock(t) {
@@ -1121,9 +1174,50 @@ BOOKS.push({
   },
 });
 
+// ───────────── Scripture references misread by the scan ─────────────
+// "Psa. exviil. 27" → "Psa. cxviii. 27": the chapter numeral is read again with the letters the
+// scan confuses, and of the readings that are real chapters with that verse, the one whose KJV
+// text shares most words with the passage quoted before the reference is taken.
+const REF_BOOK = '(?:[123]\\s?)?(?:Gen|Exod|Ex|Lev|Numb|Num|Deut|Josh|Judg|Ruth|Sam|Kings|Chron|Ezra|Neh|Esth|Job|Psal|Psa|Ps|Prov|Eccles|Eccl|Cant|Isa|Jer|Lam|Ezek|Dan|Hos|Joel|Amos|Obad|Jonah|Mic|Nah|Hab|Zeph|Hag|Zech|Mal|Matth|Matt|Mat|Mark|Luke|John|Acts|Rom|Cor|Gal|Ephes|Eph|Phil|Col|Thess|Tim|Tit|Philem|Heb|James|Jam|Pet|Jude|Rev)';
+const ROMAN_SUBS = { y: ['v'], u: ['v', 'ii'], e: ['c'], n: ['ii', 'u'], m: ['iii', 'ni'], '1': ['i', 'l'], I: ['l', 'i'], l: ['l', 'i'], t: ['i'], j: ['i'], h: ['li'], o: ['c'], r: ['v'], k: ['x'], z: ['x'], s: ['x'] };
+function romanReadings(tok) {
+  let outs = [''];
+  for (const ch of tok) {
+    const opts = [ch.toLowerCase(), ...(ROMAN_SUBS[ch] || ROMAN_SUBS[ch.toLowerCase()] || [])].filter((x) => /^[ivxlc]+$/.test(x));
+    outs = [...new Set(outs.flatMap((o) => opts.map((x) => o + x)))].slice(0, 400);
+  }
+  return outs.filter((r) => ROMAN_RE.test(r.toUpperCase()));
+}
+function fixRomanRefs(b) {
+  const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+  let fixed = 0, checked = 0;
+  const re = new RegExp(`\\b(${REF_BOOK})(\\.?,?\\s+)([A-Za-z1]{1,8})([.,]\\s*)(\\d{1,3})`, 'g');
+  mapBlocks(b, (x) => {
+    const t = textOf(x);
+    let last = 0;
+    const out = t.replace(re, (m, book, sp, tok, sep, verse, off) => {
+      const before = t.slice(last, off).split(/\s+/).map(norm).filter((w) => w.length > 2).slice(-25);
+      last = off + m.length;
+      const r0 = parseRef(`${book} i. 1`);
+      if (!r0) return m;
+      checked++;
+      const score = (rn) => { const txt = kjvText({ book: r0.book, chapter: fromRoman(rn), verse: +verse, endVerse: +verse + 2 }); if (!txt) return -1; const kw = new Set(txt.split(/\s+/).map(norm)); return before.length ? before.filter((w) => kw.has(w)).length / before.length : 0; };
+      const own = tok.toLowerCase();
+      if (/^[ivxlc]+$/.test(own) && ROMAN_RE.test(own.toUpperCase()) && score(own) >= 0) return m.replace(tok, own);
+      const cands = romanReadings(tok).map((rn) => [rn, score(rn)]).filter(([, sc]) => sc >= 0).sort((a, c) => c[1] - a[1]);
+      if (!cands.length || cands.length > 1 && cands[0][1] < 0.25 || cands[1] && cands[1][1] === cands[0][1]) return m;
+      fixed++;
+      if (process.env.SHOW_REFS) console.log(`    ref: ${book} ${tok} ${verse} → ${cands[0][0]} (${cands[0][1].toFixed(2)})`);
+      return m.replace(tok, roman(fromRoman(cands[0][0])).toLowerCase());
+    });
+    return typeof x === 'string' ? out : { ...x, text: out };
+  });
+  console.log(`  Scripture references mended: ${fixed} of ${checked}`);
+}
+
 // ───────────── Matthew Henry ─────────────
 /** Chapter specs for headings "CHAPTER I." … with their titles; `re` allows OCR slips in the numeral */
-const henryChapters = (list, { word = 'CHAP[A-Z]*', after, start = 1 } = {}) => list.map((t, i) => ({ find: '', re: `^[\\W_]{0,3}${word}[.,]?\\s+${romanOcr(roman(i + start))}[.,]?\\W{0,3}$`, title: `Chapter ${roman(i + start)}. ${t}`, after: i === 0 ? after : undefined }));
+const henryChapters = (list, { word = 'CHA\\s?P[A-Z]*', after, start = 1 } = {}) => list.map((t, i) => ({ find: '', re: `^[\\W_]{0,3}${word}[.,]?[\\s-]+${romanOcr(roman(i + start))}[.,]?\\W{0,3}$`, title: `Chapter ${roman(i + start)}. ${t}`, after: i === 0 ? after : undefined }));
 /** Blocks at the start of a chapter that repeat (part of) its title */
 function dropTitleEcho(c) {
   const T = normHead(c.title.replace(/^(Chapter|Part|Letter)\s+[IVXLC]+\.\s*/, ''));
@@ -1230,6 +1324,40 @@ BOOKS.push({
   },
 });
 
+const METHOD_CH = ['Of the First Part of Prayer, Which Is Address to God, and Adoration of Him, with Suitable Acknowledgments, Professions, and Preparatory Requests', 'Of the Second Part of Prayer, Which Is Confession of Sin, Complaints of Ourselves, and Humble Professions of Repentance', 'Of the Third Part of Prayer, Which Is Petition and Supplication for the Good Things Which We Stand in Need Of', 'Of the Fourth Part of Prayer, Which Is Thanksgiving for the Mercies We Have Received from God, and the Many Favours of His We Are Interested In, and Have and Hope for Benefit By', 'Of the Fifth Part of Prayer, Which Is Intercession, or Address and Supplication to God for Others', 'Of Addresses to God upon Particular Occasions, Whether Domestic or Public', 'Of the Conclusion of Our Prayers', "A Paraphrase on the Lord's Prayer, in Scripture Expressions", 'Some Short Forms of Prayer, for the Use of Those Who May Not Be Able to Collect for Themselves out of the Foregoing Materials'];
+BOOKS.push({
+  id: 'henry-method-for-prayer', kind: 'ocr', title: 'A Method for Prayer', author: 'Matthew Henry', year: 1710, category: 'devotional',
+  description: `"With Scripture expressions proper to be used under each head": Henry's arrangement of the words of Scripture under every part of prayer — address and adoration, confession, petition, thanksgiving, intercession, prayers for particular occasions, and the conclusion — with a paraphrase of the Lord's Prayer and short forms of prayer for those who cannot yet frame their own. ${SCAN} the Philadelphia edition of the Presbyterian Board of Publication, checked against the 1834 Glasgow edition.`,
+  source: 'https://archive.org/details/methodforprayerw0000henr', ia: 'methodforprayerw0000henr', witness: ['a587258300henruoft'], confusables: true, notes: noteBlock,
+  layout: { verse: false, capsHeads: true, heads: ['Short Forms of Prayer', 'Petitions and Requests', 'Occasional Addresses', 'Confession of Sin', 'Intercession for Others', 'Thanksgivings for Mercy', 'Adoration of God', 'The Lord’s Prayer', 'A Paraphrase on', 'And Address to Him', 'The Conclusion of Prayer'] },
+  from: '^TO\\s+THE\\s+READER\\.?\\s*$', to: '^THE\\s+END\\.?\\s*$', toAfter: '^CHAPTER\\s+IX',
+  prep: (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(t))),
+  chapters: [
+    { find: '', re: '^TO\\s+THE\\s+READER\\.?\\s*$', title: 'To the Reader' },
+    ...henryChapters(METHOD_CH, { after: '^A\\s+METHOD\\s+FOR\\s+PRAYER' }),
+  ],
+  fix: (b) => {
+    for (const c of b.chapters) { while (c.blocks[0] && (c.blocks[0].t === 'h' || isCaps(textOf(c.blocks[0])))) c.blocks.shift(); dropTitleEcho(c); }
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    dropJunkBlocks(b);
+    henryNumerals(b);
+    // a torn page in this copy (Chapter V), restored from the 1834 Glasgow edition
+    replaceAll(b, [[/^\. We must pray for the whole 1 world_ of los world;.*$/, '1. We must pray for the whole world of mankind, the lost world; and thus we must honour all men, and according to our capacity do good to all men. 1 Pet. ii. 17. Gal. vi. 10.'],
+      [/^7, ?as we are taught, for all men, believing good.*?(?=of Jesus Christ, who gave himself)/, 'We pray, as we are taught, for all men, believing that this is good and acceptable in the sight of God our Saviour, who will have all men to be saved, and to come unto the knowledge of the truth, and '],
+      // the chapter headings repeated at the head of the text, and drop capitals
+      [/^Of the third part of prayer, which is Petition and Supplication for the good things which we stand in need of\.\s*/, ''], [/^Of addresses to God upon particular occasions, whether domestic or public,?\s*/, ''],
+      [/^OvR spirits/, 'Our spirits'], [/^Havine given/, 'Having given'], [/^Ovr Lord Jesus/, 'Our Lord Jesus'], [/^Iv is made/, 'It is made'], [/^Tuer Lord’s prayer/, 'The Lord’s prayer'], [/^O Gop, thou/, 'O God, thou']]);
+    joinBroken(b);
+    fixRomanRefs(b);
+    // a reference broken at a page end: "… Psa. lxxxiii." / "18." in the next paragraph
+    for (const c of b.chapters) for (let i = 0; i + 1 < c.blocks.length; i++) {
+      const a = c.blocks[i], n = c.blocks[i + 1];
+      if (typeof a === 'string' && typeof n === 'string' && new RegExp(`${REF_BOOK}\\.?\\s+[ivxlc]+[.,]$`).test(a) && /^\d{1,3}[.,;]?\s/.test(n)) { const m = /^(\d{1,3})[.,;]?\s+(?:\d\s+)?/.exec(n); c.blocks[i] = `${a.replace(/,$/, '.')} ${m[1]}.`; c.blocks[i + 1] = n.slice(m[0].length); }
+    }
+  },
+});
+
 // ───────────── Abraham Booth: The Reign of Grace ─────────────
 const BOOTH_CH = ['Concerning the Signification of the Term Grace', 'Of Grace, as It Reigns in Our Salvation in General', 'Of Grace, as It Reigns in Our Election', 'Of Grace, as It Reigns in Our Effectual Calling', 'Of Grace, as It Reigns in a Full, Free, and Everlasting Pardon', 'Of Grace, as It Reigns in Our Justification', 'Of Grace, as It Reigns in Our Adoption', 'Of Grace, as It Reigns in Our Sanctification', 'Concerning the Necessity and Usefulness of Holiness, and of Good Works', 'Of Grace, as It Reigns in the Perseverance of the Saints to Eternal Glory', 'Concerning the Person of Christ, by Whom Grace Reigns', 'Concerning the Work of Christ, through Which Grace Reigns', 'Concerning the Consummation of the Glorious Reign of Grace'];
 BOOKS.push({
@@ -1298,7 +1426,7 @@ function cardiphoniaAnchors(lines, g0, g1) {
     }
   }
   if (g >= 0 && k !== CARDIPHONIA[g][2]) console.warn(`  ! Cardiphonia group ${g + 1}: ${k} letters found, ${CARDIPHONIA[g][2]} expected`);
-  if (g !== CARDIPHONIA.length - 1) console.warn(`  ! Cardiphonia: ${g + 1} groups found`);
+  if (g1 === CARDIPHONIA.length && g !== CARDIPHONIA.length - 1) console.warn(`  ! Cardiphonia: ${g + 1} groups found`);
   return marks;
 }
 const cardiphoniaFix = (b) => {
@@ -1306,7 +1434,26 @@ const cardiphoniaFix = (b) => {
   scanTidy(b);
   scanTidy2(b, { keepRefs: true });
   dropJunkBlocks(b);
-  // the closing "I am, &c." and signatures stay as printed
+  // Newton's Greek, which the scan could not read (the New Testament text he quotes)
+  replaceAll(b, [[/atp\$a%lov xai apLavtov xai a\/xaavrov/g, 'ἄφθαρτον καὶ ἀμίαντον καὶ ἀμάραντον'],
+    [/%V7tov\/j\.tvoi,.*?xate %ovt/g, 'ὡς λυπούμενοι, ἀεὶ δὲ χαίροντες· ὡς πτωχοί, πολλοὺς δὲ πλουτίζοντες· ὡς μηδὲν ἔχοντες, καὶ πάντα κατέχοντες.'],
+    [/To vrtsg\$a\?\.%ov ptytOos tr;\$ &vvaficuf avtov xata\. irtv tvigyiiav toy xgatov; tys itrDoj avtov;/g, 'Τὸ ὑπερβάλλον μέγεθος τῆς δυνάμεως αὐτοῦ, κατὰ τὴν ἐνέργειαν τοῦ κράτους τῆς ἰσχύος αὐτοῦ;'],
+    [/Tay-ta fiiheta, ev tovtois usdi, \(ntvt\S*/g, 'Ταῦτα μελέτα, ἐν τούτοις ἴσθι.'], [/\bdec us et tutamcn\b/g, 'decus et tutamen'],
+    [/son i dee/g, 'son idée'], [/\bhom me\b/g, 'homme'], [/\bun seal homme/g, 'un seul homme'], [/et Ton ne se pousse/g, 'et l’on ne se pousse'], [/l’i dee/g, 'l’idée'], [/\b1S15\b/g, '1815']]);
+  for (const c of b.chapters) {
+    // the date of a letter on a line of its own
+    const f = c.blocks[0];
+    const m = typeof f === 'string' && /^((?:(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Aug|Sept|Oct|Nov|Dec)\.?,?\s*(?:\d{1,2}(?:st|nd|rd|th)?,?\s*)?)?1[78]\d\d\.)\s+(?=[A-Z])/.exec(f);
+    if (m) c.blocks.splice(0, 1, m[1], f.slice(m[0].length));
+    // footnotes printed in brackets ("[* The Earl of Dartmouth.]") moved after their paragraph
+    c.blocks = c.blocks.flatMap((x) => {
+      if (typeof x !== 'string' || !/\[\*[^\]]{3,}\]/.test(x)) return [x];
+      const notes = [];
+      const t = x.replace(/\s*\[\*\s*([^\]]{3,})\]\s*/g, (mm, n) => { notes.push({ t: 'q', text: n.trim() }); return ' '; }).replace(/\s{2,}/g, ' ').trim();
+      return [t, ...notes];
+    });
+  }
+  joinAcrossNotes(b);
 };
 const cardiphonia = (vol, g0, g1, desc) => ({
   id: `newton-cardiphonia-${vol}`, kind: 'ocr', title: `Cardiphonia, or The Utterance of the Heart, Volume ${vol}`, author: 'John Newton', year: 1781, category: 'devotional',
@@ -1324,6 +1471,52 @@ BOOKS.push(
   cardiphonia(1, 0, 10, "Newton's letters of spiritual counsel, published while he was curate of Olney, \"in the course of a real correspondence\": the first half, with his advertisement and the letters to a nobleman (Lord Dartmouth) on growth in grace, faith, assurance and the Christian's conflict, and to ministers and friends."),
   cardiphonia(2, 10, 25, "The second half of Newton's letters of spiritual counsel: letters to ladies and gentlemen in trouble, sickness and bereavement, and to ministers, on the believer's warfare, the heart's deceitfulness, Christ's sufficiency and the comforts of the gospel."),
 );
+
+// ───────────── The Marrow of Modern Divinity, with Thomas Boston's notes ─────────────
+// From Boston's Whole Works, vol. 7 (1848), which prints Boston's notes as footnotes marked
+// a, b, c …; each note follows, as a quotation block headed "Note.", the paragraph that carries
+// its mark.
+const marrowNote = (t) => {
+  t = t.replace(/^(?:[a-z/]|\d{1,2}|[*†‡§])\s+/, '').trim();
+  if (!t) return null;
+  return { t: 'q', text: `Note.—${t}` };
+};
+BOOKS.push({
+  id: 'marrow-of-modern-divinity', kind: 'ocr', title: 'The Marrow of Modern Divinity, with Notes by Thomas Boston', author: 'Edward Fisher, with notes by Thomas Boston', year: 1645, category: 'theology',
+  description: `The dialogue between Evangelista, a minister of the gospel, Nomista, a legalist, Antinomista, an antinomian, and Neophitus, a young Christian, on the covenant of works and the covenant of grace, the law of Christ and the soul's rest in God — with the second part on the ten commandments and the difference between law and gospel — and Thomas Boston's notes, which made it the text of the Marrow controversy; Boston's notes follow the passages they explain. ${SCAN} Boston's Whole Works, vol. 7 (Aberdeen, 1848), checked against a second copy of that volume and two other printings with the notes.`,
+  source: 'https://archive.org/details/wholeworksoflate07bost', ia: 'wholeworksoflate07bost', witness: ['wholeworkslater10bostgoog', 'marrowofmode00fish', 'marrowofmodern00fish'], confusables: true,
+  layout: { anchorNotes: true, verse: false, heads: ['The Marrow of', 'Modern Divinity', 'Preface', 'Recommendations', 'Dedication', 'To the Reader'], noteMark: /^\s*(?:[a-z/]\s+[A-Z"“(]|\d{1,2}\s+[A-Z"“(]|[*†‡§])/ },
+  notes: marrowNote, chunk: 70000,
+  from: "^MR\\.\\s+CARYL", to: '^APPENDIX\\.?\\s*$', toAfter: '^THE\\s+DIFFERENCE\\s+BETWEEN\\s+THE\\s+LAW',
+  prep: (t) => smartenQuotes(dropHeadsLoose(dropRunningHeads(t))),
+  chapters: [
+    { find: '', re: "^MR\\.\\s+CARYL", title: "Mr. Caryl's Recommendation and Imprimatur" },
+    { find: '', re: '^PREFACE\\.?\\s*$', title: 'Preface' },
+    { find: '', re: '^ADVERTISEMENT\\.?\\s*$', title: 'Advertisement' },
+    { find: '', re: '^RECOMMENDATIONS\\.?\\s*$', title: 'Recommendations' },
+    { find: '', re: '^HON\\.?\\s+COLONEL\\s+JOHN\\s+DOWNES', title: 'The Epistle Dedicatory, to Colonel John Downes', dropAbove: '^(TO\\s+THE\\s+RIGHT|RIGHT|THE)\\b.*' },
+    { find: '', re: '^To\\s+all\\s+such\\s+Humble-hearted\\s+Readers', lower: true, mixed: true, title: 'To the Reader' },
+    { find: '', re: '^INTRODUCTION\\.?\\s*$', title: 'Part I. Introduction' },
+    { find: '', re: '^CHAPTER\\s+I\\.?\\s*$', title: 'Chapter I. Of the Law, or Covenant of Works' },
+    { find: '', re: '^CHAPTER\\s+II\\.?\\s*$', title: 'Chapter II. Of the Law of Faith, or Covenant of Grace — Section I. Of the Eternal Purpose of Grace' },
+    { find: '', re: '^SECT\\.?\\s+II\\.?\\s*[—-]+\\s*OF\\s+THE\\s+PROMISE', title: 'Chapter II, Section II. Of the Promise' },
+    { find: '', re: '^SECT\\.?\\s+III\\.?\\s*[—-]+\\s*OF\\s+THE\\s+PERFORMANCE', title: 'Chapter II, Section III. Of the Performance of the Promise' },
+    { find: '', re: '^CHAPTER\\s+III\\.?\\s*$', title: 'Chapter III. Of the Law of Christ' },
+    { find: '', re: '^CHAPTER\\s+IV\\.?\\s*$', title: "Chapter IV. Of the Heart's Happiness, or Soul's Rest" },
+    { find: '', re: '^CONCLUSION\\.?\\s*$', title: 'The Conclusion' },
+    { find: '', re: '^RIGHT\\s+HON\\.?\\s+JOHN\\s+WARNER', title: 'Part II. The Epistle Dedicatory, to John Warner, Lord Mayor of London', dropAbove: '^(THE|MARROW|PART\\s+SECOND\\.?|TO\\s+THE|".*Tim\\.\\s+i\\.\\s+8\\.?)$' },
+    { find: '', re: '^The\\s+Author\\s+to\\s+the\\s+Well', mixed: true, title: 'Part II. The Author to the Well-Affected Reader' },
+    { find: '', re: '^PART\\s+SE\\s*COND', title: 'Part II. Introduction' },
+    ...['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'].map((n, i) => ({ find: '', re: `^COMMANDMENT\\s+${romanOcr(roman(i + 1))}\\.?\\s*$`, title: `Part II. The ${n} Commandment` })),
+    { find: '', re: '^THE\\s+USE\\s+OF\\s+THE\\s+LAW\\.?\\s*$', title: 'Part II. The Use of the Law' },
+    { find: '', re: '^THE\\s+DIFFERENCE\\s+BETWEEN\\s+THE\\s+LAW', title: 'The Difference between the Law and the Gospel' },
+  ],
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    dropJunkBlocks(b);
+  },
+});
 
 // ═════════════════════════════ main (keep last) ═════════════════════════════
 function buildOne(spec) {
