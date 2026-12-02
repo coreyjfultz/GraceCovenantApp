@@ -233,6 +233,8 @@ export const libraryBooks: Record<string, number> = {
   "alleine-life-and-letters": require("./library/alleine-life-and-letters.book"),
   "richmond-annals-of-the-poor": require("./library/richmond-annals-of-the-poor.book"),
   "bayly-practice-of-piety": require("./library/bayly-practice-of-piety.book"),
+  "berkhof-new-testament-introduction": require("./library/berkhof-new-testament-introduction.book"),
+  "berkhof-summary-of-christian-doctrine": require("./library/berkhof-summary-of-christian-doctrine.book"),
   "mead-almost-christian": require("./library/mead-almost-christian.book"),
   "winslow-personal-declension": require("./library/winslow-personal-declension.book"),
   "london-baptist-confession-1689": require("./library/london-baptist-confession-1689.book"),

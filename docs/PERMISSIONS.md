@@ -17,3 +17,20 @@ Not copied into the app, because they need a publisher's permission: Ligonier (S
 Reformation Heritage Books (Beeke), Chapel Library, the Encyclopedia Puritannica, Grace Gems and
 other modern editions. Free material from Beeke, Ligonier, Chapel Library and Monergism is linked
 from the Resources page instead.
+
+## Louis Berkhof (checked December 2026)
+
+US books of 1929–1963 are public domain unless their copyright was renewed in the 28th year.
+Searching the Copyright Office's renewal records for 1950–1977 (Project Gutenberg's
+transcriptions, ebooks 11800–11856) for "Berkhof":
+
+| Book | Renewed? | In the app |
+|---|---|---|
+| Reformed Dogmatics (1932) | Yes, 1960 (R267682) — so the *Systematic Theology* (1938/41), its revision, is not usable | No |
+| Textual Aid to Systematic Theology (1942) | Yes, 1970 | No |
+| Riches of Divine Grace (1948) | Yes, 1976 | No |
+| Summary of Christian Doctrine (1938) | No renewal found | Yes (CCEL text, which ends at ch. XXII) |
+| New Testament Introduction (1915) | Before 1929 | Yes |
+| Manual of Reformed Doctrine (1933), History of Christian Doctrines (1937), Vicarious Atonement (1936), The Assurance of Faith | No renewal found | Not yet: the only scans are lend-only |
+| Principles of Biblical Interpretation (1950) and later books | Renewal could fall in 1978+, not checked | No |
+
