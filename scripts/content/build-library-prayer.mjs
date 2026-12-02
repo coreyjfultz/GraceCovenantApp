@@ -186,7 +186,7 @@ for (const b of BOUNDS) {
 }
 const normT = (s) => s.toUpperCase().replace(/[^A-Z]/g, '');
 function tidyBoundsText(t) {
-  return smartQuotes(t
+  return smartQuotes(t.replace(/!Ý/g, '!”').replace(/\bnowHis\b/g, 'now His').replace(/O Israel! "The modern/, 'O Israel!" The modern')
     .replace(/\s*--\s*/g, '—').replace(/\s+—\s+/g, '—')
     .replace(/\.\s*\.\s*\./g, '…')
     .replace(/“\s+/g, '“').replace(/\s+”/g, '”')
@@ -231,32 +231,33 @@ const MTP = 'Metropolitan Tabernacle, Newington';
  * paragraph after the sermon (a letter or notice printed with it).
  */
 const SERMONS = [
-  { no: 404, vol: 7 },
+  { no: 404, vol: 7, fix: [['THE LORD turned the captivity of Job.”', '“THE LORD turned the captivity of Job.”']] },
   { no: 700, vol: 12 },
   { no: 897, vol: 15 },
   { no: 985, vol: 17 },
-  { no: 994, vol: 17, sig: '“Oh that thou wouldest bless me indeed!” — 1 Chronicles 4:10', cutAt: /^(Dear Friends|DEAR FRIENDS|Beloved Friends)/ },
+  { no: 994, vol: 17, sig: '“Oh that thou wouldest bless me indeed!” — 1 Chronicles 4:10', cutAt: /^Letter from Mr\. Spurgeon/ },
   { no: 1018, vol: 17 },
   { no: 1023, vol: 17, sig: '“Praise waiteth for thee, O God, in Sion: and unto thee shall the vow be performed. O thou that hearest prayer, unto thee shall all flesh come.” — Psalm 65:1-2' },
-  { no: 1024, vol: 17, cutAt: /^(Dear Friends|DEAR FRIENDS|Beloved Friends|My dear Friends)/ },
+  { no: 1024, vol: 17, cutAt: /^Rome, Dec\./ },
   {
     no: 1039, vol: 18, ocr: 'metropolitantab13spurgoog', ccelWords: true, title: '“Pray without Ceasing”',
+    fix: [['the the-last', 'the last'], ['keep on E praying till thou dost Come', 'keep on praying till thou dost. Come'], ['that he he is ready', 'that he is ready']],
     sig: '“Pray without ceasing.” — 1 Thessalonians 5:17', date: `Delivered on Lord’s-day Morning, March 10th, 1872, at the ${MTP}.`,
   },
   { no: 1435, vol: 24 },
   { no: 1469, vol: 25 },
   { no: 1480, vol: 25 },
   { no: 1532, vol: 26, fixQuotes: true, sig: '“Likewise the Spirit also helpeth our infirmities: for we know not what we should pray for as we ought: but the Spirit itself maketh intercession for us with groanings which cannot be uttered. And he that searcheth the hearts knoweth what is the mind of the Spirit, because he maketh intercession for the saints according to the will of God.” — Romans 8:26-27' },
-  { no: 1819, vol: 31, date: `Delivered at the ${MTP}, on December 18th, 1884.` },
   { no: 1890, vol: 32 },
   {
     // not in CCEL's volume 34 at all: read from the scan alone
-    no: 2002, vol: 34, ocr: 'metropolitantabe0034chsp_y3t8', alone: { from: '^Tue gifts of grace are not enjoyed', title: 'The Secret of Power in Prayer', fix: [['Tue gifts', 'THE gifts']] },
+    no: 2002, vol: 34, ocr: 'metropolitantabe0034chsp_y3t8', alone: { from: '^Tue gifts of grace are not enjoyed', title: 'The Secret of Power in Prayer', fix: [['Tue gifts', 'THE gifts'], ['sie The privilege of mighty prayerfulness—now IS IT', 'II. The privilege of mighty prayerfulness—HOW IS IT'], ['We live cm him, dy him, for him, fo him', 'We live in him, by him, for him, to him'], ['He has. strong', 'He has strong'], ['Ko do I understand', 'So do I understand'], ['it shall be even So.', 'it shall be even so.']] },
     sig: '“If ye abide in me, and my words abide in you, ye shall ask what ye will, and it shall be done unto you.” — John 15:7',
     date: `Delivered on Lord’s-day Morning, January 8th, 1888, at the ${MTP}.`,
   },
   {
     no: 2312, vol: 39, ocr: 'metropolitantabe0039chsp', title: 'Achsah’s Asking, a Pattern of Prayer',
+    fix: [['they say,” Well', 'they say, “Well'], ['a month ago;”?', 'a month ago;”'], ['that you ever have,’ “Ah!”', 'that you ever have.” “Ah!”']],
     sig: '“And Caleb said, He that smiteth Kirjath-sepher, and taketh it, to him will I give Achsah my daughter to wife. And Othniel the son of Kenaz, Caleb’s younger brother, took it: and he gave him Achsah his daughter to wife. And it came to pass, when she came to him, that she moved him to ask of her father a field: and she lighted from off her ass; and Caleb said unto her, What wilt thou? And she said unto him, Give me a blessing; for thou hast given me a south land; give me also springs of water. And Caleb gave her the upper springs and the nether springs.” — Judges 1:12-15',
     date: `Intended for reading on Lord’s-day, June 11th, 1893; delivered at the ${MTP}, on Lord’s-day Evening, June 2nd, 1889.`,
   },
@@ -266,7 +267,7 @@ const SERMONS = [
     date: `Intended for reading on Lord’s-day, August 18th, 1895; delivered at the ${MTP}, on Lord’s-day Evening, August 14th, 1887.`,
   },
   {
-    no: 2437, vol: 41, ocr: 'metropolitantabe4141chsp', title: 'Prayer, the Proof of Godliness', fix: [['Ttis no task', 'It is no task'], ['engirdsit', 'engirds it']],
+    no: 2437, vol: 41, ocr: 'metropolitantabe4141chsp', title: 'Prayer, the Proof of Godliness', fix: [['At men are not godly', 'All men are not godly'], ['Ttis no task', 'It is no task'], ['engirdsit', 'engirds it']],
     sig: '“For this shall every one that is godly pray unto thee in a time when thou mayest be found.” — Psalm 32:6',
     date: `Intended for reading on Lord’s-day, November 3rd, 1895; delivered at the ${MTP}, on Thursday Evening, October 27th, 1887.`,
   },
@@ -315,9 +316,12 @@ function sermonTitle(spec, c) {
 function tidySig(s) {
   return smartQuotes(s).replace(/—\s*(\d?\s*)([A-Z][a-z]+\.?)\s+(\d)/, (m, n, b, d) => `— ${n}${BIBLE_BOOKS[b] || b} ${d}`).replace(/\s{2,}/g, ' ');
 }
+/** Some CCEL transcriptions Americanised the spelling; the printed sermons have "Saviour", "honour"… */
+const US_GB = /\b(Savio|hono|favo|labo|neighbo|colo|endeavo|fervo|ardo|vigo|savo|behavio|rumo|clamo|harbo)r(s|ed|ing|able|ably|ite|ites|less|y)?\b/gi;
 function tidySermonText(t) {
-  return t
+  return t.replace(US_GB, (m, a, b = '') => `${a}ur${b}`).replace(/\bcenter(s|ed)?\b/g, 'centre$1')
     .replace(/([,;:!?])’(?=[A-Za-z])/g, '$1—') // an em dash printed as ’ in some CCEL transcriptions ("you,’what")
+    .replace(/‚lite\b/g, 'élite').replace(/([.,!?])“(?=\s|$)/g, '$1”').replace(/\band and\b/g, 'and')
     .replace(/\s{2,}/g, ' ').trim();
 }
 /** A transcription that printed every “ ” as ‘ ’ and every em dash as ’ ("comfort’namely"). */
@@ -371,13 +375,15 @@ function ccelSermon(spec, c) {
   let end = blocks.findIndex((x) => END_RE.test(textOf(x).trim()));
   if (spec.cutAt) { const k = blocks.findIndex((x) => spec.cutAt.test(textOf(x).trim())); if (k > 0 && (end < 0 || k < end)) end = k; }
   if (end > 0) blocks = blocks.slice(0, end);
+  for (const [a, b] of spec.fix || []) blocks = blocks.map((x) => (typeof x === 'string' ? x.split(a).join(b) : { ...x, text: x.text.split(a).join(b) }));
   const straight = !blocks.slice(0, 20).some((x) => /[“”]/.test(textOf(x)));
   blocks = blocks.map((x) => {
     let t = spec.fixQuotes ? singleToDouble(textOf(x)) : tidySermonText(textOf(x));
     if (straight) t = smartQuotes(t);
+    t = balanceQuotes(t);
     return typeof x === 'string' ? t : { ...x, t: x.t === 'h' && t.length > 120 ? undefined : x.t, text: t };
   }).map((x) => (typeof x === 'object' && !x.t ? x.text : x)).filter((x) => textOf(x));
-  return { title: sermonTitle(spec, c), blocks: [{ t: 'sig', text: tidySig(spec.sig || sig.text) }, date, ...blocks] };
+  return { title: sermonTitle(spec, c), blocks: [{ t: 'sig', text: tidySig(spec.sig || sig.text) }, smartQuotes(date), ...blocks] };
 }
 
 // ───────────── sermons read from a scan, guided by CCEL's modernised text ─────────────
@@ -420,7 +426,7 @@ function known(k) {
   return false;
 }
 const knownTok = (core) => (/-/.test(core) ? core.toLowerCase().split('-').every((p) => p && known(p.replace(/[^a-z]/g, ''))) : known(core.toLowerCase().replace(/[^a-z0-9]/g, '')));
-/** Words the OCR ran together ("Whenaman", "itis"): the split into two or three common words. */
+/** Words the OCR ran together ("torun", "donot"): the split into two or three common words. */
 function segment(core) {
   const k = core.toLowerCase();
   if (k.length < 3 || !/^[a-z]+$/.test(k) || known(k)) return null;
@@ -487,17 +493,18 @@ function scanLines(id) {
       let raw = raws[r];
       const key = raw.toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!key) {
-        // a mark standing alone: an opening quotation mark belongs to the next word, others to the last
-        const prevText = tokens.length ? tokens[tokens.length - 1].text : '';
-        const opens = /^[“‘]+$/.test(raw) || /^["']+$/.test(raw) && (!prevText || /[,.;:!?—]$/.test(prevText)) && /^[A-Z]/.test(raws[r + 1] || '');
-        if (opens && r + 1 < raws.length) { raws[r + 1] = raw + raws[r + 1]; continue; }
+        // a mark standing alone: a double quotation mark whose side the scan does not show is kept
+        // as ¤ (settled per paragraph in tidyScanText); other marks belong to the word before
+        if (/^[“‘]+$/.test(raw) && r + 1 < raws.length) { raws[r + 1] = '“' + raws[r + 1]; continue; }
+        if (/^["]+[.,;:!?]*$/.test(raw) || /^['‘’]{2}$/.test(raw)) {
+          const mark = raw.replace(/^["‘’']+/, '¤');
+          if (tokens.length) tokens[tokens.length - 1].text += ` ${mark}`; else if (r + 1 < raws.length) raws[r + 1] = `¤ ${raws[r + 1]}`;
+          continue;
+        }
         if (tokens.length) tokens[tokens.length - 1].text += raw.replace(/[A-Za-z0-9]/g, '');
         continue;
       }
-      const { lead, core, trail } = splitTok(raw);
-      const parts = segment(core);
-      if (parts) parts.forEach((p, i) => tokens.push({ text: (i === 0 ? lead : '') + p + (i === parts.length - 1 ? trail : ''), key: p.toLowerCase() }));
-      else tokens.push({ text: raw, key });
+      tokens.push({ text: raw, key });
     }
   }
   scanCache.set(id, tokens);
@@ -630,6 +637,9 @@ function ocrSermon(spec, c) {
   let first = 0, last = o.length - 1;
   while (first < o.length && !exact(first)) first++;
   while (last > first && !exact(last)) last--;
+  // but keep a misread first or last word of the sermon ("Ir is", "At men", small capitals)
+  if (wToO[0] >= 0 && wToO[0] < first) first = wToO[0];
+  if (wToO[w.length - 1] > last) last = wToO[w.length - 1];
   const firstW = oToW[first], lastW = oToW[last];
   const paraOf = (k) => w[k].para;
   const log = [];
@@ -648,12 +658,30 @@ function ocrSermon(spec, c) {
     if (j - i >= 3) for (let q = i; q < j; q++) headRun.add(q);
     i = j > i ? j : i + 1;
   }
+  // a scan word that is two CCEL words run together ("Iam", "How.shall"), the other one unmatched
+  const merged = new Map(), absorbed = new Set();
+  for (let i = first; i <= last; i++) {
+    const k = oToW[i];
+    if (k < 0 || o[i].key === w[k].key || /[^A-Za-z’'-]/.test(w[k].core)) continue;
+    if (k > 0 && wToO[k - 1] < 0 && o[i].key === w[k - 1].key + w[k].key) { merged.set(i, [k - 1, k]); absorbed.add(k - 1); } else if (k + 1 < w.length && wToO[k + 1] < 0 && o[i].key === w[k].key + w[k + 1].key) { merged.set(i, [k, k + 1]); absorbed.add(k + 1); }
+  }
   for (const [i, k] of ops) {
     if (i >= 0 && (i < first || i > last)) continue;
+    if (i < 0 && absorbed.has(k)) continue;
+    if (merged.has(i)) {
+      const [a, b] = merged.get(i);
+      const { lead, core, trail } = splitTok(o[i].text);
+      const cut = core.replace(/[^A-Za-z0-9]/g, '').length - w[b].key.length;
+      let n = 0, at = 0;
+      while (at < core.length && n < cut) { if (/[A-Za-z0-9]/.test(core[at])) n++; at++; }
+      const first2 = core.slice(0, at).replace(/[^A-Za-z0-9’']+$/, ''), second = core.slice(at).replace(/^[^A-Za-z0-9]+/, '');
+      emit(`${lead}${first2} ${second}${trail}`, a); fixes++; log.push(`${core} → ${first2} ${second}`);
+      continue;
+    }
     if (headRun.has(i)) { dropped++; log.push(`- dropped "${o[i].text}" (running head)`); continue; }
     if (i < 0) {
       // a CCEL word with nothing in the scan
-      if (spec.ccelWords && k > firstW && k < lastW) { emit(w[k].core, k); fixes++; log.push(`+ ${w[k].core}`); }
+      if (spec.ccelWords && k > firstW && k < lastW && /^[A-Za-z]+(-[A-Za-z]+)*$/.test(w[k].core)) { emit(w[k].core, k); fixes++; log.push(`+ ${w[k].core}`); }
       continue;
     }
     const tok = o[i];
@@ -667,12 +695,14 @@ function ocrSermon(spec, c) {
     }
     const wt = w[k];
     let outCore = core;
-    if (tok.key === wt.key) {
+    if (/[^A-Za-z’'-]|['’]{2}/.test(wt.core)) {
+      // CCEL's word is itself damaged ("text,'never"): keep the scan's
+    } else if (tok.key === wt.key) {
       if (/-/.test(wt.core) && !/-/.test(core) && vocab().hyph.has(wt.core.toLowerCase())) outCore = wt.core; // a compound joined at a line end
-    } else if (knownTok(core) && !/\d/.test(tok.key) || isSubseq(wt.key, tok.key) && tok.key.length - wt.key.length >= 2 && /^[a-z]+$/.test(tok.key) || britToUs(tok.key) === britToUs(wt.key)) {
+    } else if (britToUs(tok.key) === britToUs(wt.key) || (OLD_FORMS[wt.key] || []).includes(tok.key) || !spec.ccelWords && (knownTok(core) && !/\d/.test(tok.key) || isSubseq(wt.key, tok.key) && tok.key.length - wt.key.length >= 2 && /^[a-z]+$/.test(tok.key))) {
       // a real word (or the printed word that the adaptation shortened or respelled): keep it,
       // unless it is a one-letter misreading of a commoner word ("bad" for "had")
-      if (known(tok.key) && tok.key.length <= 4 && tok.key.length === wt.key.length && known(wt.key) && editDistance(tok.key, wt.key, 1) === 1 && !SAME_PAIRS.has(`${tok.key}|${wt.key}`) && !(OLD_FORMS[wt.key] || []).includes(tok.key) && freq(wt.key) > 4 * freq(tok.key)) {
+      if (known(tok.key) && tok.key.length <= 4 && tok.key.length === wt.key.length && known(wt.key) && editDistance(tok.key, wt.key, 1) === 1 && !SAME_PAIRS.has(`${tok.key}|${wt.key}`) && !(OLD_FORMS[wt.key] || []).includes(tok.key) && freq(wt.key) > 20 * freq(tok.key)) {
         outCore = adaptCase(core, wt.core); fixes++; log.push(`${core} → ${outCore}`);
       }
     } else {
@@ -681,10 +711,7 @@ function ocrSermon(spec, c) {
       let best = cands[0], bd = 99;
       for (const cnd of cands) { const d = editDistance(tok.key, cnd.toLowerCase().replace(/[^a-z0-9]/g, '')); if (d < bd) { bd = d; best = cnd; } }
       const garbage = /\d/.test(tok.key) && /[a-z]/.test(wt.key) || !/[a-z]/.test(tok.key);
-      const nextW = w[k + 1];
-      if (nextW && wToO[k + 1] < 0 && tok.key === wt.key + nextW.key) {
-        outCore = `${adaptCase(core, wt.core)} ${nextW.core}`; fixes++; log.push(`${core} → ${outCore}`);
-      } else if (garbage || spec.ccelWords || bd <= Math.max(2, Math.ceil(Math.max(tok.key.length, best.length) * 0.6))) {
+      if (garbage || spec.ccelWords || bd <= Math.max(2, Math.ceil(Math.max(tok.key.length, best.length) * 0.6))) {
         outCore = adaptCase(core, best); fixes++; log.push(`${core} → ${outCore}`);
       } else { kept++; log.push(`? kept "${core}" (CCEL "${wt.core}")`); }
     }
@@ -758,21 +785,34 @@ function scanOnlySermon(spec) {
     }
     text = text.replace(/[\^|\\*~•■□©{}<>_]/g, ' ').replace(/(“|‘‘|‘)\s*[‘“]+/g, '“').replace(/\s+([,;:.?!])/g, '$1').replace(/--/g, '—');
     // words run together ("torun", "shallask", "donot")
-    text = text.replace(/[A-Za-z]{4,}/g, (w) => {
-      const k = w.toLowerCase();
-      if (known(k)) return w;
-      for (let q = 2; q <= w.length - 2; q++) { const a = k.slice(0, q), b = k.slice(q); if (freq(a) > 200 && freq(b) > 200) return `${w.slice(0, q)} ${w.slice(q)}`; }
-      return w;
-    });
+    text = text.replace(/[A-Za-z]{3,}/g, (w) => segment(w)?.join(' ') || w);
     for (const [a, b] of spec.alone.fix || []) text = text.split(a).join(b);
     return tidyScanText(text);
   }).filter(Boolean);
   return { title: `No. ${spec.no} — ${spec.alone.title}`, blocks: [{ t: 'sig', text: spec.sig }, spec.date, ...blocks] };
 }
 
+/** A closing double quotation mark that plainly opens a quotation: attached to the word after it
+ *  ("as Luther calls it, ”bombarda"), or after a comma or colon where no quotation is open
+ *  ("they say,” Well, now"). */
+function balanceQuotes(t) {
+  let open = false;
+  return t.replace(/([“”])(\s?)(?=(.?))/g, (m, q, sp, next, off, str) => {
+    const before = str[off - 1] || '';
+    if (q === '“') { open = true; return m; }
+    if (/[A-Za-z]/.test(next) && (!sp && /^$|[\s—(]/.test(before) || sp && !open && /[,:;—]/.test(before))) { open = true; return /[,:;]/.test(before) ? ' “' : '“'; }
+    open = false;
+    return m;
+  });
+}
 /** Quotes, dashes and spacing of a paragraph read from a scan. */
 function tidyScanText(t) {
-  t = t.replace(/[«»]/g, '"').replace(/”’/g, '”').replace(/([:,])’\s+(?=[A-Z])/g, '$1 “')
+  // runs of quotation marks misread from one mark (‘‘ “" ’“" …): one double mark, opening or closing
+  t = t.replace(/[«»]/g, '"').replace(/[“”‘’"]{2,}/g, (m, off, str) => {
+    if (m === '’”' || m === '“‘') return m;
+    const prev = str[off - 1] || ' ', next = str[off + m.length] || ' ';
+    return /[A-Za-z0-9]/.test(next) || /[\s(—]/.test(prev) ? '“' : '”';
+  }).replace(/([,;:])“/g, '$1 “').replace(/”’/g, '”').replace(/([:,])’\s+(?=[A-Z])/g, '$1 “')
     // a quotation opened with a single mark and closed with a double one is a double quotation
     .replace(/‘(?=[^‘’“”]*”)/g, '“')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
@@ -783,15 +823,23 @@ function tidyScanText(t) {
     .replace(/(^|[\s(—])"\s+(?=[A-Za-z‘'])/g, '$1"').replace(/([A-Za-z.,;:!?’'])\s+"(?=[\s,.;:!?)—]|$)/g, '$1"');
   // straight quotes → typographic, alternating within the paragraph where the side is unclear
   let open = false;
-  t = t.replace(/(^|.)"(?=(.|$))/g, (m, before, after) => {
+  t = t.replace(/(^|.)(["¤])(?=(.|$))/g, (m, before, mark, after) => {
+    if (mark === '¤') { const q = open ? '”' : '“'; open = !open; return before + q; }
     const sb = !before || /[\s(\[—]/.test(before), sa = !after || /[\s,.;:!?)—]/.test(after);
     let q;
     if (sb && !sa) q = '“'; else if (!sb && sa) q = '”'; else q = open ? '”' : '“';
     open = q === '“';
     return before + q;
   });
-  t = t.replace(/(^|[\s(\[—“])'(?=[A-Za-z])/g, '$1‘').replace(/'/g, '’');
-  return t.replace(/“\s+/g, '“').replace(/\s+”/g, '”').replace(/‘\s+/g, '‘').replace(/\s+([,;:.?!’])/g, '$1').replace(/\bhut\b/g, 'but').trim();
+  t = t.replace(/(^|[\s(\[—“])'(?=[A-Za-z])/g, '$1‘').replace(/'/g, '’').replace(/\?’\?/g, '?”');
+  return balanceQuotes(t).replace(/“\s+/g, '“').replace(/\s+”/g, '”').replace(/‘\s+/g, '‘').replace(/\s+([,;:.?!’])/g, '$1').replace(/\bhut\b/g, 'but')
+    // common misreadings of these scans
+    .replace(/\bi tis\b/g, 'it is').replace(/\bi sin\b/g, 'is in').replace(/\bIthe\b/g, 'I the').replace(/\boutof\b/g, 'out of')
+    .replace(/([,:;.!?—] )u (?=[A-Z][a-z])/g, '$1“').replace(/\/’/g, '.”').replace(/(?<!\.)\.\.(?!\.)/g, '.').replace(/\bA\. (?=[a-z])/g, 'A ')
+    .replace(/\bisa\b/g, 'is a').replace(/\bim\b/g, 'in')
+    // an opening single mark that is never closed is a speck on the scan (‘The answer is)
+    .replace(/‘(?=(tis|twas|twere|prentice)\b)/g, '’').replace(/‘(?=[A-Za-z])(?![^‘]*’(?![A-Za-z]))/g, '')
+    .replace(/\s+[a-zA-Z]$/, '').trim();
 }
 
 // ═════════════════════════════ main ═════════════════════════════
