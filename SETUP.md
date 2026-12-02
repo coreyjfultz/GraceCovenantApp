@@ -59,7 +59,16 @@ The security rules are tested: `npm run test:db`.
 
 ## 3. Sermons
 
-Admins add sermons in the app (Sermons → Add sermon), including the **outline** members take
+**From the church website (how Grace Covenant is set up).** `church.config.ts →
+sermonsWebsite.url` points at the church's WordPress site. The app reads its **Sermons**
+section live: the title and passage (from a title like "The Seal – Ephesians 1:13-14"), the
+speaker, the series, the MP3 attached to the sermon in the media library, and the YouTube video
+embedded on the sermon's page. Post a sermon on the website and it appears in the app; members
+can stream it, or download it to the phone to listen offline (Sermons → Downloaded lists them).
+The pastor adds the outline, summary and notes in the app: open the sermon → **Add outline**.
+
+**Sermons kept only in the app.** Leave `sermonsWebsite.url` empty, and admins add sermons in
+the app (Sermons → Add sermon), including the **outline** members take
 notes on (format in `docs/NOTES.md`). For audio, upload the MP3 to the
 **sermons** storage bucket (Dashboard → Storage → sermons → Upload), click the file →
 "Get URL", and paste it into the sermon's audio link. YouTube links work for video.

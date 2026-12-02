@@ -24,6 +24,10 @@ export type Sermon = {
   notes?: string | null;
   /** The pastor's outline as plain text (see src/lib/outline.ts for the format). */
   outline?: string | null;
+  /** For an app record that adds an outline/notes to a sermon on the church website: that sermon's id ("wp-123"). */
+  website_id?: string | null;
+  /** Set on sermons read from the church website. */
+  website?: { url: string; audioBytes?: number | null; seconds?: number | null } | null;
 };
 
 export type ChurchEvent = {

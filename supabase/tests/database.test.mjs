@@ -124,6 +124,13 @@ await as('alice', `update notes set location = $2 where id = $1`, [noteId, JSON.
 ok('note keeps its place in a book', (await as('alice', `select location->>'bookId' as b, (location->>'block')::int as k from notes`)).rows[0].b === 'pilgrims-progress');
 await as('alice', `update notes set deleted = true, updated_at = now() where id = $1`, [noteId]);
 ok('alice can mark her note deleted', (await as('alice', `select deleted from notes`)).rows[0].deleted === true);
+// website sermons: a member's notes can belong to one; an admin adds its outline
+await as('alice', `insert into notes (id, title, sermon_id) values ('33333333-3333-4333-8333-333333333333', 'Ephesians', 'wp-3834')`);
+ok('note on a website sermon', (await as('alice', `select sermon_id from notes where sermon_id like 'wp-%'`)).rows[0].sermon_id === 'wp-3834');
+await as('admin', `insert into sermons (title, preacher, preached_on, website_id, outline) values ('The Seal', 'Pastor', '2026-11-22', 'wp-3834', 'I. The promise — v. 13')`);
+ok('outline for a website sermon readable by anyone', (await as(null, `select outline from sermons where website_id = 'wp-3834'`)).rows[0].outline.startsWith('I.'));
+await expectFail('member adding outline for a website sermon', () => as('alice', `update sermons set outline = 'x' where website_id = 'wp-3834' returning id`).then((r) => { if (!r.rows.length) throw new Error('no rows'); }));
+await expectFail('two records for one website sermon', () => as('admin', `insert into sermons (title, preacher, preached_on, website_id) values ('x', 'y', '2026-11-22', 'wp-3834')`));
 await as('admin', `delete from sermons where id = $1`, [sermonId]);
 ok('deleting a sermon keeps member notes', (await q(`select sermon_id from notes where id = $1`, [noteId])).rows[0].sermon_id === null);
 

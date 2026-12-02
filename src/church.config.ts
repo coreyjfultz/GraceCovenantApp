@@ -9,7 +9,16 @@ export const church = {
   address: '123 Main Street, Your Town, ST 00000',
   phone: '(555) 555-5555',
   email: 'office@example.org',
-  website: 'https://example.org',
+  website: 'https://gracecovenant-church.com',
+
+  /**
+   * Where sermons come from. The app reads the sermon list, audio and video live from the
+   * church's WordPress site (its "Sermons" section), so anything posted there appears in the
+   * app. Leave url empty to manage sermons only inside the app.
+   */
+  sermonsWebsite: {
+    url: 'https://gracecovenant-church.com',
+  },
 
   /** Regular weekly gatherings — shown on Home and on the Calendar. day: 0 = Sunday … 6 = Saturday */
   serviceTimes: [
@@ -43,7 +52,7 @@ export const church = {
   },
 
   social: [
-    { label: 'Website', url: 'https://example.org' },
+    { label: 'Website', url: 'https://gracecovenant-church.com' },
     { label: 'YouTube', url: 'https://youtube.com' },
   ],
 } as const;
