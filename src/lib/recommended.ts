@@ -27,6 +27,11 @@ export const recommendedReading: RecommendedLink[] = [
     url: 'https://www.monergism.com/joel-beeke-%E2%80%94-sermons-audio-messages-mp3-resources',
   },
   {
+    title: 'MLJ Trust — Martyn Lloyd-Jones',
+    description: 'All of Dr. Lloyd-Jones’s 1,600 recorded sermons, free to listen to or download (free account).',
+    url: 'https://mljtrust.org/sermons/',
+  },
+  {
     title: 'Crucial Questions — R. C. Sproul',
     description: 'Ligonier’s series of short books on questions Christians ask — free ebooks.',
     url: 'https://store.ligonier.org/collection/crucial-questions-ebooks',
