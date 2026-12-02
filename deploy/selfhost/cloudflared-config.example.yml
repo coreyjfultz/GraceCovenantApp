@@ -1,0 +1,15 @@
+# /etc/cloudflared/config.yml — Cloudflare Tunnel for the church app server.
+# Replace the tunnel ID, the credentials file name and app.example.org with yours.
+tunnel: 00000000-0000-0000-0000-000000000000
+credentials-file: /etc/cloudflared/00000000-0000-0000-0000-000000000000.json
+
+ingress:
+  # Only the app's APIs go out to the internet: sign-in, database, live chat, files, functions.
+  - hostname: app.example.org
+    path: ^/(auth|rest|realtime|storage|functions)/v1/
+    service: http://localhost:8000
+  # Everything else on that address — including the Supabase dashboard — is refused.
+  # Use the dashboard from inside the church network at http://<server-ip>:8000.
+  - hostname: app.example.org
+    service: http_status:404
+  - service: http_status:404

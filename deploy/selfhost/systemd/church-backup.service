@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly backup of the church app server
+Wants=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+# Change the paths if the repository or the Supabase project live elsewhere.
+ExecStart=/usr/bin/bash /opt/GraceCovenantApp/deploy/selfhost/backup.sh /opt/supabase-project

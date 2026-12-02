@@ -1,0 +1,293 @@
+# Hosting the app's server at the church
+
+This guide runs the app's server on a virtual machine (VM) on the church's own computer,
+instead of Supabase's hosted service. The app is the same either way; only its server address
+and key change.
+
+**What runs on the server:** member accounts and sign-in, the church database (sermons, events,
+sign-ups, prayer requests, groups, messages, members' synced notes), live chat, sermon-audio
+files, and the small server functions (daily verse, push notifications, NASB). It is
+[Supabase](https://supabase.com), which is open source, run in Docker.
+
+**What doesn't:** the Bible, library, commentaries, devotionals and hymnal are built into the
+app on each phone. If the server is down, members can still read everything; only chat,
+prayer requests, sign-ups and syncing pause.
+
+```
+ Members' phones ──HTTPS──▶ app.<your-domain> ──▶ Cloudflare ══ tunnel ══▶ church VM :8000
+                                                                           (Supabase in Docker)
+ Admins at church ──────────────────────────────────────────────────────▶ http://<VM-IP>:8000
+                                                                           (dashboard, LAN only)
+```
+
+Plan on an afternoon for the first install. You will need:
+
+- [ ] The church computer, with hardware virtualization turned on in its BIOS/UEFI.
+- [ ] A domain name the church controls (for example the church website's domain).
+- [ ] A free [Cloudflare](https://dash.cloudflare.com/sign-up) account.
+- [ ] An email-sending service for sign-up and password emails (free tiers of
+      [Brevo](https://www.brevo.com), [Resend](https://resend.com) or Amazon SES are plenty).
+- [ ] Somewhere off-site for backups (Backblaze B2, Google Drive, OneDrive/SharePoint, …).
+- [ ] A UPS (battery backup) for the computer and the router.
+
+The scripts this guide uses are in `deploy/selfhost/`.
+
+> **Testing note.** The scripts in `deploy/selfhost/` were written against Supabase's
+> self-hosting files as of December 2026 (release `self-hosted/v0.8.6`) and syntax-checked,
+> but not run against a live Supabase server. Go through steps 1–9 once, then do the
+> restore drill in step 10 before telling the congregation the app is live.
+
+---
+
+## 1. Create the virtual machine
+
+| Setting | Value |
+|---|---|
+| Operating system | Ubuntu Server 24.04 LTS ([download](https://ubuntu.com/download/server)) |
+| CPU | 4 virtual cores (2 works) |
+| Memory | 8 GB, fixed (not dynamic) |
+| Disk | 120 GB, on the computer's larger drive. Sermon audio is what grows (≈50–100 MB per sermon). |
+| Network | Bridged / external switch, so the VM gets its own address on the church network |
+
+**Windows (Hyper-V, on Windows Pro):**
+- **Create it:** Hyper-V Manager → New → Virtual Machine, **Generation 2**.
+- **Network:** under Virtual Switch Manager, create an **External** switch first, then connect the VM to it.
+- **Secure Boot:** in the VM's Settings → Security, set the template to **Microsoft UEFI Certificate Authority**. Ubuntu won't boot otherwise.
+- **Start with the computer:** in Settings → Automatic Start Action, choose **Always start this virtual machine automatically**.
+- **Shut down cleanly:** in Settings → Automatic Stop Action, choose **Shut down the guest operating system**.
+
+**Proxmox or another hypervisor:** use the same sizes, and turn on "start at boot".
+
+**So it comes back after a power cut:**
+- **The computer:** in the BIOS/UEFI, set **Restore on AC power loss → Power On**.
+- **The VM's address:** in the router, give the VM a **DHCP reservation** so its address never changes, e.g. `192.168.1.50`.
+- **Power:** plug the computer and the router into the UPS.
+
+## 2. Install Ubuntu
+
+Install Ubuntu Server with the defaults, choosing **Install OpenSSH server** when asked. Then log in
+(at the console, or `ssh you@192.168.1.50` from another computer) and run:
+
+```bash
+sudo apt update && sudo apt full-upgrade -y
+sudo apt install -y unattended-upgrades git rclone      # automatic security updates, git, backup tool
+sudo timedatectl set-timezone America/New_York          # your time zone
+sudo ufw allow from 192.168.0.0/16 to any port 22       # SSH only from the church network
+sudo ufw enable
+```
+
+Leave the router's port forwarding alone. Nothing needs to be opened to the internet; Cloudflare's
+tunnel (step 6) connects outward.
+
+## 3. Get the app's repository onto the server
+
+```bash
+sudo mkdir -p /opt && cd /opt
+sudo git clone https://github.com/coreyjfultz/GraceCovenantApp.git
+```
+
+The repository is private, so git asks for a username and password. Use your GitHub username
+and a [personal access token](https://github.com/settings/tokens) with read access to the
+repository as the password.
+
+## 4. Install Supabase
+
+Supabase's install script installs Docker and generates every password and key. Download it,
+look it over, then run it:
+
+```bash
+cd /opt
+curl -fsSL https://supabase.link/setup.sh -o supabase-setup.sh
+less supabase-setup.sh                  # read what it does (q to quit)
+sudo sh supabase-setup.sh
+```
+
+When it asks for addresses, answer (with your domain in place of `example.org`):
+
+| Prompt | Answer |
+|---|---|
+| `SUPABASE_PUBLIC_URL` | `https://app.example.org` |
+| `API_EXTERNAL_URL` | `https://app.example.org/auth/v1` |
+| `SITE_URL` | the church website, e.g. `https://example.org` |
+| `PROXY_DOMAIN` | leave the default (not used; Cloudflare does this job) |
+
+Then log out and back in (so your user can run Docker), and start it:
+
+```bash
+cd /opt/supabase-project
+sh run.sh start
+docker compose ps          # after a minute every service should say "(healthy)"
+sh run.sh secrets          # shows the generated keys and the dashboard password
+```
+
+Save the output of `sh run.sh secrets` in the church's password manager.
+
+**Email.** Edit `/opt/supabase-project/.env` (`nano .env`) and set the sending service's details:
+
+```ini
+SMTP_ADMIN_EMAIL=app@example.org        # the "from" address
+SMTP_HOST=smtp-relay.brevo.com          # from your email service
+SMTP_PORT=587
+SMTP_USER=...
+SMTP_PASS=...
+SMTP_SENDER_NAME=Grace Covenant Church
+ENABLE_EMAIL_AUTOCONFIRM=false
+```
+
+then `sh run.sh recreate auth`.
+
+The dashboard (Supabase Studio) is at `http://192.168.1.50:8000` from any computer on the church
+network. It asks for the `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD` from `.env`.
+
+## 5. Install the app's server side
+
+```bash
+cd /opt/GraceCovenantApp
+sudo git pull
+bash deploy/selfhost/install-app.sh /opt/supabase-project
+```
+
+This does four things:
+1. **Secrets:** creates `/opt/supabase-project/.env.functions`, the server functions' secrets.
+   Check `CHURCH_TIMEZONE` in that file.
+2. **Server functions:** installs the app's functions (daily verse, notifications, NASB).
+3. **Database:** creates all the app's tables and security rules.
+4. **Automatic jobs:** sets up the prayer-request and message notifications, and the daily
+   verse at 6:30 AM Eastern. To change the time, edit the `cron.schedule` line in the script.
+
+At the end it prints the **server address** and the **publishable key** the app needs. Run the
+same command again after every app update.
+
+## 6. Give it a secure web address (Cloudflare Tunnel)
+
+Phones only talk to servers over HTTPS. A Cloudflare Tunnel provides HTTPS without opening any
+ports on the church router, and without a static IP address.
+
+1. **Move the domain's DNS to Cloudflare.** Add the domain to Cloudflare (free plan) and change
+   its nameservers at the registrar as Cloudflare instructs. Cloudflare copies the existing DNS
+   records. Before switching, check that the website and email records (A, CNAME, MX, TXT)
+   came across, so the church website and email keep working.
+2. **Install `cloudflared` on the server.** Use Cloudflare's instructions for Ubuntu at
+   https://pkg.cloudflare.com, then run:
+   ```bash
+   cloudflared tunnel login                          # opens a link; approve it for your domain
+   cloudflared tunnel create church-app              # prints the tunnel ID and a credentials file
+   cloudflared tunnel route dns church-app app.example.org
+   sudo mkdir -p /etc/cloudflared
+   sudo cp ~/.cloudflared/<TUNNEL-ID>.json /etc/cloudflared/
+   sudo cp /opt/GraceCovenantApp/deploy/selfhost/cloudflared-config.example.yml /etc/cloudflared/config.yml
+   sudo nano /etc/cloudflared/config.yml             # put in the tunnel ID, file name and app.example.org
+   sudo cloudflared service install                  # runs it at every boot
+   ```
+3. **Check it** from a phone with Wi-Fi off. Open `https://app.example.org/auth/v1/health`;
+   it should show a short line of text, not an error. Open `https://app.example.org/`; it should
+   say *Not Found*. That is deliberate: the tunnel only passes the app's own requests, and keeps
+   the dashboard off the internet.
+
+**Sermon audio.** Upload sermon files from the dashboard at church (`http://192.168.1.50:8000` →
+Storage → sermons), not through the public address: Cloudflare's free plan limits uploads to
+100 MB. Members listening is fine. If listening ever grows very large, Cloudflare's terms
+discourage serving lots of audio on the free plan; then put sermons on YouTube or a podcast host
+and link them instead.
+
+## 7. Backups
+
+The backup script makes two kinds of backup:
+
+- **Nightly, at 2:15 AM, with no downtime:** a database dump, the uploaded sermon files and
+  the settings.
+- **Weekly, early Monday at 3:30 AM:** a full copy of everything. The server stops for a few
+  minutes while it's taken. This is the easiest backup to restore from.
+
+Backups are kept in `/var/backups/church-app` (14 nightly, 8 weekly) and copied off-site.
+
+1. **Set up an encrypted off-site destination** with rclone. The backups contain members'
+   accounts, prayer requests, messages and the server's keys, so they must be encrypted.
+   ```bash
+   sudo rclone config
+   ```
+   1. Create a remote for your storage, e.g. `b2`, `drive` or `onedrive`. Call it `cloud`.
+   2. Create a second remote of type **crypt** named **`offsite`**, pointing at
+      `cloud:church-app-backups`.
+   3. Give it a strong password and write the password down somewhere safe, away from the
+      server. Without that password, the off-site backups can't be read by anyone, including you.
+2. **Turn on the schedule:**
+   ```bash
+   sudo cp /opt/GraceCovenantApp/deploy/selfhost/systemd/church-backup*.{service,timer} /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now church-backup.timer church-backup-full.timer
+   sudo systemctl start church-backup.service && journalctl -u church-backup -n 20   # first run now
+   ```
+   The last lines should say *Backup written* and *Copied off-site*.
+
+## 8. Connect the app
+
+In the app repository on your computer, put the values `install-app.sh` printed into `.env`:
+
+```ini
+EXPO_PUBLIC_SUPABASE_URL=https://app.example.org
+EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+```
+
+Then build the app again: a new Android/iPhone build, or `npm start` to try it. The demo
+banner disappears.
+
+**Sign up as the pastor straight away.** The first account created becomes the pastor and is
+approved automatically. Everyone after that waits for an admin's approval (More → Admin →
+Members).
+
+Push notifications go through Expo's service as before; see `SETUP.md` → "Push notifications",
+step 1. The server-side parts of that step were done by `install-app.sh`.
+
+## 9. Keeping it running
+
+| When | What |
+|---|---|
+| Automatically | Ubuntu installs security updates; Docker restarts Supabase after a reboot; backups run nightly and weekly. |
+| Monthly | Check that backups are reaching the off-site storage. Update Supabase: `cd /opt/supabase-project && sudo systemctl start church-backup-full && sh update.sh && sh run.sh pull && sh run.sh recreate`, then run `install-app.sh` again. |
+| After each app update | `cd /opt/GraceCovenantApp && sudo git pull && bash deploy/selfhost/install-app.sh /opt/supabase-project` |
+| Twice a year | The restore drill below. |
+
+Useful commands, run in `/opt/supabase-project`:
+- `docker compose ps`: the health of each service.
+- `sh run.sh logs auth`: the logs of one service, here sign-in.
+- `sh run.sh restart`: restart everything.
+- `df -h`: disk space.
+
+## 10. Restoring (practise this once before going live)
+
+**From a weekly full backup (simplest).** This works on the same server, or on a new VM set up
+as in step 2 with Docker installed ([Docker's Ubuntu instructions](https://docs.docker.com/engine/install/ubuntu/)):
+
+```bash
+cd /opt && sudo tar -xzf church-app-full-YYYY-MM-DD_HHMM.tar.gz       # recreates /opt/supabase-project
+cd /opt/supabase-project
+docker volume create supabase-project_db-config
+docker run --rm -v supabase-project_db-config:/cfg -v "$PWD":/in alpine tar -C /cfg -xzf /in/db-config.tar.gz
+sh run.sh start
+```
+
+To fetch a backup from off-site first, run `rclone copy offsite:weekly/<file> .`.
+
+**From a nightly backup.** Use this when you need something newer than the last weekly backup:
+
+1. **Install fresh Supabase.** Do steps 4–5 on a fresh install of the same Supabase version,
+   but before the first `sh run.sh start`, replace `.env` and `.env.functions` with the copies
+   in the backup (`env`, `env.functions`) so the keys match.
+2. **Restore the database:**
+   ```bash
+   docker compose exec -T db pg_restore -U supabase_admin -d postgres --clean --if-exists < database.dump
+   ```
+   Some "already exists" messages are normal.
+3. **Restore the sermon files** by copying the backup's `storage` folder to
+   `/opt/supabase-project/volumes/storage`.
+4. **Finish:** run `install-app.sh` again, then `sh run.sh restart`.
+
+**The drill:** restore the latest weekly backup onto a spare VM, change the app's `.env` to
+point at it, and check that you can sign in and see this week's prayer requests.
+
+## Moving between hosted and self-hosted
+
+The app doesn't care where its server is. To move later in either direction, restore a backup
+on the new server (or import a database dump into a hosted Supabase project), then change the
+two values in step 8 and publish an app update.

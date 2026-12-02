@@ -1,0 +1,8 @@
+[Unit]
+Description=Weekly full backup of the church app server (stops it for a few minutes)
+Wants=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /opt/GraceCovenantApp/deploy/selfhost/backup.sh /opt/supabase-project --full

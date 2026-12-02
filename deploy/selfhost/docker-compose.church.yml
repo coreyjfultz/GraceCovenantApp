@@ -1,0 +1,9 @@
+# Grace Covenant additions to Supabase's docker-compose.yml.
+# Enabled by deploy/selfhost/install-app.sh with:  sh run.sh config add church
+# (which adds this file to COMPOSE_FILE in Supabase's .env).
+services:
+  functions:
+    # The app's server functions read their own secrets (webhook/cron secrets, time zone,
+    # NASB key) from .env.functions in the Supabase project folder. Never commit that file.
+    env_file:
+      - .env.functions

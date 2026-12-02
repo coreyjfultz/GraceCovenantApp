@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the church app backup every night at 2:15 AM
+
+[Timer]
+OnCalendar=*-*-* 02:15:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

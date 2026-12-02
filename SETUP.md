@@ -24,6 +24,10 @@ Change the colours in `src/lib/theme.ts` if you like. App name and store IDs are
 [Supabase](https://supabase.com) is the backend: sign-in, database, live chat, file storage
 and scheduled jobs. The free plan is enough for most churches.
 
+**Hosting it at the church instead:** Supabase is open source, so it can also run on a
+virtual machine at the church. See `docs/SELF_HOSTING.md`, which replaces steps 1–2 below and
+the server half of step 4.
+
 1. Create a project at https://supabase.com/dashboard.
 2. Install the CLI and link it:
    ```bash
