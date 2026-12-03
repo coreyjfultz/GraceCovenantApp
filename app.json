@@ -8,7 +8,7 @@
     "scheme": "gracecovenant",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "org.gracecovenant.app",
+      "bundleIdentifier": "com.gracecovenantchurch.app",
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -23,7 +23,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "org.gracecovenant.app",
+      "package": "com.gracecovenantchurch.app",
       "versionCode": 4
     },
     "web": {

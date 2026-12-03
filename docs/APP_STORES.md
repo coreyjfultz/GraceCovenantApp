@@ -23,17 +23,11 @@ company (or your old invoices and emails) **before creating anything new**:
    developer.apple.com, and the Google account for play.google.com/console). Make sure the
    church — not a former staff member or the vendor — is the **Account Holder** / owner, and
    that the sign-in uses a church email address you control.
-3. **The old app listing.** You can either
-   - **ask the company to transfer the existing listing to the church's account** (Apple calls
-     this an *App Transfer*; Google Play has *Transfer apps to a different developer account*).
-     This keeps the app's name, store page and existing installs; the new app then ships as an
-     update to the old one, which needs the old app's bundle ID / package name (tell me what it
-     is and I'll set it in `app.json`); or
-   - **publish this app as a new listing** and ask the company to remove the old one. Simpler,
-     and there's no dependence on the old company's cooperation. Members install the new app.
-
-   Either is fine. If the old company is slow or charges for a transfer, a new listing is the
-   easy path.
+3. **The old app listing.** The church's Play Console already holds the earlier app,
+   *Grace Covenant Church - IN* (`com.subsplashconsulting.s_79PZ3Q`, from the developer the church
+   bought it from). A store listing's package name can never change, so this app is published as
+   a **new listing** under its own ID, `com.gracecovenantchurch.app` (Android and iPhone), in the
+   same account. See *Retiring the old app* below.
 
 ## Step 1 — D-U-N-S number (both stores need it)
 
@@ -84,7 +78,8 @@ cloud (no Mac needed) and the Android app, and keeps the signing keys safe.
    - `app.json` → `version` (e.g. `1.0.0`) and the store build numbers
      (`ios.buildNumber`, `android.versionCode`) are set;
    - `ios.bundleIdentifier` and `android.package` are what you want forever (currently
-     `org.gracecovenant.app`; use the old app's IDs instead if the old listing is transferred);
+     `com.gracecovenantchurch.app`, from the church's web address; it can never change after the
+     first upload);
    - `.env` has the church server's address and key (`docs/SELF_HOSTING.md` step 9), so the app
      isn't in demo mode;
    - the library files are published (`npm run content:publish`).
@@ -126,6 +121,25 @@ Both stores need, for each app:
 - Apple may ask why a church app is "members only": the review notes can explain that the
   Bible, library and sermons are open to anyone, and the community features are for the
   congregation, like a church directory.
+
+## Retiring the old app
+
+Do this **after** the new app is live in the store, so there's never a gap:
+
+1. **Tell current users.** In the old app's *Main store listing*, change the short description
+   to something like *"This app has moved. Search for Grace Covenant Church to install the new
+   app."* and say the same at the top of the full description. Editing the listing text needs no
+   new build. Announce it in church and in the bulletin too.
+2. **A few weeks later, unpublish it:** old app → *Test and release → Setup → Advanced settings →
+   App availability → Unpublish*. People who already have it keep it on their phone, but it
+   disappears from the store. Google doesn't let a published app be deleted; it stays in the
+   console as unpublished, which is harmless.
+3. **iPhone:** if the old app is also in the church's Apple account, open it in App Store Connect →
+   *Pricing and Availability* → *Remove from sale* once the new one is live. Apple reserves app
+   names, so if the new app's name is refused as taken, choose the name before removing the old
+   app, or use a slightly different one.
+4. In *Users and permissions* (Play Console) and *Users and Access* (App Store Connect), remove
+   the old developer's access.
 
 ## Costs, all in
 
