@@ -1132,6 +1132,7 @@ function layoutText(id, opts = {}) {
     for (let j = Math.max(1, i - 2); j <= Math.min(lines.length - 1, i + 2); j++) { const d = lines[j].t - lines[j - 1].t; if (d > H * 0.5 && d < H * 3) gaps.push(d); }
     if (!gaps.length) return x.h < smallH;
     const sp = median(gaps);
+    if (opts.smallPitch && sp < P * opts.smallPitch) return true; // (added here: smaller type known by its closer lines)
     return sp < P * 0.72 || (x.h < smallH && Math.min(sp, pitchOf(lines, i)) < P * 0.9) || (sp < P * 0.82 && x.h < H * 0.97);
   };
   const markRe = opts.noteMark || NOTE_MARK;
@@ -1151,6 +1152,14 @@ function layoutText(id, opts = {}) {
   if (opts.lineFix) for (const ls of pages) for (const x of ls) x.text = opts.lineFix(x.text);
   for (let p = p0; p <= p1; p++) {
     let lines = pages[p].filter((x) => x.text.trim());
+    // (splitGaps added here) a line with a wide gap in it is two things side by side (the text and a gloss in the margin): split it
+    if (opts.splitGaps) lines = lines.flatMap((x) => {
+      if (x.noPos || x.words.length < 2) return [x];
+      const ws = [...x.words].sort((a, c) => a.l - c.l), segs = [[ws[0]]];
+      for (let i = 1; i < ws.length; i++) { if (ws[i].l - ws[i - 1].r > H * opts.splitGaps) segs.push([]); segs[segs.length - 1].push(ws[i]); }
+      if (segs.length === 1) return [x];
+      return segs.map((g) => ({ ...x, words: g, text: g.map((w) => w.w).join(' '), l: Math.min(...g.map((w) => w.l)), r: Math.max(...g.map((w) => w.r)), n: g.length }));
+    });
     // (added here) show-through and specks read as lines of non-words: drop them before the
     // text column is measured
     // (added here) a column of side-notes beside the text (Kistler's numbered captions in
@@ -1223,22 +1232,29 @@ function layoutText(id, opts = {}) {
     if (!wide.length) { continue; }
     // the text column: the second-outermost line ends (verse or a short page must not narrow it)
     const ls = wide.map((x) => x.l).sort((a, b) => a - b), rs = wide.map((x) => x.r).sort((a, b) => b - a);
-    const L = ls[Math.min(1, ls.length - 1)], R = rs[Math.min(1, rs.length - 1)];
+    let L = ls[Math.min(1, ls.length - 1)], R = rs[Math.min(1, rs.length - 1)];
+    // (medianColumn added here) glosses beside many lines: the column is where most lines begin and end
+    if (opts.medianColumn) { L = median(wide.map((x) => x.l)); R = median(wide.map((x) => x.r)); }
     // specks and marks in the margins: words outside the text column
     lines = lines.map((x) => {
       if (x.noPos) return x;
-      const ws = x.words.filter((w) => w.l > L - H * 1.5 && w.r < R + H * 1.5);
+      const tol = opts.marginTol ?? 1.5; // (marginTol added here: glosses printed close beside the text)
+      const ws = x.words.filter((w) => (opts.medianColumn ? w.r > L - H * tol && w.l < R + H * tol : w.l > L - H * tol && w.r < R + H * tol));
       if (ws.length === x.words.length) return x;
       if (!ws.length) return null;
       return { ...x, words: ws, text: ws.map((w) => w.w).join(' '), l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), n: ws.length };
     }).filter(Boolean);
     if (!lines.length) continue;
+    for (let pass = 0; pass < (opts.headPasses || 1); pass++) { // (headPasses added here: a page number on its own line above the running head)
     // running head: the first line, if it is short and carries a page number or recurs (left to dropRunningHeads otherwise)
     const head = lines[0];
+    if (!head) break;
     const headNorms = (opts.heads || []).map(normHead);
     const core = normHead(head.text.replace(/^\S{1,4}\s+|\s+\S{1,4}$/g, ''));
-    if (headNorms.length && core.length >= 5 && lines.length > 3 && (/[a-z]{2}/.test(head.text) || /\d/.test(head.text) || opts.capsHeads) && headNorms.some((h) => Math.abs(h.length - core.length) <= 4 && editDistance(h, core) <= Math.max(2, Math.floor(h.length / 5)))) lines = lines.slice(1);
-    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3 && !(opts.keepScraps && !/\d/.test(head.text) && knownShare(head.text) >= 0.75) && !(!/\d/.test(head.text) && head.n >= 5 && knownShare(head.text) >= 0.75)) lines = lines.slice(1); // (added here: a line of verse, or a line of text beginning “I …”, is not a page number)
+    const core2 = normHead(head.text.replace(/^\W*\d{1,4}\W*\s+|\s+\W*\d{1,4}\W*$/g, '')); // (added here: "THE CHURCH" keeps its "THE")
+    if (headNorms.length && core.length >= 5 && lines.length > 3 && (/[a-z]{2}/.test(head.text) || /\d/.test(head.text) || opts.capsHeads) && headNorms.some((h) => [core, core2].some((cr) => Math.abs(h.length - cr.length) <= 4 && editDistance(h, cr) <= Math.max(2, Math.floor(h.length / 5))))) lines = lines.slice(1);
+    else if (head && (pass === 0 || /^\W*\d+\W*$/.test(head.text.trim())) && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3 && !(opts.keepScraps && !/\d/.test(head.text) && knownShare(head.text) >= 0.75) && !(!/\d/.test(head.text) && head.n >= 5 && knownShare(head.text) >= 0.75)) lines = lines.slice(1); // (added here: a line of verse, or a line of text beginning “I …”, is not a page number)
+    }
     // signature marks and specks at the foot
     while (lines.length && lines[lines.length - 1].text.replace(/\s/g, '').length <= 6 && !/[a-z]{3}/.test(lines[lines.length - 1].text)) lines.pop();
     // a scrap of a few words well below the text (a library stamp, show-through)
@@ -1249,9 +1265,13 @@ function layoutText(id, opts = {}) {
     // of the next page: then it is an extract)
     const small0 = lines.map((x, i) => isSmall(lines, i));
     // a single line misjudged among small-type lines is small type too
-    const small = small0.map((v, i) => v || (i > 0 && small0[i - 1] && (i + 1 >= lines.length || small0[i + 1]) && lines[i].h < H * 1.05));
+    const small = small0.map((v, i) => v || (i > 0 && small0[i - 1] && (i + 1 >= lines.length || small0[i + 1]) && (lines[i].h < H * 1.05 || opts.sandwich))); // (opts.sandwich added here: a garbled line between two lines of small type)
     let k = lines.length;
     while (k > 0 && small[k - 1]) k--;
+    // (added here) notes in body-size type: the last lines of the page, below a wider space, beginning with a note mark
+    if (opts.gapNotes && k === lines.length) {
+      for (let j = Math.max(1, lines.length - 5); j < lines.length; j++) if (lines[j].t - lines[j - 1].t > P * 1.45 && (opts.noteMark || NOTE_MARK).test(lines[j].text)) { k = j; break; }
+    }
     // the footnotes begin below a wider space: lines between it and the small type are notes too
     if (k < lines.length) {
       for (let j = Math.max(1, k - 4); j < k; j++) {
@@ -1262,7 +1282,7 @@ function layoutText(id, opts = {}) {
     const next = pages[p + 1]?.filter((x) => x.text.trim()) || [];
     const nextTopSmall = next.length > 2 && isSmall(next, 1) && isSmall(next, 2);
     const runsOn = openNote || lastNote && notes.length && /^\W{0,2}[a-z]/.test(notes[0].text) && lastNote.page === p - 1;
-    if (notes.length && (opts.noNotes || k === 0 && !runsOn || notes.every((x) => x.n < 4) || nextTopSmall && !markRe.test(notes[0].text) && !runsOn || opts.notesNeedMark && !runsOn && !/^\s*[*†‡§¶]/.test(notes[0].text))) notes = []; // (notesNeedMark added here: small type at the foot without a mark is verse)
+    if (notes.length && (opts.noNotes || k === 0 && !runsOn || notes.every((x) => x.n < 4) && !opts.gapNotes || nextTopSmall && !markRe.test(notes[0].text) && !runsOn || opts.notesNeedMark && !runsOn && !/^\s*[*†‡§¶]/.test(notes[0].text))) notes = []; // (notesNeedMark added here: small type at the foot without a mark is verse)
     const body = lines.slice(0, lines.length - notes.length);
     if (process.env.DEBUG_PAGE && +process.env.DEBUG_PAGE === p) lines.forEach((x, i) => console.log(`    ${small[i] ? 'S' : ' '} ${i >= body.length ? 'N' : ' '} h${x.h} t${x.t} ${x.text.slice(0, 60)}`));
     const indent = (x) => x.l - L;
@@ -1920,6 +1940,18 @@ const WF_RENAME = {
 };
 const WF = 'In the modernised spelling of CCEL’s Selected Sermons of George Whitefield: the sermons of his Works (London, 1771–72), with “The Method of Grace” and “The Good Shepherd.”';
 const BIBLE_BOOKS = { GENESIS: 'Genesis', EXODUS: 'Exodus', JOSHUA: 'Joshua', PSALM: 'Psalm', PSALMS: 'Psalms', PROVERBS: 'Proverbs', ECCLESIASTES: 'Ecclesiastes', ISAIAH: 'Isaiah', JEREMIAH: 'Jeremiah', DANIEL: 'Daniel', ZECHARIAH: 'Zechariah', MATTHEW: 'Matthew', MARK: 'Mark', LUKE: 'Luke', JOHN: 'John', ACTS: 'Acts', ROMANS: 'Romans', CORINTHIANS: 'Corinthians', GALATIANS: 'Galatians', EPHESIANS: 'Ephesians', PHILIPPIANS: 'Philippians', COLOSSIANS: 'Colossians', TIMOTHY: 'Timothy', HEBREWS: 'Hebrews', PETER: 'Peter', JAMES: 'James', REVELATION: 'Revelation', REVELATIONS: 'Revelation', JUDE: 'Jude', SAMUEL: 'Samuel', KINGS: 'Kings', NUMBERS: 'Numbers', DEUTERONOMY: 'Deuteronomy', ECCLES: 'Ecclesiastes', ZECH: 'Zechariah', ISA: 'Isaiah', MATT: 'Matthew', HEB: 'Hebrews', ROM: 'Romans', GEN: 'Genesis', COR: 'Corinthians', CANTICLES: 'Song of Solomon', 'SOLOMON’S SONG': 'Song of Solomon', JOB: 'Job', HOSEA: 'Hosea', MICAH: 'Micah' };
+/** The KJV words at "Psalm 45:10–11" / "Matthew 8:23 to the end" (null if there is no such place). */
+let KJV_IDS = null;
+function kjvAt(ref) {
+  KJV_IDS ||= Object.fromEntries(readJson(join(ROOT, 'content', 'bible', 'kjv', 'meta.json')).books.map((b) => [b.name.toLowerCase(), b.id]));
+  const m = /^((?:[1-3] )?[A-Za-z]+(?: of [A-Za-z]+)?) (\d+):(\d+)(?:–(\d+))?/.exec(ref);
+  if (!m) return null;
+  const id = KJV_IDS[m[1].toLowerCase()] || KJV_IDS[m[1].toLowerCase() + 's'] || (m[1] === 'Psalm' && 'PSA');
+  if (!id) return null;
+  const ch = kjv(id).chapters[+m[2] - 1];
+  if (!ch || !ch[+m[3] - 1]) return null;
+  return ch.slice(+m[3] - 1, m[4] ? +m[4] : / to the end$/.test(ref) ? ch.length : +m[3]).join(' ');
+}
 /** The text of each sermon as the contents of the Works (Gutenberg #77034 and #77041, vols. 5–6) give it: { 1: { ref, text } … } */
 function whitefieldTexts() {
   const out = {};
@@ -1956,24 +1988,33 @@ BOOKS.push({
       let ccelText = null;
       const f = tx(c.blocks[0]);
       const s = /^((?:[1-3] )?[A-Z][a-z]+\.?(?: of [A-Z][a-z]+)? \d+:[\d–\-, :]+)\s*(?:—|,)\s*([“"][\s\S]*)$/.exec(f);
-      if (s && f.length < 3000) { ccelText = s[2].trim().replace(/\s*\(it is actually [^)]*\)/, ''); c.blocks.shift(); }
+      if (s && f.length < 3000) { ccelText = s[2].trim().replace(/\s*\((?:it|Text) is actually [^)]*\)/i, ''); c.blocks.shift(); }
       const w = n <= 57 ? texts[n] : null; // 58 and 59 are not in the Works
       let verse = ccelText || (w && `“${w.text.replace(/^.*?_?\s*The whole verse is:\s*_?/, '').replace(/_/g, '')}”`);
       if (!verse) throw new Error(`whitefield ${n}: no text for "${title}"`);
-      verse = verse.replace(/[.,;:]+(”?)$/, '$1').replace(/"/g, '”').replace(/^”/, '“');
+      verse = verse.replace(/"/g, '”').replace(/^”/, '“').replace(/[.,;:]+(”?)$/, '$1');
       if (!/”$/.test(verse)) verse += '”';
       // the reference: CCEL's or the Works' (each has slips: "Psalm 14" for Psalm 45, "1 Cor. ii. 11" for 2 Cor.),
       // whichever the KJV bears out
-      const cands = [...(s ? [s[1].replace(/-/g, '–')] : []), ...(w ? [w.ref, ...['1', '2', '3'].map((d) => w.ref.replace(/^[123] /, `${d} `))] : [])];
+      const cands = [...(s ? [s[1].trim().replace(/-/g, '–').replace(/^Eccles\. /, 'Ecclesiastes ').replace(/^Zech\. /, 'Zechariah ')] : []), ...(w ? [w.ref, ...['1', '2', '3'].map((d) => w.ref.replace(/^[123] /, `${d} `))] : [])];
       const words = new Set((verse.toLowerCase().match(/[a-z]{3,}/g) || []));
-      const score = (r) => { const pr = parseRef(r.replace(/–/g, '-').replace(/ to the end$/, '')); const k = pr && kjvText(pr); if (!k) return -1; const kw = new Set(k.toLowerCase().match(/[a-z]{3,}/g)); return [...words].filter((x) => kw.has(x)).length / Math.max(1, words.size); };
+      const score = (r) => { const k = kjvAt(r); if (!k) return -1; const kw = new Set(k.toLowerCase().match(/[a-z]{3,}/g)); return [...words].filter((x) => kw.has(x)).length / Math.max(1, words.size); };
       const ranked = [...new Set(cands)].map((r) => [r, score(r)]).sort((a, z) => z[1] - a[1]);
       const ref = ranked[0][0];
       if (ranked[0][1] < 0.6) console.warn(`  ! whitefield ${n}: reference ${ref} not borne out by the KJV (${ranked[0][1].toFixed(2)})`);
       c.blocks.unshift({ t: 'sig', text: `${verse} — ${ref}` });
       c.title = title;
     }
-    mapText(b, (t) => t.replace(/'/g, '’').replace(/(^|[\s(—“])’(?=[A-Za-z])/g, '$1‘').replace(/\bgot o peace\b/, 'got no peace'));
+    mapText(b, (t) => t.replace(/'/g, '’').replace(/(^|[\s(—“])’(?=[A-Za-z])/g, '$1‘').replace(/\bgot o peace\b/, 'got no peace')
+      // slips of the transcription, mended from the Works (Gutenberg #77034, #77041); Greek set in a Latin font restored
+      .replace(/coyness is filly/, 'coyness is folly').replace(/What wilt this bumbler say/, 'What will this babbler say')
+      .replace(/Tandem triumphant, only to have put, Sret pro ratient Vahmitat/, 'Tandem triumphans, only to have put, Stet pro ratione voluntas')
+      .replace(/Archbishop of Tirk/, 'Archbishop of York').replace(/start such an abjection/, 'start such an objection').replace(/\bpersidious\b/g, 'perfidious')
+      .replace(/will be to methodistically mad/, 'will be so methodistically mad').replace(/Prestan-Pans/, 'Preston-Pans').replace(/Holy-read House/, 'Holy-rood House')
+      .replace(/he will sash away/, 'he will wash away').replace(/tell their Maser/, 'tell their Master').replace(/\bIssac\b/g, 'Isaac').replace(/unsatisfacteriness/, 'unsatisfactoriness')
+      .replace(/where had not sewn/, 'where had not sown').replace(/Ora prosobis/, 'Ora pro nobis').replace(/\bDioclestan\b/, 'Dioclesian').replace(/\bPhaetan\b/, 'Phaeton')
+      .replace(/\bNebachadnezzar\b/, 'Nebuchadnezzar').replace(/\bAbimilech\b/, 'Abimelech').replace(/\bStephan when he died/, 'Stephen when he died')
+      .replace(/ajlalhvtoi” stenagmoi’",?/, 'ἀλαλήτοις στεναγμοῖς,').replace(/the ocloS,/, 'the ὄχλος,').replace(/phronhma sarko”/, 'φρόνημα σαρκός’'));
   },
   volumes: [
     { title: 'Sermons, Volume 1', from: null,
@@ -2024,11 +2065,12 @@ BOOKS.push({
     return chunkBy(out, 60000);
   },
   fix: (b) => {
-    mapText(b, (t, x) => (x.t === 'h' && /^The End,?$/.test(t) ? null : t.replace(/\s+,/g, ',')));
+    mapText(b, (t, x) => (x.t === 'h' && /^The End,?$/.test(t) ? null : smartQuotes(t.replace(/\s+,/g, ',').replace(/" \\/g, '"'))));
   },
 });
 
 // ───────────── Herman Bavinck: The Philosophy of Revelation (CCEL bavinck/revelation, with its gaps filled from a scan) ─────────────
+const BAVINCK_HEADS = ['PHILOSOPHY OF REVELATION', 'IDEA OF A PHILOSOPHY OF REVELATION', ...['PHILOSOPHY', 'NATURE', 'HISTORY', 'RELIGION', 'CHRISTIANITY', 'RELIGIOUS EXPERIENCE', 'CULTURE', 'THE FUTURE'].map((w) => `REVELATION AND ${w}`)];
 BOOKS.push({
   id: 'bavinck-philosophy-of-revelation', kind: 'ccel', work: 'bavinck/revelation', title: 'The Philosophy of Revelation', author: 'Herman Bavinck', year: 1909, category: 'theology',
   description: 'Bavinck’s Stone Lectures at Princeton Theological Seminary, 1908–09: that revelation, not autonomous reason, is the key to thought, nature, history, religion, Christianity, religious experience, culture and the future — the Dutch Reformed theologian’s answer to the evolutionary and pantheistic philosophies of his day. From the English edition (New York: Longmans, Green, 1909), as transcribed for CCEL, with passages missing from that transcription restored from a scan of the 1909 printing.',
@@ -2036,9 +2078,332 @@ BOOKS.push({
   flags: [],
   fix: (b) => {
     for (const c of b.chapters) c.title = c.title.replace(/^Lecture (\d+)\. /, (m, n) => `Lecture ${roman(+n)}. `);
-    if (b.gapFill) fillGaps(b, b.gapFill);
+    for (const pass of b.gapFill || []) fillGaps(b, pass);
+    // slips of the scan in the restored passages (checked against the page images)
+    mapText(b, (t) => t.replace(/blessings\. ‘This means/, 'blessings. This means').replace(/inspiration and sacredness\.”/, 'inspiration and sacredness.')
+      .replace(/ on > the basis/, ' on the basis').replace(/regard to ‘the value of facts,”/, 'regard to “the value of facts,”').replace(/difficult to be rid of But,/, 'difficult to be rid of. But,')
+      .replace(/ REVELATION AND PHILOSOPHY oT /, ' ').replace(/\bNoteven\b/, 'Not even').replace(/“ (Without this faith|we should be unable)/g, '“$1').replace(/naivelyrealistic/, 'naively-realistic'));
   },
-  gapFill: { main: 'philosophyrevel00bavigoog', others: ['philosophyofreve0000herm', 'philosophyofreve00bavi'], min: 5 },
+  // the best scan first; what it cannot place clearly is taken from the second
+  gapFill: [
+    { main: 'philosophyofreve0000herm', others: ['philosophyrevel00bavigoog', 'philosophyofreve00bavi'], min: 5, layout: { heads: BAVINCK_HEADS } },
+    { main: 'philosophyrevel00bavigoog', others: ['philosophyofreve0000herm', 'philosophyofreve00bavi'], min: 5, layout: { heads: BAVINCK_HEADS } },
+  ],
+
+});
+
+// ═════════════════════════════ scanned books (archive.org) ═════════════════════════════
+// Each is archive.org OCR of a pre-1928 printing, converted with text-to-library.mjs --ocr by the
+// copied helpers (buildOcr): words that are not dictionary words are taken from a second scan of
+// the same edition where it agrees on the words around them (crossCorrect), with the other OCR
+// repairs of those scripts; remaining slips are mended by hand, book by book.
+/** A paragraph that is only a footnote of Scripture references ("* 2 Cor. iv. 3. † John iii. 18."). */
+function isRefNote(t) {
+  if (t.length > 400 || !/\d/.test(t)) return false;
+  const letters = t.replace(/[^A-Za-z]/g, '').length;
+  const rest = t.replace(/(?:[1-3I]\s?)?[A-Z][a-z]{0,10}[*.,]?\s*[ivxlcIl]+[.,:]?\s*[\dGIlS,;:\s\-—–&.]*/g, '').replace(/\b(?:Ibid|Ib|Comp|See|Verse|Ver)\b\.?/g, '').replace(/[^A-Za-z]/g, '');
+  return rest.length <= Math.max(3, letters * 0.25);
+}
+/**
+ * Chapter anchors found in order: [regex, title, { drop: lines to drop after the anchor line
+ * (the rest of a heading), above: regex for heading lines just above it (also dropped) }].
+ */
+function seqAnchors(list) {
+  return (lines) => {
+    const out = [];
+    let pos = 0;
+    for (const [re, title, o = {}] of list) {
+      const r = new RegExp(re);
+      let at = -1;
+      for (let i = pos; i < lines.length; i++) if (r.test(lines[i].trim())) { at = i; break; }
+      if (at < 0) throw new Error(`anchor ${re} (${title}) not found after line ${pos}`);
+      let start = at;
+      if (o.above) { const a = new RegExp(o.above); for (let j = at - 1; j >= Math.max(pos, at - 8); j--) { const t = lines[j].trim(); if (!t) continue; if (a.test(t)) start = j; else break; } }
+      let end = at + 1;
+      // a title in capitals on the lines after the anchor
+      if (o.caps) { for (;;) { let j = end; while (j < lines.length && !lines[j].trim()) j++; if (j < lines.length && !/[a-z]/.test(lines[j]) && /[A-Z]{3}/.test(lines[j])) end = j + 1; else break; } } else
+      // the heading runs on until a line ending in a full stop (at most `drop` more lines)
+      if (o.drop !== 0) { let k = 0; while (!/[.:]\s*$/.test(lines[end - 1].trim()) && k < (o.drop ?? 2) && end < lines.length) { if (lines[end].trim()) k++; end++; } }
+      out.push({ at: start, end, title });
+      pos = end;
+    }
+    return out;
+  };
+}
+
+// ───────────── Charles Hodge: The Way of Life (1841) ─────────────
+const WOL = [
+  ['I', 'The Scriptures Are the Word of God', ['The Internal Evidence of the Divine Origin of the Scriptures', 'The Internal Evidence of Their Divine Origin Is the Proper Ground of Faith in the Scriptures', 'External Evidence of the Divine Origin of the Scriptures. The Testimony of the Church', 'The Argument from Prophecy']],
+  ['II', 'Sin', ['All Men Are Sinners. The Nature of Man, since the Fall, Is Depraved', 'The Sins of Men Are Numerous and Aggravated']],
+  ['III', 'Causes of Indifference to the Charge of Sin', ['Sin, Want of Consideration, Striving against the Spirit', 'Sophistical Objections against the Doctrine of the Bible']],
+  ['IV', 'Conviction of Sin', ['Knowledge of Sin. Sense of Personal Ill-Desert', 'Insufficiency of Our Own Righteousness and of Our Own Strength']],
+  ['V', 'Justification', ['Importance of the Doctrine. Explanation of the Scriptural Terms Relating to It. Justification Is Not by Works', 'The Demands of the Law Are Satisfied by What Christ Has Done', 'The Righteousness of Christ the True Ground of Our Justification. The Practical Effect of the Doctrine']],
+  ['VI', 'Faith', ['Faith Necessary in Order to Salvation. The Nature of Saving Faith', 'Faith as Connected with Justification']],
+  ['VII', 'Repentance', []],
+  ['VIII', 'Profession of Religion', ['The Nature and Necessity of a Public Profession of Religion', 'Baptism and the Lord’s Supper. The Nature, Design, and Efficacy of These Ordinances', 'Obligation to Attend upon the Sacraments. Qualifications for the Proper Discharge of the Duty']],
+  ['IX', 'Holy Living', ['The Nature of True Religion', 'The Means of Sanctification']],
+];
+// any "Section II." line (misread: "Sectiox II.", "Section N."): the anchors are found in order
+const sectRe = () => '^(?:⟦[qvn]⟧)?S\\W?[eo]\\W?c\\W?t\\W?i?o?\\w?\\W+[IVXLNHUl1]{1,4}\\.';
+BOOKS.push({
+  id: 'hodge-way-of-life', kind: 'ocr', title: 'The Way of Life', author: 'Charles Hodge', year: 1841, category: 'theology',
+  description: `Hodge’s plain statement, written for the American Sunday-School Union for thoughtful young people, of the evidence that the Scriptures are the word of God and of what they teach on sin, conviction of sin, justification, faith, repentance, the profession of religion and the sacraments, and holy living. ${SCAN} the first edition (Philadelphia: American Sunday-School Union, 1841), checked against a second copy and the 1869 printing.`,
+  source: 'https://archive.org/details/wayoflife00hodg', ia: 'wayoflife00hodg', witness: ['wayoflife00hodgrich', 'wayoflife01hodg', 'wayoflife00hodg_0'], confusables: true,
+  // rebuilt from the page layout: running heads and page numbers dropped, Hodge's footnotes (the
+  // places of his Scripture quotations) set apart by their small type and left out, with their marks
+  layout: { anchorNotes: true, verse: false, gapNotes: true, noteMark: /^\s*(?:[*†‡§¶|%$“"'’\[\]]|[ftiIJlj|]{1,2}\s|\d\s+[A-Z]|(?:[1-3]\s)?[A-Z][a-z]{0,8}\.?\s+[ivxlc]+\.)/ },
+  anchors: seqAnchors([
+    ['^PREFACE\\.?$', 'Preface', { drop: 0 }],
+    ...WOL.flatMap(([n, t, secs]) => (secs.length
+      ? secs.map((st, i) => [sectRe(i + 1), `Chapter ${n}, Section ${roman(i + 1)}. ${st}`, { above: i === 0 ? '^(CHAPTER|[A-Z ,.’\']+$)' : undefined }])
+      : [['^CHAPTER\\s+\\S{1,5}\\.?$', `Chapter ${n}. ${t}`, { drop: 1 }]])),
+  ]),
+  to: '^(THE\\s+END|INDEX)\\.?$',
+  prep: (t) => smartenQuotes(t),
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    dropJunkBlocks(b);
+    cutAt(b.chapters[0], /^(CONTENTS\.?$|Page Chap\.)/);
+    // what the layout could not set apart: notes left as paragraphs, and the marks of the notes
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !isRefNote(textOf(x)));
+    // a note run into the first words of the next page
+    replaceAll(b, [[/^(?:[*†‡§¶|“"'’\[\]tf]{0,3}\s*(?:[1-3I]\s?)?[A-Z][a-z]{0,8}[*.,]?\s+[ivxlcIl]+[.,:]\s*\d[\d,;:\s\-—–&.?]*)+(?=[a-z])/, '']]);
+    replaceAll(b, [[/([.,;:?!”’)])[;:]?[*†‡§¶|}{\[\]%$]+[:;]?(?=\s|$)/g, '$1'], [/([.,;:?!”’])[tf](?=\s+[A-Z]|$)/g, '$1'], [/([.,;:!?”’])[jJ!](?=\s)/g, '$1'], [/([.,;:!?”’])\s(?:[tfjJi\[]|il|i;|tt)\s(?=[A-Z])/g, '$1 '], [/(?<=[a-z])\*+(?=\s)/g, ''], [/^Singhthen\b/, 'Since then'], [/^l\(the permanent/, 'If the permanent']]);
+    replaceAll(b, [[/ who refuse to f Ibid\. I xxxviii\. 15, 10\. Ibid, xxxviii\. 3\.\s*/, ' who refuse to '], [/\s*f? ?Mark xvi\. 16\. Acts iL 38\. PROFESSION OF RELIGION\. ’’’\s*/, ' '], [/ at f Mark i\. 15\. “Luke xxiv\. 47\. Ephesus/, ' at Ephesus'], [/\bcon- Science\b/, 'conscience'], [/doubt what\.$/, 'doubt what']]);
+    joinAcrossNotes(b);
+    // a paragraph broken by a page turn: the part that begins in lower case belongs to the one before
+    for (const c of b.chapters) c.blocks = c.blocks.reduce((out, x) => { const p = out[out.length - 1]; if (typeof x === 'string' && /^[a-z]/.test(x) && typeof p === 'string') out[out.length - 1] = /[a-z]-$/.test(p) ? p.slice(0, -1) + x : `${p} ${x}`; else out.push(x); return out; }, []);
+    replaceAll(b, [[/([.,;:!?”’])\s(?:[tfjJi\[]|il|i;|tt)\s(?=[A-Z])/g, '$1 '], [/([.,;:?!”’])[tfijJ](?=\s+[A-Z]|$)/g, '$1'], [/;tt (?=that)/, '; ']]);
+    // slips no other copy settled (checked against the page images)
+    replaceAll(b, [[/ tt (?=Wonderful)/, ', '], [/, ttt of joy,;j”J of love/, ', of joy, of love'], [/the Christis born of God/, 'the Christ is born of God'], [/experience the SIN\. Gl approbation/, 'experience the approbation'],
+      [/\bWesleytells\b/, 'Wesley tells'], [/\botherpreponderates\b/, 'other preponderates'], [/\bwouW\b/, 'would'], [/\bnothingand\b/, 'nothing and'], [/\bs:, nctification\b/, 'sanctification'], [/\bTt is\b/g, 'It is'],
+      [/\bcomraandments\b/, 'commandments'], [/\beve\*1 the death/, 'even the death'], [/\bto hi\* blood/, 'to his blood'], [/ f Heb- \* 5 15the punishment/, ' the punishment'], [/\bobedience\.il We/, 'obedience. We'], [/\bt\.:j:\. By the Spirit/, '. By the Spirit']]);
+    // Hodge's closing summary of the book follows the last section
+    const last = b.chapters[b.chapters.length - 1];
+    const k = last.blocks.findIndex((x) => /^This unpretending volume/.test(textOf(x)));
+    if (k > 0) last.blocks.splice(k, 0, { t: 'h', text: 'Conclusion' }); else console.warn('  ! way of life: the conclusion');
+    // what is left of a heading at the head of a section (its second line, or the chapter title)
+    const heads = new Set(WOL.map(([, t]) => normHead(t)));
+    for (const c of b.chapters) {
+      while (typeof c.blocks[0] === 'string' && c.blocks[0].length < 120 && (normHead(c.title).includes(normHead(c.blocks[0])) || heads.has(normHead(c.blocks[0])))) c.blocks.shift();
+      while (typeof c.blocks[1] === 'string' && c.blocks[0]?.t === 'h' && c.blocks[1].length < 120 && heads.has(normHead(c.blocks[1]))) c.blocks.splice(1, 1);
+    }
+    // the chapter titles, before the first section of each chapter
+    for (const [n, t, secs] of WOL) {
+      const c = b.chapters.find((x) => x.title.startsWith(`Chapter ${n}, Section I.`));
+      if (c) c.blocks.unshift({ t: 'h', text: `Chapter ${n}. ${t}` });
+    }
+    replaceAll(b, [[/who refuse to [^a-z]*?xxxviii\. 3\. repent/, 'who refuse to repent'], [/elders at “Matt\. iv\. 17\. Mark i\. 15\. “Luke xxiv\. 47\. Ephesus/, 'elders at Ephesus'], [/repentance\.il And/, 'repentance. And'],
+      [/living God, Heb\. ix\. 13, 14\. Heb- \* 5 15the punishment/, 'living God, the punishment']]);
+    // running heads left between the two halves of a paragraph ("SIN.")
+    const runHeads = new Set([...WOL.map(([, t]) => normHead(t)), 'THESCRIPTURES', 'JUSTIFICATION', 'CONVICTIONOFSIN']);
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x, i) => i === 0 || textOf(x).length > 60 || !runHeads.has(normHead(textOf(x))));
+    for (const c of b.chapters) c.blocks = c.blocks.reduce((out, x) => { const p = out[out.length - 1]; if (typeof x === 'string' && /^[^A-Za-z“‘"(]{0,3}[a-z]/.test(x) && typeof p === 'string') out[out.length - 1] = `${p} ${x.replace(/^[^A-Za-z]+/, '')}`; else out.push(x); return out; }, []);
+    openQuotes(b);
+  },
+});
+
+// ───────────── John Hus: The Church (De Ecclesia), tr. David S. Schaff (1915) ─────────────
+const HUS_CH = ['The Unity of the Church', 'The One Universal Church Divided into Three Parts', 'All Christians Are Not Members of the Church', 'Christ the Only Head of the Church', 'Good and Bad in the Church',
+  'Christ the Head of the Elect', 'The Roman Pontiff and the Cardinals Not the Universal Church', 'The Faith Which Is the Foundation of the Church', 'The Church Founded on Christ, the Rock', 'The Power of Binding and Loosing',
+  'The Abuse of Scripture in the Interest of Clerical Power', 'Christ the True Roman Pontiff upon Whom Salvation Depends', 'The Pope Not the Head of the Church but Christ’s Vicar', 'When the Cardinals Are the True Successors of the Apostles',
+  'The Church May Be Ruled without Pope and Cardinals', 'The Law of the Standard of Ecclesiastical Judgments', 'Huss’s Resistance to Papal Authority', 'The Apostolic See, or Cathedra Petri', 'When Ecclesiastical Superiors Are to Be Obeyed',
+  'Obedience Not Always to Be Rendered to the Church or Its Prelates', 'Circumstances under Which Obedience Is to Be Rendered to Prelates', 'Excommunications, Just and Unjust', 'Suspension and the Interdict'];
+// the running heads of the right-hand pages, where they are shorter than the chapter titles
+const HUS_HEADS = ['THE ONE UNIVERSAL CHURCH', 'POWER OF BINDING AND LOOSING', 'THE LAW OF GOD', 'THE CHURCH FOUNDED ON CHRIST', 'THE CHURCH WITHOUT POPE', 'THE POPE NOT THE CHURCH’S HEAD', 'ROMAN PONTIFF AND CARDINALS', 'OBEDIENCE TO THE CHURCH',
+  'HUSS’S RESISTANCE TO THE POPE', 'ECCLESIASTICAL SUPERIORS', 'ALL CHRISTIANS ARE NOT MEMBERS', 'THE CARDINALS', 'THE ABUSE OF SCRIPTURE', 'THE APOSTOLIC SEE', 'OBEDIENCE TO PRELATES'];
+BOOKS.push({
+  id: 'hus-the-church', kind: 'ocr', title: 'The Church (De Ecclesia)', author: 'John Hus', year: 1413, category: 'reformer',
+  description: `The treatise Hus wrote in exile in 1413, for which above all he was condemned at Constance: that the church is the whole number of the predestinate, whose only head is Christ, not the pope; that Christ, not Peter, is the rock; that the keys bind only as God binds; and that pope and prelates are to be obeyed only as they command what Christ commands. In David S. Schaff’s English translation (New York: Scribner’s, 1915), without his introduction and notes; the chapter titles are his. ${SCAN} the 1915 edition, checked against a second copy.`,
+  source: 'https://archive.org/details/deecclesiachurch00husjuoft', ia: 'deecclesiachurch00husjuoft', witness: ['churchbyjohnhuss0000davi', 'deecclesiachurch00husj'], confusables: true,
+  layout: { anchorNotes: true, sandwich: true, capsHeads: true, headPasses: 2, heads: ['THE CHURCH', ...HUS_CH.map((t) => t.toUpperCase()), ...HUS_HEADS] },
+  anchors: seqAnchors(HUS_CH.map((t, i) => [`^CHAPTER\\s+${romanOcr(roman(i + 1)).replace(/\[IlL1\]/g, '[IlL1]')}\\s*$`, `Chapter ${roman(i + 1)}. ${t}`, { caps: true }])),
+  to: '^INDEX$', toAfter: '^CHAPTER\\s+XX',
+  // Schaff's note numbers, set against a word or stop ("pilgrim1", "mother.2", "vicar.”2", "pilgrim!")
+  prep: (t) => smartenQuotes(t).replace(/([A-Za-z]{2}[.,;!?”’)]{0,2})[1-9¹²³⁴⁵⁶⁷⁸⁹](?=[\s.,;:!?”’)\]]|$)/gm, '$1').replace(/(?<=[a-z][.,;”’]{1,2})\s[1-9]\s(?=[A-Z])/g, ' '),
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    dropJunkBlocks(b);
+    // Schaff's bracketed references to his sources ("[Friedberg, 1: 350]", "[Migne, 76: 1154]", "[Nic. Fathers, 3: 255]");
+    // his bracketed glosses of the sense ("[in their living and duty]") and the Scripture places stay
+    replaceAll(b, [[/\s?\[(?:Friedberg|Migne|Nic\.\s?Fathers|Nicene Fathers|Mon\.|Loserth|Schaff|Opp\.|Du Pin|Hefele|Mansi|Wyclif|See )[^\]]{0,80}\]/g, ''], [/\s?\[[^\]]{0,60}(?:Friedberg|Migne|Nic\.\s?Fathers)[^\]]{0,60}\]/g, ''],
+      [/\bChrisf['’]?s\b/g, 'Christ’s'], [/\b([1-3I]? ?[A-Z][a-z]{1,6}\.? )n(?=:\s?\d)/g, '$111'], [/\(([il])\)(?= [A-Z])/g, '(1)'], [/^Io the\b/, 'In the'], [/ (\d+): (\d)/g, ' $1:$2'], [/\bprcesciti\b/g, 'praesciti'], [/^Doce, consule, castiga, sol are, remit te, jer, ora\.$/, 'Doce, consule, castiga, solare, remitte, fer, ora.']]);
+    // notes the layout did not set apart ("1 The Vulgate adds: …"), and the paragraphs they broke in two
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !(typeof x === 'string' && x.length < 500 && /^[1-9]\s+(?!(?:Cor|Pet|Tim|John|Thess|Kings|Sam|Chron)\b)[A-Z“]/.test(x)));
+    for (const c of b.chapters) c.blocks = c.blocks.reduce((out, x) => { const p = out[out.length - 1]; if (typeof x === 'string' && /^[a-z]/.test(x) && typeof p === 'string') out[out.length - 1] = /[a-z]-$/.test(p) ? p.slice(0, -1) + x : `${p} ${x}`; else out.push(x); return out; }, []);
+    openQuotes(b);
+  },
+});
+
+// ───────────── The Letters of John Hus, tr. Herbert B. Workman and R. Martin Pope (1904) ─────────────
+// The editors set their narrative between the letters in smaller type than the letters; the page
+// layout sets it apart (as an extract), and it is left out with their notes, as is their final
+// account of Hus's condemnation and death. The date line under each heading is theirs.
+const HUS_LETTERS = (() => {
+  const L = ['To Archbishop Zbinek', 'To the Nuns of a Certain Convent', 'To Archbishop Zbinek', 'To Master Zawissius', 'To the People of Laun', 'To Master Richard [Wyche] of England', 'To a Certain Monk', 'To John Barbatus and the People of Louny',
+    'To John XXIII', 'To the College of Cardinals', 'To the Supreme Court of Bohemia', 'To the People of Pilsen', 'To Ladislaus, King of Poland', 'To the Monks of Dolein', 'To Masters Martin and Nicolas Miliczin', 'To the People of Prague',
+    '=', '=', '=', 'To the Faithful Bohemians', 'To the People of Prague', '=', '=', '=', 'To the Synod of Prague', 'To Master Christian Prachaticz', '=', '=', '=', '=', 'To Master John Sybart in the University of Vienna',
+    'To the People of Prague', 'To Sigismund, King of the Romans', 'To His Bohemian Friends, on Starting for Constance', 'To Master Martin, His Disciple', 'To His Bohemian Friends', '=', '=', 'To the Faithful Bohemians',
+    'To the People of Prague', 'To John of Chlum', '=', 'To Peter Mladenowic', 'To John of Chlum', '=', 'To His Friends at Constance', 'To John of Chlum', '=', '=', 'To His Friends', 'To His Friends after the Pope’s Flight', '=',
+    'To John of Chlum', 'To His Friends at Constance', 'To John of Chlum', 'To Peter Mladenowic', 'To His Friends in Constance', '=', '=', '=', 'To Henry Skopek de Duba', 'To a Friend', 'To His Bohemian Friends',
+    'To All the People of Bohemia', 'To Henry Skopek de Duba', 'To Master Martin, His Disciple', 'To the “Father”', '=', 'To His Friends in Constance', '=', 'To Gallus (Hawlik), Preacher', 'To Master Christian',
+    'To His Friends at Constance', 'To the Faithful Bohemians', 'To His Bohemian Friends', 'To the Faithful Bohemians', '=', 'To the University of Prague', 'To Wenzel de Duba and John of Chlum', 'To John of Chlum',
+    'To Wenzel de Duba', 'To His Friends in Bohemia'];
+  let last = '';
+  return L.map((t) => (t === '=' ? last : (last = t)));
+})();
+BOOKS.push({
+  id: 'hus-letters', kind: 'ocr', title: 'The Letters of John Hus', author: 'John Hus', year: 1415, category: 'reformer',
+  description: `The eighty-two letters of Hus, from his remonstrances with Archbishop Zbinek and his exile from Prague to the letters from prison at Constance in the weeks before he was burned, July 6, 1415 — to the people of Prague, the faithful Bohemians, his disciple Martin and his steadfast friend John of Chlum. In the translation of Herbert B. Workman and R. Martin Pope (London: Hodder and Stoughton, 1904), without the editors’ narrative and notes. ${SCAN} the 1904 edition, checked against a second copy.`,
+  source: 'https://archive.org/details/lettersofjohnhus00husjuoft', ia: 'lettersofjohnhus00husjuoft', witness: ['letterswithintro00husjuoft', 'lettersofhus00husuoft'], confusables: true,
+  layout: { anchorNotes: true, sandwich: true, capsHeads: true, headPasses: 2, small: 0.92, smallPitch: 0.9, verse: false,
+    heads: ['LETTERS WRITTEN BEFORE THE', 'DEATH OF ARCHBISHOP ZBINEK', 'LETTERS WRITTEN FROM', 'FROM THE DEATH OF ZBINEK', 'TO THE EXILE OF HUS', 'LETTERS WRITTEN DURING THE', 'DURING THE EXILE', 'LETTERS WRITTEN ON THE', 'JOURNEY TO CONSTANCE',
+      'IMPRISONMENT AT THE BLACKFRIARS', 'THE FRANCISCAN FRIARY', 'LETTERS WRITTEN'] },
+  // "XLIL To JOHN OF CHLUM", "XL VII. To …", "LXVII. MASTER JOHN Hus TO THE “FATHER”": found in order
+  anchors: seqAnchors(HUS_LETTERS.map((t, i) => ['^(?:⟦[qvn]⟧)?[IVXLCHlYUnT1][IVXLCHlYUnT1 ]{0,9}\\.?\\s+(?:T[Oo0]|MASTER\\s+JOHN)\\s', `Letter ${roman(i + 1)}. ${t}`, { caps: true }])),
+  to: '^(?:⟦[qvn]⟧)?APPENDIX\\b', toAfter: '^(?:⟦[qvn]⟧)?LXXX',
+  prep: (t) => smartenQuotes(t).replace(/([A-Za-z]{2}[.,;!?”’)]{0,2})[1-9¹²³⁴⁵⁶⁷⁸⁹](?=[\s.,;:!?”’)\]]|$)/gm, '$1').replace(/(?<=[a-z][.,;”’]{1,2})\s[1-9]\s(?=[A-Z])/g, ' '),
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    dropJunkBlocks(b);
+    // the editors' narrative (small type) is left out
+    let dropped = 0;
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => { if (x.t === 'q') { dropped += textOf(x).length; if (process.env.SHOW_DROPS) console.log(`    [${c.title.slice(0, 12)}] ${x.text.slice(0, 160)}`); return false; } return true; });
+    console.log(`  editors' narrative left out: ${dropped} characters`);
+    // letters to Hus that the editors print in full (Chlum's, the “Father's”, Wyche's), and what follows them, are left out too
+    for (const c of b.chapters) cutAt(c, /^(?:John O[FP] CHLUM|The “FATHER”|MASTER JOHN CARDINALIS) TO (?:MASTER )?JOHN Hus|THE LETTER OF Richard WYCHE|^Part [IVX]+,?—/);
+    // the editors' "Letter II" headings, and notes the layout did not set apart
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !(x.t === 'h' && /^Letter\W*[IVXL?]*$/.test(x.text)) && !isRefNote(textOf(x)) && !(typeof x === 'string' && x.length < 500 && /^[1-9]\s+(?!(?:Cor|Pet|Tim|John|Thess|Kings|Sam|Chron)\b)[A-Z“]/.test(x)));
+    for (const c of b.chapters) c.blocks = c.blocks.reduce((out, x) => { const p = out[out.length - 1]; if (typeof x === 'string' && /^[a-z]/.test(x) && typeof p === 'string') out[out.length - 1] = /[a-z]-$/.test(p) ? p.slice(0, -1) + x : `${p} ${x}`; else out.push(x); return out; }, []);
+    // after the last letter: the editors' account of the end, with Hus's final declaration of July 1, 1415, which is kept
+    const last = b.chapters[b.chapters.length - 1];
+    const d0 = last.blocks.findIndex((x) => /^I, John Hus, in hope a priest of Jesus Christ/.test(textOf(x)));
+    const d1 = last.blocks.findIndex((x, k) => k > d0 && /^Written with my own hand, on the first day of July/.test(textOf(x)));
+    if (d0 > 0 && d1 > d0) {
+      const decl = last.blocks.slice(d0, d1 + 1);
+      cutAt(last, /^Hus replied by writing out/);
+      b.chapters.push({ title: 'His Final Declaration (July 1, 1415)', blocks: decl });
+    } else console.warn('  ! hus-letters: the final declaration');
+    // what is left of the editors' narrative and part titles at the end of some letters
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !/^(Burnt the books, but ne’er knew he|Exile of Hus \(|Part [IVX]+\.—|Truth crushed to earth shall rise again)/.test(textOf(x)));
+    replaceAll(b, [[/ at Constance did not at first point to a large attendance\..*$/, ''], [/ Part VI\.—Letters Written from the Franciscan Friary.*$/, ''],
+      [/\bJOHN Hus\b/g, 'John Hus'], [/\bMaster JOHN\b/g, 'Master John'], [/\bJohn Hits\b/g, 'John Hus'],
+      // note marks left standing between words ("constancy 5 in the truth"), and slips of the scan
+      [/(?<=[a-z!?.,;:”’]) [1-9] (?=[A-Za-z])/g, ' '], [/(?<=[”’)])\.0$/, '.'], [/\bA men\.$/, 'Amen.'], [/\bi\/n heaven; J and\b/, 'in heaven; and'], [/\bwar-ld\b/, 'world'], [/“0 Lord\b/g, '“O Lord'], [/\(domi\/nis\)/, '(dominis)'], [/\bofthebishops\b/, 'of the bishops'], [/temptation of the devily or/, 'temptation of the devil) or'], [/\bOlmiitz\b/, 'Olmütz'], [/\bneutralig quoad\b/, 'neutralis quoad']]);
+    openQuotes(b);
+  },
+});
+
+// ───────────── Ulrich Zwingli: selected works (Jackson, 1901; Hinke, 1922) ─────────────
+// Three pieces, from two volumes: the Sixty-Seven Articles (1523) in Lawrence A. McLouth's
+// translation, from Selected Works of Huldreich Zwingli (ed. S. M. Jackson, Philadelphia, 1901),
+// checked against a second copy; and An Account of the Faith (1530) and A Short and Clear Exposition
+// of the Christian Faith (1531), from The Latin Works of Huldreich Zwingli, vol. II (ed. W. J. Hinke,
+// Philadelphia, 1922; one copy). The editors' introductions and notes are left out.
+const ZW_EXPO = [['^P[ER]{2}FACE$', 'Preface'], ['^RE\\w{3,6}NG\\s+GOD\\s+AND\\s+HIS\\s+WORSHIP$', 'Regarding God and His Worship'], ['^REGARDING\\s+CHRIST\\s+THE\\s+LORD$', 'Regarding Christ the Lord'], ['^PURGATORY$', 'Purgatory'],
+  ['^THE\\s+PRESENCE\\s+OF\\s+CHRIST', 'The Presence of Christ’s Body'], ['^THE\\s+VIRTUE\\s+OF\\s+THE\\s+SACRAMENTS$', 'The Virtue of the Sacraments'], ['^THE\\s+CHURCH$', 'The Church'], ['^GOVERNMENTS$', 'Governments'],
+  ['^REMISSION\\s+OF\\s+SINS$', 'Remission of Sins'], ['^FAITH\\s+AND\\s+WORKS$', 'Faith and Works'], ['^EVERLASTING\\s+LIFE$', 'Everlasting Life'], ['^ON\\s+THE\\s+CATABAPTISTS$', 'On the Catabaptists'],
+  ['^HERE\\s+FOLLOWS\\s+SUBSTANTIALLY', 'The Order of Service at Zurich, Berne, Basel and the Other Cities']];
+const ZW_PARTS = [
+  { id: 'zwingli-67-articles', ia: 'selectedworksofh00zwin', witness: ['huldreichzwingli00jackuoft'], confusables: true,
+    layout: { anchorNotes: true, verse: false, heads: ['ZWINGLI SELECTIONS', 'THE FIRST ZURICH DISPUTATION'] },
+    anchors: seqAnchors([['^(?:⟦[qvn]⟧)?THE\\s+SIX\\S*SEVEN\\s+ARTICLES', 'The Sixty-Seven Articles (1523)', { drop: 0 }]]),
+    to: 'ORDINANCE\\s+AND\\s+NOTICE' },
+  { id: 'zwingli-account-of-the-faith', ia: 'latinworkscorres02zwin', witness: [],
+    layout: { anchorNotes: true, verse: false, heads: ['The Works of Huldreich Zwingli', 'An Account of the Faith of Zwingli'] },
+    from: '^\\[?An\\s+Account\\s+of\\s+the\\s+Faith\\s+of\\s+Huldreich', to: '^(?:III\\.?|Refutation\\s+of\\s+the\\s+Articles\\s+of\\s+Zwingli,?\\s+Presented.*)$',
+    anchors: seqAnchors([['^\\[?An\\s+Account\\s+of\\s+the\\s+Faith\\s+of\\s+Huldreich', 'An Account of the Faith, Submitted to the Emperor Charles V (1530)', { drop: 1 }]]) },
+  { id: 'zwingli-exposition', ia: 'latinworkscorres02zwin', witness: [],
+    layout: { anchorNotes: true, verse: false, heads: ['The Works of Huldreich Zwingli', 'Exposition of the Christian Faith'] },
+    from: '^A\\s+Short\\s+and\\s+Clear\\s+Exposition\\s+of\\s+the\\s+Christian\\s+Faith\\s*$', to: '^ADDITIONAL\\s+NOTES',
+    anchors: seqAnchors(ZW_EXPO.map(([re, t]) => [re, `A Short and Clear Exposition of the Christian Faith (1531): ${t}`, { drop: 0 }])) },
+];
+BOOKS.push({
+  id: 'zwingli-selected-works', kind: 'custom', title: 'Selected Works', author: 'Ulrich Zwingli', year: 1531, category: 'reformer',
+  description: 'Three statements of the Reformed faith by the reformer of Zurich: the Sixty-Seven Articles he defended at the First Zurich Disputation (1523); An Account of the Faith, sent to the Emperor Charles V at the Diet of Augsburg (1530); and A Short and Clear Exposition of the Christian Faith, written for the King of France shortly before his death (1531). The Articles in Lawrence A. McLouth’s translation from Selected Works of Huldreich Zwingli (ed. S. M. Jackson, Philadelphia, 1901); the other two as revised by W. J. Hinke in The Latin Works of Huldreich Zwingli, vol. II (Philadelphia, 1922), without the editors’ introductions and notes. From scans of those editions.',
+  source: 'https://archive.org/details/latinworkscorres02zwin',
+  make: () => ZW_PARTS.flatMap((part) => {
+    console.log(`  — ${part.id}`);
+    const b = buildOcr({ ...part, kind: 'ocr', prep: (t) => smartenQuotes(t) });
+    finalTidy(b);
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    if (!part.witness.length) editRepair(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
+    return b.chapters;
+  }),
+  fix: (b) => {
+    mapBlocks(b, (x) => (typeof x === 'string' ? finalFix(x) : { ...x, text: finalFix(x.text) }));
+    // the topical heads of the Articles ("ABOUT THE POPE.") as headings
+    for (const c of b.chapters) c.blocks = c.blocks.map((x) => (typeof x === 'string' && x.length < 60 && (isCaps(x) || /^ABOirr /.test(x)) ? { t: 'h', text: sentenceCase(x.replace(/^ABOirr/, 'ABOUT').replace(/[.,]$/, '')) } : x));
+    // the Articles: one paragraph each, numbered in order (the scan runs some together and misreads the numerals: "Xxiii", "Lvh", "Lxaii")
+    const arts = b.chapters[0];
+    const numRe = /^(?:[IVXLl][IVXLlivxhnua^A]{0,7})\.\s+(?=[A-Z“‘])/;
+    arts.blocks = arts.blocks.flatMap((x) => (typeof x === 'string' ? x.split(/\s(?=(?:[IVXL]{1,7}|[IVXL][ivxl]{1,6})\.\s+[A-Z“])/) : [x]));
+    let n = 0;
+    arts.blocks = arts.blocks.map((x) => (typeof x === 'string' && numRe.test(x) ? x.replace(numRe, () => `${roman(++n)}. `) : x));
+    if (n !== 67) console.warn(`  ! zwingli: ${n} articles found, not 67`);
+    // Hinke's bracketed chapter numbers, and his notes the layout took for extracts
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !(x.t === 'h' && /^\[Chapter [ivxlIVXL]+\]$/.test(x.text)) && !(x.t === 'q' && /^\W*(?:Augustine|See|Cf\.|Compare)\b/.test(x.text)) && !/^[ft]Zwingli may have been thinking/.test(textOf(x)));
+    replaceAll(b, [[/^([IVXL])([ivxl]{1,6})\. /, (m, a, r) => `${a}${r.toUpperCase()}. `], [/^Of ALL the things/, 'Of all the things'], [/^HuLDREicH Zwingli\./, 'Huldreich Zwingli.'],
+      [/\b(dilemma|appointed|Irenaeus|John)[ft]\b/g, '$1'], [/ teaches, t is/, ' teaches, is'], [/\bI oh’er a summary/, 'I offer a summary'], [/\bHfe\b/g, 'life'], [/\bis Plis\b/, 'is His'], [/\bexpiation noi intercession/, 'expiation nor intercession'],
+      [/\btTiis\b/, 'this'], [/\bwilfuUness\b/, 'wilfulness'], [/\bTnat Christ/, 'That Christ'], [/\bexhauslively\b/, 'exhaustively'], [/\bsufifered\b/g, 'suffered'], [/\bI should Ure to explain/, 'I should like to explain'],
+      [/God’if no reward/, 'God if no reward'], [/named aeiaaxi-a, \[removal of debts\]/, 'named σεισάχθεια [removal of debts]'], [/\bXL VIII\b/g, 'XLVIII'], [/\bmagis try\b/, 'magistry'], [/\bun given\b/, 'ungiven'], [/, \/\?\., to furnish/, ', i.e., to furnish'],
+      // Hinke's notes run into the text at a page turn
+      [/sacrament\*\)/, 'sacrament)'], [/He is invisible\*, so is also subject to no suffering! or sensation/, 'He is invisible, so is also subject to no suffering or sensation'], [/as I think “e\. g\., Irenaeus, see p\. 53, note tabout them/, 'as I think about them'],
+      [/roi ovk en V ku tw K6an\*o,/, 'καὶ οὐκέτι εἰμὶ ἐν τῷ κόσμῳ,'], [/glory of “See Irenaeus, “Against Heresies,”.*?in Migne, 1\. c, Christ but for/, 'glory of Christ but for'], [/ I pass “Letter 98, in Migne, Patrologia Latina, XXX, 363f, §9; translated in Schaff, Nicene Fathers, 1st Series, I, 409f\.$/, ' I pass'],
+      [/\bofifered\b/g, 'offered']]);
+    for (const c of b.chapters) c.blocks = c.blocks.reduce((out, x) => { const p = out[out.length - 1]; if (typeof x === 'string' && /^[a-z]/.test(x) && typeof p === 'string') out[out.length - 1] = /[a-z]-$/.test(p) ? p.slice(0, -1) + x : `${p} ${x}`; else out.push(x); return out; }, []);
+  },
+});
+
+// ───────────── William Tyndale: The Obedience of a Christian Man (1528) ─────────────
+// From The Works of the English Reformers: William Tyndale and John Frith, vol. I (ed. Thomas
+// Russell, London, 1831), in modernised spelling; five copies of the same printing are compared.
+// Tyndale's marginal glosses, printed beside the text, are left out (the page layout drops words
+// outside the text column), as are the editor's notes.
+const TYN = [
+  ['^(?:⟦[qvn]⟧)?\\W{0,3}TO\\s+THE\\s+READER\\.?$', 'W. T. unto the Reader'],
+  ['^(?:⟦[qvn]⟧)?THE\\s+PROLOGUE\\s*$', 'The Prologue unto the Book', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?(?:THE\\s+)?OBEDIENCE\\s+OF\\s+ALL\\s+DEGREES', 'The Obedience of All Degrees Proved by God’s Word; and First of Children unto Their Elders', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+OBEDIENCE\\s+OF\\s+WIVES', 'The Obedience of Wives unto Their Husbands', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+OBEDIENCE\\s+OF\\s+SERVANTS', 'The Obedience of Servants unto Their Masters', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+OBEDIENCE\\s+OF\\s+SUBJECTS', 'The Obedience of Subjects unto Kings, Princes, and Rulers', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?AGAINST\\s+THE\\s+POPE', 'Against the Pope’s False Power', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+OFFICE\\s+OF\\s+A\\s+FATHER', 'The Office of a Father, and How He Should Rule', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+OFFICE\\s+OF\\s+AN\\s+HUSBAND', 'The Office of an Husband, and How He Ought to Rule', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+OFFICE\\s+OF\\s+A\\s+MASTER', 'The Office of a Master, and How He Ought to Rule', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+DUTY\\s+OF\\s+LANDLORDS', 'The Duty of Landlords', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+DUTY\\s+OF\\s+KINGS', 'The Duty of Kings, and of the Judges and Officers', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?ANTICHRIST\\.?$', 'Antichrist', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?OF\\s+THE\\s+SACRAMENTS', 'Of the Sacraments', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?PENANCE\\.?$', 'Penance; Confession; Contrition; Satisfaction; Absolution; Confirmation; Anoiling', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?OF\\s+MIRACLES', 'Of Miracles and Worshipping of Saints', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?OF\\s+PRAYER\\.?$', 'Of Prayer', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?THE\\s+FOUR\\s+SENSES', 'The Four Senses of the Scripture', { caps: true }],
+  ['^(?:⟦[qvn]⟧)?A\\s+COMPENDIOUS\\s+REHEARSAL', 'A Compendious Rehearsal of That Which Goeth Before', { caps: true }],
+];
+BOOKS.push({
+  id: 'tyndale-obedience-of-a-christian-man', kind: 'ocr', title: 'The Obedience of a Christian Man', author: 'William Tyndale', year: 1528, category: 'reformer',
+  description: `Tyndale’s defence, written in exile at Antwerp, of the Scriptures in the mother tongue and of the obedience God requires of children, wives, servants and subjects — and his attack on the false power of the pope and prelates, the sacraments of their making and the “four senses” of the schoolmen, for the plain literal sense of Scripture. In the modernised spelling of The Works of the English Reformers: William Tyndale and John Frith, vol. I (London: Religious Tract Society, 1831), without the marginal notes. ${SCAN} that edition, checked against four other copies.`,
+  source: 'https://archive.org/details/bub_gb_8qoMAAAAIAAJ', ia: 'bub_gb_8qoMAAAAIAAJ', witness: ['worksenglishref00russgoog', 'worksenglishref01russgoog', 'worksenglishref05russgoog', 'The_Works_of_the_English_Reformers'], confusables: true, majority: true,
+  layout: { anchorNotes: true, verse: false, capsHeads: true, headPasses: 2, marginTol: 0.5, medianColumn: true, heads: ['THE OBEDIENCE OF', 'A CHRISTIAN MAN', 'PREFACE TO', 'THE READER', 'THE PROLOGUE', 'UNTO THE BOOK', 'OBEDIENCE OF A CHRISTIAN MAN'] },
+  from: '^(?:⟦[qvn]⟧)?OBEDIENCE\\s+OF\\s+A\\s+CHRISTIAN\\s+MAN,?$', to: '^(?:⟦[qvn]⟧)?(?:THE\\s+)?PRACTICE\\s+OF\\s+PRELATES', toAfter: 'COMPENDIOUS',
+  anchors: seqAnchors(TYN.map(([re, t, o = {}]) => [re, t, o])),
+  // the running heads carry the author's name ("166 PREFACE TO [Tyndale.", "Tyndale.] THE READER. 181")
+  prep: (t) => smartenQuotes(t.split('\n').filter((l) => !/\[\s*T[yvrt]\w|\bT[yvt][\w.]{2,8}\s*[a-z]?\s*\]|^\W*\d{1,3}\s+(?:PREFACE|THE\s+OBEDIENCE|A\s+CHRISTIAN)|(?:THE\s+READER|A\s+CHRISTIAN\s+MAN)\.?\s+\d{1,3}\W*$/i.test(l)).join('\n')),
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    dropJunkBlocks(b);
+    // the editor's notes (small type; some quote old documents in their own spelling)
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => x.t !== 'q');
+    openQuotes(b);
+  },
 });
 
 /**

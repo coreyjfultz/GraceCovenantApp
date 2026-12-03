@@ -469,7 +469,7 @@ function crossConfusables(book, witnesses) {
     const parts = textOf(x).split(/([A-Za-z]+(?:['’][a-z]+)?)/);
     const at = []; for (let i = 1; i < parts.length; i += 2) at.push(i);
     for (let wi = 0; wi < at.length; wi++) {
-      const w = parts[at[wi]], alt = CONFUSABLE[w.toLowerCase()];
+      const w = parts[at[wi]], alt = Object.hasOwn(CONFUSABLE, w.toLowerCase()) ? CONFUSABLE[w.toLowerCase()] : null; // (hasOwn added here: "constructor" is not a misreading)
       if (!alt || wi < 2 || wi + 1 >= at.length) continue;
       const p2 = parts[at[wi - 2]].toLowerCase(), p1 = parts[at[wi - 1]].toLowerCase(), n1 = parts[at[wi + 1]].toLowerCase();
       const seen = new Set((idx.get(p2 + ' ' + p1) || []).filter((q) => words[q + 3] === n1).map((q) => words[q + 2]));
@@ -492,7 +492,7 @@ function ocrRepairWords(book, vocab) {
   const fix = (w) => {
     const lower = w.toLowerCase();
     if (count(lower) >= 2 || /^[A-Z]{2,}$/.test(w)) return w;
-    if (lower in OCR_SHORT) { const r = OCR_SHORT[lower]; if (!r) return w; fixed++; return /^[A-Z]/.test(w) ? r[0].toUpperCase() + r.slice(1) : r; }
+    if (Object.hasOwn(OCR_SHORT, lower)) { /* (hasOwn added here) */ const r = OCR_SHORT[lower]; if (!r) return w; fixed++; return /^[A-Z]/.test(w) ? r[0].toUpperCase() + r.slice(1) : r; }
     if (w.length < 3) return w;
     const cands = new Map();
     for (const [a, b] of OCR_SUBS) {
@@ -1151,7 +1151,7 @@ function layoutText(id, opts = {}) {
     const nHead = lines.length; // (added here) to tell whether a running head was dropped
     const core = normHead(head.text.replace(/^\S{1,4}\s+|\s+\S{1,4}$/g, ''));
     if (headNorms.length && core.length >= 5 && lines.length > 3 && (/[a-z]{2}/.test(head.text) || /\d/.test(head.text) || opts.capsHeads) && headNorms.some((h) => Math.abs(h.length - core.length) <= 4 && editDistance(h, core) <= Math.max(2, Math.floor(h.length / 5)))) lines = lines.slice(1);
-    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3 && !(opts.keepScraps && !/\d/.test(head.text) && knownShare(head.text) >= 0.75) && !(!/\d/.test(head.text) && head.n >= 5 && knownShare(head.text) >= 0.75)) lines = lines.slice(1); // (added here: a line of verse, or a line of text beginning “I …”, is not a page number)
+    else if (head && !(opts.keepHead && opts.keepHead.test(head.text.trim())) && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3 && !(opts.keepScraps && !/\d/.test(head.text) && knownShare(head.text) >= 0.75) && !(!/\d/.test(head.text) && head.n >= 5 && knownShare(head.text) >= 0.75)) lines = lines.slice(1); // (added here: a line of verse, or a line of text beginning “I …”, is not a page number)
     // (added here) opts.capsHead: a first line in capitals well above the text, not a heading
     // (opts.keepHead), is a running head even when its page number is misread ("OF THE PAIJTY-
     // CONTRACTOll ON IIEAVEn's HW^. 3R7")
@@ -1167,7 +1167,7 @@ function layoutText(id, opts = {}) {
     if (!lines.length) continue;
     // footnotes: the trailing run of small-type lines (unless the small type runs on at the top
     // of the next page: then it is an extract)
-    const small0 = lines.map((x, i) => isSmall(lines, i));
+    const small0 = lines.map((x, i) => isSmall(lines, i) || (opts.footH && x.h < H * opts.footH && x.n >= 2)); // (footH added here: a line in small type by its height alone)
     // a single line misjudged among small-type lines is small type too
     const small = small0.map((v, i) => v || (i > 0 && small0[i - 1] && (i + 1 >= lines.length || small0[i + 1]) && lines[i].h < H * 1.05));
     let k = lines.length;
@@ -1681,7 +1681,7 @@ const chapterList = (list, { word = 'CHAP[A-Z]*', after, start = 1, prefix = 'Ch
 function dropTitleLines(b) {
   let n = 0;
   for (const c of b.chapters) {
-    const own = normHead(c.title.replace(/^(Chapter|Discourse|Part|Book)\s+[IVXLC]+\.\s*/, ''));
+    const own = normHead(c.title.replace(/^(?:Book\s+[IVXLC]+,\s+)?(Chapter|Discourse|Part|Book)\s+[IVXLC]+\.\s*/, ''));
     let acc = '';
     while (c.blocks.length > 1) {
       const t = textOf(c.blocks[0]);
@@ -1758,6 +1758,110 @@ function capsToHead(b) {
   });
   console.log(`  capital lines made sub-headings: ${n}`);
 }
+/** (added here) A passage the scan could not read (a stained or show-through page): the block
+ *  matching `blockRe` is replaced by the same passage in another copy, from `from` to `to`
+ *  (phrases of the witness text, `to` included), split at its paragraphs; a first piece that
+ *  carries on a sentence is joined to the block before. */
+function patchFromWitness(b, witness, blockRe, from, to) {
+  const w = readFileSync(iaSrc(witness), 'utf8').replace(/\r/g, '');
+  const flat = w.replace(/-\s*\n\s*(?=[a-z])/g, '').replace(/[ \t]+/g, ' ');
+  const norm = (p) => flat.indexOf(p);
+  const a = norm(from), z = flat.indexOf(to, a);
+  if (a < 0 || z < 0) { console.warn(`  ! patch: "${from}" … "${to}" not found in ${witness}`); return; }
+  const paras = smartenQuotes(flat.slice(a, z + to.length)).split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').replace(/\s+([,;:!?])/g, '$1').replace(/\s{2,}/g, ' ').trim()).filter(Boolean);
+  for (const c of b.chapters) {
+    const k = c.blocks.findIndex((x) => blockRe.test(textOf(x)));
+    if (k < 0) continue;
+    const prev = c.blocks[k - 1];
+    if (typeof prev === 'string' && !/[.!?:”’]$/.test(prev)) { c.blocks[k - 1] = `${prev} ${paras.shift()}`; }
+    c.blocks.splice(k, 1, ...paras);
+    console.log(`  patched from ${witness}: ${paras.length} paragraphs`);
+    return;
+  }
+  console.warn(`  ! patch: no block ${blockRe}`);
+}
+/** (added here) The text at the head of a chapter ("“It is the Spirit that quickeneth.”—John vi.
+ *  63."), perhaps run over two paragraphs or run on into the first paragraph: one sig block. */
+function epigraphSig(c) {
+  for (let k = 1; k <= 3 && k <= c.blocks.length; k++) {
+    const parts = c.blocks.slice(0, k);
+    if (parts.some((x) => typeof x !== 'string' && x.t !== 'q' && x.t !== 'v')) return false;
+    const t = parts.map(textOf).join(' ').replace(/\s+/g, ' ');
+    const m = /^[‘“"']*(.{3,700}?)([.,;:?!]?)[”’"']*\s*—?\s*((?:[123]\s*)?[A-Z][a-z]+\.?,?\s+[ivxlcIVXLC]+[.,]\s*\d+(?:\s*[,\-–]\s*\d+)*)\.?(?=\s|$)\s*/.exec(t);
+    if (!m) continue;
+    const q = m[1].replace(/[“”"]/g, '').replace(/^‘|’$/g, '').replace(/\s+([,;:])/g, '$1');
+    const rest = t.slice(m[0].length).trim();
+    c.blocks.splice(0, k, { t: 'sig', text: `“${q}${/[?!]/.test(m[2]) ? m[2] : '.'}” — ${tidyRef(m[3])}` }, ...(rest.length > 2 ? [rest] : []));
+    return true;
+  }
+  return false;
+}
+/** (added here) A paragraph that begins in lower case carries on the one before it. */
+function joinLower(b) {
+  for (const c of b.chapters) for (let i = 1; i < c.blocks.length; i++) {
+    const a = c.blocks[i - 1], z = c.blocks[i];
+    if (typeof a === 'string' && typeof z === 'string' && /^[a-z]/.test(z) && !/[.!?:”’]$/.test(a)) { c.blocks.splice(i - 1, 2, /[a-z]-$/.test(a) ? a.slice(0, -1) + z : `${a} ${z}`); i--; }
+  }
+}
+/** (added here) The first words of a paragraph under an ornamental drop capital, misread ("Tnever
+ *  tried", "“Inhere is", "*~nVO things"): found in the other copies by the three words that
+ *  follow, and taken from them when most copies agree and their reading is all dictionary words. */
+function fixFirstWords(b, witnesses, onlyAfterHead = true) {
+  const V = modernVocab();
+  const known = (w) => (V.get(w.toLowerCase().replace(/['’]s$/, '')) || 0) >= 2 || /^(i|a)$/i.test(w);
+  const wit = witnesses.map((w) => {
+    const raw = readFileSync(iaSrc(w), 'utf8').replace(/-\s*\n\s*/g, '').match(/[A-Za-z]+(?:['’][A-Za-z]+)?/g) || [];
+    const low = raw.map((x) => x.toLowerCase().replace(/’/g, "'"));
+    const idx = new Map();
+    for (let i = 0; i + 2 < low.length; i++) { const k = `${low[i]} ${low[i + 1]} ${low[i + 2]}`; (idx.get(k) || idx.set(k, []).get(k)).push(i); }
+    return { raw, low, idx };
+  });
+  let n = 0;
+  for (const c of b.chapters) for (let bi = 0; bi < c.blocks.length; bi++) {
+    const x = c.blocks[bi];
+    if (typeof x !== 'string' && x.t !== 'q') continue;
+    if (onlyAfterHead && !(bi === 0 || c.blocks[bi - 1].t === 'h')) continue;
+    const t = textOf(x);
+    const toks = [...t.matchAll(/[A-Za-z]+(?:['’][A-Za-z]+)?/g)].map((m) => ({ w: m[0], s: m.index, e: m.index + m[0].length }));
+    if (toks.length < 6) continue;
+    const head = t.slice(0, toks[1].e);
+    const doubtful = !known(toks[0].w) || /[^A-Za-z\s’',.;:!?]/.test(t.slice(0, toks[0].s)) || /^[A-Z]{2,}/.test(toks[0].w) && toks[0].w.length > 1 || !known(toks[1].w) || /[*~/\d]/.test(head);
+    if (!doubtful) continue;
+    const letters = (q) => q.toLowerCase().replace(/[^a-z]/g, '');
+    let best = null;
+    for (let k = 1; k <= 3; k++) {
+      if (![k, k + 1, k + 2].every((j) => toks[j] && known(toks[j].w))) continue;
+      const key = `${toks[k].w} ${toks[k + 1].w} ${toks[k + 2].w}`.toLowerCase().replace(/’/g, "'");
+      const orig = letters(t.slice(0, toks[k].s));
+      const votes = new Map();
+      for (const { raw, idx } of wit) {
+        const hits = idx.get(key) || [];
+        if (hits.length !== 1) continue;
+        const seen = new Set();
+        for (const m of [1, 2, 3]) {
+          const q = hits[0]; if (q - m < 0) continue;
+          const pre = raw.slice(q - m, q);
+          if (!pre.every(known)) continue;
+          const r = pre.join(' ').toLowerCase();
+          const d = editDistance(letters(r), orig);
+          if (d > Math.max(2, Math.floor(orig.length / 2)) || seen.has(r)) continue;
+          seen.add(r);
+          const v = votes.get(r) || { r, n: 0, d, k, m };
+          v.n++; votes.set(r, v);
+        }
+      }
+      for (const v of votes.values()) if (!best || v.n > best.n || v.n === best.n && (v.d < best.d || v.d === best.d && v.m > best.m)) best = v;
+    }
+    if (best && best.n >= 2 && letters(best.r) !== letters(t.slice(0, toks[best.k].s))) {
+      const r = best.r.replace(/\bi\b/g, 'I').replace(/^[a-z]/, (q) => q.toUpperCase());
+      const nt = `${r} ${t.slice(toks[best.k].s)}`;
+      if (process.env.SHOW_FILLS) console.log(`    first words: ${t.slice(0, toks[best.k].s)}→ ${r}`);
+      c.blocks[bi] = typeof x === 'string' ? nt : { ...x, text: nt };
+      n++;
+    }
+  }
+  console.log(`  first words under a drop capital taken from the other copies: ${n}`);
+}
 /** (added here) Printer's signature lines at the foot of a page ("Vital Godliness. 12", misread
  *  "vital Qodllnees. 2"), given the first word of the title: a layout lineFix. */
 const signatureLine = (word) => {
@@ -1767,7 +1871,7 @@ const signatureLine = (word) => {
 /** (added here) "y" read as "}^", "}-", "}\"" ("man}^", "b}\"", "gratif}- ing"). */
 /** (added here) Double quotation marks read as two single ones or with a caret ('' '^ ^'), and a
  *  capital O read as a nought ("0 taste and see"). */
-const quoteMarks = (l) => l.replace(/''|'\^|\^'|"\^|\^"/g, '"').replace(/(?<=[.,;:!?a-z])\^(?=\s|$)/g, '"').replace(/(^|[\s"“‘'])0(?=\s+[a-z])/g, '$1O');
+const quoteMarks = (l) => l.replace(/''|’’|‘‘|'\^|\^'|"\^|\^"/g, '"').replace(/(?<=[.,;:!?a-z])\^(?=\s|$)/g, '"').replace(/(^|[\s"“‘'])0(?=\s+[a-z])/g, '$1O');
 const braceY = (l) => l.replace(/([a-z])\}[\^"”]/g, '$1y').replace(/([a-z])\}(?=[-\s,.;:!?]|$)/g, '$1y');
 
 // ───────────── William S. Plumer: Vital Godliness (1864) ─────────────
@@ -1813,9 +1917,9 @@ BOOKS.push({
 const BOSTON_COV_HEADS = ['View of the Covenant of Grace', 'The Introduction and General Scheme', 'The Parties in the Covenant of Grace', 'The Making of the Covenant of Grace', 'Christ the Kinsman-Redeemer in the Covenant', 'Christ the Surety of the Covenant', 'Christ the Priest of the Covenant', 'Inferences from the Second Head', 'The Parts of the Covenant of Grace', 'The Conditionary Part of the Covenant', 'The Promissory Part of the Covenant', 'The Administration of the Covenant of Grace', 'Christ the Administrator of the Covenant', 'Christ the Trustee of the Covenant', 'Christ the Testator of the Covenant', 'Christ the Prophet of the Covenant', 'Christ the King of the Covenant', 'Christ the Intercessor of the Covenant', 'The Trial of a Saving Personal Inbeing', 'In the Covenant of Grace', 'The Instating of Sinners in the Covenant of Grace', 'Instating Sinners in the Covenant of Grace', 'The Faith of the Gospel', 'The Faith of Our Right to Christ', 'The Faith of Particular Trust for Salvation', 'The Faith of Christ’s Sufficiency', 'The Faith of the Gospel-Offer', 'A Faith of the Law', 'Inferences from the Conditionary Part', 'Holiness of Nature', 'Righteousness of Life', 'Satisfaction for Sin', 'The Promise of Eternal Life', 'Sinners of Mankind the Objects', 'The Ends of the Administration', 'The Nature of the Administration'];
 BOOKS.push({
   id: 'boston-covenant-of-grace', kind: 'ocr', title: 'A View of the Covenant of Grace', author: 'Thomas Boston', year: 1734, category: 'theology',
-  description: `Boston's posthumous treatise on the covenant of grace as made with Christ, the last Adam, for his elect seed: the parties to it, its making, its conditionary and promissory parts, Christ's administration of it as trustee, testator, prophet, king and intercessor, the marks of a saving personal interest in it, and the way sinners are brought into it by faith. From a scan of Boston's Whole Works, vol. 8 (Aberdeen, 1848), checked against a second copy.`,
+  description: `Boston's posthumous treatise on the covenant of grace as made with Christ, the last Adam, for his elect seed: the parties to it, its making, its conditionary and promissory parts, Christ's administration of it as trustee, testator, prophet, king and intercessor, the marks of a saving personal interest in it, and the way sinners are brought into it by faith. Taken from volume 8 of Boston's Whole Works. ${SCAN} the 1848 Aberdeen edition, checked against a second copy.`,
   source: 'https://archive.org/details/wholeworksoflate08bost', ia: 'wholeworksoflate08bost', witness: ['wholeworkslater08bostgoog'], confusables: true,
-  layout: { pages: [380, 607], verse: false, heads: BOSTON_COV_HEADS, capsHead: true, keepHead: /^(A\s+VIEW|HEAD|THE\s+COVENANT)/, lineFix: (l) => quoteMarks(/^\s*VOL\.?\s+[VYI]{2,5}\.?\s+\S{1,3}(\s+\S{1,2})?\s*$/.test(l) ? '' : l) },
+  layout: { pages: [380, 607], verse: false, heads: BOSTON_COV_HEADS, capsHead: true, keepHead: /^(A\s+VIEW|HEAD|THE\s+COVENANT)/, lineFix: (l) => quoteMarks(/^\s*VOL\.?\s+[VYI]{2,5}\.?\s+\S{1,3}(\s+\S{1,2})?\s*$/.test(l) ? '' : l.replace(/^(\s*(?:PERIOD|ARTICLE|HEAD)\s+)(11|1|111)(\.?\s*)$/, (m, a, n, z) => a + n.replace(/1/g, 'I') + z)) },
   from: '^THE\\s+COVENANT\\s+OF\\s+GRACE\\.?$',
   prep: (t) => smartenQuotes(joinRefLines(t)),
   chapters: anchors([
@@ -1848,12 +1952,476 @@ BOOKS.push({
     replaceAll(b, [[/\s*\bVol\.\s+V[IiLl1]{2,3}\.\s+\d\s?[a-zA-Z]{1,2}\b/g, '']]);
     capsToHead(b);
     headNumerals(b);
+    for (const c of b.chapters) {
+      // a sub-heading printed on two lines; the chapter's own title repeated
+      for (let i = 0; i + 1 < c.blocks.length; i++) if (c.blocks[i].t === 'h' && c.blocks[i + 1].t === 'h' && /\bof$/.test(c.blocks[i].text)) c.blocks.splice(i, 2, { t: 'h', text: `${c.blocks[i].text} ${c.blocks[i + 1].text.toLowerCase()}` });
+      c.blocks = c.blocks.filter((x) => !(x.t === 'h' && normHead(x.text).length > 12 && normHead(c.title).includes(normHead(x.text))));
+    }
     const W = { Yer: 'Ver', hira: 'him', tliera: 'them', liira: 'him', liini: 'him', Rora: 'Rom', llora: 'Rom', lloni: 'Rom', Ron: 'Rom', Chiist: 'Christ', Avithal: 'withal', avIio: 'who', betAvixt: 'betwixt', WJierefore: 'Wherefore', Lasthj: 'Lastly', Secondlu: 'Secondly', Tira: 'Tim', Ezok: 'Ezek', xxwi: 'xxxvi', Ileb: 'Heb', Fph: 'Eph', Psalin: 'Psalm', terras: 'terms', np: 'up', raorsel: 'morsel', Thesewere: 'These were', otBfee: 'office', filty: 'filthy', covenat: 'covenant', represenliug: 'representing', niankiacl: 'mankind', recokened: 'reckoned', Kinsmanredeemer: 'kinsman-redeemer', partycontractor: 'party-contractor', Scripturereckoning: 'Scripture-reckoning', suflferiugs: 'sufferings', sulferings: 'sufferings', covenenant: 'covenant', uponVhich: 'upon which', righteusness: 'righteousness', pica: 'plea', whellier: 'whether', particulary: 'particularly', boldnesss: 'boldness', evideiicelh: 'evidenceth', subequent: 'subsequent', Hatino: 'Having', signifition: 'signification', Befoiie: 'Before', incence: 'incense', sufiered: 'suffered', eflfect: 'effect', Christhaving: 'Christ having', snnctification: 'sanctification', assirailiation: 'assimilation', coramnnion: 'communion', Frosi: 'From', peomise: 'promise', aase: 'case', darnness: 'darkness', totering: 'tottering', faast: 'feast', aflford: 'afford', kingdam: 'kingdom', Jast: 'last', bruse: 'bruise', CIimST: 'Christ', oifer: 'offer', henious: 'heinous', deniousiration: 'demonstration', testtfy: 'testify', jlan: 'plan', CHEIST: 'Christ', accomplised: 'accomplished', betrothc: 'betroth', bthhj: '5thly', Adara: 'Adam', Cerlainly: 'Certainly', Scipture: 'Scripture', natuturally: 'naturally', oflTer: 'offer', Aksw: 'Answ', contradistiuguisheth: 'contradistinguisheth', liatli: 'hath', alleuarly: 'allenarly', xsvi: 'xxvi', uot: 'not', autytipe: 'antitype', pepetuity: 'perpetuity', JIAx: 'Man', purposeing: 'purposing', paraphase: 'paraphrase', woi: 'woi' };
     replaceAll(b, [[/\b[A-Za-z]+\b/g, (w) => (Object.hasOwn(W, w) ? W[w] : w)],
       [/\bLastli\//g, 'Lastly'], [/\bLtstlt\//g, 'Lastly'], [/\bI\)rimarily\b/g, 'primarily'], [/\bpi-elirainary\b/g, 'preliminary'], [/\bcae tl\.e\b/g, 'case the'], [/\bth\.it\b/g, 'that'], [/\bv\/ithout\b/g, 'without'], [/\bs\?iid\b/g, 'said'], [/\boff\*ections\b/g, 'affections'], [/\bfir\/jt\b/g, 'first'], [/\bpro-, mised\b/g, 'promised'], [/\bpi’omise\b/g, 'promise'],
       [/\btl:at\b/g, 'that'], [/\bwhei’eby\b/g, 'whereby'], [/\bd;iy\b/g, 'day'], [/\bvho weie\b/g, 'who were'], [/\bap\]\)rehtndiug\b/g, 'apprehending'], [/\bIN uiM\b/g, 'IN HIM'], [/\bmeml\)ers\b/g, 'members'], [/\bdolli also conii\)rohciKl\b/g, 'doth also comprehend'], [/\bA\?orld\b/g, 'world'], [/\bsuflicient i revision\b/g, 'sufficient provision'], [/\bj\)erforraance\b/g, 'performance'], [/\bPhilip, iv\. lb\b/g, 'Philip. iv. 13'],
       [/\bsj\)i rit\b/g, 'spirit'], [/\bgj-ace\b/g, 'grace'], [/\bl\)resentiug\b/g, 'presenting'], [/\bre\.spect\b/g, 'respect'], [/\bdiff”erent\b/g, 'different'], [/\bscriptui-e-use\b/g, 'scripture-use'], [/\bwoi-ld\b/g, 'world'], [/\bwoi’d\b/g, 'word'], [/\bxs\.i\. 23\b/g, 'xxi. 23'], [/\b4ithly\b/g, '4thly'], [/^Yil (?=The promises)/, 'VII. '], [/\bRom\. dSi THE FAITH OF THE GOSPEL, IfSTATlNG IN THE COVENANT\. V\. 6\b/, 'Rom. v. 6'],
       [/\befi”oct\b/g, 'effect'], [/\bsuff’ering\b/g, 'suffering'], [/\bfouij ation\b/g, 'foundation'], [/\bRom\. v\. IB\b/g, 'Rom. v. 18'], [/\baccomplisl\.cd\b/g, 'accomplished'], [/\b2dZj\//g, '2dly'], [/^Psalm I xxxix\. 3,/, 'Psalm lxxxix. 3.'], [/^1 Cor\. xv\. 45,/, '1 Cor. xv. 45.'], [/^As mail’s ruin\b/, 'As man’s ruin'], [/\bpre set vation\b/, 'preservation'], [/\bop (?=life|the Spirit)/g, 'of '], [/\bTue peomise\b/, 'The promise'], [/^Righteousness op life,$/, 'Righteousness of life.']]);
+    replaceAll(b, [[/^II\. The peoillse of victolly oven death\.$/, 'I. The promise of victory over death.'], [/^II\. Tue promise\b/, 'II. The promise'], [/^III\. Ciimst the prophet\b/, 'III. Christ the prophet'], [/^Ly, cheist the king\b/, 'IV. Christ the king'], [/^Righteousness of life,$/, 'Righteousness of life.'], [/\bEpb\. V\. 26\b/, 'Eph. v. 26'],
+      [/ II\. THE I’UOMI\.SE OF A NEW AND SAVING \(‘Covenant-RELATION TO God\)\.$/, ''], [/^3\. Lcik-th\/, /, '3. Lastly, ']]);
+  },
+});
+
+// ───────────── John Brown of Edinburgh: Expository Discourses on the First Epistle of Peter ─────────────
+// The one-volume New York printing (1860) of the second Edinburgh edition (1849), checked
+// against two other copies of the same printing (1851 and 1860). About 380,000 words without the
+// notes, so it is issued as three books, of eleven, five and eight discourses. The learned notes
+// at the end of each discourse (mostly Greek and Latin) and the footnotes are left out.
+const BROWN_1PE = ['Introductory: The Author, the Address, and the Salutation', 'The Christian Salvation Described and Acknowledged', 'The Present and Future State of the Christian Contrasted', 'The Final Happiness of Christians the Subject of Old Testament Prediction, New Testament Revelation, and Angelic Study', 'Christian Duty; Means of, and Motives to, Its Performance', 'Christian Brotherly Love', 'A Figurative View of the State and Character of Christians, with Appropriate Exhortations', 'The Peculiar Privileges of Christians, and How They Obtain Them', 'A Second Figurative View of the State and Character of Christians, with Appropriate Exhortations', 'The Nature and Design of Civil Government, and the Christian’s Duty in Reference to It', 'The Condition and Duty of Christians as “Free,” yet “as the Servants of God”', 'A Fourfold View of the Duty of Christians as Free, yet the Servants of Christ', 'The Duties of Christian Servants Enjoined and Enforced', 'The Conjugal Duties of Christians Illustrated and Enforced', 'Duties of Christians Irrespective of Their Civil and Domestic Relations', 'The Sufferings of Christ an Encouragement to Christians Suffering for His Cause', 'Exhortation to Holiness Based on the Atonement', 'Sobriety and Watching unto Prayer Illustrated and Enforced', 'On the Maintenance and Manifestation of Brotherly Love', 'Directory to Christians Suffering for Their Religion', 'The Ecclesiastical Duties of Christians Enjoined and Enforced', 'Two Views of Affliction and Its Duties', 'The Christian’s Great Enemy; His Duty in Reference to Him, and the Encouragement to Discharge It', 'Postscript of the Epistle'];
+const BROWN_1PE_TEXTS = ['1:1–2', '1:3–5', '1:6–9', '1:10–12', '1:13–21', '1:22–25', '2:1–3', '2:4–10', '2:11–12', '2:13–15', '2:16', '2:17', '2:18–25', '3:1–7', '3:8–17', '3:18–22', '4:1–6', '4:7', '4:8–11', '4:12–19', '5:1–5', '5:6–7', '5:8–11', '5:12–14'];
+const BROWN_DESC = (part, range) => `John Brown of Edinburgh's expository discourses on 1 Peter, ${part} (${range}): each passage opened clause by clause in plain and weighty English and pressed home on the conscience, with the comfort, duties and hopes of Christians as strangers and pilgrims. From a scan of the 1860 New York edition, checked against a second copy.`;
+/** (added here) Brown's discourses: the text at the head of each as a sig block, the learned
+ *  footnotes the page layout could not tell apart dropped, and the part headings (printed in
+ *  capitals over two lines, partly read as quotations) made whole sub-headings. */
+function brownTidy(b) {
+  const V = modernVocab();
+  const sentence = (t) => t.toLowerCase().replace(/(^|[.—]\s*|[“‘(]\s*)([a-z])/g, (m, a, c) => a + c.toUpperCase()).replace(/\b(christ|god|jesus|lord|christian|christians|church|apostle|peter|spirit|holy|ghost|bible|scripture|scriptures|gospel|father|noah|old testament|new testament|epistle)\b/g, (w) => w.replace(/\b[a-z]/g, (c) => c.toUpperCase()));
+  const capsy = (t) => { const L = t.replace(/[^A-Za-z]/g, ''); return L.length >= 4 && t.replace(/[^A-Z]/g, '').length / L.length >= 0.6; };
+  const ROM = { I: 'I', l: 'I', L: 'I', Il: 'II', IL: 'II', II: 'II', 'I il': 'II', Iii: 'III', III: 'III', IIL: 'III', Ill: 'III', IV: 'IV', Iv: 'IV', IY: 'IV', V: 'V', Y: 'V', VI: 'VI', Vi: 'VI' };
+  const numFix = (t) => t.replace(/^(?:(Chap|Part)\.?\s+)?(I il|I{1,3}L?|Ii{0,2}|Il|IV|Iv|IY|Ill|VI|Vi|V|Y|l|L)\s?(?:[.,]\s?)?(?:—|--|-|\.)\s*(?=\S)/, (m, w, r) => `${w ? (w === 'Chap' ? 'Chapter' : w) + ' ' : ''}${ROM[r] || r}. `);
+  let sigs = 0, dropped = 0, heads = 0;
+  for (const c of b.chapters) {
+    const n = /^Discourse ([IVXL]+)\./.exec(c.title);
+    // the text of the discourse
+    if (n) {
+      const k = c.blocks.slice(0, 4).findIndex((x) => /^1\s*P\S{0,4}[.,]?\s*[ivxlIVXL1]*[.,]?\s*[\d\-–,.\s]*[—-]+\s*\S/.test(textOf(x)));
+      if (k >= 0) {
+        const q = textOf(c.blocks[k]).replace(/^1\s*P\S{0,4}[.,]?\s*[ivxlIVXL1]*[.,]?\s*[\d\-–,.\s]*[—-]+\s*/, '').replace(/[.,;:]?\s*$/, '');
+        c.blocks.splice(0, k + 1, { t: 'sig', text: `“${q}.” — 1 Peter ${BROWN_1PE_TEXTS[fromRoman(n[1]) - 1]}` });
+        sigs++;
+      }
+    }
+    const out = [];
+    for (let i = 0; i < c.blocks.length; i++) {
+      const x = c.blocks[i], t = textOf(x);
+      if (x.t === 'sig') { out.push(x); continue; }
+      // a running head or notes heading left as a paragraph; footnotes
+      if (/^\d{3}\s+NOTES\b/.test(t) || x.t !== 'h' && /^(?:\d{1,2}|©)\s+(?!P[a-z]{1,3}[.,])\S/.test(t) && t.length < 400 || x.t === 'q' && !capsy(t)) { dropped++; continue; }
+      // a heading in capitals, perhaps with its second line as another block
+      if ((x.t === 'h' || x.t === 'q' || typeof x === 'string' && t.length < 100) && capsy(t) && t.length < 160) {
+        let text = t;
+        while (c.blocks[i + 1] && c.blocks[i + 1].t === 'h' && !/[.]$/.test(text) && text.length < 160) { text += ' ' + textOf(c.blocks[i + 1]); i++; }
+        out.push({ t: 'h', text: numFix(sentence(text.replace(/\s+/g, ' '))) }); heads++;
+        continue;
+      }
+      if (x.t === 'h') { out.push({ t: 'h', text: numFix(x.text) }); continue; }
+      out.push(x);
+    }
+    // a heading printed over two lines, read as two
+    for (let i = 0; i + 1 < out.length; i++) {
+      const a = out[i], z = out[i + 1];
+      if (a.t === 'h' && z.t === 'h' && !/[.!?:”]$/.test(a.text) && !/^(?:[IVXLil1]{1,4}|Chapter|Part)[.,\s—]/.test(z.text)) { out.splice(i, 2, { t: 'h', text: /-$/.test(a.text) ? a.text.slice(0, -1) + z.text.toLowerCase() : `${a.text} ${z.text[0].toLowerCase()}${z.text.slice(1)}` }); i--; }
+    }
+    // the numbers of the parts and chapters of a discourse are often misread or lost with their
+    // headings: they are left out (the headings keep their order)
+    for (const x of out) {
+      if (x.t !== 'h') continue;
+      let t = x.text.replace(/^[-\s]*(?:(?:Ch[a-z]{0,5}|Ohap|Part)[.,]?\s*)?(?:(?:[IVXLilJN1]{1,4}|In|Il|Ii|1l|L|Nil)\s?[.,]?\s*)(?:—+|-+|\.|,)?\s*(?:(?:[IVXLil1]{1,3})\s?[.,]?\s*(?:—+|-+)\s*)?(?=[A-Za-z“]|$)/, '');
+      if (!t || /^(?:Part|Chap)/.test(x.text) && t.length < 3) { x.drop = true; continue; }
+      t = t.replace(/^[a-z]/, (q) => q.toUpperCase()).replace(/\s*[,;]$/, '.').replace(/(?<=[a-z])$/, '.');
+      x.text = t;
+    }
+    for (let i = out.length - 1; i >= 0; i--) if (out[i].drop) out.splice(i, 1);
+    c.blocks = out;
+  }
+  console.log(`  Brown: ${sigs} texts, ${dropped} footnote blocks dropped, ${heads} headings`);
+}
+BOOKS.push({
+  id: 'brown-1-peter', kind: 'ocr', title: 'Expository Discourses on the First Epistle of the Apostle Peter', author: 'John Brown', year: 1848, category: 'sermons',
+  inlineHeads: [String.raw`\d{1,3}\s+[A-Z][A-Z ,.—'’-]{3,60}[.,]?\s+[\[|I(]?[pPD][Ii][Ss][Cc][.,]\s*[ivxlcIVXLCtTrRuUHe]{1,6}[.,]?\]?`],
+  description: '',
+  source: 'https://archive.org/details/expositorydiscou0000brow', ia: 'expositorydiscou0000brow', witness: ['expositorydiscou00brow', 'expositorydiscou00brow_0'], confusables: true, majority: true,
+  layout: { pages: [30, 797], footH: 0.84, capsHead: true, keepHead: /^(DISCOURSE|APPENDIX\s+TO)/, heads: ['Introductory', 'Notes', 'Appendix'], lineFix: (l) => quoteMarks(l) },
+  to: '^INDEX\\.?$',
+  prep: (t) => smartenQuotes(joinRefLines(t)),
+  chapters: [
+    ...BROWN_1PE.slice(0, 16).map((t, i) => ({ find: '', re: i === 13 ? '^THE\\s+CONJUGAL\\s+DUTIES\\s+OF' : `^DISCOURSE[.,]?\\s*${romanAny(i + 1)}[.,]?$`, title: `Discourse ${roman(i + 1)}. ${t}`, mixed: true })),
+    { find: '', re: '^APPENDIX\\s+TO\\s+DISCOURSE', title: 'Appendix to Discourse XVI. Facts in Antediluvian History Referred to by the Apostle, and Their Bearing on His Object', mixed: true },
+    ...BROWN_1PE.slice(16).map((t, i) => ({ find: '', re: i === 6 ? '^THE\\s+CHRISTIAN.?S\\s+GREAT\\s+ENEMY.HIS' : `^DISCOURSE[.,]?\\s*${romanAny(i + 17)}[.,]?$`, title: `Discourse ${roman(i + 17)}. ${t}`, mixed: true })),
+  ],
+  volumes: [
+    { id: 'brown-1-peter-1', title: 'Expository Discourses on 1 Peter, Part 1 (Discourses I–XI)', chapters: [0, 11], description: BROWN_DESC('the first of three parts', 'Discourses I–XI, chapter 1:1–2:16') },
+    { id: 'brown-1-peter-2', title: 'Expository Discourses on 1 Peter, Part 2 (Discourses XII–XVI)', chapters: [11, 17], description: BROWN_DESC('the second of three parts', 'Discourses XII–XVI with the appendix, chapter 2:17–3:22') },
+    { id: 'brown-1-peter-3', title: 'Expository Discourses on 1 Peter, Part 3 (Discourses XVII–XXIV)', chapters: [17, 25], description: BROWN_DESC('the last of three parts', 'Discourses XVII–XXIV, chapters 4–5') },
+  ],
+  fix: (b) => {
+    // the learned notes at the end of a discourse
+    for (const c of b.chapters) cutAt(c, /^(?:No[rt]e|NOTE|Nore|Norn|Nots)\s+[A-Z][.,]\s*(?:p|P)/);
+    dropTitleLines(b);
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    fixRomanRefs(b);
+    fixLoneI(b);
+    grForG(b);
+    pForMarks(b);
+    liForH(b);
+    italicZ(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
+    joinHyphenBreaks(b);
+    joinVerseBreaks(b);
+    brownTidy(b);
+    // a stained page in Discourse III, from the 1851 copy
+    replaceAll(b, [[/ by faith in vAer iJ ABD YOTCRE BE ATE OF THE CHESETIAN\. G$/, ' by faith in']]);
+    patchFromWitness(b, 'expositorydiscou00brow_0', /^© 8 i Tea hacia be freed/, 'Christ Jesus, they should be freed from evil in all its forms', 'by means of which he is tried and improved.');
+    // footnotes the layout could not set apart, and their marks
+    const merges = [[/^2 1 Cor\. xii\. 28\. pike[\s\S]*?sive potius /, ''], [/^\* “Ea debet esse Pastoris[\s\S]*?—Brrnarp\., /, ''], [/A man under the “Lrparossvrat[\s\S]*$/, 'A man under the']];
+    for (const c of b.chapters) {
+      c.blocks = c.blocks.filter((x) => !/^(?:Ll GreOodcr\. 2 78|1 Pgal\. xxx\. 5\.—‘Non omnes)/.test(textOf(x)));
+      for (let i = 1; i < c.blocks.length; i++) {
+        const t = textOf(c.blocks[i]);
+        for (const [re, to] of merges) if (re.test(t)) {
+          const r = t.replace(re, to);
+          if (to) { c.blocks[i] = r; if (typeof c.blocks[i + 1] === 'string') { c.blocks.splice(i, 2, `${r} ${c.blocks[i + 1]}`); } }
+          else if (typeof c.blocks[i - 1] === 'string') { c.blocks.splice(i - 1, 2, `${c.blocks[i - 1]} ${r}`); i--; }
+        }
+      }
+    }
+    replaceAll(b, [[/ Euseb H\. E, ii, 28; Neesselti Opuscula, fase\. ii\.; Michaelis; Hug; Schott; De 2 Neander\.$/, ' of a fisherman'], [/^of a fisherman, which seems/, 'which seems'], [/([.,;:”’])\s?[!?¹²³](?=\s|$)/g, '$1'], [/\bisallinall\b/g, 'is all in all']]);
+    mergeBroken(b);
+    // first words in small capitals, misread
+    const FIRST = { Tus: 'The', Ir: 'It', Tue: 'The', Fur: 'The', Tunsx: 'These', Turse: 'These', Hoty: 'Holy', Tuere: 'There', TuereE: 'There', 'A one': 'Among', '“Ler': '“Let' };
+    for (const c of b.chapters) {
+      const k = c.blocks.findIndex((x) => typeof x === 'string');
+      if (k >= 0) c.blocks[k] = c.blocks[k].replace(/^(A one|“Ler|[A-Z][A-Za-z]{1,5})(?= )/, (m) => FIRST[m] || m);
+    }
+    replaceAll(b, [[/^Study\.$/, 'The final happiness of Christians the subject of angelic study.'], [/^N\.—the peculiar\b/, 'The peculiar'], [/^I\. —+-second view\b/, 'Second view'], [/^The christian’s\b/, 'The Christian’s'], [/\bsta te\b/, 'state'], [/\bexpectation- his\b/, 'expectation—his'], [/\bdis charge\b/, 'discharge'], [/\bhin de ?re[a-z]*”?\.?$/, 'hindered.”'],
+      [/\(Their nature—Design—Consc- quences\)/, '(their nature, design, consequences)'], [/refusing to “Come to Christ, remain/, 'refusing to “come to Christ,” remain'], [/\bChristians encouragement\b/, 'Christian’s encouragement'], [/“elders,”$/, '“elders.”'], [/\}(?=prophets)/, '']]);
+  },
+});
+
+// ───────────── Octavius Winslow: The Work of the Holy Spirit (1840) ─────────────
+// "The Inquirer Directed to an Experimental and Practical View of the Work of the Holy Spirit",
+// the fourth London edition (1846), with the chapter added in it; checked against the
+// Philadelphia printing of 1856.
+const WINSLOW_HS = [['The Godhead and Personality of the Holy Spirit', 'The Nature and Necessity of Experimental Religion'], ['The Spirit, a Quickener', 'The Soul before Conversion'], ['The Spirit, a Quickener', 'The Soul after Conversion'], ['The Indwelling of the Spirit', 'The Believer, a Temple'], ['The Sanctification of the Spirit', 'The Necessity and the Nature of True Holiness'], ['The Sealing of the Spirit', 'The Believer, an Epistle'], ['The Witness of the Spirit', 'Jesus the True God, and His Work All-Sufficient'], ['The Spirit the Author of Prayer', 'The Believer Drawing Near to God'], ['The Spirit a Comforter', 'The Broken Heart Bound Up'], ['The In-Being and Operations of the Spirit in Christ']];
+const WINSLOW_HS_HEADS = ['Preface', 'Preface to the Fourth Edition', ...WINSLOW_HS.map((t) => t[0]), 'Godhead and Personality', 'Personality of the Holy Spirit', 'In-Being and Operations of', 'The Spirit in Christ', 'The Spirit of Christ', 'In-Being and Operations, etc.'];
+BOOKS.push({
+  id: 'winslow-work-of-the-holy-spirit', kind: 'ocr', title: 'The Work of the Holy Spirit', author: 'Octavius Winslow', year: 1840, category: 'theology',
+  description: `Winslow's experimental and practical view of the Holy Spirit's work in the soul: his Godhead and personality, the Spirit as quickener before and after conversion, his indwelling, sanctifying, sealing and witness, the Spirit as the author of prayer and the comforter of the broken heart, and his in-being and operations in Christ. ${SCAN} the 1846 London edition, checked against a second copy.`,
+  source: 'https://archive.org/details/inquirerdirected00wins', ia: 'inquirerdirected00wins', witness: ['TheInquirerDirected'], confusables: true,
+  layout: { pages: [10, 443], heads: WINSLOW_HS_HEADS, keepHead: /^(CHAPTER|PREFACE)/, lineFix: (l) => quoteMarks(l.replace(/\s*\b(?:THE|The|the)?\s*(?:SPIRIT,? A (?:QUICKENER|COMFORTER)|AUTHOR OF PRAYER|WITNESS OF THE SPIRIT|[Ss][Aa][Nn][Cc][Tt][Ii][Ff][Ii][Cc][Aa][Tt][Ii][Oo][Nn] OF THE SPIRIT|SEALING OF THE SPIRIT|INDWELLING OF THE SPIRIT)\.(?=\s|$)/g, '').replace(/(?<=\S\s+)(?:Sie |Doe\. |Spe )?THE SPIRIT(?=\s+(?:where|of the heart|and searching))/g, '')) },
+  notes: noteBlock,
+  from: '^PREFACE\\.$', to: '^Date\\s+Due',
+  prep: (t) => smartenQuotes(joinRefLines(t)),
+  chapters: [
+    { find: '', re: '^PREFACE\\.$', title: 'Preface', mixed: true },
+    { find: '', re: '^PREFACE\\s+TO\\s+THE\\s+FOURTH', title: 'Preface to the Fourth Edition', mixed: true },
+    ...WINSLOW_HS.map((t, i) => ({ find: '', re: `^CHAPTER[.,]?\\s*${romanAny(i + 1).replace('(?:III|', '(?:III|ITI|')}[.,]?$`, title: `Chapter ${roman(i + 1)}. ${t[0]}${t[1] ? `: ${t[1]}` : ''}`, mixed: true, after: i === 0 ? '^CHRIST\\s+oe\\s+ves' : undefined })),
+  ],
+  fix: (b) => {
+    // the contents (dropped) before chapter I
+    cutAt(b.chapters[1], /^(?:CONTENTS\.?|Chapter I\.?|CHAPTER I\.?)$/);
+    dropTitleLines(b);
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    fixRomanRefs(b);
+    fixLoneI(b);
+    grForG(b);
+    pForMarks(b);
+    liForH(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
+    joinHyphenBreaks(b);
+    joinVerseBreaks(b);
+    mergeBroken(b);
+    // the prefaces are in smaller type, not quotations; the texts at the head of the chapters
+    for (const c of b.chapters.slice(0, 2)) c.blocks = c.blocks.filter((x) => !/^\*\s/.test(textOf(x))).map((x) => (x.t === 'q' ? x.text : x));
+    for (const c of b.chapters.slice(2)) { epigraphSig(c); if (c.blocks[1]?.t === 'q' && /—\s*[A-Z1-3]/.test(c.blocks[1].text)) { const z = { blocks: c.blocks.slice(1) }; if (epigraphSig(z)) c.blocks.splice(1, c.blocks.length - 1, ...z.blocks); } }
+    const FIRST = { Tuo: 'The', Ir: 'It', Wuart: 'What', Tue: 'The' };
+    for (const c of b.chapters) { const k = c.blocks.findIndex((x) => typeof x === 'string'); if (k >= 0) c.blocks[k] = c.blocks[k].replace(/^[A-Z][a-z]{1,4}(?= )/, (m) => FIRST[m] || m); }
+    // words in small capitals, misread
+    const SC = { Gop: 'God', Curist: 'Christ', Jenovan: 'Jehovah', Guory: 'Glory', Tuat: 'That', Kwnowzepee: 'Knowledge', SprriITUAL: 'Spiritual', Gopunan: 'Godhead', arrrinurss: 'attributes', Erernity: 'Eternity', Omniscrencze: 'Omniscience', SoveREIGNtTy: 'Sovereignty', Prersonaity: 'Personality', Personat: 'Personal', Dienity: 'Dignity', Havine: 'Having', peliever: 'believer', Personin: 'Person in', Jt: 'It', Tn: 'In', Micury: 'Mighty', INquiRER: 'Inquirer', Orpreration: 'Operation', gueckened: 'quickened', aSealer: 'a Sealer', Johniii: 'John iii', UHeb: 'Heb' };
+    replaceAll(b, [[/\b[A-Za-z]+\b/g, (w) => SC[w] || w], [/\bJt ts\b/g, 'It is'], [/\bin tel- Ject\b/g, 'intellect'], [/\bengage- ‘tment\b/g, 'engagement'], [/\bin-—fluence\b/g, 'influence'], [/\bHeb\. ni\. 1\b/g, 'Heb. iii. 1'], [/\bof the\. Spirit is spirit\b/, 'of the Spirit is spirit'], [/^“Jn whom\b/, '“In whom'], [/^17a which relates\b/, 'which relates']]);
+    joinLower(b);
+  },
+});
+
+// ───────────── Samuel Miller: The Utility and Importance of Creeds and Confessions (1839) ─────────────
+// One continuous address with no chapters: it is divided where Miller's own parts begin (his
+// "I." and "II." and the practical inferences).
+const MILLER_CC_HEADS = ['Utility and Importance', 'Of Creeds and Confessions', 'Creeds and Confessions'];
+BOOKS.push({
+  id: 'miller-creeds-and-confessions', kind: 'ocr', title: 'The Utility and Importance of Creeds and Confessions', author: 'Samuel Miller', year: 1839, category: 'theology',
+  inlineHeads: [String.raw`(?:\S{1,3}\s+)?O[fpF]\s+CREEDS\s+AND\s+CONFESSIONS\.(?:\s+\S{1,3}(?=\s+[a-z]))?`, String.raw`\S{1,3}\s+UTILITY\s+AND\s+IMPORTANCE`],
+  description: `Miller's address to candidates for the ministry on why the church needs written creeds: what a creed is, the arguments from Scripture, reason and church history for adopting and subscribing one, the common objections answered, and the duties that follow for ministers who have professed one. ${SCAN} the 1839 Philadelphia edition, checked against a second copy.`,
+  source: 'https://archive.org/details/utilityimporta00mill', ia: 'utilityimporta00mill', witness: ['utilityimportanc00mill', 'utilityimportanc00milluoft'], confusables: true, majority: true,
+  layout: { heads: MILLER_CC_HEADS, lineFix: (l) => quoteMarks(l) },
+  notes: noteBlock,
+  to: '^THE\\s+END\\.?$',
+  prep: (t) => smartenQuotes(joinRefLines(t)),
+  chapters: [
+    { find: '', re: '^CREEDS\\s+AND\\s+CONFESSIONS\\.$', title: 'Introduction', mixed: true, after: '^THEOLOGICAL\\s+SEMINARY' },
+    { find: '', re: '^I\\.\\s+By\\s+a\\s+Creed', title: 'I. The Utility and Importance of Written Creeds', lower: true, mixed: true },
+    { find: '', re: '^But\\s+while\\s+we\\s+attend\\s+to\\s+the\\s+principal', title: 'II. Objections to Creeds Examined', lower: true, mixed: true },
+    { find: '', re: '^The\\s+subject,\\s+beloved\\s+Pupils', title: 'Practical Inferences', lower: true, mixed: true },
+  ],
+  fix: (b) => {
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    fixRomanRefs(b);
+    fixLoneI(b);
+    grForG(b);
+    pForMarks(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
+    joinHyphenBreaks(b);
+    joinVerseBreaks(b);
+    mergeBroken(b);
+    joinLower(b);
+    cutAt(b.chapters[b.chapters.length - 1], /^Princeton Theological Seminary Libraries/);
+  },
+});
+
+// ───────────── Samuel Miller: An Essay on the Warrant, Nature, and Duties of the Office of the Ruling Elder (1831) ─────────────
+const MILLER_RE = ['Introductory', 'Testimony from the Order of the Old Testament Church', 'Evidence in Favour of the Office from the New Testament Scriptures', 'Testimony of the Christian Fathers', 'Testimony of the Witnesses for the Truth during the Dark Ages', 'Testimony of the Reformers, and Other Learned and Disinterested Witnesses, Nearly Contemporary with Them', 'Testimony of Eminent Divines since the Time of the Reformers', 'Ruling Elders Absolutely Necessary in the Church', 'The Nature and Duties of the Office', 'Distinction between the Offices of the Ruling Elder and Deacon', 'The Qualifications Proper for This Office', 'On the Election of Ruling Elders', 'Of the Ordination of Ruling Elders', 'Of the Resignation of Ruling Elders; Their Removal from One Church to Another; and the Method of Conducting Discipline against Them', 'Advantages of Conducting Discipline on the Presbyterian Plan'];
+const MILLER_RE_HEADS = ['Introductory', 'Old Testament Church', 'Testimony from the Order of the', 'Evidence from the New Testament', 'New Testament Scriptures', 'Testimony of the Fathers', 'Christian Fathers', 'Witnesses in the Dark Ages', 'Testimony of the Reformers', 'Eminent Divines', 'Ruling Elders Necessary', 'Nature and Duties of the Office', 'Elders and Deacons', 'Ruling Elder and Deacon', 'Qualifications', 'Election of Ruling Elders', 'Ordination of Ruling Elders', 'Resignation of Ruling Elders', 'Discipline against Elders', 'Advantages of Presbyterian Discipline', 'Presbyterian Discipline', 'Dedication', 'Contents'];
+BOOKS.push({
+  id: 'miller-ruling-elder', kind: 'ocr', title: 'An Essay on the Warrant, Nature, and Duties of the Office of the Ruling Elder', author: 'Samuel Miller', year: 1831, category: 'theology',
+  description: `Miller's classic defence of the ruling elder in the Presbyterian Church: the warrant for the office from the synagogue and the apostolic church, the testimony of the fathers, the witnesses of the dark ages, the Reformers and later divines; the nature and duties of the office, how elders differ from deacons, their qualifications, election, ordination and removal, and the advantages of discipline on the Presbyterian plan. ${SCAN} the 1832 Philadelphia edition, checked against a second copy.`,
+  source: 'https://archive.org/details/essayonwarrantna0000mill', ia: 'essayonwarrantna0000mill', witness: ['essayonwarrantn00mill', 'essayonwarran00mill'], confusables: true, majority: true,
+  layout: { heads: MILLER_RE_HEADS, keepHead: /^(CHAPTER|TO\s+THE)/, lineFix: (l) => quoteMarks(l) },
+  notes: noteBlock,
+  to: 'BX\\s+Miller,\\s+Samuel',
+  prep: (t) => smartenQuotes(joinRefLines(t)),
+  chapters: [
+    { find: '', re: '^TO\\s+THE$', title: 'Dedication', mixed: true },
+    ...MILLER_RE.map((t, i) => ({ find: '', re: `^CHAPTER[.,]?\\s*${romanAny(i + 1).replace('[IlL1|!]', '[IlL1|!1]').replace('[VY]', '[VYL]')}[.,]?$`, title: `Chapter ${roman(i + 1)}. ${t}`, mixed: true, after: i === 0 ? '^AN\\s+ESSAY,\\s+ETC' : undefined })),
+  ],
+  fix: (b) => {
+    // the contents (dropped) after the dedication; footnotes that are only a Latin title or reference
+    cutAt(b.chapters[0], /^(?:CONTENTS\.?|Chapter I\.?)$/);
+    const LAT = /\b(?:est|et|ad|non|quod|qui|quae|cum|sed|enim|vel|atque|ut|sunt|esse|hoc|ab|ex|nec|ac|autem|etiam|ejus|quam|sive|de|Lib|Cap|in)\b/g;
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => { const t = textOf(x); return !(t.length < 250 && (/^[+*†‡§]\s/.test(t) || (t.match(LAT) || []).length >= 3 && !/[.!?]\s+[A-Z][a-z]+\s+[a-z]+\s+[a-z]+/.test(t))); });
+    dropTitleLines(b);
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    fixRomanRefs(b);
+    fixLoneI(b);
+    grForG(b);
+    pForMarks(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
+    joinHyphenBreaks(b);
+    joinVerseBreaks(b);
+    mergeBroken(b);
+    joinLower(b);
+    cutAt(b.chapters[b.chapters.length - 1], /^(?:Ps ey es eRe|The end[.,]?$)/i);
+    replaceAll(b, [[/^Samuel MILLER\. Princeton, ’$/, 'Samuel Miller.'], [/^April 20, 1831\.$/, 'Princeton, April 20, 1831.'], [/ \{1 (?=in any)/, ' '], [/^Ovr once crucified\b/, 'Our once crucified'], [/^Ir (?=is |has )/, 'It '], [/^Tat which\b/, 'That which'], [/^Wui te we\b/, 'While we'], [/^TuHEsE offices\b/, 'These offices'], [/^Havine considered\b/, 'Having considered'], [/^Tae account\b/, 'The account'], [/^‘7a a a at ON THE ELECTION OF RULING ELDERS, ie Unper\b/, 'Under'], [/^Reverend AND ResPECTED BRETHREN,$/, 'Reverend and Respected Brethren,'], [/^Learned AND Be TE RESTED WITNESSES, NEARLY CONTEMPORARY WITH THEM,$/, ''], [/,”t\{ /, ',” '], [/\btare\{a\b/, 'diakonia']]);
+    mapBlocks(b, (x) => (x.t === 'q' && /^Princeton, April/.test(x.text) ? x.text : x.t === 'h' && /^An essay, etc\.$/i.test(x.text) || !textOf(x) ? null : x));
+    for (const c of b.chapters) { const k = c.blocks.length - 1; if (typeof c.blocks[k] === 'string') c.blocks[k] = c.blocks[k].replace(/,$/, '.'); }
+  },
+});
+
+// ───────────── John Duncan: Colloquia Peripatetica (1870), ed. William Knight ─────────────
+// The enlarged edition of 1879 (with the preface to the third edition and the biographical
+// sketch), checked against a second copy of it. The conversations are some two hundred short
+// pieces, each under its own heading: they are grouped into chapters of about the same length,
+// named by their first and last headings.
+const DUNCAN_HEADS = ['Colloquia Peripatetica', 'Prefatory Note', 'Preface to Third Edition', 'Biographical Sketch of', 'Dr. John Duncan'];
+/** (added here) A long chapter of many short pieces under sub-headings: cut into chapters of about
+ *  `max` characters at those sub-headings, each named "<name>: <first> to <last>". */
+function splitAtHeads(c, max, name) {
+  const groups = [];
+  let cur = null;
+  for (const x of c.blocks) {
+    if (x.t === 'h' && cur && cur.len > max * 0.75) { groups.push(cur); cur = null; }
+    if (!cur) cur = { blocks: [], len: 0 };
+    cur.blocks.push(x); cur.len += textOf(x).length;
+  }
+  if (cur) groups.push(cur);
+  const head = (g, last) => { const hs = g.blocks.filter((x) => x.t === 'h').map((x) => x.text.replace(/[.\[\]]+$|^\[/g, '')); return last ? hs[hs.length - 1] : hs[0]; };
+  return groups.map((g) => ({ title: `${name}: ${head(g) || ''}${head(g, true) && head(g, true) !== head(g) ? ' to ' + head(g, true) : ''}`, blocks: g.blocks }));
+}
+BOOKS.push({
+  id: 'duncan-colloquia-peripatetica', kind: 'ocr', title: 'Colloquia Peripatetica', author: 'John Duncan', year: 1870, category: 'biography',
+  inlineHeads: [String.raw`(?:[xvilI]{1,7}\s+)?P\s?[Rr][Ee][Ff][Aa][Cc][Ee]\s+TO\s+THIRD\s+EDITION[.,]?(?:\s+[xvilI]{1,7}\b)?`, String.raw`(?:[xvilI]{1,7}\s+)?BIOGRAPHICAL\s+SKETCH\s+OF(?:\s+[xvilI]{1,7}\b)?`, String.raw`D[RE]\.\s+JOHN\s+DUNCAN\.(?:\s+I)?(?:\s+[xvilI]{1,7}\b)?`, String.raw`\S{1,3}\s+COLLOQUIA\s+PERIPATETICA\.`, String.raw`(?:[xvilI]{1,7}\s+)?P.EFATORY\s+NOTE\.(?:\s+[xvilI]{1,7}\b)?`, String.raw`\d{1,3}\s+COLLOQUIA\s+PERIPATETICA\.`],
+  description: `Notes of the table-talk and walking conversations of “Rabbi” John Duncan, professor of Hebrew in the New College, Edinburgh, taken down by William Knight: short sayings on theology and philosophy, Calvinism and its critics, the Trinity and the person of Christ, books and authors, and the life of faith, with Knight's prefaces and a biographical sketch. From a scan of the 1879 Edinburgh edition, checked against a second copy.`,
+  source: 'https://archive.org/details/colloquiaperipat02dunciala', ia: 'colloquiaperipat02dunciala', witness: ['colloquiaperipat00knig'], confusables: true,
+  firstWitnesses: ['colloquiaperipat00knig', 'colloquiaperipat00dunciala', 'colloquiaperipat00dunc', 'colloqt00dunc', 'colloquiaperipa00dunc', 'colloquiaperipat00dun'],
+  layout: { pages: [12, 249], heads: DUNCAN_HEADS, keepHead: /^(P.EFATORY\s+NOTE\.?|P.EFACE\s+TO\s+TH\w{1,2}D\s+EDITION\.?|BIOGRAPHICAL\s+SKETCH\s+OF|COLLOQUIA\s+PERIPATETICA\.)$/, lineFix: (l) => quoteMarks(l) },
+  notes: noteBlock,
+  prep: (t) => smartenQuotes(joinRefLines(t)),
+  chapters: [
+    { find: '', re: '^P.EFATORY\\s+NOTE\\.?$', title: 'Prefatory Note', mixed: true },
+    { find: '', re: '^P.EFACE\\s+TO\\s+TH\\w{1,2}D\\s+EDITION\\.?$', title: 'Preface to the Third Edition', mixed: true },
+    { find: '', re: '^BIOGRAPHICAL\\s+SKETCH\\s+OF$', title: 'Biographical Sketch of Dr. John Duncan', mixed: true },
+    { find: '', re: '^COLLOQUIA\\s+PERIPATETICA\\.$', title: 'Colloquia Peripatetica', mixed: true },
+  ],
+  fix: (b) => {
+    dropTitleLines(b);
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    fixLoneI(b);
+    grForG(b);
+    pForMarks(b);
+    liForH(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
+    joinHyphenBreaks(b);
+    joinVerseBreaks(b);
+    mergeBroken(b);
+    joinLower(b);
+    // the topic headings, printed in capitals in square brackets (Knight's own questions, in
+    // brackets too, are in lower case): their own blocks, in title case
+    const capsy = (t) => { const L = t.replace(/[^A-Za-z]/g, ''); return L.length >= 3 && t.replace(/[^A-Z]/g, '').length / L.length >= 0.6; };
+    const headText = (t) => titleCase(t.replace(/^\[|\]$/g, '').replace(/[.*\s]+$/, '').replace(/\s+/g, ' ')).replace(/\bOp\b/g, 'of').replace(/\bGoo\b/g, 'God');
+    for (const c of b.chapters) {
+      const out = [];
+      for (const x of c.blocks) {
+        const t = textOf(x);
+        const m = /^(.{0,6}?)\[([A-Z][^\]\[]{2,90})\]?\s*(.*)$/.exec(t);
+        if (m && capsy(m[2]) && (x.t === 'h' || /\]/.test(t.slice(0, m[1].length + m[2].length + 3)))) {
+          out.push({ t: 'h', text: headText(m[2]) });
+          let rest = m[3].replace(/^(?:II\s+)?[TI]["”]?\s+(?=[A-Z]{2,}\b)/, 'I ').replace(/^([“"‘]?)([A-Z])([A-Z]+)\b/, (q, a, c1, c2) => a + c1 + c2.toLowerCase());
+          if (rest.length > 2) out.push(x.t === 'q' ? { t: 'q', text: rest } : rest);
+          continue;
+        }
+        if (x.t === 'h') { out.push({ t: 'h', text: headText(t) }); continue; }
+        out.push(x);
+      }
+      c.blocks = out;
+    }
+    if (process.env.FIRSTWORDS) fixFirstWords(b, b.firstWitnesses);
+    // the first words of each piece, under an ornamental capital that every copy misreads
+    // (settled from the copies of 1871, 1879 and 1907)
+    const DROP = [[/^“Inhere is\b/, 'There is'], [/^Htheke’S\b/, 'There’s'], [/^Tam (?=becoming|no |going)/, 'I am '], [/^1 7”E need\b/, 'We need'], [/^[^A-Za-z]*J”E must\b/, 'We must'], [/^\*~nVO things\b/, 'Two things'], [/^“Iphere is\b/, 'There is'], [/^70TJ say\b/, 'You say'], [/^Tdantheism\b/, 'Pantheism'], [/^Have never read\b/, 'I have never read'], [/^“1 THEN at\b/, 'When at'], [/^\/APPOSITE\b/, 'Opposite'], [/^\/HALMERS\b/, 'Chalmers'], [/^Tte Morelled\b/, 'He Morelled'], [/^Twould\b/, 'I would'], [/^Aeminianism\b/, 'Arminianism'], [/^T’VE\b/, 'I’ve'], [/^T N (?=forgetting|a theocracy)/, 'In '],
+      [/^W E cannot\b/, 'We cannot'], [/^One systems\b/, 'Our systems'], [/^Toften\b/, 'I often'], [/^T T is\b/, 'It is'], [/^I T is\b/, 'It is'], [/^Tsuppose\b/, 'I suppose'], [/^Trepudiate\b/, 'I repudiate'], [/^Itordswoeth\b/, 'Wordsworth'], [/^“Oumunt boni\b/, '“Sumunt boni'], [/^T rHAT is\b/, 'What is'], [/^T T’S\b/, 'It’s'], [/^Tsuspect\b/, 'I suspect'], [/^\*70U here\b/, 'You here'], [/^Tnever\b/, 'I never'], [/^Tdon’T\b/, 'I don’t'], [/^Inhere are\b/, 'There are'], [/^Tdo not\b/, 'I do not'], [/^‘TF Christ\b/, '“If Christ'],
+      [/^“X rHEN men\b/, 'When men'], [/^T\/ANT\b/, 'Kant'], [/^“T_T E’S\b/, '“He’s'], [/^\/CHRIST\b/, 'Christ'], [/^A 7”E may\b/, 'We may'], [/^Hpheee are\b/, 'There are'], [/^P\*HE cultivation\b/, 'The cultivation'], [/^\/HEYSOSTOM\b/, 'Chrysostom'], [/^“I “HE vague\b/, 'The vague'], [/^’”THE fact\b/, 'The fact'], [/^Tv \/\[“AN ever\b/, 'Man ever'], [/^Aman states\b/, 'A man states'], [/^That’S\b/, 'That’s'], [/^Tcan\b/, 'I can'], [/^Her sheep\b/, 'Other sheep'],
+      [/^Cpeculative\b/, 'Speculative'], [/^“I “"?HE mystery\b/, 'The mystery'], [/^A\/I” ANY of\b/, 'Many of'], [/^’”PHE key-note\b/, 'The key-note'], [/^T T is curious\b/, 'It is curious'], [/^A T Y supreme\b/, 'My supreme'], [/^Tnquire\b/, 'I inquire'], [/^“Itulfil\b/, '“Fulfil'], [/^T’M\b/, 'I’m'], [/^A N architectonic\b/, 'An architectonic'], [/^Aftek\b/, 'After'], [/^Eath is\b/, 'Death is'], [/^Tn all\b/, 'In all'], [/^’”INHERE is\b/, 'There is'], [/^Es need\b/, 'Does need'], [/^Tshould\b/, 'I should'], [/^Accokding\b/, 'According'],
+      [/^Tt’S\b/, 'It’s'], [/^Hp HE old\b/, 'The old'], [/^Tjyper-CALVINISM\b/, 'Hyper-Calvinism'], [/^“I “HERE is\b/, 'There is'], [/^“Franscendentally\b/, 'Transcendentally'], [/^Tndividual\b/, 'Individual'], [/^“Or patristic\b/, 'For patristic'], [/^Turge\b/, 'I urge'], [/^Tohn Gill\b/, 'John Gill'], [/^tracts are\b/, 'Our tracts are'], [/^you ever\b/, 'Did you ever'], [/^Tthough\b/, 'Though'], [/^’”PHERE is\b/, 'There is'], [/^reading the first\b/, 'In reading the first'], [/^A H!/, 'Ah!'],
+      [/^T\) AXTER\b/, 'Baxter'], [/^Oengel’S\b/, 'Bengel’s'], [/^Td OGLE’S\b/, 'Poole’s'], [/^It’S\b/, 'It’s'], [/^Tntellectually\b/, 'Intellectually'], [/^‘T’HE Trinity\b/, 'The Trinity'], [/^Paul’S\b/, 'Paul’s'], [/^My The anthropology\b/, 'My anthropology']];
+    for (const c of b.chapters.slice(3)) for (let i = 0; i < c.blocks.length; i++) {
+      const x = c.blocks[i];
+      if (x.t === 'h' || !(i === 0 || c.blocks[i - 1].t === 'h')) continue;
+      let t = textOf(x);
+      for (const [re, to] of DROP) if (re.test(t)) { t = t.replace(re, to); break; }
+      // the rest of the first word or two in capitals; quotation marks the ornament left at line starts
+      t = t.replace(/^([A-Z][a-z’']*\s+)?([A-Z]{2,}[A-Z’']*)\b/, (m, a, w) => (a || '') + (a ? w.toLowerCase() : w[0] + w.slice(1).toLowerCase())).replace(/^(I|I’m|I’ve|John|Matthew)\s+([A-Z]{2,})\b/, (m, a, w) => `${a} ${/^(OWEN|HENRY)$/.test(w) ? w[0] + w.slice(1).toLowerCase() : w.toLowerCase()}`);
+      const head = t.slice(0, 260).replace(/(\s)“(?=[a-z])/g, (m, sp, off, all) => (/”/.test(all.slice(off, off + 140)) ? m : sp));
+      t = head + t.slice(260);
+      c.blocks[i] = typeof x === 'string' ? t : { ...x, text: t };
+    }
+    // marks of the ornamental capitals at the line ends beside them
+    replaceAll(b, [[/\s?(?:[*~]+\s?-|-\s?[*~]+|[*~]{1,2})(?=\s)/g, '']]);
+    replaceAll(b, [[/\bTcannot\b/g, 'I cannot'], [/\bThave\b/g, 'I have'], [/\bTlike\b/g, 'I like'], [/\bTf\b/g, 'If'], [/\bHphe\b/g, 'The'], [/\bPhe\b/g, 'The'], [/\bPHIS\b/g, 'THIS'], [/\bEemigius\b/g, 'Remigius'], [/\bLuncan\b/g, 'Duncan'], [/\bllighteous\b/g, 'Righteous'], [/\bmedisevalism\b/g, 'mediaevalism'], [/\bdeniarcation\b/g, 'demarcation'], [/\bexug- ?gerated\b/g, 'exaggerated'], [/\bMacdiiff’s\b/g, 'Macduff’s'], [/\bTlgbg rovg fiadri\{ta, rix\.o\{\$,/, 'Πρὸς τοὺς μαθηματικούς,'], [/\bdX jdeuoire\? tv ayuKT\},/, 'ἀληθεύοντες ἐν ἀγάπῃ,'], [/^William knight\.$/, 'William Knight.']]);
+    replaceAll(b, [[/^The Stature and Origin of Evil$/, 'Nature and Origin of Evil'], [/\bFeee Will\b/, 'Free Will'], [/^Ontolooia Tbipartita$/, 'Ontologia Tripartita'], [/\bHyper-calvinism\b/, 'Hyper-Calvinism'], [/^Etc$/, ''], [/^Natural Theology, the Philosophy of Theism,?$/, 'Natural Theology, the Philosophy of Theism, etc.']]);
+    mapBlocks(b, (x) => (x.t === 'h' && !x.text ? null : x));
+    joinBroken(b);
+    const last = b.chapters.pop();
+    if (last.blocks[0]?.t !== 'h') last.blocks.unshift({ t: 'h', text: 'Philosophical Scepticism and Theology' });
+    b.chapters.push(...splitAtHeads(last, 40000, 'Colloquia'));
+  },
+});
+
+// ───────────── John Brown of Haddington: A Compendious View of Natural and Revealed Religion (1782) ─────────────
+// The first American edition (Philadelphia, 1819, "from a late London edition, with the
+// Author's last additions and corrections"), checked against the London printing of 1817.
+// Chapter titles are the short titles printed at the head of each chapter; about a quarter of a
+// million words, so it is issued as two books (Books I–III and IV–VII).
+const HADD = [
+  ['I', 'Of the Regulating Standard of Religion, Natural and Revealed', ['Of the Law of Nature', 'Of the Insufficiency of the Law, and Especially of the Light of Nature, to Conduct Men to True and Lasting Felicity', 'Of the Revealed Standard of Religion Contained in the Scriptures of the Old and New Testament, in Its Possibility, Desirableness, Necessity, Propriety, Reasonableness, Credibility, Divine Authority, and Contents']],
+  ['II', 'Of God, the Author, the Object, and End of All Religion, in His Perfections, Persons, Purposes, and Works', ['Of the Nature or Perfections of God', 'Of the Persons in the Godhead', 'Of the Decrees and Purposes of God', 'Of God’s Execution of His Decrees in His Works of Creation and Providence']],
+  ['III', 'Of the Covenant Bonds of Religious Connection between God and Men', ['Of the Covenant of Works, in the Making, Breach, and Ruinous Consequences of It', 'Of the Covenant of Grace, in the Making and Administration of It']],
+  ['IV', 'Of the Mediator of the Covenant of Grace, in His Person, Offices, and States', ['Of the Mediatorial Person of Christ', 'Of the General and Particular Offices of Jesus Christ', 'Of Christ’s States of Humiliation and Exaltation']],
+  ['V', 'Of the Principal Blessings of the Covenant of Grace, Union with Christ; Justification; Adoption; Sanctification; Spiritual Comfort, and Eternal Glorification', ['Of Union with Christ, and Effectual Calling', 'Of Justification', 'Of Adoption', 'Of Sanctification', 'Of Spiritual Consolation, Including the Infallible Conservation and Perseverance of Saints; Indwelling of the Holy Ghost as an Almighty Comforter; Assurance of God’s Love and Friendship; Peace of Conscience; and Joy in the Holy Ghost', 'Of Glorification Begun and Perfected']],
+  ['VI', 'Of the External Dispensation of the Covenant of Grace, by the Word and Ordinances of God', ['Of the Law of God, in Its Manifestation, Matter, Forms, and Uses to Men', 'Of the Gospel in Its Matter, Use, Difference from, and Connection with the Law', 'Of the Instituted Ordinances of the Covenant of Grace, and the Harmony and Difference between Those under the Old Testament and These under the New']],
+  ['VII', 'Of the Covenant Society, for Erecting of Which, and to Which, the Covenant Is Dispensed', ['Of the Nature, Formation, and Fellowship of the Christian Church', 'Of Church Power, and the Subjects in Which It Resides, Head and Officers', 'Of the Social Exercise of Church Power in Sessions, Presbyteries, and Synods']],
+];
+/** (added here) A running head the scan read into a line of text (a skewed page): a run of three or
+ *  more words in capitals, with the page number or a speck beside it, inside a line that also
+ *  has words in lower case. */
+const haddHeadInLine = (l) => (/[a-z]{3}/.test(l) ? l.replace(/(?:^|\s)(?:[xvi]{1,6}\s+)?(?:\S{1,3}\s+)?(?:(?:[A-Z][A-Z’'&]{1,}|OF|Of|Ok’|OJP|c)[\s.,;]+){3,}(?:&c\.|Sec\.|Sic\.|8cc\.?)?\s*(?:[^\sa-z]{1,4}\s+|[a-z]{1,2}\s+(?=[a-z]))?/g, (m) => (/[a-z]{3}/.test(m) || m.replace(/[^A-Z]/g, '').length < 8 ? m : ' ')) : l);
+const HADD_HEADS = ['Address to Students of Divinity, &c.', 'Address to Students of Divinity', ...HADD.flatMap(([, , cs]) => cs), 'Of the Social Exercise of Church Power', 'Natural and Revealed Religion'];
+const HADD_DESC = (part) => `John Brown of Haddington's body of divinity, written for his students: ${part}, each doctrine stated with its Scripture proofs and closed with a searching “Reflect” addressed to the reader's own soul. From a scan of the 1819 Philadelphia edition, checked against a second copy.`;
+BOOKS.push({
+  id: 'brown-haddington-systematic-theology', kind: 'ocr', title: 'A Compendious View of Natural and Revealed Religion', author: 'John Brown of Haddington', year: 1782, category: 'theology',
+  description: '',
+  source: 'https://archive.org/details/compendiousviewo00bro', ia: 'compendiousviewo00bro', witness: ['compendiousviewo0000brow'], confusables: true,
+  layout: { pages: [10, 600], heads: HADD_HEADS, keepHead: /^(ADDRESS|BOOK|CHAP)/, lineFix: (l) => quoteMarks(braceY(haddHeadInLine(l))) },
+  notes: noteBlock,
+  to: '^Deacidified',
+  prep: (t) => smartenQuotes(joinRefLines(t)),
+  chapters: [
+    { find: '', re: '^ADDRESS$', title: 'Address to Students of Divinity', mixed: true },
+    ...HADD.flatMap(([bk, , cs]) => cs.map((t, i) => ({ find: '', re: `^CHAP(?:TER)?[.,]?\\s*${romanAny(i + 1)}[.,]?$`, title: `Book ${bk}, Chapter ${roman(i + 1)}. ${t}`, mixed: true, after: i === 0 ? `^BOOK\\s+${romanAny(fromRoman(bk))}\\.$` : undefined }))),
+  ],
+  volumes: [
+    { id: 'brown-haddington-systematic-theology-1', title: 'A Compendious View of Natural and Revealed Religion, Part 1 (Books I–III)', chapters: [0, 10], description: HADD_DESC('this first part holds the address to his students and Books I–III—the law of nature and the Scriptures as the standard of religion, God in his perfections, persons, decrees and works, and the covenants of works and grace') },
+    { id: 'brown-haddington-systematic-theology-2', title: 'A Compendious View of Natural and Revealed Religion, Part 2 (Books IV–VII)', chapters: [10, 28], description: HADD_DESC('this second part holds Books IV–VII—Christ the Mediator in his person, offices and states, union with Christ, justification, adoption, sanctification, comfort and glory, the law, the gospel and the ordinances, and the church and its government') },
+  ],
+  fix: (b) => {
+    // the contents, after the address to students
+    cutAt(b.chapters[0], /^Book I\.?$/);
+    // the printed title at the head of each chapter (in the chapter's name), and the heading of the
+    // next of the seven books left at the end of a chapter
+    const bookHeads = HADD.map(([, t]) => normHead(t));
+    for (const c of b.chapters) {
+      const own = normHead(c.title.replace(/^Book\s+[IVX]+,\s+Chapter\s+[IVX]+\.\s*/, ''));
+      let acc = '';
+      while (c.blocks.length > 1) {
+        const t = textOf(c.blocks[0]), h = normHead(t);
+        if (t.length > 300 || !h) break;
+        const a = acc + h;
+        if (own.startsWith(a) || editDistance(own.slice(0, a.length), a) <= Math.max(2, Math.floor(a.length / 8))) { acc = a; c.blocks.shift(); continue; }
+        break;
+      }
+      for (;;) {
+        const x = c.blocks[c.blocks.length - 1], t = textOf(x), h = normHead(t);
+        if (c.blocks.length > 1 && t.length < 260 && h.length >= 6 && bookHeads.some((bh) => bh.includes(h) || h.length > 12 && bookHeads.some((q) => editDistance(q.slice(-h.length), h) <= Math.floor(h.length / 6)))) { c.blocks.pop(); continue; }
+        if (c.blocks.length > 1 && (x.t === 'h' || x.t === 'q' || /^O[rp]\s+THE\s+[A-Z]/.test(t)) && t.length < 120) {
+          c.blocks.pop();
+          // the last words of the chapter set in capitals ("my God and" / "MY ALL.")
+          const p = c.blocks[c.blocks.length - 1];
+          if (typeof p === 'string' && /[a-z]$/.test(p) && t.split(/\s+/).length <= 3 && !/^Book\b/i.test(t)) c.blocks[c.blocks.length - 1] = `${p} ${t.toLowerCase().replace(/[.,]?$/, '.')}`;
+          continue;
+        }
+        break;
+      }
+    }
+    dropTitleLines(b);
+    scanTidy(b);
+    scanTidy2(b, { keepRefs: true });
+    fixRomanRefs(b);
+    fixLoneI(b);
+    grForG(b);
+    pForMarks(b);
+    splitRunTogether(b);
+    dropJunkBlocks(b);
+    openQuotes(b);
+    joinHyphenBreaks(b);
+    joinVerseBreaks(b);
+    mergeBroken(b);
+    joinLower(b);
+    // a Scripture book and its chapter numeral run together ("Johni. 12", "Lukexix. 10")
+    replaceAll(b, [[/\b(John|Luke|Rom|Gen|Heb|Rev|Job|Micah|Mic|Gal|Chron|Song|Matth|Matt|Mark|Acts|Isa|Jer|Psal|Psalm|Eph|Col|Phil|Cor|Tim|Pet|Exod|Lev|Deut|Ezek|Dan|Hos|Zech|Mal|Prov|Eccl|Neh|Josh|Judg|Sam|Kings|Tit|Jam)([ivxlc]+)\.(?=\s?\d)/g, '$1 $2.']]);
+    // first words under a drop capital
+    const FIRSTH = [[/^Tor my assistance\b/, 'For my assistance'], [/^God’S execution\b/, 'God’s execution'], [/^Christ’S Person\b/, 'Christ’s Person'], [/^A ia, the elect\b/, 'All the elect'], [/^A person is a thinking substance, which can actbyiiseJf\b/, 'A person is a thinking substance, which can act by itself'], [/^Of Sanctis cation\.$/, ''], [/^tfj OF CHURCH FELLOWSHIP\.$/, ''], [/^I\. A REVELATION of God’s mind and will to men h Possible\b/, 'I. A revelation of God’s mind and will to men is possible']];
+    for (const c of b.chapters) for (let i = 0; i < Math.min(3, c.blocks.length); i++) { const x = c.blocks[i]; if (typeof x !== 'string') continue; let t = x; for (const [re, to] of FIRSTH) t = t.replace(re, to); c.blocks[i] = t; }
+    mapBlocks(b, (x) => (textOf(x) ? x : null));
+    // running heads read into the text (skewed pages): a run of words in capitals ending in a stop,
+    // with the page number or a speck before or after it
+    let heads = 0;
+    replaceAll(b, [[/(?:\s+[xvilcXVI]{1,6}|\s+\S{1,3})?\s+((?:(?:[A-Z][A-Z’'&]+|OF|Of|Ok’|OJP|OP|Op)[,;]?\s+){2,}(?:[A-Z][A-Z’']+|&c)[.,]?)(?:\s+[^\sa-z]{1,4}(?:\s+[a-z]{1,2})?)?(?=\s+[a-z“(]|\s*$)/g, (m, run) => {
+      const caps = run.replace(/[^A-Z]/g, '');
+      if (caps.length < 10 || /\b(LORD|JEHOVAH|GOD|I AM|AMEN)\b/.test(run) && caps.length < 16) return m;
+      heads++; return '';
+    }]]);
+    replaceAll(b, [[/\s*(?:\S{1,3}\s+)?(?:Of|Ok|6F|OF)\s+THE\s+(?:REVEALED\s+STANDARD\s+O[FP]\s+\S+|LAW\s+OF\s+GOD\.)[”]?(?:\s+[^\sa-z]{1,4})?(?=\s|$)/g, () => { heads++; return ''; }]]);
+    console.log(`  running heads in the text removed: ${heads}`);
+    replaceAll(b, [[/(^|\s)©r(?=\s)/g, '$1or'], [/\bvictor\}’/g, 'victory'], [/my God,—my God and$/, 'my God,—my God and my all.'], [/^tfj OF CHURCH FELLOWSHIP\.$/, ''], [/ \*\{ persuaded\b/, ' persuaded'], [/\bever\}7 /g, 'every '], [/\bim- \{\* pastor\.’-’/, 'impostor.”']]);
+    mapBlocks(b, (x) => (textOf(x) ? x : null));
   },
 });
 
@@ -1873,13 +2441,39 @@ function finalTidy(b) {
   replaceAll(b, [[/(?<![ivxlc]\.)(?<=[.!?”’)])\s+\d{1,2}$/g, ''], [/\s+$/g, '']]);
   console.log(`  final tidy: ${n} specks dropped`);
 }
+/** (added here) Specks and footnote marks the scans leave between words: "—* If any man", "pillars,’—*",
+ *  "laws;® that", "Fol- __-Peter", "©f", "heresies/’ the", "for / am". */
+function strayMarks(b) {
+  let n = 0;
+  const count = (re, to) => [re, (...a) => { n++; return typeof to === 'function' ? to(...a) : to.replace(/\$(\d)/g, (q, k) => a[+k] ?? ''); }];
+  replaceAll(b, [
+    count(/(^|\s)©(?=[fr]\b)/g, '$1o'),
+    count(/(?<=[a-z])\/(?=[’”])/g, ','),
+    count(/(^|\s)\/(?=\s+[a-z])/g, '$1I'),
+    count(/\s*_+\s*-?(?=\s|[A-Za-z])/g, ' '),
+    count(/(?<=[\s—“‘(,;:.!?”’])[*®©¢°#$@£¥+=~%]+(?=[\s“‘”’A-Za-z]|$)/g, ''),
+    count(/(?<=[A-Za-z.,;:!?”’)])[*®©¢°#$@£¥+=~]+(?=[\s.,;:!?”’—]|$)/g, ''),
+    count(/(?<=[a-z])~(?=[a-z])/g, ' '),
+    count(/\s{2,}/g, ' '), count(/\s+([,.;:!?])(?=\s|$)/g, '$1'), count(/^\s+|\s+$/g, ''),
+  ]);
+  mapBlocks(b, (x) => (textOf(x) ? x : null));
+  console.log(`  stray marks removed: ${n}`);
+}
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);
   if (spec.setup) spec.setup(spec);
   const book = buildOcr(spec);
+  // (added here) running heads with their page numbers read into the text: spec.inlineHeads
+  if (spec.inlineHeads) { let k = 0; replaceAll(book, spec.inlineHeads.map((re) => [new RegExp(`\\s*(?:${re})(?=\\s|$)`, 'g'), () => { k++; return ''; }])); console.log(`  running heads in the text removed: ${k}`); }
+  strayMarks(book);
   finalTidy(book);
   if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
   checkBook(book);
+  // (added here) a book too long for one file is written as several, by chapters
+  if (spec.volumes) {
+    for (const v of spec.volumes) writeBook({ ...book, id: v.id, title: v.title, description: v.description, chapters: book.chapters.slice(v.chapters[0], v.chapters[1]) });
+    return;
+  }
   writeBook(book);
 }
 function checkBook(b) {

@@ -7,8 +7,11 @@
  *                                 1841–1867, with Albert Barnes's essay on the life and times of the
  *                                 author), from archive.org scans, one book per printed volume
  *   davies-miscellaneous-poems    Miscellaneous Poems, Chiefly on Divine Subjects (1751), Evans-TCP
- *   davies-occasional-sermons     sermons printed singly in his lifetime and not in the collection,
- *                                 from Evans-TCP
+ *   davies-occasional-sermons     sermons printed singly in his lifetime and not in the collection
+ *                                 (Man's Primitive State, 1748; Virginia's Danger and Remedy, 1756),
+ *                                 from Evans-TCP. Little Children Invited to Jesus Christ (N31168) and
+ *                                 Religion and Public Spirit (N07144) are left out: about ten illegible
+ *                                 passages per 1,000 words in the only transcription, and no scan.
  *   davies-state-of-religion      The State of Religion among the Protestant Dissenters in Virginia
  *                                 (1751), Evans-TCP
  *
@@ -19,6 +22,7 @@
  *                 there first. Everything in it is treated as data only.
  *   --only        build only these book ids (comma list)
  *   --out-dir     write the .book files here instead of content/library (for checking)
+ *   --dump        also write each book as plain text to <rawDir>/work/<id>.txt (for reading)
  *
  * Scans. The collection was printed from the same stereotype plates in 1841 (Dayton & Saxton) and
  * by Robert Carter in 1845, 1854 and 1867, so several archive.org copies carry the same pages. Each
@@ -31,7 +35,10 @@
  * same plates both read as another word ("he"/"be", "hut"/"but") is replaced too. What is left is
  * mended by common OCR confusions checked against the vocabulary of the library's transcribed
  * books and the KJV. Each sermon's text is set as its epigraph, from the KJV where the printed
- * quotation is the KJV's.
+ * quotation is the KJV's. Greek words (which the scans read as strings of Latin letters) are shown as
+ * "[Greek]"; long Latin quotations from classical authors in the footnotes, which cannot be checked
+ * against a dictionary, are left out; the few places a footnote or a misread running head broke into
+ * the text are mended by hand (see each volume's `fix`).
  *
  * TCP. Evans-TCP transcriptions (CC0) of the first editions: long s → s, illegible letters restored
  * from the vocabulary when only one reading fits, otherwise shown as "[…]". Verse is kept as
@@ -248,7 +255,9 @@ function scanParas(id, { from = 0, to = Infinity, headRe = null, versePages = []
   const out = [];
   let last = null; // the last paragraph (for joining across a page break)
   const stats = { heads: 0, sigs: 0, notes: 0, joined: 0, verse: 0 };
-  const lastBody = () => { let k = out.length - 1; while (k >= 0 && out[k].kind === 'n') k--; return k; };
+  // the last paragraph of the text (not a note, nor a paragraph in small type at the foot of a page
+  // when the one to join is not in small type)
+  const lastBody = (small = false) => { let k = out.length - 1; while (k >= 0 && (out[k].kind === 'n' || out[k].small && !small && out[k].page === out[out.length - 1].page)) k--; return k; };
   for (const pg of pages) {
     // lines in reading order, each with its OCR paragraph
     let lines = pg.paras.flatMap((p, pi) => p.filter((x) => x.text.trim()).map((x) => ({ ...x, pi })));
@@ -267,6 +276,8 @@ function scanParas(id, { from = 0, to = Infinity, headRe = null, versePages = []
       || /^\W{0,3}[xXvViIlL1|]{1,7}\W{0,2}\s+\S|\S\s+\W{0,2}[xXvViIlL1|UJ\]\\]{1,7}\W{0,3}$/.test(tt) && /\b(LIFE|TIMES|AUTHOR|PREFACE|AUTHUR|AUTHOE)\b/i.test(tt)
       || /^\W*\d{1,3}\W*$/.test(tt)
       || headRe && headRe.test(tt)
+      // a short line set off from the text below by a wide space (a running head however misread)
+      || tt.length < 80 && lines[1] && lines[1].t - lines[0].t > P * 1.5 && !/^(SERMONS?|POEMS|PREFACE|CONTENTS|INTRODUCTORY|A HYMN|HYMN|END OF|ON THE|LOVEST|A MINISTER)\b/i.test(tt)
       // a running head whose page number was lost: a short line in capitals over the text
       || tt.length < 60 && /\s/.test(tt) && lowerShare(tt) < 0.15 && !/^(SERMON|POEMS|PREFACE|CONTENTS|INTRODUCTORY|A HYMN|HYMN|END OF)/i.test(tt) && lines[1] && !/^SERMON/i.test(lines[1].text) && lowerShare(lines[1].text) > 0.5);
     if (isHead) { stats.heads++; lines.shift(); }
@@ -279,7 +290,7 @@ function scanParas(id, { from = 0, to = Infinity, headRe = null, versePages = []
       if (!junk) break;
       // not the last line of a paragraph that is a real word or two ("Amen.", "gether !")
       const y = lines[lines.length - 2];
-      if (y && y.pi === z.pi && /[a-z]{2}/.test(t) && z.h > H * 0.85) break;
+      if (y && y.pi === z.pi && /[a-z]{2}/.test(t) && z.t - y.t < H * 2) break;
       lines.pop(); stats.sigs++;
     }
     if (!lines.length) continue;
@@ -292,6 +303,12 @@ function scanParas(id, { from = 0, to = Infinity, headRe = null, versePages = []
     for (let j = k; j < paraIds.length; j++) if (NOTE_START.test(lines.find((x) => x.pi === paraIds[j]).text)) { noteFrom = j; break; }
     // a note running on from the page before: small type at the foot, beginning in lower case
     if (noteFrom < 0 && k < paraIds.length && last && last.kind === 'n' && /^\W{0,2}[a-z]/.test(lines.find((x) => x.pi === paraIds[k]).text)) noteFrom = k;
+    // a note whose mark the scan misread: prose in small type at the foot, below a space
+    if (noteFrom < 0 && k < paraIds.length && k > 0) {
+      const ls = lines.filter((x) => x.pi === paraIds[k]), above = lines.filter((x) => x.pi === paraIds[k - 1]);
+      const prose = ls.filter((x) => R - x.r < H * 1.5).length >= Math.max(1, ls.length - 1) * 0.6;
+      if (prose && ls.length >= 2 && ls[0].t - above[above.length - 1].t > P * 1.3 && /^\W{0,3}\S{1,2}\s+[A-Z“"]/.test(ls[0].text)) noteFrom = k;
+    }
     // the notes end where a wide space sets off what follows (a hymn after the last paragraph)
     let noteTo = paraIds.length;
     if (noteFrom >= 0) for (let j = noteFrom + 1; j < paraIds.length; j++) {
@@ -339,7 +356,7 @@ function scanParas(id, { from = 0, to = Infinity, headRe = null, versePages = []
     // join the first paragraph of the page to the last one of the page before
     for (const [j, para] of paras.entries()) {
       if (j === 0) {
-        const k2 = lastBody();
+        const k2 = lastBody(para.small);
         const prev = out[k2];
         if (prev && prev.page < pg.index && pg.index - prev.page <= 2) {
           let carries = false;
@@ -581,12 +598,13 @@ function crossCheck(paras, { same = [], other = [], label = '' } = {}) {
   const stopEdits = []; // { pi, s, e, rep }
   const sepAfter = (x, j) => (j + 1 < x.W.pos.length ? x.W.text.slice(x.W.end[j], x.W.pos[j + 1]) : '');
   for (const [pi, p] of paras.entries()) {
-    for (const m of p.text.matchAll(/(?<=[a-z,])(\s?)([1Il%\\$j}]|1\s?-)(?=\s*(?:[—"”]|\s[A-Za-z"“]|$))/g)) {
+    for (const m of p.text.matchAll(/(?<=[a-z,])(\s?)([1Il%\\$j}V\]]|1\s?-)(?=\s*(?:[—"”]|\s[A-Za-z"“]|$))/g)) {
+      if (m[2] === 'V' && !/^\s*(?:["”]|$|\s[A-Z“"])/.test(p.text.slice(m.index + m[0].length))) continue;
       if (m[2] === 'I' && !/^\s[A-Z]/.test(p.text.slice(m.index + m[0].length, m.index + m[0].length + 2))) continue;
       // the words before and after, in the token list
       const at = toks.findIndex((t) => t.pi === pi && t.s >= m.index + m[1].length);
       const ia = at - 1;
-      const ib = toks[at] && toks[at].s === m.index + m[1].length && /^[1Ilj]$/.test(toks[at].w) ? at + 1 : at;
+      const ib = toks[at] && toks[at].s === m.index + m[1].length && /^[1IljV]$/.test(toks[at].w) ? at + 1 : at;
       if (ia < 0 || !toks[ib] || toks[ia].pi !== pi) continue;
       const votes = new Map();
       for (const x of wit) {
@@ -600,7 +618,7 @@ function crossCheck(paras, { same = [], other = [], label = '' } = {}) {
       }
       const ranked = [...votes].sort((a, b) => b[1] - a[1]);
       if (!ranked.length || ranked[0][1] < 1 || (ranked[1] && ranked[1][1] >= ranked[0][1])) continue;
-      stopEdits.push({ pi, s: m.index, e: m.index + m[0].length, rep: ranked[0][0], tok: /^[1Ilj]/.test(m[2]) ? ib - 1 : -1 });
+      stopEdits.push({ pi, s: m.index, e: m.index + m[0].length, rep: ranked[0][0], tok: /^[1IljV]/.test(m[2]) ? ib - 1 : -1 });
     }
   }
   for (const x of stopEdits) if (x.tok >= 0) edits.delete(x.tok);
@@ -631,7 +649,7 @@ function crossCheck(paras, { same = [], other = [], label = '' } = {}) {
 function ocrClean(t) {
   return t
     .replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ')
-    .replace(/v\/(?=[a-z])/g, "w").replace(/\bv[\/,.](?=(?:ith|hich|orld|ould|hat|ill|ere|as|ay|ays|hen|here|ho|hom|hose|ord|ords|ork|orks|ell|isdom|ithout|ithin|ise|ar|ars|ant|ants|e)\b)/g, 'w').replace(/\bV[\/,.](?=[a-z])/g, 'W') // "w" read as "v/" 
+    .replace(/v\//g, 'w').replace(/V\//g, 'W').replace(/\bv[\/,.](?=(?:ith|hich|orld|ould|hat|ill|ere|as|ay|ays|hen|here|ho|hom|hose|ord|ords|ork|orks|ell|isdom|ithout|ithin|ise|ar|ars|ant|ants|e)\b)/g, 'w').replace(/\bV[\/,.](?=[a-z])/g, 'W') // "w" read as "v/" 
     .replace(/(^|\n)\s*(?:u|11|K|«|\*'|'\*|\*\*|“\*)\s+(?=[A-Z])/g, '$1"') // an opening quote misread at the start of a line of verse
     .replace(/(^|\s)(?:\*\*|'\*|\*'|"\*|\*")\s?(?=[A-Za-z])/g, '$1"')
     .replace(/(?<=\s)\/(?=\s+[a-z]{2,})/g, 'I') // italic I read as "/"
@@ -649,6 +667,8 @@ function ocrClean(t) {
 function stopFallback(t) {
   return t
     .replace(/(?<=[a-z])\s?[1%\\](?=\s*[—"”]|\s+["“]?[A-Z]|\s*$)/g, '?')
+    .replace(/(?<=[a-z])\s+V(?=\s*["”]|\s*$)/g, '?')
+    .replace(/(^|[\s“"‘(—])0(?=\s+[A-Z])/g, '$1O')
     .replace(/(?<=[a-z])\s[%\\$}](?=\s+[a-z])/g, ';')
     .replace(/\{(?=[A-Za-z])/g, '(').replace(/(?<=[a-z])\}(?=[\s,.;:])/g, ')')
     .replace(/[<>#{}\\|^~_=+@]/g, '').replace(/%(?!\d)/g, '')
@@ -675,7 +695,7 @@ function smartQuotes(text) {
 }
 const OCR_SUBS = [['tv', 'w'], ['iv', 'w'], ['vv', 'w'], ['Av', 'w'], ['AV', 'W'], ['li', 'h'], ['ii', 'u'], ['ii', 'n'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['1', 'l'], ['1', 'i'], ['l', 't'], ['t', 'l'], ['0', 'o'], ['y', 'v'], ['v', 'y'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['k', 'h'], ['lc', 'k'], ['ni', 'm'], ['fi', 'h'], ['j', 'g'], ['g', 'q'], ['I', 'l'], ['3', 's'], ['5', 's'], ['tl', 'd'], ['E', 'R'], ['C', 'G'], ['G', 'C'], ['B', 'R'], ['K', 'R'], ['h', 'li'], ['z', 'u'], ['zi', 'u'], ['?i', 'n'], ['?', ''], ['%', ''], ['^', ''], ['(', 'c'], ['t', 'f'], ['f', 't'], ['r', 't'], ['t', 'r'], ['n', 'h'], ['h', 'n'], ['A', 'w'], ['a', 'u'],
   // italic letters as this scan reads them: "wn" as "Ti", "w" as "A", "N" as "JV", "h"/"n" as "/i", "n" as "7i", "m" as "7?i"
-  ['ATi', 'wn'], ['Ti', 'wn'], ['AT', 'wr'], ['JV', 'N'], ['/i', 'n'], ['/i', 'h'], ['r/', 'w'], ['/', 'f'], ['/', 'l'], ['7i', 'n'], ['7?i', 'm'], ['ii)', 'n'], [')', ''], ['))', 'p'], [')', 'p'], ['(i', 'd'], ['(t', 'o'], ['D', 'll'], ['U', 'll'], ['L', 'l'], ['/ie', 'he'], ['T', 't'], ['O', 'o'], ['S', 's'], ['V', 'v'], ['W', 'w'], ['(', ''], ['1', 'I'], ['J', 'I'], ['ie', 'he'], ['b', 'o'], ['7', 'n'], ['Q', 'G'], ['4', 'A']];
+  ['ATi', 'wn'], ['Ti', 'wn'], ['AT', 'wr'], ['JV', 'N'], ['/i', 'n'], ['/i', 'h'], ['r/', 'w'], ['/', 'f'], ['/', 'l'], ['7i', 'n'], ['7?i', 'm'], ['ii)', 'n'], [')', ''], ['))', 'p'], [')', 'p'], ['(i', 'd'], ['(t', 'o'], ['D', 'll'], ['U', 'll'], ['L', 'l'], ['/ie', 'he'], ['T', 't'], ['O', 'o'], ['S', 's'], ['V', 'v'], ['W', 'w'], ['(', ''], ['1', 'I'], ['J', 'I'], ['ie', 'he'], ['b', 'o'], ['7', 'n'], ['Q', 'G'], ['4', 'A'], ['vAi', 'wh'], ['f)', 'p']];
 /** An unknown word that one or two common OCR confusions turn into a clearly commoner word. */
 function ocrRepairWords(book) {
   let fixed = 0;
@@ -704,7 +724,7 @@ function ocrRepairWords(book) {
     if (/^\d+$/.test(core) || /^[ivxlcIVXLC]+$/.test(core)) return w;
     // only shapes the other copies could not mend (every copy misreads the same italic letters):
     // a sign or figure inside the word, or a capital after a small letter
-    if (!/[^A-Za-z']|[a-z][A-Z]|^JV/.test(core) || /^\d+(st|nd|rd|th|d)$/.test(core)) return w;
+    if (!/[^A-Za-z']|[a-z][A-Z]|[A-Z]{2}[a-z]|^JV/.test(core) || /^\d+(st|nd|rd|th|d)$/.test(core)) return w;
     const f = fix(core);
     return f === core ? w : w.replace(core, f);
   })));
@@ -784,7 +804,7 @@ const lowerShare = (t) => { const L = t.replace(/[^A-Za-z]/g, ''); return L.leng
 function noteBlock(n) {
   const strip = (t) => t.replace(/^\s*(?:[*†‡§|•♦►X%]+|[tf](?=\s|[A-Z]))\s*/, '');
   if (n.verse) {
-    const ls = n.lines.map((l, i) => (i === 0 ? strip(l) : l)).map(ocrClean).filter(Boolean);
+    const ls = n.text.split('\n').map((l, i) => (i === 0 ? strip(l) : l).trim()).filter(Boolean);
     return { t: 'v', text: ls.join('\n') };
   }
   const t = strip(n.text);
@@ -804,7 +824,7 @@ function noteBlock(n) {
  */
 function buildScan(spec) {
   const paras = scanParas(spec.ia, { from: spec.fromPage || 0, versePages: spec.versePages || [] });
-  const items = paras.map((p) => ({ ...p, text: ocrClean(p.kind === 'v' ? p.lines.join('\n') : joinLines(p.lines)) }));
+  const items = paras.map((p) => ({ ...p, text: ocrClean(p.kind === 'v' || p.kind === 'n' && p.verse ? p.lines.join('\n') : joinLines(p.lines)) }));
   // the text and the footnotes separately (a note set after a paragraph that runs on to the next page
   // is out of the order of the other copies)
   crossCheck(items.filter((x) => x.kind !== 'n'), { same: spec.same, other: spec.other || [], label: 'text: ' });
@@ -870,7 +890,8 @@ function buildScan(spec) {
   // back matter
   for (const f of spec.back || []) {
     const a = items.findIndex((x, i) => i > heads[heads.length - 1] && f.from.test(x.text));
-    const b = items.findIndex((x, i) => i > a && f.to.test(x.text));
+    let b = items.findIndex((x, i) => i > a && (f.to ? f.to.test(x.text) : x.page > f.toPage));
+    if (b < 0 && !f.to) b = items.length;
     if (a < 0 || b < 0) throw new Error(`${spec.id}: back matter "${f.title}" not found`);
     let blocks = blocksOf(items.slice(a + (f.skip ?? 1), b));
     if (f.fix) blocks = f.fix(blocks);
@@ -880,6 +901,7 @@ function buildScan(spec) {
   dropLatin(book);
   tidyScanBook(book);
   if (spec.fix) spec.fix(book);
+  if (!process.env.NO_GREEK) greekRuns(book);
   for (const r of rep) console.log(`  · ${r}`);
   return book;
 }
@@ -907,17 +929,428 @@ function dropLatin(b) {
   }
   console.log(`  Latin quotations dropped: ${n} (${words} words)`);
 }
+const RUN_FIRST = new Set('of the and as if with for may all be by at our his their that this not he she they them you your my me without from which when then than so but was were will shall can into upon unto'.split(' '));
+const RUN_LAST = new Set('of the to in with for we all up be it by on at our his their that this not he she they them you your my me being from which when then than so but was were will shall can into upon unto'.split(' '));
 /** Clean-ups after the cross-check, over the whole book. */
 function tidyScanBook(b) {
+  // a sign read inside a word ("of*so", "w«y", "find»more"): a space, a letter or nothing
+  replaceAll(b, [[/\b([A-Za-z]+)[*»«]([A-Za-z]+)\b/g, (m, a, c) => {
+    let best = null, bestN = 4;
+    for (const L of 'abcdefghijklmnopqrstuvwxyz') { const n = vcount(a + L + c); if (n > bestN) { best = a + L + c; bestN = n; } }
+    if (vcount(a + c) > bestN) best = a + c;
+    if (!best && vcount(a) >= 2 && vcount(c) >= 2) best = `${a} ${c}`;
+    return best || m;
+  }],
+  // signature marks run into the text ("re-voL. II. 27 ceive", "Con-voL. III. 39 science")
+  [/(\w)-?\s?v[oO][lL]\.\s*[IVXLivxlnm1»]+[.»]?\s*\d+\*?\s+(\w)/g, '$1$2'],
+  [/\s*VOL\.\s*[IVXLivxlnm1»]+[.»]?\s*\d[\d.]*\*?(?=\s|$)/g, ''],
+  [/\b([A-Za-z]+)[«»]\s+([a-z]+)\b/g, (m, a, c) => (vcount(a + c) >= 2 ? a + c : m)],
+  [/\b(\d+)lh\b/g, '$1th'], [/\s?\$(?=[\s,.;:]|$)/g, ''], [/^\$\s*/, ''], [/\$(?=[a-z])/g, '']]);
   ocrRepairWords(b);
+  // words run together ("keepingtheir", "andmade"): two common words
+  let split = 0;
+  replaceAll(b, [[/\b[a-z]{6,}\b/g, (w) => {
+    if (vcount(w) >= 2) return w;
+    let best = null, bestN = 0;
+    // one of the two is a small common word: "keepingtheir", "ofwrath", "mayeasily"
+    for (let k = 2; k <= w.length - 2; k++) {
+      const a = w.slice(0, k), c = w.slice(k);
+      const ok = RUN_FIRST.has(a) && c.length >= 3 && vcount(c) >= 5 || RUN_LAST.has(c) && a.length >= 3 && vcount(a) >= 5;
+      const n = Math.min(vcount(a), vcount(c));
+      if (ok && n > bestN) { best = `${a} ${c}`; bestN = n; }
+    }
+    if (best) { split++; if (process.env.SHOW_SPLITS) console.log(`    split ${w} → ${best}`); }
+    return best || w;
+  }]]);
+  console.log(`  run-together words split: ${split}`);
   replaceAll(b, [
     [/\s+([,;:!?.])(?=\s|$|[”’])/g, '$1'],
     [/([a-z])-\s+(?=[a-z])/g, '$1'], // "ne- cessary"
     [/\s{2,}/g, ' '],
     [/\b(\d+)\s+\.(?=\s)/g, '$1.'],
+    [/ \[ (?=[a-z])/g, ' '], [/(?<=[a-z]) 1 (?=(?:alas|oh|O)\b)/g, '? '],
+    [/(\w)- -(?=\w)/g, '$1 '], [/(?<=[a-z]) 5 (?=[a-z])/g, '; '], [/(?<=[a-z]) V (?=[a-z])/g, ' '], [/\b([A-Z][a-z]+)- ([A-Z][a-z]+)/g, '$1-$2'], [/::/g, ':'],
   ]);
   // empty blocks and specks
   for (const c of b.chapters) c.blocks = c.blocks.filter((x) => textOf(x).replace(/[^A-Za-z]/g, '').length >= 2 || /\d/.test(textOf(x)));
+}
+
+// ═════════════════════════════ scans: last repairs by hand ═════════════════════════════
+/** Join a paragraph that a footnote split from its first part: the block matching `from` (after
+ *  `strip` is cut from it) is added to the nearest block before it matching `to`. */
+function mend(b, ops) {
+  for (const op of ops) {
+    let done = false;
+    for (const c of b.chapters) {
+      const k = c.blocks.findIndex((x) => op.from.test(textOf(x)));
+      if (k < 0) continue;
+      let j = k - 1; while (j >= 0 && !op.to.test(textOf(c.blocks[j]))) j--;
+      if (j < 0) continue;
+      const add = textOf(c.blocks[k]).replace(op.strip || /^/, '').trim();
+      c.blocks[j] = withText(c.blocks[j], `${textOf(c.blocks[j]).replace(/-$/, '')}${/-$/.test(textOf(c.blocks[j])) ? '' : ' '}${add}`);
+      c.blocks.splice(k, 1);
+      done = true; break;
+    }
+    if (!done) console.warn(`  ! mend not applied: ${op.from}`);
+  }
+}
+function dropBlocks(b, res) {
+  for (const re of res) {
+    let n = 0;
+    for (const c of b.chapters) c.blocks = c.blocks.filter((x) => { const hit = re.test(textOf(x)); if (hit) n++; return !hit; });
+    if (!n) console.warn(`  ! drop not applied: ${re}`);
+  }
+}
+function subs(b, pairs) {
+  for (const [re, r] of pairs) {
+    let n = 0;
+    mapBlocks(b, (x) => { const t = textOf(x); const u = t.replace(re, r); if (u !== t) n++; return withText(x, u); });
+    if (!n) console.warn(`  ! not applied: ${re}`);
+  }
+}
+/** Greek words, which the scans read as strings of Latin letters and signs ("xpnitariQevTss",
+ *  "ScSoaaficvT]"): set as "[Greek]". A word is taken for Greek when it is no English word and has a
+ *  capital after a small letter, a figure or a sign inside it; the unknown short words around it
+ *  ("kai", "rov", "iv") go with it. */
+const GREEK_SHORT = new Set(['kai', 'kat', 'rov', 'tov', 'top', 'ton', 'ra', 'ras', 'rri', 'rrj', 'rrjg', 'iv', 'ev', 'en', 'kul', 'kui', 'tu', 'to', 'o', 'oi', 'ai', 're', 'xai', 'wv', 'ta', 'tj', 'raj', 'nov', 'h', 'n', 'b', 's', 'f', 'pe', 'ris', 'dn', 'mi', 'sii', 'su', 'a', 'w', 'pov', 'vit', 'gs', 'az', 'yS', 'avo', 'pir', 'kai', 'eis', 'sx', 'on', 'avrri', 'npo', 'tt', 'ttoit', 'iwpcai', 'tfn', 'eoi', 'eifii', 'lyu']);
+function greekRuns(b, keep = new Set()) {
+  let n = 0;
+  const seed = (w) => { const L = w.replace(/[^A-Za-z]/g, ''); return L.length >= 2 && vcount(L) < 2 && !keep.has(w) && (/[a-z][A-Z]|[A-Z]{2}[a-z]|[A-Za-z][0-9]|[0-9][a-z]|[A-Za-z][()\/\]\[*«»$][A-Za-z]|[A-Za-z][)\]]$|^[(\[][a-z]/.test(w)); };
+  const weak = (w) => { const L = w.replace(/[^A-Za-z]/g, ''); return !keep.has(w) && (GREEK_SHORT.has(L.toLowerCase()) && !/^[A-Z][a-z]+$/.test(L) || L.length >= 3 && vcount(L) < 2 && !/^[A-Z][a-z]+$/.test(L) && /[^aeiou]{4}|^[^aeiou]+$|[vx][^aeiouy]|q[^u]/i.test(L)); };
+  mapBlocks(b, (x) => {
+    if (x.t === 'sig') return x;
+    const t = textOf(x);
+    const toks = [...t.matchAll(/[^\s—]+/g)];
+    const isG = toks.map((m) => seed(m[0]));
+    let changed = true;
+    while (changed) { changed = false; for (let i = 0; i < toks.length; i++) if (!isG[i] && (isG[i - 1] || isG[i + 1]) && weak(toks[i][0])) { isG[i] = true; changed = true; } }
+    if (!isG.some(Boolean)) return x;
+    let out = '', pos = 0;
+    for (let i = 0; i < toks.length; i++) {
+      if (!isG[i]) continue;
+      let j = i; while (j + 1 < toks.length && isG[j + 1]) j++;
+      const s0 = toks[i].index, e0 = toks[j].index + toks[j][0].length;
+      const tail = /[,.;:!?]$/.test(toks[j][0]) ? toks[j][0].slice(-1) : '';
+      const lead = /^[(\[“‘]/.test(toks[i][0]) ? toks[i][0][0] : '';
+      const close = /[)\]”’]/.test(toks[j][0].slice(-2)) && lead ? { '(': ')', '[': ']', '“': '”', '‘': '’' }[lead] || '' : '';
+      out += t.slice(pos, s0) + lead + '[Greek]' + close + tail;
+      if (process.env.SHOW_GREEK) console.log(`    greek: ${t.slice(s0, e0)}`);
+      pos = e0; i = j; n++;
+    }
+    out += t.slice(pos);
+    return withText(x, out.replace(/\[Greek\](?:\s*[,;]?\s*\[Greek\])+/g, '[Greek]').replace(/\[\[Greek\]\]/g, '[Greek]'));
+  });
+  console.log(`  Greek words set as [Greek]: ${n}`);
+}
+
+// ═════════════════════════════ TCP (TEI XML) ═════════════════════════════
+// The XML reader, inline-text and clean-up functions and the vocabulary Repairer are copied from
+// build-library-bates.mjs (itself from build-library-puritans-3.mjs).
+// A tiny XML reader: enough for TCP's well-formed TEI P5.
+function parseXml(src) {
+  const root = { name: '#root', attrs: {}, children: [] };
+  const stack = [root];
+  const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<!DOCTYPE[^>]*>|<\/([\w:.-]+)\s*>|<([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+  let m;
+  while ((m = re.exec(src))) {
+    const top = stack[stack.length - 1];
+    if (m[6] !== undefined) top.children.push(decodeEntities(m[6]));
+    else if (m[1] !== undefined) top.children.push(m[1]);
+    else if (m[2]) { if (stack.length > 1) stack.pop(); }
+    else if (m[3]) {
+      const attrs = {};
+      for (const a of m[4].matchAll(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) attrs[a[1]] = decodeEntities(a[2] ?? a[3]);
+      const el = { name: m[3], attrs, children: [] };
+      top.children.push(el);
+      if (!m[5]) stack.push(el);
+    }
+  }
+  return root;
+}
+function decodeEntities(s) {
+  return s.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (m, e) => {
+    if (e[0] === '#') return String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+    return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" }[e.toLowerCase()];
+  });
+}
+const kids = (el, name) => el.children.filter((c) => typeof c === 'object' && (!name || c.name === name));
+function findAll(el, name, out = []) {
+  for (const c of el.children) if (typeof c === 'object') { if (c.name === name) out.push(c); findAll(c, name, out); }
+  return out;
+}
+
+// inline text of an element: notes dropped, gaps marked, special glyphs mapped
+const GAP_LETTER = '•'; // •
+const GAP_WORD = '‹◊›'; // ‹◊›
+const GAP_MORE = '◦'; // one or more letters
+function inline(el, opts = {}) {
+  let s = '';
+  for (const c of el.children) {
+    if (typeof c === 'string') { s += c; continue; }
+    switch (c.name) {
+      case 'note': case 'pb': case 'milestone': case 'figure': case 'lb': case 'cb': case 'fw': break;
+      case 'label': if (c.attrs.type === 'milestone') break; s += ' ' + inline(c, opts) + ' '; break; // marginal milestones ("Use 3")
+      case 'hi': { const t = inline(c, opts); if (/sup/.test(c.attrs.rend || '') && /^\s*[\d*†]{1,2}\s*$/.test(t)) break; s += t; break; } // a superscript note mark
+      case 'g': {
+        const ref = c.attrs.ref || '';
+        if (/EOLhyphen|EOLunhyphen/.test(ref)) s += '\u0000'; // line-end join marker
+        else if (/cmbAbbrStroke/.test(ref)) s += '̄';
+        else if (/punc/.test(ref)) s += '.';
+        else if (/abque/.test(ref)) s += 'que';
+        else s += inline(c, opts);
+        break;
+      }
+      case 'gap': {
+        if ((c.attrs.reason || '').startsWith('illegible') || c.attrs.reason === 'missing') {
+          const ext = c.attrs.extent || '';
+          const n = /^(\d+) letter/.exec(ext);
+          const plus = /^(\d+)\+ letter/.exec(ext);
+          // "1+ letters": one or more letters lost (usually at the edge of the page)
+          s += n ? GAP_LETTER.repeat(+n[1]) : plus ? GAP_LETTER.repeat(+plus[1] - 1) + GAP_MORE : GAP_WORD;
+        } else if (c.attrs.reason === 'foreign') s += ' ‹foreign› ';
+        break;
+      }
+      case 'expan': {
+        const ex = kids(c).filter((k) => k.name === 'ex');
+        s += ex.length ? ex.map((k) => inline(k, opts)).join('') : inline(c, opts);
+        break;
+      }
+      case 'am': break;
+      case 'lg': case 'l': case 'p': case 'item': case 'q': case 'bibl': case 'list': case 'head': case 'label':
+        s += ' ' + inline(c, opts) + ' ';
+        break;
+      default: s += inline(c, opts);
+    }
+  }
+  return s;
+}
+
+function cleanTcp(s, ctx) {
+  let t = s.normalize('NFD')
+    .replace(/\s*\u0000\s*/g, '')
+    .replace(/ſ/g, 's').replace(/Ʋ/g, 'U').replace(/ʋ/g, 'u').replace(/ꝰ/g, 'us').replace(/[†‖☞☜¶]/g, ' ')
+    .replace(/([a-z])J(?=[a-z])/g, '$1i')
+    .replace(/yͤ/g, 'the').replace(/Yͤ/g, 'The').replace(/yͭ/g, 'that').replace(/wͭ/g, 'with')
+    .replace(/([aeiouAEIOU])̄(?=[bpm])/g, '$1m')
+    .replace(/([aeiouAEIOU])̄/g, '$1n')
+    .replace(/q̄/g, 'que')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:!?)\]])/g, '$1')
+    .replace(/([(\[])\s+/g, '$1')
+    .replace(/\.(?=[A-Za-z]{3})/g, '. ')
+    .replace(/([,;:])(?=[A-Za-z])/g, '$1 ')
+    .trim();
+  if (ctx) t = ctx.repair(t);
+  return t;
+}
+
+// vocabulary-based repair: illegible letters, u/v i/j regularisation
+class Repairer {
+  constructor(sources, { regularise = false, modernVocab = null } = {}) {
+    this.vocab = new Map();
+    for (const s of sources) for (const w of s.toLowerCase().match(/[a-z]+/g) || []) this.vocab.set(w, (this.vocab.get(w) || 0) + 1);
+    this.modern = modernVocab;
+    this.regularise = regularise;
+    this.stats = { filled: 0, unfilled: 0, words: 0, regular: 0 };
+    this.byPattern = new Map();
+    // word trigrams (prev, word, next) for restoring a single illegible word from its neighbours
+    this.tri = new Map();
+    for (const src of sources) {
+      const ws = src.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
+      for (let i = 1; i + 1 < ws.length; i++) {
+        const k = ws[i - 1] + ' ' + ws[i + 1];
+        let m = this.tri.get(k); if (!m) this.tri.set(k, (m = new Map()));
+        m.set(ws[i], (m.get(ws[i]) || 0) + 1);
+      }
+    }
+  }
+  fillFromContext(prev, next) {
+    const m = this.tri.get(prev.toLowerCase() + ' ' + next.toLowerCase());
+    if (!m) return null;
+    const ranked = [...m].sort((a, b) => b[1] - a[1]);
+    const [best, n] = ranked[0];
+    const second = ranked[1]?.[1] || 0;
+    return n >= 2 && n >= 3 * second ? best : null;
+  }
+  has(w) { return (this.vocab.get(w) || 0) > 0 || (this.modern && this.modern.has(w)); }
+  count(w) { return (this.vocab.get(w) || 0) + (this.modern?.get(w) || 0); }
+  fillWord(w) {
+    // w contains • (unknown letters)
+    const lower = w.toLowerCase();
+    const key = lower;
+    const more = lower.includes('◦');
+    if (!this.byPattern.has(key)) {
+      const re = new RegExp('^' + lower.replace(/[^a-z•◦]/g, '').replace(/•/g, '[a-z]').replace(/◦/g, '[a-z]{1,5}') + '$');
+      let best = null, bestN = 0, second = 0;
+      const seen = new Set();
+      for (const src of [this.vocab, this.modern].filter(Boolean)) for (const [cand, n] of src) {
+        if (seen.has(cand) || !re.test(cand)) continue;
+        seen.add(cand);
+        const total = this.count(cand);
+        if (total > bestN) { second = bestN; best = cand; bestN = total; } else if (total > second) second = total;
+      }
+      // accept a clear winner only
+      this.byPattern.set(key, best && bestN >= 2 && bestN >= 4 * second ? best : null);
+    }
+    const best = this.byPattern.get(key);
+    if (!best) return null;
+    if (more) return /^[A-Z]{2}/.test(w) ? best.toUpperCase() : /^[A-Z]/.test(w) ? best[0].toUpperCase() + best.slice(1) : best;
+    let out = '', k = 0;
+    const letters = w.replace(/[^A-Za-z•]/g, '');
+    if (letters.length !== best.length) return null;
+    for (const ch of w) {
+      if (/[A-Za-z•]/.test(ch)) { out += ch === '•' ? best[k] : ch; k++; } else out += ch;
+    }
+    return out;
+  }
+  regulariseWord(w) {
+    const lower = w.toLowerCase();
+    if (!/[uvij]/.test(lower) || /^[IVXLC]+$/.test(w)) return w;
+    const isKnownModern = (x) => this.modern && this.modern.has(x);
+    if (isKnownModern(lower)) return w;
+    // candidate variants: swap u<->v, i->j at word start, vv->w
+    const cands = new Set();
+    const chars = [...lower];
+    const idx = chars.map((c, i) => (/[uvij]/.test(c) ? i : -1)).filter((i) => i >= 0).slice(0, 6);
+    const n = idx.length;
+    for (let mask = 1; mask < 1 << n; mask++) {
+      const c2 = chars.slice();
+      let ok = true;
+      for (let b = 0; b < n; b++) if (mask & (1 << b)) {
+        const i = idx[b];
+        const ch = c2[i];
+        if (ch === 'u') c2[i] = 'v';
+        else if (ch === 'v') c2[i] = 'u';
+        else if (ch === 'i') { if (i === 0 || !/[a-z]/.test(c2[i - 1] || '')) c2[i] = 'j'; else ok = false; }
+        else if (ch === 'j') c2[i] = 'i';
+      }
+      if (ok) cands.add(c2.join(''));
+    }
+    cands.add(lower.replace(/vv/g, 'w'));
+    let best = null, bestN = 0;
+    for (const c of cands) {
+      if (c === lower) continue;
+      const n2 = this.modern?.get(c) || 0;
+      if (n2 > bestN) { best = c; bestN = n2; }
+    }
+    if (!best || bestN < 3) {
+      // no attested form: apply the printers' conventions mechanically —
+      // initial v before a consonant is u (vnto), u between vowels is v (beleeued), vv is w
+      best = lower.replace(/vv/g, 'w').replace(/^v(?=[^aeiouy])/, 'u').replace(/([aeiouy])u(?=[aeiou])/g, '$1v').replace(/^i(?=[aeiou])/, 'j');
+      if (best === lower || /^(you|thou|your|thoue)$/.test(lower)) return w;
+    }
+    this.stats.regular++;
+    // re-apply original casing letter by letter
+    let out = '';
+    if (best.length !== w.length) return /^[A-Z]+$/.test(w) ? best.toUpperCase() : /^[A-Z]/.test(w) ? best[0].toUpperCase() + best.slice(1) : best;
+    for (let i = 0; i < w.length; i++) out += /[A-Z]/.test(w[i]) ? best[i].toUpperCase() : best[i];
+    return out;
+  }
+  repair(t) {
+    t = t.replace(/[A-Za-z•◦]*[•◦][A-Za-z•◦]*/g, (w) => {
+      const f = this.fillWord(w);
+      if (f) { this.stats.filled++; return f; }
+      this.stats.unfilled++;
+      return w;
+    });
+    // a whole illegible word between two legible words: restore it when the same pair of
+    // neighbours is (almost) always joined by the same word elsewhere in the text
+    t = t.replace(/([A-Za-z]+)([ ,]*) ‹◊› ([A-Za-z]+)/g, (m, a, sep, b) => {
+      if (sep.trim()) return m;
+      const w = this.fillFromContext(a, b);
+      if (w) { this.stats.filled++; return `${a} ${w} ${b}`; }
+      return m;
+    });
+    if (this.regularise) t = t.replace(/[A-Za-z]+/g, (w) => this.regulariseWord(w));
+    // the pronoun printed as "J" (an italic capital I): "J will heale"
+    if (this.regularise) t = t.replace(/(^|[\s(“‘"'—])J(?=\s+[a-z]|[’']|\s*[,;:])/g, '$1I');
+    // V for U inside words set in capitals: RETVRNE → RETURNE, HONOVRED → HONOURED
+    if (this.regularise) t = t.replace(/\b[A-Z]{3,}\b/g, (w) => (ROMAN_RE.test(w) ? w : w.replace(/(?<=[A-Z])V(?=[BCDFGHJKLMNPQRSTXZ])/g, 'U')));
+    // VV → W in capitals (VVHO), and a lone "&" stays
+    if (this.regularise) t = t.replace(/VV/g, 'W').replace(/\bV(?=[^aeiouyAEIOUY\W\d])/g, 'U');
+    // printers' "vv" for w (Baxter's 1660s–80s printings use it too): vvith → with, VVorld → World
+    t = t.replace(/VV/g, 'W').replace(/Vv/g, 'W').replace(/vv/g, 'w');
+    // a drop capital and the next letter both in capitals: "THe" → "The", "OUr" → "Our"
+    t = t.replace(/\b([A-Z])([A-Z])([a-z]+)\b/g, (m, a, b, c) => (this.modern?.has((a + b + c).toLowerCase()) || this.vocab.has((a + b + c).toLowerCase()) ? a + b.toLowerCase() + c : m));
+    // a drop capital set before the rest of the word in capitals: "WHat" → "What"
+    t = t.replace(/\b([A-Z])([A-Z])(?=[a-z]{2})/g, (m, a, b) => a + b.toLowerCase());
+    // a drop capital printed twice: "Bbecause" → "Because"
+    t = t.replace(/\b([A-Z])([a-z]+)/g, (m, a, rest) => (rest[0] === a.toLowerCase() && this.modern?.has(rest) && !this.modern.has(m.toLowerCase()) ? a + rest.slice(1) : m));
+    return t;
+  }
+}
+
+const tcpRoot = (id) => findAll(parseXml(readFileSync(tcpSrc(id), 'utf8')), 'text')[0];
+const tcpText = (el) => cleanTcp(inline(el));
+/** Gaps the vocabulary could not fill, as "[…]"; and a count of them. */
+function finishGaps(b) {
+  let n = 0;
+  mapBlocks(b, (x) => withText(x, textOf(x).replace(/[A-Za-z]*(?:[•◦]+[A-Za-z]*)+|‹◊›|〈…〉/g, (m) => { n++; return '[…]'; }).replace(/(\[…\]\s*){2,}/g, '[…] ').replace(/‹foreign›/g, '[Greek]')));
+  return n;
+}
+/** A paragraph whose first word was set in capitals ("WITH Rapture", "'TIS a Piece"): in small letters. */
+const dropCap = (t) => t.replace(/^([‘'“"(]*)([A-Z])([A-Z]+)\b/, (m, q, a, rest) => (/^(GOD|LORD|CHRIST|JESUS|I|O|II|III|IV|VI|VII|VIII|IX|XI|XII)$/.test(a + rest) ? m : q + a + rest.toLowerCase()));
+const tidyTcp = (t) => dropCap(t).replace(/\s+([,.;:!?])/g, '$1').replace(/'/g, '’').replace(/(^|[\s(\[—])’(?=[A-Za-z])/g, '$1‘').replace(/\s{2,}/g, ' ').trim();
+/** The blocks of a TEI element: paragraphs; stanzas (<lg>) as one {t:'v'} block each, lines joined by
+ *  "\n"; quotations; headings. Notes, page breaks and figures are left out. */
+function teiBlocks(el, rep, out = [], opts = {}) {
+  const txt = (e) => tidyTcp(cleanTcp(inline(e), rep));
+  const push = (b) => { const t = textOf(b); if (t && t.replace(/[^A-Za-z•]/g, '').length >= 2) out.push(b); };
+  for (const c of el.children) {
+    if (typeof c === 'string') { const t = tidyTcp(cleanTcp(c, rep)); if (t.length > 2) push(t); continue; }
+    switch (c.name) {
+      case 'head': if (!opts.skipHeads) { const t = txt(c); if (t && !/^\d+\.?$|^[IVXLC]+\.?$/.test(t)) push({ t: 'h', text: t }); } break;
+      case 'lg': {
+        if (kids(c, 'lg').length) { teiBlocks(c, rep, out, { ...opts, skipHeads: true }); break; }
+        const ls = kids(c, 'l').map(txt).filter(Boolean);
+        if (ls.length) push({ t: 'v', text: ls.join('\n') });
+        break;
+      }
+      case 'l': push({ t: 'v', text: txt(c) }); break;
+      case 'p': case 'ab': case 'closer': case 'opener': case 'salute': case 'signed': case 'dateline': case 'byline': {
+        if (kids(c).some((k) => k.name === 'lg' || k.name === 'q' && kids(k, 'l').length)) { // verse inside a paragraph
+          let buf = { name: 'p', attrs: {}, children: [] };
+          for (const k of c.children) { if (typeof k === 'object' && (k.name === 'lg' || k.name === 'q' && kids(k, 'l').length)) { push(txt(buf)); buf = { name: 'p', attrs: {}, children: [] }; teiBlocks({ children: [k] }, rep, out, opts); } else buf.children.push(k); }
+          push(txt(buf));
+        } else push(txt(c));
+        break;
+      }
+      case 'q': case 'quote': case 'cit': {
+        if (kids(c, 'l').length || kids(c, 'lg').length) { teiBlocks(c, rep, out, opts); break; }
+        const inner = teiBlocks(c, rep, [], opts);
+        for (const b of inner) out.push(typeof b === 'string' ? { t: 'q', text: b } : b);
+        break;
+      }
+      case 'epigraph': {
+        // a sermon's text: the reference (<bibl>) and the words
+        const q = findAll(c, 'q')[0] || c;
+        const ref = kids(q, 'bibl').map(txt).join(' ') || findAll(c, 'bibl').map(txt).join(' ');
+        const words = txt({ name: 'x', attrs: {}, children: q.children.filter((k) => !(typeof k === 'object' && k.name === 'bibl')) });
+        out.push({ t: 'sig', text: words, ref });
+        break;
+      }
+      case 'list': for (const k of kids(c)) if (k.name === 'item') push(txt(k)); break;
+      case 'trailer': { const t = txt(c); if (!/^(FINIS|THE END|FLEET)\.?$/i.test(t)) push(t); break; }
+      case 'div': case 'body': case 'front': case 'back': case 'floatingText': case 'group': case 'text': teiBlocks(c, rep, out, opts); break;
+      case 'note': case 'pb': case 'milestone': case 'figure': case 'gap': case 'fw': case 'bibl': case 'table': break;
+      default: push(txt(c));
+    }
+  }
+  return out;
+}
+/** A sermon's text as an epigraph: "“…” — John 3:16", from the KJV where the printed words are the KJV's. */
+function tcpSig(words, ref, rep) {
+  const cite = parseCite(ref.replace(/(\d)\s*[—–-]\s*(\d)/g, '$1-$2').replace(/[.,]\s*$/, '').replace(/ult\.?$/i, ''));
+  let quote = words.replace(/^[“"‘\s]+|[”"’\s]+$/g, '').replace(/[—–-]+$/, '').replace(/[.,;:]$/, '');
+  if (!cite || !kjvName(cite.book)) return { t: 'sig', text: `“${quote}.” — ${ref.replace(/\.$/, '')}` };
+  const v = cite.verses;
+  const k = kjvQuote(quote, { book: cite.book, chapter: cite.chapter, verse: v[0], endVerse: v[v.length - 1] });
+  if (k) quote = k; else rep.push(`text kept as printed (${citeLabel(cite)})`);
+  return { t: 'sig', text: `“${quote}${/[?!]$/.test(quote) ? '' : '.'}” — ${citeLabel(cite)}` };
+}
+function tcpRepairer(root) {
+  return new Repairer([tcpText(root)], { modernVocab: modernVocab() });
 }
 
 // ═════════════════════════════ the books ═════════════════════════════
@@ -936,6 +1369,32 @@ BOOKS.push({
   ],
   startPage: 74, end: /^END OF VOLUME/,
   first: 1,
+  fix: (b) => {
+    subs(b, [
+      [/\bDavies1\b/g, 'Davies’'], [/ler as ies to IpitJlJ /, ''], [/dilecto vw« resciscas/, 'dilecto viro resciscas'],
+      [/\bPrsesidis\b/g, 'Praesidis'], [/\bCsesariensis\b/g, 'Caesariensis'], [/\bVitse\b/, 'Vitae'], [/\bPrsesertim\b/, 'Praesertim'], [/\bsemulare\b/, 'aemulare'], [/\bPrsesidiale\b/, 'Praesidiale'], [/MDCCLXL/, 'MDCCLXI'],
+      [/—xfo\/uov—/, '—[Greek]—'], [/—isti raooivov—/, '—[Greek]—'], [/—vidpvr-ov\)/, '—[Greek])'], [/\(ci5aarKaia,/, '([Greek],'],
+      [/burnt-offerings\? 6cc\./, 'burnt-offerings? &c.'], [/\bDaniePs\b/, 'Daniel’s'], [/\bgOA’-ernment\b/, 'government'],
+      [/translation of w peafiv vptv iripxfal/, 'translation of [Greek]'], [/translation of—-5 .*?Qscs\./, 'translation of [Greek].'],
+      [/\[ro eXatypov rri; Oxixpeus\]/, '[Greek]'], [/and natf vnepoXriv en vit pov is/, 'and [Greek] is'],
+      [/^M It is this word/, 'It is this word'], [/xi\. 4\. xparoj,/, 'xi. 4. [Greek],'], [/xPrlJiarlcr h/, '[Greek]'], [/ii\. 2G, or araTlTP101’\)/, 'ii. 26, [Greek]'], [/K yp\?\/ arlarai Mukj,/, '[Greek],'],
+      [/-Frisrida mens est/, 'Frigida mens est'], [/prsecordia/, 'praecordia'], [/abstract, npr\)\./, 'abstract, [Hebrew].'],
+      [/\bt\/isir\b/, 'their'], [/\bINJy\b/, 'My'], [/\bJunclura\b/, 'Junctura'], [/aptanturque;/, 'aptanturque'],
+      [/burning\.ZEtnas/, 'burning Ætnas'], [/\bKinT\b/, 'King'], [/renders—Irjaow Xpt-ov Kai tovtov caavpwucvov\./, 'renders—[Greek].'],
+    ]);
+    dropBlocks(b, [/^virepiSwv$/, /^Albert Barnes\.$/]);
+    // the Latin inscription on Davies's grave, set line by line: one block
+    for (const c of b.chapters) {
+      const i = c.blocks.findIndex((x) => /^Sub hoc marmore/.test(textOf(x)));
+      const j = c.blocks.findIndex((x, k) => k > i && /aemulare\.?$/.test(textOf(x)));
+      if (i < 0 || j < 0) continue;
+      const lines = c.blocks.slice(i, j + 1).flatMap((x) => textOf(x).split('\n')).map((l) => l.trim()
+        .replace(/sepulchral$/, 'sepulchrali').replace(/^Samuelis Davies, a\.M\.$/, 'Samuelis Davies, A.M.').replace(/^Mdcc([a-z]+)/i, (m, r) => 'MDCC' + r.toUpperCase())
+        .replace(/reparatse/, 'reparatae').replace(/Ecclesiee/, 'Ecclesiae').replace(/Gestu liberal,/, 'Gestu liberali,'));
+      c.blocks.splice(i, j - i + 1, { t: 'v', text: lines.join('\n') });
+    }
+    mend(b, [{ from: /^ance\. But now, says St\. Paul/, to: /explicit calls to repent-$/ }]);
+  },
   titles: ['The Divine Authority and Sufficiency of the Christian Religion', 'The Method of Salvation through Jesus Christ', 'Sinners Entreated to Be Reconciled to God', 'The Nature and Universality of Spiritual Death', 'The Nature and Process of Spiritual Life', 'Poor and Contrite Spirits the Objects of the Divine Favor', 'The Nature and Danger of Making Light of Christ and Salvation', 'The Compassion of Christ to Weak Believers', 'The Connection between Present Holiness and Future Felicity', 'The Mediatorial Kingdom and Glories of Jesus Christ', 'Things Unseen to Be Preferred to Things Seen', 'The Sacred Import of the Christian Name', 'The Divine Mercy to Mourning Penitents', 'Christ Precious to All True Believers', 'The Danger of Lukewarmness in Religion', 'The Divine Government the Joy of Our World', 'The Name of God Proclaimed by Himself', 'God Is Love', 'The General Resurrection', 'The Universal Judgment', 'The One Thing Needful', 'Saints Saved with Difficulty, and the Certain Perdition of Sinners', 'Indifference to Life Urged from Its Shortness and Vanity', 'The Preaching of Christ Crucified the Mean of Salvation', 'Ingratitude to God an Heinous but General Iniquity', 'The Sufferings of Christ, and Their Consequent Joys and Blessings'],
 });
 
@@ -946,6 +1405,24 @@ BOOKS.push({
   same: ['sermonsonimportant02davi', 'sermonsimportant0000revs', 'sermonsonimport00barngoog', 'sermonsonimport01barngoog'], other: [SAME_1864_A, SAME_1864_B],
   startPage: 14, end: /^END OF VOLUME/,
   first: 27,
+  fix: (b) => {
+    subs(b, [
+      [/divin\(B particula aurcBj/, 'divinae particula aurae'], [/See the original word, au’apoXoyow »»\?\./, 'See the original word, [Greek].'],
+      [/\bLonTs\b/, 'Lord’s'], [/\bwU\b/, 'will'], [/trifliL 7 levity/, 'trifling levity'], [/well-afFected/, 'well-affected'],
+      [/JJaTcp, crumov pe In rrjg waj ravrnst,/, '[Greek],'], [/\(Xojooj, quasi iXof \(jocpm,/, '[Greek], quasi [Greek],'], [/Kai dvTov\./, '[Greek].'], [/\bkoI\b/, '[Greek]'],
+      [/Lyric PoEira\./, 'Lyric Poems.'], [/w\(5\/»’wis expressive/, '[Greek] is expressive'],
+      [/before—u\)v \[sell .*?irpoir\./, 'before—[Greek]—and then follows—[Greek].'], [/obJervance/, 'observance'],
+      [/\)7yaXXj\(i\(Taro—Since ayaWiMatf/, '[Greek]—Since [Greek]'], [/iv 7rapa0u’STj/, '[Greek]'], [/\*\.«i ii\/ Trapa\/JoAj;,/, '[Greek],'], [/iv TrapaoXri,/, '[Greek],'],
+      [/co\?7ipel/, 'compel'], [/i\)vdTKaacv b Trjais ris iiaSrirag dvra cfil\?jvai,/, '[Greek],'], [/\[dvaTKdsig\]/, '[Greek]'], [/latelligere/, 'intelligere'],
+      [/\[\s*‘EvayTiXiov’j/, '[Greek],'], [/Doddridge in loc\. f’Euy tcXIh mi and of to Xetr«\./, 'Doddridge in loc.'], [/\byouGod\b/, 'you, God'], [/\bJVb vian\b/, 'No man'],
+      [/‘aa—ScSoaaficvT\],/, '[Greek],'],
+    ]);
+    dropBlocks(b, [/^jr pJirot5/, /^Ci\)pis voy and gospel/]);
+    mend(b, [
+      { from: /^So I would choose to render/, to: /^II\. This law was first of all given/, strip: /^So I would choose.*?law and\.\s*/ },
+      { from: /^to Abraham, and from Abraham to Moses/, to: /from Adam to Noah, from Noah$/ },
+    ]);
+  },
   titles: ['Life and Immortality Revealed in the Gospel', 'Jesus Christ the Only Foundation', 'The Necessity and Excellence of Family Religion', 'The Rule of Equity', 'Dedication to God Argued from Redeeming Mercy', 'The Christian Feast', 'The Nature and Blessedness of Sonship with God', 'A Sermon on the New Year', 'An Enrolment of Our Names in Heaven the Noblest Source of Joy', 'The Success of the Gospel by the Divine Power upon the Souls of Men', 'The Divine Perfections Illustrated in the Method of Salvation, through the Sufferings of Christ', 'Religion the Highest Wisdom, and Sin the Greatest Madness and Folly', 'Rejection of Christ a Common, but Most Unreasonable Iniquity', 'The Doom of the Incorrigible Sinner', 'The Nature of Looking to Christ Opened and Explained', 'Arguments to Enforce Our Looking to Christ', 'The Vessels of Mercy and the Vessels of Wrath Delineated', 'The Nature and Necessity of True Repentance', 'The Tender Anxieties of Ministers for Their People', 'The Wonderful Compassions of Christ to the Greatest Sinners', 'The Nature of Love to God and Christ Opened and Enforced', 'The Nature and Author of Regeneration', 'The Divine Life in the Souls of Men Considered', 'The Divine Life in the Souls of Men Considered (continued)', 'The Ways of Sin Hard and Difficult', 'The Characters of the Whole and Sick, in a Spiritual Sense, Considered and Contrasted', 'A Sight of Christ the Desire and Delight of Saints in All Ages', 'The Law and Gospel', 'The Gospel Invitation', 'The Nature of Justification, and the Nature and Concern of Faith in It', 'The Success of the Ministry of the Gospel, Owing to a Divine Influence', 'The Rejection of Gospel-Light the Condemnation of Men'],
 });
 BOOKS.push({
@@ -955,7 +1432,34 @@ BOOKS.push({
   same: ['sermonsonimporta00davi'], other: [SAME_1864_A, SAME_1864_B],
   startPage: 12, end: /^POEMS,?$/, versePages: [500, 504],
   pre: [[/^»ER\./, 'Jer.'], [/\bJVation\b/g, 'Nation']],
-  back: [{ title: 'Poems', from: /^POEMS,?$/, to: /^Date Due/, skip: 0, fix: daviesPoems }],
+  fix: (b) => {
+    subs(b, [
+      [/\bpass-ii\)g\b/, 'passing'], [/\bovvTi\b/, 'own'], [/to th ?same purpose Ezek\.xxxvi\. 16—2SL od\. fin\./, 'to the same purpose Ezek. xxxvi. 16—28, ad fin.'],
+      [/\bieWow-mortals/, 'Fellow-mortals'], [/turned\/ro\b/, 'turned from'], [/^njtVo j About three hundred thousand souk$/, 'About three hundred thousand souls.'],
+      [/\boat\(i\b/, 'own'], [/maga\/ine/, 'magazine'], [/iDleRsings/, 'blessings'], [/And vet they can’t agree\.—IFft\/’f\./, 'And yet they can’t agree.—Watts.'],
+      [/dissiPANTUR/, 'dissipantur'], [/face of iQ earth\b/, 'face of the earth'], [/SanKxii\.22\./, '1 Sam. xii. 22.'], [/^Dennys de Berdt, Esq\. fThe King of Prussia\. /, ''],
+      [/answering to the original ttiv, tt\]v ntoiceiav\./, 'answering to the original [Greek].'], [/The word mpiattai is to be joined with ras iwpcai Tfn SiKaioawns-/, 'The word [Greek] is to be joined with [Greek].'],
+      [/purpose—Tov viTOTaavrn,/, 'purpose—[Greek],'], [/bear—6ia top .*?&C\./, 'bear—[Greek], &c.'], [/^n-an nno\. This the Sepiuagint imitate, OavaTui QavaTcodijor\)\./, '[Hebrew]. This the Septuagint imitate, [Greek].'],
+      [/\biEtna;/, 'Ætna;'], [/glory! JJme\.7i\./, 'glory! Amen.'], [/but\?\/ow\.”/, 'but you.”'], [/to v\)hom\b/, 'to whom'], [/e-KTKOTTos and rrpefTiSvrcgop,/, '[Greek] and [Greek],'],
+      [/“hew\/e his own house” wel; j/, '“he rule well his own house;”'], [/\bwuU\b/, 'will'], [/STim\.iv\. 1,2\./, '2 Tim. iv. 1, 2.'], [/to a \(qw private/, 'to a few private'],
+      [/overe\/g\/z,/, 'sovereign,'], [/roecVoTi;/, 'protection;'], [/creiViXQ 1—/, 'creature?—'], [/\[f7Tfwrr\/,a«\]/, '[Greek]'], [/\bPauVs\b/, 'Paul’s'], [/afFectioni/, 'affections'], [/uni versal dictators/, 'universal dictators'],
+      [/Nee Deus intersil, nisi dignus vindice nodus incident\.—Hor\./, 'Nec Deus intersit, nisi dignus vindice nodus inciderit.—Hor.'],
+      [/Certus est hie sermo, si quis episcopatum desiderat, prseclarum opus desiderat/, 'Certus est hic sermo, si quis episcopatum desiderat, praeclarum opus desiderat'],
+      [/diflTus’d/, 'diffus’d'], [/fills all the eve,/, 'fills all the eye,'], [/for the skies\.’$/, 'for the skies!'],
+      [/^Jolis, Ptolemais.*?Samaritans, &c\.\s*/, ''], [/^Jussi a Caio Caesare.*?Flac\. To these we might add the tumults and slaughter of the Jews at Caesarea, Scytho-$/, 'To these we might add the tumults and slaughter of the Jews at Caesarea, Scythopolis, Ptolemais, Tyre, Gadaris, and Damascus; and the wars of the Jews of Perea against the Philadelphians, of the Jews and Galileans against the Samaritans, &c.'],
+      [/moral ox\(\)i;/, 'moral world;'], [/\bv;ith\b/, 'with'], [/miniS’ terial/, 'ministerial'], [/enraxorti\);/, '[Greek];'], [/ii\. IQ\.\)/, 'ii. 16.)'],
+      [/That Ihe ancient church/, 'That the ancient church'], [/Syri-ic/, 'Syriac'], [/presbyter ium/, 'presbyterium'], [/pres hytertum/, 'presbyterium'],
+      [/\n(?:> 3r|jr) could they feel/, '\nNor could they feel'], [/—’’ In midnight shades/, '“In midnight shades'], [/as if I iie’er should/, 'as if I ne’er should'],
+    ]);
+    dropBlocks(b, [/^Obscreniq;/, /^Evenerunt prodigia/, /^J Qiiibus portentis/, /^Pliny also say/, /^\*a\)j Tu Tov/, /^f Nhi’ Kai/, /^Xss eariv/, /^Kosueiv, Kai/, /^opeyeraL/]);
+    mend(b, [
+      { from: /^triumph any more over the religion of his Son/, to: /powers of antichrist to$/ },
+      { from: /^Fidelis est sermo/, to: /^It is agreeable to the common sense/, strip: /^Fidelis est sermo.*?Trem\. ex Syr\.\s*/ },
+      { from: /^t Jupiter opt\. max\./, to: /creature-like de-$/, strip: /^t Jupiter opt.*?Orat\. pro\. Rose\.\s*/ },
+      { from: /^infer the effect from the cause/, to: /as a presage, is but to$/ },
+    ]);
+  },
+  back: [{ title: 'Poems', from: /^POEMS,?$/, toPage: 504, skip: 0, fix: daviesPoems }],
   first: 59,
   titles: ['A New-Year’s Gift', 'On the Death of His Late Majesty, King George II', 'Religion and Patriotism the Constituents of a Good Soldier', 'The Crisis: or, the Uncertain Doom of Kingdoms at Particular Times', 'The Curse of Cowardice', 'The Signs of the Times', 'The Happy Effects of the Pouring Out of the Spirit', 'A Time of Unusual Sickness and Mortality Improved', 'The Religious Improvement of the Late Earthquakes', 'Serious Reflections on War', 'On the Defeat of General Braddock, Going to Fort Duquesne', 'God the Sovereign of All Kingdoms', 'A Thanksgiving Sermon for National Blessings', 'Practical Atheism, in Denying the Agency of Divine Providence, Exposed', 'The Primitive and Present State of Man Compared', 'The Certainty of Death: A Funeral Sermon', 'Evidences of the Want of Love to God', 'The Objects, Grounds, and Evidences of the Hope of the Righteous', 'The Love of Souls, a Necessary Qualification for the Ministerial Office', 'The Office of a Bishop a Good Work', 'A Christmas-Day Sermon', 'Christians Solemnly Reminded of Their Obligations', 'The Guilt and Doom of Impenitent Hearers', 'The Apostolic Valediction Considered and Applied'],
 });
@@ -971,6 +1475,132 @@ function daviesPoems(blocks) {
   }
   return out;
 }
+
+// ───────────── Miscellaneous Poems, Chiefly on Divine Subjects (1751) ─────────────
+/** The words of a poem's printed heading after its title: a note on the occasion ("Sent originally in
+ *  a Letter …", "annext to a Sermon on …"). */
+function subtitleOf(head, title) {
+  const h = head.replace(/^(?:[IVXLC]+|No)\.?\s*/i, '');
+  const want = title.toLowerCase().replace(/[^a-z]/g, '');
+  let k = 0, i = 0;
+  for (; i < h.length && k < want.length; i++) { const c = h[i].toLowerCase(); if (/[a-z]/.test(c)) { if (c !== want[k]) return h.length > 3 ? null : null; k++; } }
+  if (k < want.length) return null;
+  const rest = h.slice(i).replace(/^[\s.,;:!?’'”)]+/, '').replace(/^\(\s*/, '(').replace(/[•◦]+/g, '').trim();
+  return rest.length > 3 ? (/^\(/.test(rest) && !/\)$/.test(rest) ? rest + ')' : rest) : null;
+}
+function buildPoems(spec) {
+  const root = tcpRoot(spec.tcp);
+  const R = tcpRepairer(root);
+  const divs = findAll(root, 'div');
+  const chapters = [];
+  const pref = divs.find((d) => d.attrs.type === 'preface');
+  chapters.push({ title: 'The Preface', blocks: teiBlocks(pref, R, [], { skipHeads: true }) });
+  const noHead = (d) => ({ name: 'div', attrs: {}, children: d.children.filter((k) => !(typeof k === 'object' && k.name === 'head')) });
+  const headOf = (d) => { const h = kids(d, 'head')[0] || (kids(d, 'lg')[0] && kids(kids(d, 'lg')[0], 'head')[0]); return h ? tidyTcp(cleanTcp(inline(h), R)) : ''; };
+  divs.filter((d) => d.attrs.type === 'book').forEach((bk, bi) => {
+    kids(bk, 'div').filter((d) => d.attrs.type === 'poem').forEach((pd, pi) => {
+      const title = spec.titles[bi][pi];
+      const sub = subtitleOf(headOf(pd), title);
+      const blocks = sub ? [{ t: 'q', text: sub }] : [];
+      teiBlocks(noHead(pd), R, blocks);
+      chapters.push({ title: `${bi ? 'Book II, ' : ''}${roman(pi + 1)}. ${title}`, blocks });
+    });
+  });
+  // the appendix: devout ejaculations and soliloquies (one chapter), and two poems
+  const app = divs.find((d) => d.attrs.type === 'appendix' && kids(d, 'div').length);
+  const ej = { title: 'Appendix: Devout Ejaculations and Soliloquies', blocks: [] };
+  chapters.push(ej);
+  for (const pd of kids(app, 'div')) {
+    const head = headOf(pd);
+    const no = /^No\.?\s*([IVXLC]+)\.?$/.exec(head);
+    if (no) { ej.blocks.push({ t: 'h', text: `No. ${no[1]}` }); teiBlocks(noHead(pd), R, ej.blocks); continue; }
+    const title = spec.appendixTitles.find(([re]) => re.test(head))[1];
+    const sub = subtitleOf(head, title);
+    const blocks = sub ? [{ t: 'q', text: sub }] : [];
+    teiBlocks(noHead(pd), R, blocks);
+    chapters.push({ title: `Appendix: ${title}`, blocks });
+  }
+  const book = { ...spec, chapters };
+  return finishTcp(book, R);
+}
+function finishTcp(book, R) {
+  const gaps = finishGaps(book);
+  mapBlocks(book, (x) => withText(x, smartQuotes(textOf(x).replace(/\s+([,.;:!?])/g, '$1').replace(/([,;:])(?=[A-Za-z])/g, '$1 '))));
+  if (book.fix) book.fix(book);
+  const words = book.chapters.reduce((n, c) => n + c.blocks.reduce((m, x) => m + (textOf(x).match(/[A-Za-z]+/g) || []).length, 0), 0);
+  console.log(`  TCP: ${R.stats.filled} illegible letters or words restored from the vocabulary; ${gaps} gaps left (${(1000 * gaps / words).toFixed(2)} per 1,000 words)`);
+  book.gapsPer1k = (1000 * gaps) / words;
+  return book;
+}
+
+// ───────────── single sermons and the letter on religion in Virginia ─────────────
+/** A book of TCP texts: parts = [{ tcp, title, divs: (root) → [{ title, el }] }] */
+function buildTcpTexts(spec) {
+  const chapters = [];
+  const Rs = [];
+  const notes = [];
+  for (const part of spec.parts) {
+    const root = tcpRoot(part.tcp);
+    const R = tcpRepairer(root);
+    Rs.push(R);
+    for (const { title, el, pre = [], hymn } of part.divs(root)) {
+      const raw = teiBlocks(el, R, [], { skipHeads: !part.keepHeads });
+      const blocks = [...pre];
+      for (const b of raw) blocks.push(b.t === 'sig' ? tcpSig(b.text, b.ref, notes) : b);
+      // the hymn printed after a sermon
+      if (hymn) blocks.push({ t: 'h', text: 'A Hymn' }, ...teiBlocks(hymn, R, [], { skipHeads: true }));
+      chapters.push({ title, blocks });
+    }
+  }
+  const R = { stats: { filled: Rs.reduce((n, r) => n + r.stats.filled, 0) } };
+  for (const n of notes) console.log(`  · ${n}`);
+  return finishTcp({ ...spec, chapters }, R);
+}
+const divOf = (root, type, k = 0) => findAll(root, 'div').filter((d) => d.attrs.type === type)[k];
+/** The hymn div printed right after the k-th sermon div, if any. */
+function hymnAfter(root, k) {
+  const sermon = divOf(root, 'sermon', k);
+  const parent = findAll(root, 'div').find((d) => d.children.includes(sermon)) || root;
+  const sibs = kids(parent, 'div');
+  const next = sibs[sibs.indexOf(sermon) + 1];
+  return next && next.attrs.type === 'hymn' ? next : undefined;
+}
+
+BOOKS.push({
+  id: 'davies-miscellaneous-poems', kind: 'poems', tcp: 'N05397', title: 'Miscellaneous Poems, Chiefly on Divine Subjects', author: 'Samuel Davies', year: 1751, category: 'hymns',
+  description: 'Davies’s devotional verse, published while he was pastor in Hanover County, Virginia: meditations, paraphrases of Scripture, poems on death and judgment, a long Survey of Human Nature, and a second book of hymns written to follow his sermons, with an appendix of short ejaculations and soliloquies. From the first edition of 1751, as transcribed by the Text Creation Partnership.',
+  source: 'https://github.com/textcreationpartnership/N05397',
+  titles: [
+    ['Lord, Thou Knowest All Things, Thou Knowest That I Love Thee', 'Early Piety Recommended', 'Philosophic Devotion', 'Solomon', 'I Said, I Will Be Wise: But It Was Far from Me', 'Of Him, and Thro’ Him, and to Him Are All Things', 'Another', 'Sinful Immortality Worse than Non-Existence', 'A Clergyman’s Reflections on Hearing of the Death of One of His Pious Parishoners', 'The Soul Releas’d by Death', 'Gratitude and Impotence', 'The Universal Lamentation', 'The Aspiration', 'The Soul Early Estranged from Its Divine Parent', 'A Survey of Human Nature', 'Whom Have I in Heaven but Thee?', 'Conjugal Love and Happiness', 'The Messiah’s Kingdom', 'The Invisible World', 'The Triumphs of Christ’s Dying Love'],
+    ['The Obstinate Security of Sinners Lamented', 'Penitential Sorrows', 'Self-Dedication', 'Sight thro’ a Glass, and Face to Face', 'The Law and Gospel', 'Christ the Beloved and Friend of His Church', 'The Spiritual Warfare', 'A Guilty Conscience', 'Love to God for His Holiness', 'Brotherly Love', 'The Doubting Christian', 'Christ’s Agony in the Garden', 'Spiritual Inactivity Lamented', 'On a Sudden Death', 'The Conflagration', 'Separation from God the Most Intolerable Punishment'],
+  ],
+  appendixTitles: [[/Storm/, 'A Description of a Storm'], [/Blair/, 'On Hearing of the Rev. Mr. Samuel Blair’s Desperate Illness']],
+  // No. II of the Devout Ejaculations is mostly illegible in the copy transcribed: left out
+  fix: (b) => { for (const c of b.chapters) { const k = c.blocks.findIndex((x) => x.t === 'h' && x.text === 'No. II'); if (k >= 0 && (textOf(c.blocks[k + 1]).match(/\[…\]/g) || []).length >= 4) { c.blocks.splice(k, 2); console.log('  No. II of the ejaculations left out (illegible)'); } } },
+});
+BOOKS.push({
+  id: 'davies-occasional-sermons', kind: 'tcp', title: 'Occasional Sermons', author: 'Samuel Davies', year: 1748, category: 'sermons',
+  description: 'Sermons Davies published singly and that are not in Sermons on Important Subjects: on man’s primitive state and the first covenant, preached before the Presbytery of New Castle in 1748; and Virginia’s Danger and Remedy, two discourses on the drought and Braddock’s defeat in 1755. From the first editions of 1748 and 1756, as transcribed by the Text Creation Partnership.',
+  source: 'https://github.com/textcreationpartnership/N04894',
+  parts: [
+    { tcp: 'N04894', divs: (root) => [{ title: 'Man’s Primitive State, and the First Covenant (1748)', el: divOf(root, 'sermon') }] },
+    { tcp: 'N06024', divs: (root) => [
+      { title: 'Virginia’s Danger and Remedy: The Preface (1756)', el: divOf(root, 'preface') },
+      { title: 'Virginia’s Danger and Remedy: The Morning Sermon', el: divOf(root, 'sermon', 0), hymn: hymnAfter(root, 0) },
+      { title: 'Virginia’s Danger and Remedy: The Afternoon Sermon', el: divOf(root, 'sermon', 1), hymn: hymnAfter(root, 1) },
+    ] },
+  ],
+});
+
+BOOKS.push({
+  id: 'davies-state-of-religion', kind: 'tcp', title: 'The State of Religion among the Protestant Dissenters in Virginia', author: 'Samuel Davies', year: 1751, category: 'biography',
+  description: 'Davies’s letter to Joseph Bellamy of Bethlehem, Connecticut, giving an account of the awakening in Hanover County that began with the reading of Luther and Whitefield, the coming of William Robinson, his own ministry and his dealings with the authorities of the colony. From the first edition of 1751, as transcribed by the Text Creation Partnership.',
+  source: 'https://github.com/textcreationpartnership/N05267',
+  parts: [{ tcp: 'N05267', divs: (root) => [
+    { title: 'A Letter to the Rev. Mr. Joseph Bellamy', el: divOf(root, 'text') },
+    { title: 'Appendix', el: divOf(root, 'appendix') },
+  ] }],
+});
 
 // ═════════════════════════════ main ═════════════════════════════
 function chunkLong(chapters, max = 40000) {
@@ -1011,8 +1641,9 @@ function checkBook(b) {
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);
   const book = spec.kind === 'scan' ? buildScan(spec) : buildTcp(spec);
+  if (spec.kind !== 'scan') mapBlocks(book, (x) => (x.ref ? { t: x.t, text: x.text } : x));
   book.chapters = chunkLong(book.chapters);
-  mapBlocks(book, (x) => withText(x, finalFix(textOf(x))));
+  if (spec.kind === 'scan') mapBlocks(book, (x) => withText(x, finalFix(textOf(x))));
   checkBook(book);
   if (DUMP) {
     mkdirSync(join(RAW, 'work'), { recursive: true });
@@ -1020,7 +1651,7 @@ function buildOne(spec) {
   }
   writeBook(book, { fix: false });
 }
-function buildTcp() { throw new Error('TCP: not yet'); }
+function buildTcp(spec) { return spec.kind === 'poems' ? buildPoems(spec) : buildTcpTexts(spec); }
 const IS_MAIN = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (IS_MAIN) {
   const failed = [];

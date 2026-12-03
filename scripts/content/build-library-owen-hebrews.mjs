@@ -141,7 +141,7 @@ function owenTitles(book, { maxLen = 110, argFirst = false } = {}) {
       if (summary && normKey(f).startsWith(normKey(summary).slice(0, 60))) { argument = f; c.blocks.shift(); }
       else if (!summary && f.includes(' — ') && f.length < 3000) { argument = f; c.blocks.shift(); summary = f; }
     }
-    if (!argument && argFirst && typeof first === 'string' && first.length < 1500 && /\s—\s/.test(first) && c.blocks.length > 1) { argument = first; c.blocks.shift(); }
+    if (!argument && argFirst && typeof first === 'string' && first.length < 3000 && /\s—\s/.test(first) && c.blocks.length > 1) { argument = first; c.blocks.shift(); }
     if (!argument && summary.includes('—')) argument = summary;
     let short = summary.split(/\s*—\s*/)[0].replace(/[\s.,;:]+$/, '');
     short = capFirst(shorten(short, maxLen));
@@ -885,11 +885,11 @@ function iaImageCount(id) {
   const p = rawPath(`meta/${id}.json`, `https://archive.org/metadata/${id}/metadata`);
   return Number(readJson(p).result?.imagecount || 0);
 }
-function reocrPages(id, count = iaImageCount(id)) {
+function reocrPages(id, count = iaImageCount(id), range = [0, count - 1]) {
   const dir = join(RAW, 'reocr', id);
   mkdirSync(dir, { recursive: true });
   const missing = [];
-  for (let i = 0; i < count; i++) if (!existsSync(join(dir, `n${i}.tsv`))) missing.push(String(i));
+  for (let i = range[0]; i <= Math.min(range[1], count - 1); i++) if (!existsSync(join(dir, `n${i}.tsv`))) missing.push(String(i));
   if (missing.length && !process.env.NO_OCR) {
     console.log(`  reading ${missing.length} page images of ${id} with tesseract (eng+grc+heb) …`);
     const tess = ensureTessdata();
@@ -939,7 +939,7 @@ function reocrPages(id, count = iaImageCount(id)) {
 //    against the 1840 London edition (Tegg), which prints the same text.
 /** Lines of one page: { text, words, l, r, t, b, h, n }, from the Tesseract word boxes. */
 function gooldParas(id, { pages: range } = {}) {
-  const pages = reocrPages(id);
+  const pages = reocrPages(id, iaImageCount(id), range);
   const [p0, p1] = range || [0, pages.length - 1];
   const paras = []; // { kind: 'p'|'h', lines: [], small: [], page }
   let cur = null;
@@ -955,10 +955,26 @@ function gooldParas(id, { pages: range } = {}) {
     let lines = pages[p].filter((x) => x.text.trim());
     if (lines.length < 3) continue;
     const H = median(lines.flatMap((x) => x.words.map((w) => w.b - w.t)).filter((h) => h > 8)) || 30; // word height
-    const wide = lines.filter((x) => x.n >= 5);
+    let wide = lines.filter((x) => x.n >= 5);
     if (!wide.length) continue;
-    const ls = wide.map((x) => x.l).sort((a, b) => a - b), rs = wide.map((x) => x.r).sort((a, b) => b - a);
-    const L = ls[Math.min(2, ls.length - 1)], R = rs[Math.min(2, rs.length - 1)], W = R - L;
+    // specks at the edge of the page, read as marks before or after a line
+    {
+      const pct = (xs, q) => { const s = [...xs].sort((a, b) => a - b); return s[Math.floor(q * (s.length - 1))]; };
+      const real = (w) => /[A-Za-zͰ-Ͽ֐-׿]{2}/.test(w.w);
+      const L0 = pct(wide.map((x) => (x.words.find(real) || x).l), 0.5), R0 = pct(wide.map((x) => ([...x.words].reverse().find(real) || x).r), 0.5);
+      lines = lines.map((x) => {
+        const ws = x.words.filter((w) => !((w.r < L0 - 0.4 * H || w.l > R0 + 0.4 * H) && !/[A-Za-zͰ-Ͽ֐-׿]{3}/.test(w.w)));
+        if (ws.length === x.words.length) return x;
+        return ws.length ? { ...x, words: ws, text: ws.map((w) => w.w).join(' '), l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), n: ws.length } : null;
+      }).filter(Boolean);
+      wide = lines.filter((x) => x.n >= 5);
+      if (!wide.length) continue;
+    }
+    // the text column: line ends near the usual ones (a speck read into a line must not widen it)
+    const medL = median(wide.map((x) => x.l)), medR = median(wide.map((x) => x.r));
+    const ls = wide.map((x) => x.l).filter((l) => l > medL - 1.2 * H).sort((a, b) => a - b), rs = wide.map((x) => x.r).filter((r) => r < medR + 1.2 * H).sort((a, b) => b - a);
+    const L = ls[Math.min(2, ls.length - 1)] ?? medL, R = rs[Math.min(2, rs.length - 1)] ?? medR, W = R - L;
+    for (const x of lines) if (x.l < L - 0.5 * H && x.l < L) x.l = Math.max(x.l, L); // (an indent is measured from the column)
     // running head (first line) and signature mark (a "VOL. XX." line at the foot)
     const isHead = (x) => /EXPOSITION|EPISTLE|HEBREWS|\bCHAP\b|\bCHAP\.|EXERCITATION|PREFACE|CONTENTS|INDEX/.test(x.text) && x.n <= 9 || /^\W*\d{1,3}\W*$/.test(x.text) || /^\W*\d{1,3}\s|\s\d{1,3}\W*$/.test(x.text) && x.n <= 8 && !/[a-z]{4}/.test(x.text);
     { const top = (lines.find((x) => x.n >= 3 && /[A-Za-z]{3}/.test(x.text)) || lines[0]).t; lines = lines.filter((x, i) => !(i < 6 && lines.length > 4 && (x.t < top - 0.3 * H && x.n <= 3 || x.t < top + 0.6 * H && (isHead(x) || x.n <= 2 && !/[a-z]{3}/.test(x.text))))); }
@@ -976,13 +992,13 @@ function gooldParas(id, { pages: range } = {}) {
       if (keep.length > 1 && keep[keep.length - 1].length <= 4 && width(keep[keep.length - 1]) < 0.3 * W && keep[keep.length - 1].slice(-1)[0].r > R - 0.1 * W) { keep = keep.slice(0, -1); stats.side++; }
       if (keep === groups) return x;
       const nw = keep.flat();
-      return { ...x, words: nw, text: nw.map((w) => w.w).join(' '), l: Math.min(...nw.map((w) => w.l)), r: Math.max(...nw.map((w) => w.r)), n: nw.length };
+      return { ...x, words: nw, text: nw.map((w) => w.w).join(' '), l: Math.min(...nw.map((w) => w.l)), r: Math.max(...nw.map((w) => w.r)), n: nw.length, side: true };
     });
     const narrowL = (x) => x.l > L + 0.12 * W, narrowR = (x) => x.r < R - 0.12 * W;
     lines = lines.filter((x, i) => {
       if (x.n > 4 || x.r - x.l > 0.3 * W) return true;
       const near = lines.filter((y, j) => j !== i && Math.abs(y.t - x.t) < 1.25 * H && y.n >= 4);
-      if (x.l < L + 0.06 * W && x.r < L + 0.32 * W && near.length && near.every(narrowL)) { stats.side++; return false; }
+      if (x.l < L + 0.06 * W && x.r < L + 0.32 * W && near.length && near.every(narrowL)) { stats.side++; near.forEach((y) => { y.side = true; }); return false; }
       if (x.r > R - 0.06 * W && x.l > R - 0.32 * W && near.length && near.every(narrowR)) { stats.side++; return false; }
       return true;
     });
@@ -1007,11 +1023,12 @@ function gooldParas(id, { pages: range } = {}) {
     // paragraphs: a first-line indent, a centred heading, or a short line ending the one before
     for (const [i, x] of lines.entries()) {
       const ind = x.l - L, rgap = R - x.r;
-      const centred = ind > 2 * H && rgap > 2 * H && Math.abs(ind - rgap) < Math.max(3 * H, 0.12 * W) && (!/[a-z]{3}/.test(x.text) && /[A-Z]{3}/.test(x.text) || /^(VERSES?|Verses?|CHAPTER)\b/.test(x.text));
+      if (process.env.DEBUG_LINES) console.log(p, L, R, Math.round(H), x.l, x.r, x.side ? "S" : "", x.text.slice(0, 40));
+      const centred = ind > 2 * H && rgap > 2 * H && Math.abs(ind - rgap) < Math.max(3 * H, 0.12 * W) && (!/[a-z]{3}/.test(x.text) && /[A-Z]{3}/.test(x.text) || /^(VERSES?|Verses?|CHAPTER)\b/.test(x.text) || x.text.length <= 18 && /\d[.,]?$/.test(x.text) && x.n <= 4);
       const kind = centred ? 'h' : 'p';
       const prev = i > 0 ? lines[i - 1] : null;
       const prevShort = cur && cur.kind === 'p' && cur.lastR !== undefined && cur.lastR < cur.R - 3 * H && /[.!?:;”’"')—]\s*$/.test(cur.lines[cur.lines.length - 1]);
-      const indented = ind > 0.8 * H && ind < 4.2 * H && !(prev && Math.abs(prev.l - x.l) < 0.5 * H && i > 0 && cur && cur.lines.length > 1);
+      const indented = ind > 0.8 * H && ind < 4.2 * H && !x.side && !(prev && Math.abs(prev.l - x.l) < 0.5 * H && i > 0 && cur && cur.lines.length > 1);
       const carries = cur && cur.kind === 'p' && kind === 'p' && (i === 0 || /[a-z,;-]\s*$/.test(cur.lines[cur.lines.length - 1])) && /^\W{0,2}[a-z]/.test(x.text);
       const start = !cur || kind !== cur.kind || kind === 'h' && prev && x.t - prev.t > 1.6 * P || kind === 'p' && !carries && (indented || prevShort);
       if (start) { close(); cur = { kind, lines: [], page: p }; if (kind === 'h') stats.heads++; }
@@ -1032,7 +1049,7 @@ const LATIN_WORD = /^[A-Za-zæœÆŒ]+$/;
 const JUNK_TOK = (w) => {
   const core = w.replace(/^[“‘"(\[]+|[”’"),.;:!?\]]+$/g, '');
   if (!core || /^(\d+(st|nd|rd|th|d)|\d+[,.:]\d+|[ivxlc]+\.\d+)$/i.test(core)) return false;
-  return /[°%¥¢™©@#{}<>»«\\]/.test(core) && /[A-Za-z0-9]/.test(core) || /^[A-Z]{1,3}\d+[A-Z]?$/.test(core) || /^\d+[A-Z]{1,3}$/.test(core) || /\d[a-z]+\d|[a-z]\d+[a-z]/i.test(core);
+  return /[°%¥¢™©@#{}<>»«\\]/.test(core) && /[A-Za-z0-9]/.test(core) || /^[A-Z]+\d+[A-Z]*$/.test(core) || /^\d+[A-Z]+$/.test(core) || /\d[a-z]+\d|[a-z]\d+[a-z]/i.test(core);
 };
 let KNOWN_CACHE = null;
 function knownWord(w) {
@@ -1070,9 +1087,11 @@ function markScripts(t) {
       if (x.s) return;
       const nb = [toks[i - 1], toks[i + 1]].find((y) => y && y.s);
       if (!nb) return;
-      const core = x.w.replace(/^[“‘"(\[]+|[”’"),.;:!?\]]+$/g, '');
+      const core = x.w.replace(/^[“‘"(\[]+|[”’"),.;:!?\]—–-]+$/g, '');
       if (!core || /^(Syr|Vulg|Heb|Gr|Lat|Chald|LXX|Targ|ver|chap|Isa|Ps|Gen|Rom|cap|lib|i\.e|viz|etc|&c)\.?$/i.test(core)) return;
-      if (!plausible(x.w) || core.length <= 2 && !/^(a|I|O|of|in|to|is|it|as|by|or|be|he|we|so|no|on|at|an|do|if|my|ye|us|me|up|am)$/i.test(core) && !/^\d+$/.test(core)) { x.s = nb.s; changed = true; }
+      if (!plausible(x.w) || core.length <= 2 && !/^(a|I|O|of|in|to|is|it|as|by|or|be|he|we|so|no|on|at|an|do|if|my|ye|us|me|up|am)$/i.test(core) && !/^\d+$/.test(core)) { x.s = nb.s; changed = true; return; }
+      // figures beside Hebrew are Hebrew letters misread, unless they are a reference ("Dan. x. 18")
+      if (/^\d+$/.test(core) && nb.s === 'H' && !/^([ivxlc]+|[A-Z][a-z]*|ver|chap|verse|p|pp)\.,?$/i.test(toks[i - 1]?.w || '') && !/^[ivxlc]+[.,]/.test(toks[i + 1]?.w || '')) { x.s = 'H'; changed = true; }
     });
     if (!changed) break;
   }
@@ -1121,6 +1140,7 @@ function joinLines(lines) {
 /** OCR slips common in these scans. */
 function gooldTidy(t) {
   return t
+    .replace(/\[([^\]\[|]{1,80})[|}]/g, '[$1]').replace(/\s[|¦]\s/g, ' ')
     .replace(/([“*]\s?)60\b/g, '$1to').replace(/(^|\s)[*>»]\s?(?=[A-Za-z])/g, '$1“').replace(/(^|\s)[|¦_](?=\s)/g, '$1')
     .replace(/([a-z][,.;:]?)[¹²³1!](?=[\s—]|$)/g, (m, a) => a) // footnote marks
     .replace(/“\s+/g, '“').replace(/\s+”/g, '”').replace(/‘\s+/g, '‘')
@@ -1138,28 +1158,60 @@ function gooldBlocks(paras) {
   for (const p of paras) {
     let t = gooldTidy(markScripts(joinLines(p.lines)));
     if (!t) continue;
+    if (/^END OF (VOL|THE)\b/i.test(t)) break; // what follows is the library's back matter
     if (p.kind === 'h') {
       inNote = false;
       if (/^CHAP/i.test(t)) { out.push({ kind: 'chapter', text: t }); continue; }
       if (/^VERSES?\b/i.test(t)) { out.push({ kind: 'verse', text: t, nums: (t.match(/\d+/g) || []).map(Number) }); continue; }
-      if (!/[A-Za-z]{3}/.test(t)) continue;
-      out.push({ kind: 'h', text: t });
+      // a verse heading misread ("VERSE 1." as "ἰ מא‎ 1.")
+      if (t.length <= 22 && /\d+(?:\s*[,–-]\s*\d+)*\.?$/.test(t) && !/[a-z]{3}/.test(t)) { out.push({ kind: 'verse', text: t, nums: (t.match(/\d+/g) || []).map(Number) }); continue; }
+      if (!/[A-Za-z]{3}/.test(t) || /^END OF\b/i.test(t)) continue;
+      out.push({ kind: 'h', text: /[a-z]/.test(t) ? t : titleCase(t).replace(/\.$/, '') });
       continue;
     }
     // Goold's notes that were not set apart at the foot of the page
     if (GOOLD_NOTE.test(t)) { inNote = true; continue; }
     if (inNote && (/—\s*(?:[A-Z][a-z]+|ED)\.$/.test(t) || /—(Stuart|Ebrard|Tholuck|Bloomfield|Delitzsch|De Wette|Craik|Turner|Conybeare|Alford|Bleek|Scholefield|Moll|Lünemann|Kuinoel)/.test(t))) continue;
     inNote = false;
-    if (/—\s?ED\.$/.test(t) && t.length < 600) continue;
+    if (/—\s?E[Dd]\.$/.test(t) && t.length < 2500) continue;
     // nothing but Greek or Hebrew (the text of a verse, a side-note)
-    const bare = t.replace(/\[(Greek|Hebrew)\]/g, '').replace(/^Ver(?:ses?|\.)?\s*[\d,\s\-–]+\.?—?/, '').replace(/[\W\d_]/g, '');
-    if (bare.length < 4) continue;
-    const kind = /^Ver(?:ses?|\.)\s*[\d,\s\-–]+\.?\s*—/.test(t) ? 'q' : 'p';
+    const bare = t.replace(/\[(Greek|Hebrew)\]/g, '').replace(/^Ver(?:ses?|\.|,)?\s*[\d,\s\-–]+\.?—?/i, '').replace(/[\W\d_]/g, '');
+    if (bare.length < 4) {
+      // the Greek text of a verse, "Ver. 1.—[Greek]": it marks the start of that verse's section
+      const v = /^Ver(?:ses?|\.|,)?\s*([\d,\s\-–]+)/i.exec(t);
+      if (v) out.push({ kind: 'verseText', text: t, nums: (v[1].match(/\d+/g) || []).map(Number) });
+      continue;
+    }
+    const kind = /^Ver(?:ses?|\.|,)\s*[\d,\s\-–]+\.?\s*—/.test(t) ? 'q' : 'p';
+    if (kind === 'q') t = t.replace(/^Ver(?:ses?|\.|,)\s*/, 'Ver. ');
     out.push({ kind, text: t });
   }
   return out;
 }
 
+/** A short word read as figures ("16" for "he", "18" for "is") between two words: take the other
+ *  scans' reading where they have a word between the same two words. */
+function crossNumbers(book, witnesses) {
+  const tok = (s) => s.replace(/-\s*\n\s*/g, '').replace(/[^A-Za-z0-9']+/g, ' ').trim().split(' ').filter(Boolean);
+  const raw = witnesses.flatMap((w) => tok(readFileSync(iaSrc(w), 'utf8')));
+  const words = raw.map((w) => w.toLowerCase());
+  const idx = new Map();
+  for (let i = 0; i + 2 < words.length; i++) { const k = words[i] + ' ' + words[i + 2]; (idx.get(k) || idx.set(k, []).get(k)).push(i + 1); }
+  let fixed = 0;
+  mapBlocks(book, (x) => {
+    const t = tx(x).replace(/(\b[A-Za-z]{2,}\b)(\s+)(\d{1,7})(\s+)(\b[a-z]{2,}\b)/g, (m, a, s1, n, s2, b, off, all) => {
+      if (/\b(ver|verse|verses|chap|chapter|psalm|part|book|lib|cap|sect|page|vol|art|no|year|years|about|above|than)\s*$/i.test(all.slice(0, off) + a)) return m;
+      const seen = (idx.get(a.toLowerCase() + ' ' + b.toLowerCase()) || []).map((q) => raw[q].toLowerCase());
+      const counts = new Map(); for (const w of seen) counts.set(w, (counts.get(w) || 0) + 1);
+      const ranked = [...counts].sort((p, q) => q[1] - p[1]);
+      if (!ranked.length || !/^[a-z]+$/.test(ranked[0][0]) || ranked[1] && ranked[1][1] * 2 > ranked[0][1]) return m;
+      fixed++;
+      return a + s1 + ranked[0][0] + s2 + b;
+    });
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  console.log(`  words read as figures, taken from the other scans: ${fixed}`);
+}
 // ───── the books ─────
 const HEB_DESC_END = 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against a second copy.';
 const wordsOf = (c) => c.blocks.reduce((n, x) => n + (tx(x).match(/\S+/g) || []).length, 0);
@@ -1168,11 +1220,11 @@ function heSections(blocks, { firstChapter, firstVerse = 1 }) {
   const secs = [];
   let ch = firstChapter - 1, next = firstVerse, cur = null;
   const open = (s) => { cur = { ...s, blocks: [] }; secs.push(cur); };
-  if (firstVerse > 1) { ch = firstChapter; }
   for (const b of blocks) {
-    if (b.kind === 'chapter') { ch++; next = 1; open({ ch, intro: true }); continue; }
+    // (a volume may open in the middle of a chapter, under that chapter's heading)
+    if (b.kind === 'chapter') { if (ch < firstChapter && firstVerse > 1) { ch = firstChapter; next = firstVerse; } else { ch = Math.max(ch + 1, firstChapter); next = 1; open({ ch, intro: true }); } continue; }
     if (b.kind === 'verse') {
-      if (ch < firstChapter) ch = firstChapter;
+      if (ch < firstChapter) { ch = firstChapter; next = firstVerse; }
       const a = next;
       const nums = b.nums.filter((n) => n >= a && n < a + 12);
       const end = nums.length ? Math.max(...nums) : a;
@@ -1180,7 +1232,12 @@ function heSections(blocks, { firstChapter, firstVerse = 1 }) {
       next = end + 1;
       continue;
     }
-    if (!cur) open({ ch: Math.max(ch, firstChapter), intro: true });
+    if (b.kind === 'verseText') {
+      // a verse whose heading was misread: its Greek text opens its section
+      if (b.nums.length && b.nums[0] === next && cur && (cur.intro || cur.b < next)) { const end = Math.max(...b.nums.filter((n) => n >= next && n < next + 12)); open({ ch: Math.max(ch, firstChapter), a: next, b: end }); next = end + 1; }
+      continue;
+    }
+    if (!cur) continue; // the title pages, before the first heading
     cur.blocks.push(b.kind === 'p' ? b.text : { t: b.kind, text: b.text });
   }
   const out = [];
@@ -1246,6 +1303,7 @@ function buildHebrewsVolume(spec) {
   for (const c of book.chapters) for (const x of c.blocks) for (const w of tx(x).toLowerCase().match(/[a-z]+/g) || []) vocab.set(w, (vocab.get(w) || 0) + 0.25);
   crossCorrect(book, spec.witness, vocab);
   crossConfusables(book, spec.witness);
+  crossNumbers(book, spec.witness);
   mapBlocks(book, (x) => { const t = heFinal(tx(x)); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
   secs = book.chapters.filter((c) => c.blocks.length);
   const parts = splitParts(secs);
@@ -1255,8 +1313,8 @@ function buildHebrewsVolume(spec) {
     const id = parts.length > 1 ? `owen-hebrews-${spec.vol}-${i + 1}` : `owen-hebrews-${spec.vol}`;
     const title = `An Exposition of the Epistle to the Hebrews, Volume ${spec.vol}${parts.length > 1 ? `, Part ${i + 1}` : ''}: ${label}`;
     written.push(writeBook({
-      id, title, author: 'John Owen', year: 1680, category: 'puritan',
-      description: `${spec.description(label)} ${spec.descEnd || HEB_DESC_END}`,
+      id, title, author: 'John Owen', year: spec.year || 1680, category: 'puritan',
+      description: `${spec.description(label, parts.length > 1 ? i : -1)} ${spec.descEnd || HEB_DESC_END}`,
       source: `https://archive.org/details/${spec.ia}`,
       chapters: chunkLong(p.map((s) => ({ title: s.title, blocks: s.blocks })), 90000),
       note: spec.note,
@@ -1267,10 +1325,77 @@ function buildHebrewsVolume(spec) {
 /** Last fixes of the joined text. */
 function heFinal(t) {
   return t
+    // a chapter's roman numeral read as figures after the name of a book: "Phil. 11. 5" → "Phil. ii. 5"
+    .replace(/\b((?:[1-3] )?[A-Z][a-z]{1,6}\.,? )([1lI]{2,3}|[1lI]?v|v[1lI]{1,3}|[1lI]?x|x[1lI]{1,3})([.,;])/g, (m, b, r, p) => (/^(Ver|Chap|Part|Book|Vol|Art|No|Sect|Cap|Lib|Page)\./.test(b) ? m : b + r.replace(/[1lI]/g, 'i') + p))
+    // "so" and "is" in italic, read as figures
+    .replace(/([a-z,;] )80 (?=(?:it|the|is|that|far|much|many|also|great|he|they|we|doth|did|was)\b)/g, '$1so ')
+    .replace(/(\b(?![Vv]er\b|[Vv]erse\b|[Cc]hap\b|[Pp]salm\b|[Pp]age\b|[Pp]art\b|[Bb]ook\b)[a-z]{2,} )18 (?=(?:a|an|the|in|it|not|no|to|of|that|this|his|our|their|one|by|so|said|called|here|there)\b)/g, '$1is ')
     .replace(/\binthe\b/g, 'in the').replace(/\bJast\b/g, 'last').replace(/“ns\.”/g, '“us.”')
     .replace(/\[(Greek|Hebrew)\]\s*\[(Greek|Hebrew)\]/g, '[$1] [$2]')
-    .replace(/^[’‘]\s+/, '')
+    .replace(/^[’‘]\s+/, '').replace(/(^|\s)\[\s(?=[A-Z(“])/g, '$1').replace(/^([“‘(]?)([A-Z])([A-Z]{2,})(?=[\s,;:]+[a-z])/, (m, q, a, b) => (/^(II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)$/.test(a + b) ? m : q + a + b.toLowerCase()))
     .replace(/\s+([,;:.!?])(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim();
+}
+
+// ───── the Exercitations (Hebrews vols. I–II) ─────
+const parseRoman = (s) => { const m = /\b([IVXL]{1,7})\b/.exec(s.replace(/[lL](?=[IVX]|\b)/g, 'I')); return m ? fromRoman(m[1]) : null; };
+/** Blocks → chapters: the author's prefaces and dedication, then one chapter for each Exercitation. */
+function exSections(blocks, { firstEx = 1, frontTitles = [] } = {}) {
+  const out = [];
+  let cur = null, n = firstEx - 1, started = false, wantTitle = false, front = 0, pendingPart = [];
+  const open = (title, opts = {}) => { cur = { title, blocks: [], ...opts }; out.push(cur); };
+  for (const b of blocks) {
+    const t = b.text;
+    if (b.kind === 'h' && /^Exercitations?\s+[IVXLl1]+\b/i.test(t) && !/^Exercitations\s+(on|concerning)/i.test(t)) {
+      const r = parseRoman(t.toUpperCase());
+      n = r && (r === n + 1 || r === 1) ? r : n + 1;
+      open(`Exercitation ${toRoman(n)}`, { ex: n });
+      if (pendingPart.length) { cur.blocks.push(...pendingPart); pendingPart = []; }
+      started = true; wantTitle = true;
+      continue;
+    }
+    if (b.kind === 'h' && wantTitle && cur && !cur.blocks.length) { cur.title += `. ${t.replace(/\.$/, '')}`; continue; }
+    if (b.kind === 'h' && !started && /^(?:[IVXl]{1,4}\.?\s*[—-]+\s*)?(To the|The Preface|Preface\b|To the Reader)/i.test(t)) {
+      const r = /^([IVXl]{1,4})\.?\s*[—-]+\s*(.*)$/.exec(t);
+      open(frontTitles[front++] || (r ? `Preface ${r[1].replace(/l/g, 'I')}: ${r[2]}` : t).replace(/[.,]$/, '')); continue;
+    }
+    if (b.kind === 'h' && /^Part\s+[IVXl]+/i.test(t)) { pendingPart.push({ t: 'h', text: t.replace(/[.,]$/, '') }); continue; }
+    if (b.kind === 'h' && pendingPart.length) { pendingPart[pendingPart.length - 1].text += `: ${t.replace(/[.,]$/, '')}`; continue; }
+    if (!cur) continue;
+    // the numbered argument at the head of an Exercitation
+    if (wantTitle && b.kind === 'p' && /^1\.\s/.test(t) && /\b2\.\s/.test(t) && t.length < 4000) { cur.blocks.push({ t: 'q', text: t }); wantTitle = false; continue; }
+    wantTitle = false;
+    if (b.kind === 'chapter' || b.kind === 'verse' || b.kind === 'verseText') continue;
+    cur.blocks.push(b.kind === 'p' ? t : { t: b.kind, text: t });
+  }
+  return out.filter((c) => c.blocks.length);
+}
+function buildExercitations(spec) {
+  console.log(`\n▶ owen-hebrews-${spec.vol} (${spec.ia})`);
+  const paras = gooldParas(spec.ia, { pages: spec.pages });
+  const blocks = gooldBlocks(paras);
+  const secs = exSections(blocks, spec);
+  const book = { chapters: secs };
+  const vocab = new Map(modernVocab());
+  for (const c of book.chapters) for (const x of c.blocks) for (const w of tx(x).toLowerCase().match(/[a-z]+/g) || []) vocab.set(w, (vocab.get(w) || 0) + 0.25);
+  crossCorrect(book, spec.witness, vocab);
+  crossConfusables(book, spec.witness);
+  crossNumbers(book, spec.witness);
+  mapBlocks(book, (x) => { const t = heFinal(tx(x)); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
+  const chapters = book.chapters.filter((c) => c.blocks.length).map((c) => ({ title: c.title.replace(/\s+/g, ' '), blocks: c.blocks }));
+  const parts = splitParts(chapters.map((c) => ({ ...c, ch: c.title.startsWith('Exercitation') ? 1 : 0 })));
+  return parts.map((p, i) => {
+    const id = parts.length > 1 ? `owen-hebrews-${spec.vol}-${i + 1}` : `owen-hebrews-${spec.vol}`;
+    const exs = p.map((c) => (/^Exercitation ([IVXL]+)/.exec(c.title) || [])[1]).filter(Boolean);
+    const range = exs.length ? `Exercitations ${exs[0]}–${exs[exs.length - 1]}` : '';
+    return writeBook({
+      id, title: `An Exposition of the Epistle to the Hebrews, Volume ${spec.vol}${parts.length > 1 ? `, Part ${i + 1}` : ''}: ${spec.subtitle}${range ? ` (${range})` : ''}`,
+      author: 'John Owen', year: spec.year || 1668, category: 'puritan',
+      description: `${spec.description(range)} ${spec.descEnd || HEB_DESC_END}`,
+      source: `https://archive.org/details/${spec.ia}`,
+      chapters: chunkLong(p.map((c) => ({ title: c.title, blocks: c.blocks })), 90000),
+      note: spec.note,
+    });
+  });
 }
 
 // ════════════════════════════ Part C: the Canons of Dort with the Rejection of Errors ════════════════════════════
@@ -1432,15 +1557,42 @@ if (DUMP) {
   process.exit(0);
 }
 runCcelBooks();
+const HEB_INTRO = 'Owen’s great exposition of Hebrews, verse by verse: the Greek and the ancient versions weighed word by word, Owen’s own translation, the exposition, and the doctrines and observations drawn from each verse.';
+const TEGG_END = 'Goold’s volume is not to be had in a scan, so this is from a scan of the London edition of 1840 (Thomas Tegg), which prints the same text, checked against a second copy.';
 const HEBREWS = [
-  { vol: 3, ia: 'worksofjohnowend0020owen', pages: [8, 585], firstChapter: 1, witness: ['worksofjohnowend0020owen', 'owensworks20owenuoft', 'expositionofepis184002owen'],
-    description: (r) => `Owen’s great exposition of Hebrews, verse by verse: the Greek and the ancient versions weighed word by word, Owen’s own translation, the exposition, and the doctrines and observations drawn from each verse. Volume 3 (${r}): God’s speaking in the Son, the Son’s person and glory as heir of all, creator and upholder of all, his sacrifice and exaltation, and his pre-eminence above the angels, with the warning against neglecting so great salvation.`,
-    note: 'Goold vol. XX; checked against the 1862 Edinburgh issue (T. & T. Clark) and the 1840 London edition' },
+  { vol: 3, year: 1668, ia: 'worksofjohnowend0020owen', firstChapter: 1, witness: ['worksofjohnowend0020owen', 'owensworks20owenuoft', 'expositionofepis184002owen'],
+    description: (r, i) => `${HEB_INTRO} Volume 3${i >= 0 ? `, Part ${i + 1}` : ''} (${r}): ${[
+      'God’s speaking of old in the prophets and now in the Son, heir and maker of all, the brightness of his glory and upholder of all things, his purging of our sins and his exaltation, and his pre-eminence above the angels, ministering spirits to the heirs of salvation.',
+      'the warning not to neglect so great salvation, the world to come put in subjection to the Son, his humiliation and sufferings, the captain of salvation made perfect through sufferings, his taking part of flesh and blood to destroy the devil, his being made like his brethren as a merciful and faithful high priest, and Christ faithful over the house of God as a Son.',
+    ][Math.max(0, i)]}`,
+    note: 'Goold vol. XX; second copy: the 1862 Edinburgh issue of the same edition (T. & T. Clark); also checked against the 1840 London edition' },
+  { vol: 4, year: 1674, ia: 'worksofjohnowend0021owen', firstChapter: 3, firstVerse: 7, witness: ['worksofjohnowend0021owen', 'expositionofepis184002owen', 'expositionofepis184003owen'],
+    description: (r) => `${HEB_INTRO} Volume 4 (${r}): the warning from Israel’s unbelief in the wilderness, the danger of an evil heart of unbelief, the rest of God and the sabbatism that remains for his people, the power of the word of God, our great high priest touched with our infirmities, Christ called as a priest after the order of Melchizedek, and the dullness of the Hebrews in hearing.`,
+    descEnd: 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against the 1840 London edition (no second scan of Goold’s volume is to be had).',
+    note: 'Goold vol. XXI; no second scan of the Goold volume: checked against the 1840 London edition' },
+  { vol: 6, year: 1680, ia: 'worksofjohnowend0023owen', firstChapter: 8, witness: ['worksofjohnowend0023owen', 'expositionofepis184003owen', 'vindicationofdis00walk'],
+    description: (r) => `${HEB_INTRO} Volume 6 (${r}): Christ the minister of the true tabernacle and mediator of the new covenant, the tabernacle and its service, the blood of Christ that purges the conscience, his one offering that perfects for ever, boldness to enter the holiest, the warning against sinning wilfully, and the call to patience and faith.`,
+    descEnd: 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against the 1840 London edition (no second scan of Goold’s volume is to be had).',
+    note: 'Goold vol. XXIII; no second scan of the Goold volume: checked against the 1840 London edition' },
+  { vol: 7, ia: 'vindicationofdis00walk', pages: [390, 815], firstChapter: 11, witness: ['vindicationofdis00walk', 'anexpositionepi01unkngoog'], year: 1684,
+    description: (r) => `${HEB_INTRO} Volume 7 (${r}): faith and the cloud of witnesses from Abel to the prophets, the race set before us and the fatherly chastening of God, Sinai and Zion, and the closing exhortations to love, holiness and steadfastness.`,
+    descEnd: TEGG_END,
+    note: 'Goold vol. XXIV is not on archive.org: built from the 1840 London (Tegg) edition, vol. IV, and checked against a second copy of it' },
 ];
-if (PARTS.includes('a')) for (const v of HEBREWS) {
-  const ids = [`owen-hebrews-${v.vol}`, `owen-hebrews-${v.vol}-1`, `owen-hebrews-${v.vol}-2`];
-  if (ONLY && !ids.some((id) => ONLY.includes(id))) continue;
-  buildHebrewsVolume(v);
+const EXERCITATIONS = [
+  { vol: 1, year: 1668, ia: 'worksofjohnowend0018owen', subtitle: 'Exercitations on the Epistle', witness: ['worksofjohnowend0018owen', 'expositionofepis184001owen'],
+    description: (r) => `The preliminary Exercitations to Owen’s Hebrews (${r}): the canonical authority, writer, time and language of the epistle, the Jewish church and its Scriptures, and the promises of the Messiah, his coming and the time of it, proved against the Jews.`,
+    descEnd: 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against the 1840 London edition (no second scan of Goold’s volume is to be had).',
+    note: 'Goold vol. XVIII; no second scan of the Goold volume: checked against the 1840 London edition' },
+  { vol: 2, year: 1674, ia: 'worksofjohnowend0019owen', subtitle: 'Exercitations on the Priesthood of Christ and the Day of Sacred Rest', witness: ['worksofjohnowend0019owen', 'owensworks19owenuoft', 'worksjohnowenvo03unkngoog'],
+    description: (r) => `The later Exercitations to Owen’s Hebrews (${r}): the original, nature and discharge of the priesthood of Christ, the covenant of the Redeemer and his call to the office, against the Socinians; and the original, nature, use and continuance of a day of sacred rest.`,
+    note: 'Goold vol. XIX; second copies: the 1862 Edinburgh issue (T. & T. Clark) and a second 1854 copy' },
+];
+const vIds = (v) => [`owen-hebrews-${v.vol}`, `owen-hebrews-${v.vol}-1`, `owen-hebrews-${v.vol}-2`, `owen-hebrews-${v.vol}-3`];
+const hasPages = (v) => existsSync(join(RAW, 'reocr', v.ia)) || !process.env.NO_OCR;
+if (PARTS.includes('a')) {
+  for (const v of HEBREWS) if ((!ONLY || vIds(v).some((id) => ONLY.includes(id))) && hasPages(v)) buildHebrewsVolume(v);
+  for (const v of EXERCITATIONS) if ((!ONLY || vIds(v).some((id) => ONLY.includes(id))) && hasPages(v)) buildExercitations(v);
 }
 if (PARTS.includes('c') && (!ONLY || ONLY.includes('canons-of-dort-full'))) { console.log('\n▶ canons-of-dort-full'); buildDort(); }
 console.log('\n' + summary.map((s) => `${s.id}: ${s.chapters} chapters, ${s.kb.toFixed(0)} KB, ${s.words} words${s.note ? ' — ' + s.note : ''}`).join('\n'));
