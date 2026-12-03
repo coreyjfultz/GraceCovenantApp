@@ -1737,6 +1737,12 @@ function joinRefLines(text) {
   }
   return out.join('\n');
 }
+/** (added here) Headings set in sentence case by text-to-library.mjs: a Roman numeral at the start
+ *  in capitals ("Iii. Of the party" → "III. Of the party"), with its common misreadings. */
+function headNumerals(b) {
+  const fixRn = (r) => ({ It: 'II', Ii: 'II', Iii: 'III', Y: 'V', 'I Y': 'IV', lY: 'IV', Iy: 'IV', Yi: 'VI', Yii: 'VII', Vi: 'VI', Vii: 'VII', Viii: 'VIII', Iv: 'IV', Ix: 'IX', Xi: 'XI', Xii: 'XII', Ll: 'II', Il: 'II', II: 'II', IV: 'IV', I: 'I', V: 'V' })[r] || r.toUpperCase();
+  mapBlocks(b, (x) => (x.t === 'h' ? { ...x, text: x.text.replace(/^(I Y|[IiVvXxlLY]{1,4}|It)[.,](?=\s)/, (m, r) => `${fixRn(r)}.`) } : x));
+}
 /** (added here) Printer's signature lines at the foot of a page ("Vital Godliness. 12", misread
  *  "vital Qodllnees. 2"), given the first word of the title: a layout lineFix. */
 const signatureLine = (word) => {
@@ -1794,7 +1800,7 @@ BOOKS.push({
   id: 'boston-covenant-of-grace', kind: 'ocr', title: 'A View of the Covenant of Grace', author: 'Thomas Boston', year: 1734, category: 'theology',
   description: `Boston's posthumous treatise on the covenant of grace as made with Christ, the last Adam, for his elect seed: the parties to it, its making, its conditionary and promissory parts, Christ's administration of it as trustee, testator, prophet, king and intercessor, the marks of a saving personal interest in it, and the way sinners are brought into it by faith. From a scan of Boston's Whole Works, vol. 8 (Aberdeen, 1848), checked against a second copy.`,
   source: 'https://archive.org/details/wholeworksoflate08bost', ia: 'wholeworksoflate08bost', witness: ['wholeworkslater08bostgoog'], confusables: true,
-  layout: { pages: [380, 607], heads: BOSTON_COV_HEADS, capsHead: true, keepHead: /^(A\s+VIEW|HEAD|THE\s+COVENANT)/, lineFix: (l) => quoteMarks(/^\s*VOL\.?\s+[VYI]{2,5}\.?\s+\S{1,3}(\s+\S{1,2})?\s*$/.test(l) ? '' : l) },
+  layout: { pages: [380, 607], verse: false, heads: BOSTON_COV_HEADS, capsHead: true, keepHead: /^(A\s+VIEW|HEAD|THE\s+COVENANT)/, lineFix: (l) => quoteMarks(/^\s*VOL\.?\s+[VYI]{2,5}\.?\s+\S{1,3}(\s+\S{1,2})?\s*$/.test(l) ? '' : l) },
   from: '^THE\\s+COVENANT\\s+OF\\s+GRACE\\.?$',
   prep: (t) => smartenQuotes(joinRefLines(dropTitleHeads(dropRunningHeads(t), BOSTON_COV_HEADS))),
   chapters: anchors([
@@ -1824,6 +1830,8 @@ BOOKS.push({
     openQuotes(b);
     joinHyphenBreaks(b);
     joinVerseBreaks(b);
+    replaceAll(b, [[/\s*\bVol\.\s+V[IiLl1]{2,3}\.\s+\d\s?[a-zA-Z]{1,2}\b/g, '']]);
+    headNumerals(b);
   },
 });
 

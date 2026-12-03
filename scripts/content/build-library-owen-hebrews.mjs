@@ -1049,7 +1049,10 @@ function plausible(tok) {
 }
 /** Words in Greek or Hebrew letters → [Greek] / [Hebrew]; misread runs next to them go too. */
 function markScripts(t) {
+  t = t.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
   let toks = t.split(/\s+/).filter(Boolean).map((w) => ({ w, s: HEBREW_CH.test(w) ? 'H' : GREEK_CH.test(w) ? 'G' : null }));
+  // the roman numeral of a chapter read as Hebrew vavs ("Acts וו. 28")
+  toks.forEach((x, i) => { if (x.s === 'H' && /^[.,]?[וןי]{1,4}[.,;:]?$/.test(x.w) && toks[i - 1] && /^(?:[1-3]\s?)?[A-Z][a-z]{1,6}\.?$|^[ivxlc]+[.,;]$|^chap\.$/.test(toks[i - 1].w)) { x.w = x.w.replace(/[וןי]/g, 'i').replace(/^[.,]/, ''); x.s = null; } });
   // a single Greek letter standing for an English "a" between English words
   toks.forEach((x, i) => { if (x.s === 'G' && /^[ἀἁἂἃἄἅάὰα]$/.test(x.w) && toks[i + 1] && !toks[i + 1].s && /^[a-z]{2,}/.test(toks[i + 1].w) && knownWord(toks[i + 1].w.replace(/[^A-Za-z]/g, ''))) { x.w = 'a'; x.s = null; } });
   // absorb misread neighbours: a token that is not plausible text, next to a marked one (repeat)
@@ -1065,14 +1068,13 @@ function markScripts(t) {
     });
     if (!changed) break;
   }
-  // "<misread Syriac>, Syr." — what stands before ", Syr." is Syriac in Hebrew letters
+  // "<Greek word>. <misread Syriac>, Syr." — the few words before ", Syr." after a Greek word are Syriac in Hebrew letters
   for (let i = 0; i < toks.length; i++) {
-    if (!/^Syr[.,]/.test(toks[i].w)) continue;
-    for (let j = i - 1; j >= Math.max(0, i - 4); j--) {
-      if (toks[j].s) break;
-      if (plausible(toks[j].w) && !/^[A-Z]{2,}/.test(toks[j].w)) break;
-      toks[j].s = 'H';
-    }
+    if (!/^Syr[.,]/.test(toks[i].w) || !/,$/.test(toks[i - 1]?.w || '')) continue;
+    let j = i - 1;
+    while (j >= 0 && i - j <= 4 && !toks[j].s && !/[.;:]$/.test(toks[j].w) || j === i - 1 && j >= 0 && !toks[j].s) j--;
+    const run = toks.slice(j + 1, i);
+    if (run.length && run.length <= 4 && (j < 0 || toks[j].s || /[.;:”]$/.test(toks[j].w)) && run.some((x) => !plausible(x.w) || /^\d/.test(x.w))) run.forEach((x) => { x.s = 'H'; });
   }
   // runs of marked tokens become one marker, keeping the punctuation after the last
   const out = [];
@@ -1093,7 +1095,7 @@ function joinLines(lines) {
   const keep = lines.filter((l, i) => {
     const ws = l.trim().split(/\s+/);
     if (ws.length > 3 || i === 0 && lines.length === 1) return true;
-    return ws.some((w) => GREEK_CH.test(w) || HEBREW_CH.test(w) || (/[A-Za-z]{3}/.test(w) && plausible(w)) || /^\d/.test(w));
+    return ws.some((w) => GREEK_CH.test(w) || HEBREW_CH.test(w) || /[a-z]{3}/.test(w) || /^\d/.test(w));
   });
   let t = '';
   for (const l0 of keep) {
@@ -1111,7 +1113,7 @@ function joinLines(lines) {
 /** OCR slips common in these scans. */
 function gooldTidy(t) {
   return t
-    .replace(/(^|\s)[*>»]\s?(?=[A-Za-z])/g, '$1“').replace(/(^|\s)[|¦_](?=\s)/g, '$1')
+    .replace(/([“*]\s?)60\b/g, '$1to').replace(/(^|\s)[*>»]\s?(?=[A-Za-z])/g, '$1“').replace(/(^|\s)[|¦_](?=\s)/g, '$1')
     .replace(/([a-z][,.;:]?)[¹²³1!](?=[\s—]|$)/g, (m, a) => a) // footnote marks
     .replace(/“\s+/g, '“').replace(/\s+”/g, '”').replace(/‘\s+/g, '‘')
     .replace(/,,/g, ',').replace(/\s+([,;:.!?])(?=\s|$)/g, '$1')
