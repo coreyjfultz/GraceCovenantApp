@@ -1,12 +1,3 @@
 # Content still being prepared or reviewed — `npm run content:index` leaves these out of the app.
 # One pattern per line: commentary/devotional ids, "topical", or library file names (regex).
 # Remove a line once that content has been checked.
-^bates-duty-of-resignation\.book$
-^bates-four-last-things\.book$
-^bates-harmony-of-the-divine-attributes\.book$
-^bates-spiritual-perfection\.book$
-^bates-danger-of-prosperity\.book$
-^bates-existence-of-god\.book$
-^bates-forgiveness-of-sins\.book$
-^bates-funeral-sermon-for-baxter\.book$
-^bates-sure-trial-of-uprightness\.book$
