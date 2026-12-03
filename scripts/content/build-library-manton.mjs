@@ -38,6 +38,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseXml as parseThml, find as findThml, toBlocks as thmlBlocks, clean as thmlClean, textOf as thmlText } from './ccel-to-library.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '..', '..');
@@ -58,7 +59,8 @@ const ONLY = takeOpt('--only')?.split(',') || null;
 const OUT_DIR = resolve(takeOpt('--out-dir') || LIB);
 const OUTLINE = takeOpt('--outline');
 const PEEK = takeOpt('--peek');
-const RAW = resolve(argv[0] || join(ROOT, '.cache', 'raw-books-4'));
+const CCEL_OUTLINE = takeOpt('--ccel-outline');
+const RAW = resolve(argv[0] || join(ROOT, '.cache', 'raw-manton'));
 mkdirSync(OUT_DIR, { recursive: true });
 
 // ───────────────────────────── downloads ─────────────────────────────
@@ -695,9 +697,9 @@ function buildTcp(spec) {
   if (spec.vocabFrom) for (const id of spec.vocabFrom) sources.push(tcpVocabSource(tcpSrc(id)));
   const rep = new Repairer(sources, { regularise: !!spec.regularise, modernVocab: modernVocab() });
   let chapters = [];
-  for (const part of spec.parts) chapters.push(...tcpBook(tcpSrc(part.tcp), part, rep).map((c, i) => ({ ...c, keep: part.keep })));
+  for (const part of spec.parts) chapters.push(...(part.sermons ? tcpSermons(tcpSrc(part.tcp), part, rep) : tcpBook(tcpSrc(part.tcp), part, rep)).map((c, i) => ({ ...c, keep: part.keep })));
   for (const c of chapters) {
-    c.title = (c.prefix || '') + tidyTcpTitle(c.title, rep);
+    if (!c.fixedTitle) c.title = (c.prefix || '') + tidyTcpTitle(c.title, rep);
     // "Chapter III" followed by a short "Of the Word of God." line: make that the chapter's subject
     const first = c.blocks[0];
     const subMax = spec.subtitles === true ? 90 : spec.subtitles;
@@ -1162,3 +1164,558 @@ function buildCcel(spec) {
 
 // ═════════════════════════════ the books ═════════════════════════════
 const tcpSource = (id) => `https://github.com/textcreationpartnership/${id}`;
+
+// ═════════════════════════════ Manton: scripture references ═════════════════════════════
+const BOOK_NAME = {
+  Gen: 'Genesis', Exod: 'Exodus', Lev: 'Leviticus', Num: 'Numbers', Deut: 'Deuteronomy', Josh: 'Joshua', Judg: 'Judges',
+  Ps: 'Psalm', Psa: 'Psalm', Prov: 'Proverbs', Eccl: 'Ecclesiastes', Isa: 'Isaiah', Jer: 'Jeremiah', Ezek: 'Ezekiel', Dan: 'Daniel',
+  Matt: 'Matthew', Mark: 'Mark', Luke: 'Luke', John: 'John', Acts: 'Acts', Rom: 'Romans', '1Cor': '1 Corinthians', '2Cor': '2 Corinthians',
+  Gal: 'Galatians', Eph: 'Ephesians', Phil: 'Philippians', Col: 'Colossians', '1Thess': '1 Thessalonians', '2Thess': '2 Thessalonians',
+  '1Tim': '1 Timothy', '2Tim': '2 Timothy', Titus: 'Titus', Heb: 'Hebrews', Jas: 'James', '1Pet': '1 Peter', '2Pet': '2 Peter',
+  '1John': '1 John', Jude: 'Jude', Rev: 'Revelation',
+};
+/** CCEL's parsed attribute ("|Ps|119|1|0|0;|Ps|119|2|0|0") → "Psalm 119:1–2" */
+function fmtParsed(parsed) {
+  const refs = String(parsed || '').split(';').map((p) => p.split('|').slice(1)).filter((r) => r.length >= 3 && r[0]);
+  if (!refs.length) return null;
+  const out = [];
+  let prev = null;
+  for (const [bk, ch, v, ch2, v2] of refs) {
+    const name = BOOK_NAME[bk] || bk;
+    let s = v && v !== '0' ? `${ch}:${v}` : `${ch}`;
+    if (v2 && v2 !== '0') s += ch2 && ch2 !== ch && ch2 !== '0' ? `–${ch2}:${v2}` : `–${v2}`;
+    if (prev && prev.name === name && prev.ch === ch && /^\d+$/.test(v)) {
+      // same chapter: "17:1, 3" or a run "17:1–2"
+      const last = out[out.length - 1];
+      const lastV = +last.match(/(\d+)$/)[1];
+      if (+v === lastV + 1 && !(v2 && v2 !== '0')) out[out.length - 1] = last.replace(/[–-]\d+$/, '') + `–${v}`;
+      else out[out.length - 1] = `${last}, ${v}${v2 && v2 !== '0' ? '–' + v2 : ''}`;
+    } else out.push(`${name} ${s}`);
+    prev = { name, ch };
+  }
+  return out.join('; ');
+}
+const refName = (id) => (kjvName(id) === 'Psalms' ? 'Psalm' : kjvName(id));
+/** A printed reference ("JOHN XVII.1.", "Rom. 8. 28, 29.", "Ver. 3") → "John 17:1" */
+function fmtPrinted(ref, ctx) {
+  let t = ref.replace(/\s+/g, ' ').trim().replace(/^[(\[]|[)\].,;:]+$/g, '').trim();
+  const ver = /^(?:Ver|Vers|Verse|Verses|v)\.?\s*(\d+)(?:\s*[-–,&]\s*(\d+))?/i.exec(t);
+  if (ver && ctx) return `${ctx.name} ${ctx.chapter}:${ver[1]}${ver[2] ? '–' + ver[2] : ''}`;
+  t = t.replace(/(\d+)((?:\s*,\s*\d+)+)/, (m, a, rest) => { const ns = [+a, ...rest.match(/\d+/g).map(Number)]; return ns.every((x, i) => !i || x === ns[i - 1] + 1) ? `${a}-${ns[ns.length - 1]}` : a; });
+  t = t.replace(/\b([ivxlcIVXLC]+|\d+)\.?\s*,?\s*(?:Ver|Vers|Verse|Verses|v)\.?\s*(?=\d)/, '$1 ').replace(/(\d)\s*\.\s*(\d)/g, '$1 $2').replace(/([A-Za-z])\.?\s*([ivxlcIVXLC]+)\s*\.\s*(\d)/, '$1 $2 $3');
+  const r = parseRef(t);
+  if (!r) return null;
+  return `${refName(r.book)} ${r.chapter}:${r.verse}${r.endVerse ? '–' + r.endVerse : ''}`;
+}
+/** "James 2:2–4" → the KJV words as a sig: “My brethren, …” — James 2:2–4 */
+function kjvSig(ref) {
+  const m = /^(.+) (\d+):(\d+)(?:–(\d+))?$/.exec(ref || '');
+  if (!m) return null;
+  const id = Object.keys(KJV_NAMES || (kjvName('GEN'), KJV_NAMES)).find((k) => KJV_NAMES[k] === m[1] || (KJV_NAMES[k] === 'Psalms' && m[1] === 'Psalm'));
+  if (!id) return null;
+  const vs = kjv(id).chapters[+m[2] - 1].slice(+m[3] - 1, +(m[4] || m[3]));
+  if (!vs.length) return null;
+  return `“${vs.join(' ').replace(/[,;:]$/, '.')}” — ${ref}`;
+}
+/** The verse(s) of `bookId` chapter `ch` whose KJV words best match a printed text. */
+function kjvLocate(bookId, ch, text) {
+  const verses = kjv(bookId).chapters[ch - 1];
+  const norm = (s) => s.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2);
+  const want = new Set(norm(text));
+  let best = null;
+  for (let a = 0; a < verses.length; a++) for (let b = a; b < Math.min(verses.length, a + 4); b++) {
+    const ws = norm(verses.slice(a, b + 1).join(' '));
+    const hit = ws.filter((w) => want.has(w)).length;
+    const score = hit / Math.max(want.size, ws.length);
+    if (!best || score > best.score + 1e-9) best = { a: a + 1, b: b + 1, score };
+  }
+  return best && best.score > 0.45 ? best : null;
+}
+
+// ═════════════════════════════ Manton: CCEL (Nichol edition) ═════════════════════════════
+const ccelVolPath = (v) => rawPath(`ccel/manton${v}.xml`, `https://ccel.org/ccel/manton/manton${v}.xml`);
+const ccelPage = (v) => `https://ccel.org/ccel/manton/manton${v}`;
+const VOLS = new Map();
+const MARKS = [];
+/**
+ * Volume IV's file has ‘ typed as ` and the closing ’ lost, or typed as a comma after the
+ * quotation's last stop ("…heavy laden., In the"). Restore them paragraph by paragraph: an
+ * opened quotation closes at the first stop-and-comma, at "&c.", or at the comma before a
+ * scripture reference; one that cannot be closed loses its opening mark.
+ */
+const BIBLE_ABBR = 'Gen|Exod|Ex|Lev|Num|Deut|Josh|Judg|Ruth|Sam|Kings|Chron|Ezra|Neh|Esth|Job|Ps|Psa|Psal|Prov|Eccles|Eccl|Cant|Isa|Jer|Lam|Ezek|Dan|Hos|Joel|Amos|Obad|Jonah|Micah|Mic|Nah|Hab|Zeph|Hag|Zech|Mal|Mat|Matt|Mark|Luke|John|Acts|Rom|Cor|Gal|Eph|Phil|Col|Thes|Thess|Tim|Titus|Philem|Heb|James|Pet|Jude|Rev';
+const STOP_ABBR = new RegExp(`(?:\\b(?:${BIBLE_ABBR}|ver|vers|chap|cap|viz|lib|ibid|ep|serm|tom|i\\.e|e\\.g|cf|sc|vid|art|sect|p|pp|v|ch|q|qu|dist|Mr|Dr|St|ib)|\\b[IVXLCivxlc]+|\\d)$`);
+const REF_AHEAD = new RegExp(`^,(\\s+)(?=(?:[1-3]\\s?)?(?:${BIBLE_ABBR})\\.?\\s+[ivxlcIVXLC]+\\.|ver\\.\\s*\\d|Ver\\.\\s*\\d)`);
+let QSTATS = { opened: 0, closed: 0, dropped: 0 };
+function mendQuotes(t) {
+  if (!/‘|[.;:?!],/.test(t)) return t;
+  let out = '', open = -1;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (ch === '‘') { if (open >= 0) { out = out.slice(0, open) + out.slice(open + 1); QSTATS.dropped++; } open = out.length; QSTATS.opened++; out += ch; continue; }
+    if (open >= 0) {
+      if (/[.;:?!]/.test(ch) && t[i + 1] === ',' && /^(\s|$)/.test(t.slice(i + 2, i + 3) || ' ') && !(ch === '.' && STOP_ABBR.test(t.slice(Math.max(0, i - 8), i)))) { out += ch + '’'; i++; open = -1; QSTATS.closed++; continue; }
+      if (ch === '&' && t.slice(i, i + 3) === '&c.') { out += '&c.’'; i += 2; open = -1; QSTATS.closed++; continue; }
+      if (ch === ',') { const m = REF_AHEAD.exec(t.slice(i)); if (m) { out += ',’'; open = -1; QSTATS.closed++; continue; } }
+    } else if (/[.;:?!]/.test(ch) && t[i + 1] === ',' && /^(\s|$)/.test(t.slice(i + 2, i + 3) || ' ') && !(ch === '.' && STOP_ABBR.test(t.slice(Math.max(0, i - 8), i))) && !/&c$/.test(t.slice(Math.max(0, i - 2), i))) { out += ch; i++; continue; } // a stray closing mark
+    out += ch;
+  }
+  if (open >= 0) { out = out.slice(0, open) + out.slice(open + 1); QSTATS.dropped++; }
+  return out;
+}
+function ccelVol(v) {
+  if (!VOLS.has(v)) {
+    let src = readFileSync(ccelVolPath(v), 'utf8');
+    if (v === '04') src = src.replace(/`/g, '‘');
+    VOLS.set(v, parseThml(src));
+  }
+  return VOLS.get(v);
+}
+function ccelDiv(v, id) {
+  const d = findThml(ccelVol(v), (e) => /^div\d$/.test(e.name) && e.attrs.id === id);
+  if (!d) throw new Error(`CCEL vol ${v}: no division ${id}`);
+  if (!d.marked) {
+    // mark the paragraphs that carry a text (centred or hanging, or opening with a verse marker)
+    const walk = (n) => {
+      for (const c of n.children) {
+        if (typeof c === 'string' || c.name === 'note') continue;
+        if (c.name === 'p') {
+          const kids = c.children.filter((k) => typeof k !== 'string' || !/^[\s,.;]*$/.test(k));
+          const verse = kids[0] && typeof kids[0] === 'object' && kids[0].name === 'scripCom';
+          const els = c.children.filter((k) => typeof k === 'object' && k.name !== 'pb');
+          const tail = c.children.slice(c.children.lastIndexOf(els[els.length - 1]) + 1).filter((k) => typeof k === 'string').join('');
+          const italicText = kids[0] && typeof kids[0] === 'object' && kids[0].name === 'i' && els.length && els[els.length - 1].name === 'scripRef' && /^[\s.;,)]*$/.test(tail);
+          const centre = /center|hang/.test(c.attrs.class || '') || italicText;
+          if (verse || centre) {
+            const sr = findThml(c, (e) => e.name === 'scripRef' || e.name === 'scripCom');
+            const n2 = MARKS.push({ ref: sr ? fmtParsed(sr.attrs.parsed) : null, kind: verse ? 'verse' : 'centre' }) - 1;
+            c.children.unshift(`⟦${n2}⟧`);
+          }
+        }
+        walk(c);
+      }
+    };
+    walk(d);
+    d.marked = true;
+  }
+  return d;
+}
+const markOf = (b) => { const m = /^⟦(\d+)⟧\s*/.exec(textOf(b)); return m ? { ...MARKS[+m[1]], len: m[0].length } : null; };
+const unmark = (s) => s.replace(/⟦\d+⟧\s*/g, '');
+// headings that only repeat the work's title, the sermon number, the volume's end, …
+const JUNK_HEAD = /^(several sermons|sermons? upon|sermon [ivxlc]+\b\.?$|sermond?\s|a practical (exposition|commentary)|an exposition|exposition|upon the|on the|of|or|and|the|with|containing|in several sermons|practically explained|the end of vol|printed by|epistle of james|chapter [ivxl]+\.?$|the (first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth) verse|the lord’s prayer|fifty-third chapter of isaiah|προλεγ)/i;
+/** All the blocks of a CCEL division (its sub-divisions flattened), lightly tidied. */
+function ccelBlocks(v, id, { keepHeads = false } = {}) {
+  const raw = thmlBlocks(ccelDiv(v, id), {});
+  const out = [];
+  for (const b of raw) {
+    let t = (v === '04' ? mendQuotes(textOf(b)) : textOf(b))
+      .replace(/(?<=[a-z]) m (?=the |a |his |her |their |our |my |thy |this |that |all |him |them |it |which |whom )/g, ' in ') // "walk m the law"
+      .replace(/(?<=[a-z]) lohich\b/g, ' which').replace('above fine god.', 'above fine gold.').replace('Preliminary Questionsare', 'Preliminary Questions Are')
+      .replace(/\s*‘\s*’/g, '')
+      .replace(/\s{2,}/g, ' ').trim();
+    if (!unmark(t).trim()) continue;
+    if (typeof b === 'object' && b.t === 'h') {
+      if (!keepHeads && JUNK_HEAD.test(t.replace(/[.,:]$/, ''))) continue;
+      out.push({ t: 'h', text: t });
+    } else out.push(typeof b === 'string' ? t : { ...b, text: t });
+  }
+  return out;
+}
+const isMarkedText = (b) => { const m = markOf(b); return m && m.ref && textOf(b).length < 900; };
+/** "Blessed are the undefiled … Lord.—Ver. 1." → { words: 'Blessed … Lord.', printed: 'Ver. 1' } */
+function splitText(t) {
+  const s = unmark(t).replace(/[;,]?\s*with,?\s*$/i, '').trim();
+  const m = /^(.*?)[.,;:!?]?\s*[—–-]+\s*\(?((?:Ver|Vers|Verse|Verses)\.?\s*[\d, \-–&]+|(?:[1-3]\s*)?[A-Z][A-Za-z]+\.?\s+[ivxlcIVXLC]+\.?\s*[\d, \-–&]+)\.?\)?[.;,]*\s*$/.exec(s);
+  if (!m) return { words: s, printed: null };
+  let words = m[1].trim();
+  const stop = /[.,;:!?]$/.test(words) ? '' : (s.slice(m[1].length).match(/^[.,;:!?]/) || [''])[0];
+  return { words: words + stop, printed: m[2] };
+}
+const quoteWords = (w) => {
+  let t = w.replace(/^\s*(?:[1-3]\s*)?[A-Z]{3,}[A-Za-z]*\.?\s+[IVXLC]+\.?\s*(?:v\.|ver\.|vers\.)?\s*[\d, ]+\.?\s*/, '') // a reference printed inside the quotation
+    .replace(/^[\s—–-]+/, '').replace(/^[“"‘']+|[”"’']+$/g, '').replace(/[\s—–-]+([.?!]?)$/, '$1').replace(/[,;:]$/, '.').trim();
+  t = t.replace(/^[a-z]/, (c) => c.toUpperCase());
+  return `“${t}”`.replace(/([^.?!])”$/, '$1.”');
+};
+/** A sermon from CCEL: its text (one or more leading text paragraphs) becomes a sig block. */
+function ccelSermon(v, id, n, { prefix = '', ref: refOverride, title, book, kjvBook } = {}) {
+  let blocks = ccelBlocks(v, id);
+  while (blocks.length && typeof blocks[0] === 'object' && blocks[0].t === 'h') blocks.shift();
+  const texts = [];
+  // the text, and a parallel text joined to it by "with,"
+  while (blocks.length && markOf(blocks[0]) && textOf(blocks[0]).length < 900 && (texts.length === 0 ? (isMarkedText(blocks[0]) || markOf(blocks[0]).kind === 'centre') : texts[texts.length - 1].with)) {
+    const m = markOf(blocks[0]);
+    const raw = unmark(textOf(blocks[0]));
+    const { words, printed } = splitText(raw);
+    let ref = m.ref;
+    if (kjvBook) {
+      // the printed "Ver. 94" is more reliable than CCEL's markup (which has slips: "Ps 119:49")
+      const pv = printed && /^(?:Ver|Vers|Verse|Verses)\.?\s*(\d+)(?:\s*[-–,&]\s*(\d+))?/i.exec(printed);
+      if (pv) ref = `${refName(kjvBook[0])} ${kjvBook[1]}:${pv[1]}${pv[2] ? '–' + pv[2] : ''}`;
+      else if (!ref || !ref.startsWith(refName(kjvBook[0]) + ' ')) {
+        const loc = kjvLocate(kjvBook[0], kjvBook[1], words);
+        if (loc) ref = `${refName(kjvBook[0])} ${kjvBook[1]}:${loc.a}${loc.b > loc.a ? '–' + loc.b : ''}`;
+      }
+    }
+    texts.push({ words, ref, with: /with,?\s*$/i.test(raw) });
+    blocks.shift();
+  }
+  if (!texts.length) throw new Error(`vol ${v} ${id}: no text found for sermon ${n}`);
+  if (book) for (const x of texts) if (x.ref && !x.ref.startsWith(book[0] + ' ') && x.ref.includes(` ${book[1]}:`) && texts.length === 1) x.ref = x.ref.replace(/^.* (\d+:)/, `${book[0]} $1`); // a misparsed book name
+  const ref = refOverride || texts[0].ref;
+  const sig = texts.map((x, i) => `${i ? 'with ' : ''}${quoteWords(x.words)}${x.ref ? ' — ' + x.ref : ''}`).join('; ');
+  return { title: title || `${prefix}Sermon ${n}. ${ref}`, blocks: [{ t: 'sig', text: sig }, ...finishMarks(blocks)] };
+}
+/** Remaining marked paragraphs: a short centred line ("APPLICATION.") is a heading. */
+function finishMarks(blocks) {
+  return blocks.map((b) => {
+    const m = markOf(b);
+    if (!m) return b;
+    const t = unmark(textOf(b)).trim();
+    if (!m.ref && t.length < 80 && !/[a-z].*[.;,]\s+[a-z]/.test(t) && !/,$/.test(t)) return { t: 'h', text: /[a-z]/.test(t) ? t.replace(/\.$/, '') : titleCase(t).replace(/\.$/, '') };
+    if (m.ref && t.length < 900) { const { words } = splitText(t); return { t: 'q', text: `${quoteWords(words)} — ${m.ref}` }; }
+    if (m.ref) return t;
+    return typeof b === 'string' ? t : { ...b, text: t };
+  });
+}
+/** A whole division as one chapter (prefaces, epistles). */
+function ccelWhole(v, id, title) {
+  const blocks = ccelBlocks(v, id);
+  while (blocks.length && typeof blocks[0] === 'object' && blocks[0].t === 'h' && blocks[0].text.length < 60) blocks.shift();
+  return { title, blocks: finishMarks(blocks) };
+}
+/**
+ * Split divisions at their marked text paragraphs (James's verses, the clauses of the Lord's
+ * Prayer): each piece is titled by `titleFor(mark, text)`; a piece's text becomes its sig.
+ */
+function ccelSplit(v, ids, { isCut, titleFor, leadTitle, sigFor }) {
+  const chapters = [];
+  for (const id of ids) {
+    const blocks = ccelBlocks(v, id);
+    let cur = null;
+    for (const b of blocks) {
+      const m = markOf(b);
+      if (m && isCut(m, unmark(textOf(b)))) {
+        // a sub-division's title just before its text (CCEL's, sometimes wrong) is not wanted
+        while (cur && cur.blocks.length && cur.blocks[cur.blocks.length - 1].t === 'h') cur.blocks.pop();
+        const t = unmark(textOf(b));
+        const { words } = splitText(t);
+        const sig = (sigFor && sigFor(m, words)) || `${quoteWords(words.replace(/^[—–-]+\s*/, '').replace(/^Ver\.?\s*[\d\-–, ]+\.\s*/i, ''))}${m.ref ? ' — ' + m.ref : ''}`;
+        cur = { title: titleFor(m, words), blocks: [{ t: 'sig', text: sig }] };
+        chapters.push(cur);
+        continue;
+      }
+      if (!cur) { cur = { title: leadTitle ? leadTitle(id) : 'Introduction', blocks: [] }; chapters.push(cur); }
+      cur.blocks.push(b);
+    }
+  }
+  for (const c of chapters) c.blocks = finishMarks(c.blocks);
+  return chapters.filter((c) => c.blocks.some((b) => typeof b === 'string'));
+}
+
+// ═════════════════════════════ Manton: TCP sermon series ═════════════════════════════
+/**
+ * The sermons (child divisions) of a TCP division, each opening with its text: an <epigraph>
+ * or paragraph holding <bibl> (the reference) and <q> (the words). The text becomes a sig and
+ * the title "Sermon N. John 17:1". part: { tcp, path, from?, to?, number?: first number,
+ * book?: KJV id and chapter for texts printed without a reference, e.g. ['PSA', 119] }
+ */
+function tcpSermons(file, part, rep) {
+  const doc = parseXml(readFileSync(file, 'utf8'));
+  let el = findAll(doc, 'text')[0];
+  for (const i of part.path.split('.').map(Number)) el = kids(el).filter((k) => ['div', 'front', 'body', 'back', 'group', 'text'].includes(k.name))[i - 1];
+  const subs = kids(el, 'div').filter((d) => /sermon|part/i.test(d.attrs.type || '') && !DIV_SKIP.test(d.attrs.type || ''));
+  const from = part.from || 1, to = part.to || subs.length;
+  const out = [];
+  let ctx = part.book ? { name: refName(part.book[0]), chapter: part.book[1] } : null;
+  let prevRef = null;
+  subs.slice(from - 1, to).forEach((d, k) => {
+    const n = (part.number || from) + k;
+    const own = kids(d, 'head')[0];
+    const body = d.children.filter((c) => c !== own);
+    const texts = [];
+    let i = 0;
+    for (; i < body.length; i++) {
+      const c = body[i];
+      if (typeof c === 'string') { if (c.trim()) break; continue; }
+      if (['pb', 'milestone', 'lb', 'fw', 'note', 'figure'].includes(c.name)) continue;
+      if (c.name === 'head' && texts.length === 0 && /epistle|chapter/i.test(inline(c))) continue; // "The Second Epistle to the Corinthians, Chapter V."
+      const bibls = findAll(c, 'bibl'), qs = c.name === 'q' ? [c] : findAll(c, 'q');
+      if (c.name === 'epigraph' || ((c.name === 'p' || c.name === 'q') && (bibls.length || qs.length) && (c.name === 'q' || !kids(c).length || kids(c).every((x) => ['bibl', 'q', 'hi', 'lb', 'note'].includes(x.name))))) {
+        const refs = bibls.map((b) => cleanTcp(inline(b), rep));
+        const words = qs.length ? qs.map((q) => cleanTcp(inline(q), rep)) : [cleanTcp(inline({ ...c, children: c.children.filter((x) => !(typeof x === 'object' && x.name === 'bibl')) }), rep)];
+        words.forEach((w, j) => texts.push({ words: w, printed: refs[j] ?? (j === 0 ? refs[0] : null) }));
+        if (!qs.length && !refs.length) break;
+        continue;
+      }
+      break;
+    }
+    if (!texts.length) {
+      // a sermon that continues the application of the last one, without a text of its own
+      console.log(`  sermon ${n}: no text printed; continues ${prevRef}`);
+      out.push({ title: `${part.prefix || ''}Sermon ${n}. ${prevRef}`, fixedTitle: true, noArg: true, blocks: tcpBlocks({ name: 'x', attrs: {}, children: body }, rep) });
+      return;
+    }
+    for (const x of texts) {
+      x.ref = x.printed ? fmtPrinted(x.printed, ctx) : null;
+      if (x.ref && part.book && !x.ref.startsWith(`${refName(part.book[0])} ${part.book[1]}:`)) {
+        const loc = kjvLocate(part.book[0], part.book[1], x.words);
+        console.log(`  sermon ${n}: printed “${x.printed}” → ${loc ? `${refName(part.book[0])} ${part.book[1]}:${loc.a}` : 'kept'}`);
+        if (loc) x.ref = `${refName(part.book[0])} ${part.book[1]}:${loc.a}${loc.b > loc.a ? '–' + loc.b : ''}`;
+      }
+      if (!x.ref && part.book) {
+        const loc = kjvLocate(part.book[0], part.book[1], x.words);
+        if (loc) x.ref = `${refName(part.book[0])} ${part.book[1]}:${loc.a}${loc.b > loc.a ? '–' + loc.b : ''}`;
+      }
+      const m = x.ref && /^(.*) (\d+):/.exec(x.ref);
+      if (m) ctx = { name: m[1], chapter: +m[2] };
+    }
+    // texts that are consecutive verses of one passage: one reference "John 17:1–2"
+    const refs = texts.map((x) => x.ref).filter(Boolean);
+    let ref = refs[0] || '';
+    if (refs.length > 1) {
+      const ms = refs.map((r) => /^(.*) (\d+):(\d+)(?:–(\d+))?$/.exec(r));
+      if (ms.every((m) => m && m[1] === ms[0][1] && m[2] === ms[0][2])) ref = `${ms[0][1]} ${ms[0][2]}:${ms[0][3]}–${ms[ms.length - 1][4] || ms[ms.length - 1][3]}`;
+    }
+    if (!ref) console.warn(`  ! ${part.path} sermon ${n}: no reference for “${texts[0].words.slice(0, 60)}”`);
+    const sameRef = texts.every((x) => !x.ref || x.ref === texts[0].ref);
+    const sig = sameRef && texts.length > 1
+      ? `${quoteWords(texts.map((x) => x.words.replace(/^[—–-]+\s*/, '')).join(' '))}${ref ? ' — ' + ref : ''}`
+      : texts.map((x) => `${quoteWords(x.words.replace(/^[—–-]+\s*/, '').replace(/^\.\s*/, ''))}${x.ref ? ' — ' + x.ref : ''}`).join(' ');
+    const blocks = tcpBlocks({ name: 'x', attrs: {}, children: body.slice(i) }, rep);
+    prevRef = ref;
+    out.push({ title: `${part.prefix || ''}Sermon ${n}${ref ? '. ' + ref : ''}`, fixedTitle: true, noArg: true, blocks: [{ t: 'sig', text: sig }, ...blocks] });
+  });
+  return out;
+}
+/** TCP front matter (an epistle or preface) as one chapter */
+function tcpFront(file, path, title, rep) { return tcpBook(file, { chapters: [{ path, title }] }, rep).map((c) => ({ ...c, fixedTitle: true })); }
+
+// ═════════════════════════════ the books ═════════════════════════════
+const NICHOL = 'From the Nichol edition of Manton’s Works (1870–75), as transcribed by CCEL.';
+const sectionsOf = (node) => node.children.filter((c) => typeof c !== 'string' && /^div\d$/.test(c.name));
+/** The sermon divisions of a CCEL work (its child divisions, without prefaces). */
+function ccelSermonIds(v, id) {
+  return sectionsOf(ccelDiv(v, id)).filter((d) => !/^(to the|the epistle|preface|editorial)/i.test(d.attrs.title || '')).map((d) => d.attrs.id);
+}
+/** Psalm 119, sermons 1–158 (Nichol vols VI–VIII): [{ v, id, n }] */
+let PS119 = null;
+function ps119Ccel() {
+  if (PS119) return PS119;
+  PS119 = [];
+  for (const v of ['06', '07', '08']) for (const id of ccelSermonIds(v, 'iii')) PS119.push({ v, id, n: PS119.length + 1 });
+  if (PS119.length !== 158) throw new Error(`Psalm 119: expected 158 sermons in CCEL, found ${PS119.length}`);
+  return PS119;
+}
+/** Psalm 119 volumes: sermons [from, to] — the first five from CCEL, the sixth from the TCP. */
+const PS119_VOLS = [[1, 35], [36, 63], [64, 92], [93, 123], [124, 158], [159, 190]]; // each begins a Hebrew letter section
+/** The CCEL Psalm 119 sermons from..to, numbered through the whole series */
+function ps119Chapters(from, to) {
+  return ps119Ccel().slice(from - 1, to).map((s) => {
+    const ch = ccelSermon(s.v, s.id, s.n, { kjvBook: ['PSA', 119] });
+    s.verse = +((/119:(\d+)/.exec(ch.title) || [])[1] || 0);
+    if (!s.verse) throw new Error(`Psalm 119 sermon ${s.n}: no verse (${ch.title})`);
+    return ch;
+  });
+}
+
+const BOOKS = [];
+BOOKS.push(
+  {
+    id: 'manton-james', kind: 'ccel', title: 'A Practical Commentary on the Epistle of James', author: 'Thomas Manton', year: 1651, category: 'puritan', chunk: 45000,
+    description: `Manton’s verse-by-verse exposition of James, “with notes” of doctrine and application drawn from every clause: trials and temptations, hearing and doing the word, respect of persons, faith and works, the tongue, worldliness, patience and prayer. ${NICHOL}`,
+    source: ccelPage('04'),
+    build: () => [
+      ccelWhole('04', 'i_2', 'The Epistle Dedicatory'),
+      ccelWhole('04', 'iii.ii', 'An Advertisement to the Reader'),
+      ccelWhole('04', 'iii.iii', 'A Preface to the Whole Epistle'),
+      ...ccelSplit('04', ['iv', 'v', 'vi', 'vii', 'viii'], { isCut: (m) => m.kind === 'verse' || (m.ref && /^James 1:1$/.test(m.ref)), sigFor: (m) => kjvSig(m.ref), titleFor: (m) => m.ref.replace(/^James (\d+):(\d+)(?:–(\d+))?$/, (x, c, a, b) => `James ${c}:${a}${b ? '–' + b : ''}`) }),
+    ],
+  },
+  {
+    id: 'manton-lords-prayer', kind: 'ccel', title: 'A Practical Exposition of the Lord’s Prayer', author: 'Thomas Manton', year: 1684, category: 'puritan', chunk: 45000,
+    description: `Manton opens the pattern prayer clause by clause — the address to “Our Father which art in heaven,” the six petitions and the doxology — after an introduction on Matthew 6:6–8 about secret prayer and the right manner of praying. ${NICHOL}`,
+    source: ccelPage('01'),
+    build: () => {
+      const CLAUSES = ['Our Father which art in heaven', 'Which art in heaven', 'Hallowed be thy name', 'Thy kingdom come', 'Thy will be done in earth, as it is in heaven', 'Give us this day our daily bread', 'And forgive us our debts, as we forgive our debtors', 'As we forgive our debtors', 'And lead us not into temptation', 'But deliver us from evil', 'For thine is the kingdom, and the power, and the glory, for ever. Amen', 'For ever. Amen'];
+      const VERSE = { 'Our Father which art in heaven': 9, 'Which art in heaven': 9, 'Hallowed be thy name': 9, 'Thy kingdom come': 10, 'Thy will be done in earth, as it is in heaven': 10, 'Give us this day our daily bread': 11, 'And forgive us our debts, as we forgive our debtors': 12, 'As we forgive our debtors': 12, 'And lead us not into temptation': 13, 'But deliver us from evil': 13, 'For thine is the kingdom, and the power, and the glory, for ever. Amen': 13, 'For ever. Amen': 13 };
+      const key = (t) => CLAUSES.find((c) => c.toLowerCase() === t.replace(/[.\s]+$/, '').toLowerCase());
+      const chs = ccelSplit('01', ['iv'], {
+        isCut: (m, t) => !!key(t) || /^But thou, when thou prayest/.test(t),
+        titleFor: (m, w) => (/^But thou/.test(w) ? 'Introduction: Secret Prayer' : key(w)),
+        leadTitle: () => 'Preface',
+      });
+      for (const c of chs) {
+        const k = CLAUSES.find((x) => x === c.title);
+        if (k && c.blocks[0].t === 'sig') c.blocks[0].text = `“${k}${/Amen$/.test(k) ? '.' : '.'}” — Matthew 6:${VERSE[k]}`;
+        if (/^Introduction/.test(c.title)) c.blocks[0].text = c.blocks[0].text.replace(/ — .*$/, '') + ' — Matthew 6:6–8';
+      }
+      return chs;
+    },
+  },
+  {
+    id: 'manton-temptation-and-transfiguration', kind: 'ccel', title: 'Christ’s Temptation and Transfiguration', author: 'Thomas Manton', year: 1685, category: 'puritan', chunk: 45000,
+    description: `Fourteen sermons: seven on Christ’s temptation in the wilderness (Matthew 4:1–11), showing how the Captain of our salvation met Satan with the written word, and seven on his transfiguration (Matthew 17:1–8), a pledge of the glory reserved for his people. ${NICHOL}`,
+    source: ccelPage('01'),
+    build: () => [
+      ccelWhole('01', 'i_4', 'To the Reader'),
+      ...ccelSermonIds('01', 'v_1').map((id, i) => ccelSermon('01', id, i + 1, { prefix: 'The Temptation, ' })),
+      ...ccelSermonIds('01', 'vi_2').map((id, i) => ccelSermon('01', id, i + 1, { prefix: 'The Transfiguration, ' })),
+    ],
+  },
+  {
+    id: 'manton-christs-eternal-existence', kind: 'ccel', title: 'Christ’s Eternal Existence and the Dignity of His Person', author: 'Thomas Manton', year: 1685, category: 'puritan', chunk: 45000,
+    description: `Eight sermons on Colossians 1:14–20 — redemption through Christ’s blood, Christ the image of the invisible God, the Creator and upholder of all things, the head of the church, in whom all fulness dwells, who made peace by the blood of his cross — asserting his eternal Godhead against the Socinians. ${NICHOL}`,
+    source: ccelPage('01'),
+    build: () => [
+      ccelWhole('01', 'i_6', 'To the Christian Reader'),
+      ...ccelSermonIds('01', 'vii_3').map((id, i) => ccelSermon('01', id, i + 1)),
+    ],
+  },
+  {
+    id: 'manton-2-thessalonians-2', kind: 'ccel', title: 'Eighteen Sermons on 2 Thessalonians 2', author: 'Thomas Manton', year: 1679, category: 'puritan', chunk: 45000,
+    description: `Manton’s sermons on the second chapter of Second Thessalonians: the coming of Christ and the falling away, the rise, growth and fall of the man of sin, the strong delusion sent on those who receive not the love of the truth, and the comfort and establishment of the elect who are chosen to salvation. ${NICHOL}`,
+    source: ccelPage('03'),
+    build: () => [
+      ccelWhole('03', 'i_2', 'To the Reader'),
+      ...ccelSermonIds('03', 'iii').map((id, i) => ccelSermon('03', id, i + 1, { book: ['2 Thessalonians', 2] })),
+    ],
+  },
+  {
+    id: 'manton-isaiah-53', kind: 'ccel', title: 'A Practical Exposition of Isaiah 53', author: 'Thomas Manton', year: 1703, category: 'puritan', chunk: 45000,
+    description: `Manton’s exposition, verse by verse, of the fifty-third chapter of Isaiah — the man of sorrows despised and rejected, wounded for our transgressions, the Lord laying on him the iniquity of us all, his silence before his shearers, and his seeing the travail of his soul and justifying many. ${NICHOL}`,
+    source: ccelPage('03'),
+    build: () => {
+      const ids = ['iv.ii', 'iv.iii', 'iv.iv', 'v_1', 'vi_1', 'vii_1', 'viii_1', 'ix_1', 'x_1', 'xi_1', 'xii_1', 'xiii_1'];
+      return [ccelWhole('03', 'i_3', 'To the Reader'), ...ids.map((id, i) => {
+        const c = ccelWhole('03', id, `Isaiah 53:${i + 1}`);
+        const v = kjv('ISA').chapters[52][i];
+        if (typeof c.blocks[0] === 'string' && c.blocks[0].length < 400 && /—\s*Isa/.test(c.blocks[0])) c.blocks.shift();
+        else if (typeof c.blocks[0] === 'string' && c.blocks[0].length < 300 && !/[a-z]\. [A-Z]/.test(c.blocks[0].replace(/\.$/, ''))) c.blocks.shift();
+        c.blocks.unshift({ t: 'sig', text: `“${v.replace(/[,;:]$/, '.')}” — Isaiah 53:${i + 1}` });
+        return c;
+      })];
+    },
+  },
+);
+// Psalm 119: five volumes from CCEL, the sixth (sermons 159–190) from the first edition
+const PS119_DESC = (a, b, va, vb) => `Sermons ${a}–${b} of Manton’s one hundred and ninety sermons on Psalm 119, preached verse by verse at his Tuesday lecture: the blessedness of the undefiled, delight in God’s word, affliction and comfort, and the life of obedience (verses ${va}–${vb}).`;
+PS119_VOLS.slice(0, 5).forEach(([a, b], i) => BOOKS.push({
+  id: `manton-psalm-119-${i + 1}`, kind: 'ccel', title: `Sermons on Psalm 119, Volume ${i + 1}`, author: 'Thomas Manton', year: 1681, category: 'puritan', chunk: 45000,
+  description: null, ps119: [a, b], source: ccelPage(['06', '06', '07', '07', '08'][i]),
+  build() { const chs = ps119Chapters(a, b); const vs = ps119Ccel().slice(a - 1, b).map((s) => s.verse); this.description = `${PS119_DESC(a, b, vs[0], vs[vs.length - 1])} ${NICHOL}`; this.title = `Sermons on Psalm 119, Volume ${i + 1} (Verses ${vs[0]}–${vs[vs.length - 1]})`; return chs; },
+}));
+const FIRST = (y) => `From the first edition of ${y}, in its original spelling.`;
+const IA = (...vols) => vols.flatMap((v) => (v === '12' ? ['completeworksoft12mant', 'completeworkoft12mantuoft'] : [`completeworksoft${v}mant`, `completeworksoft${v}mantuoft`]));
+BOOKS.push(
+  {
+    id: 'manton-psalm-119-6', kind: 'tcp', title: 'Sermons on Psalm 119, Volume 6 (Verses 142–176)', author: 'Thomas Manton', year: 1681, category: 'puritan',
+    description: `${PS119_DESC(159, 190, 142, 176).replace(/\)\.$/, ') — the last thirty-two sermons, ending with “I have gone astray like a lost sheep; seek thy servant.”')} ${FIRST(1681)}`,
+    source: tcpSource('A51842'), tcp: ['A51842'], regularise: true, chunk: 45000, witness: IA('09'),
+    parts: [{ tcp: 'A51842', sermons: true, path: '2.1', from: 159, to: 190, book: ['PSA', 119] }],
+  },
+  {
+    id: 'manton-matthew-25', kind: 'tcp', title: 'Sermons on Matthew 25', author: 'Thomas Manton', year: 1684, category: 'puritan',
+    description: `Twenty-seven sermons on the twenty-fifth chapter of Matthew: the parable of the ten virgins, wise and foolish, waiting for the Bridegroom; the parable of the talents; and Christ’s coming to judge all nations. ${FIRST(1684)}`,
+    source: tcpSource('A51846'), tcp: ['A51846'], regularise: true, chunk: 45000, witness: IA('09', '10'),
+    parts: [{ tcp: 'A51846', sermons: true, path: '2.1.2.1', book: ['MAT', 25] }],
+  },
+  {
+    id: 'manton-john-17-1', kind: 'tcp', title: 'Sermons on John 17, Part 1 (Verses 1–13)', author: 'Thomas Manton', year: 1684, category: 'puritan',
+    description: `The first twenty-one of Manton’s forty-five sermons on Christ’s prayer in John 17: the hour come, the Son glorifying the Father and glorified by him, eternal life in knowing the only true God and Jesus Christ, the finished work, and Christ’s intercession for those the Father gave him out of the world — that he would keep them through his own name. ${FIRST(1684)}`,
+    source: tcpSource('A51846'), tcp: ['A51846'], regularise: true, chunk: 45000, witness: IA('10'),
+    parts: [{ tcp: 'A51846', sermons: true, path: '2.1.2.2', from: 1, to: 21, book: ['JHN', 17] }],
+  },
+  {
+    id: 'manton-john-17-2', kind: 'tcp', title: 'Sermons on John 17, Part 2 (Verses 14–26)', author: 'Thomas Manton', year: 1684, category: 'puritan',
+    description: `The last twenty-four of Manton’s sermons on John 17: the disciples hated by the world and kept from the evil, sanctified through the truth, sent into the world as Christ was sent; his prayer for all who shall believe through their word, that they may be one, and that they may be with him where he is to behold his glory. ${FIRST(1684)}`,
+    source: tcpSource('A51846'), tcp: ['A51846'], regularise: true, chunk: 45000, witness: IA('10', '11'),
+    parts: [{ tcp: 'A51846', sermons: true, path: '2.1.2.2', from: 22, to: 45, book: ['JHN', 17] }],
+  },
+  {
+    id: 'manton-romans-6', kind: 'tcp', title: 'Sermons on Romans 6', author: 'Thomas Manton', year: 1684, category: 'puritan',
+    description: `Twenty-four sermons on the sixth chapter of Romans: that grace gives no licence to sin, our death to sin and newness of life by union with Christ in his death and resurrection, reckoning ourselves dead to sin and alive to God, yielding our members as instruments of righteousness, and the wages of sin set against the gift of God. ${FIRST(1684)}`,
+    source: tcpSource('A51846'), tcp: ['A51846'], regularise: true, chunk: 45000, witness: IA('11'),
+    parts: [{ tcp: 'A51846', sermons: true, path: '2.1.2.3', book: ['ROM', 6] }],
+  },
+  {
+    id: 'manton-romans-8-1', kind: 'tcp', title: 'Sermons on Romans 8, Part 1 (Verses 1–16)', author: 'Thomas Manton', year: 1684, category: 'puritan',
+    description: `The first half of Manton’s sermons on Romans 8: no condemnation to them that are in Christ Jesus, the law of the Spirit of life, walking after the Spirit, the carnal and the spiritual mind, the indwelling Spirit, mortifying the deeds of the body, and the Spirit of adoption bearing witness with our spirit that we are the children of God. ${FIRST(1684)}`,
+    source: tcpSource('A51846'), tcp: ['A51846'], regularise: true, chunk: 45000, witness: IA('11', '12'),
+    parts: [{ tcp: 'A51846', chapters: [{ path: '2.2.1.2', title: 'To the Lord and Lady Wharton, by John Howe' }] }, { tcp: 'A51846', sermons: true, path: '2.2.2.1', from: 1, to: 24, book: ['ROM', 8] }],
+  },
+  {
+    id: 'manton-romans-8-2', kind: 'tcp', title: 'Sermons on Romans 8, Part 2 (Verses 17–37)', author: 'Thomas Manton', year: 1684, category: 'puritan',
+    description: `The second half of Manton’s sermons on Romans 8: heirs of God and joint-heirs with Christ, the sufferings of this present time, the earnest expectation of the creature, the groaning of creation and of the saints, the Spirit helping our infirmities in prayer, all things working together for good, the golden chain of predestination, calling, justification and glorification, and the triumph of faith — “Who shall separate us from the love of Christ?” — with more than conquerors. ${FIRST(1684)}`,
+    source: tcpSource('A51846'), tcp: ['A51846'], regularise: true, chunk: 45000, witness: IA('12'),
+    parts: [{ tcp: 'A51846', sermons: true, path: '2.2.2.1', from: 25, to: 47, book: ['ROM', 8] }],
+  },
+  {
+    id: 'manton-2-corinthians-5', kind: 'tcp', title: 'Sermons on 2 Corinthians 5', author: 'Thomas Manton', year: 1684, category: 'puritan',
+    description: `Manton’s sermons on the fifth chapter of Second Corinthians, verse by verse: the house not made with hands, groaning to be clothed upon, walking by faith and not by sight, the judgment seat of Christ, the constraining love of Christ, the new creature, and the ministry of reconciliation — God made him to be sin for us, that we might be made the righteousness of God in him. ${FIRST(1684)}`,
+    source: tcpSource('A51846'), tcp: ['A51846'], regularise: true, chunk: 45000, witness: IA('12', '13'),
+    parts: [{ tcp: 'A51846', sermons: true, path: '2.2.2.2', book: ['2CO', 5] }],
+  },
+  {
+    id: 'manton-titus-2', kind: 'tcp', title: 'Sermons on Titus 2:11–14', author: 'Thomas Manton', year: 1693, category: 'puritan',
+    description: `Twenty-two sermons on “the grace of God that bringeth salvation hath appeared to all men, teaching us that, denying ungodliness and worldly lusts, we should live soberly, righteously, and godly in this present world; looking for that blessed hope,” and on Christ who gave himself for us to purify a peculiar people, zealous of good works. ${FIRST(1693)}`,
+    source: tcpSource('A51840'), tcp: ['A51840'], regularise: true, chunk: 45000, witness: IA('16'),
+    parts: [{ tcp: 'A51840', sermons: true, path: '2.1.2.1', book: ['TIT', 2] }],
+    fix: (b) => { for (const c of b.chapters) c.blocks = c.blocks.map((x) => (x.t === 'h' ? { ...x, text: x.text.replace(/^J(I+d)\b/, 'I$1').replace(/^Ivth\b/, 'IVth').replace(/\.$/, '') } : x)); },
+  },
+);
+
+// ═════════════════════════════ main ═════════════════════════════
+function buildManton(spec) {
+  console.log(`\n${spec.id} (${spec.kind})`);
+  let book;
+  if (spec.kind === 'tcp') book = buildTcp(spec);
+  else if (spec.kind === 'ccel') book = { ...spec, chapters: spec.build.call(spec) };
+  else throw new Error(`unknown kind ${spec.kind}`);
+  book.description = spec.description; book.title = spec.title;
+  if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
+  mapBlocks(book, (x) => { const t = textOf(x).replace(/(^|\s)\*+(?=\s|$)/g, '$1').replace(/⟦\d+⟧\s*/g, '').replace(/\s{2,}/g, ' ').trim(); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
+  checkBook(book);
+  report(book);
+  if (spec.kind === 'ccel') writeBookPlain(book); else writeBook(book);
+}
+function writeBookPlain(book) {
+  const ordered = {
+    id: book.id, title: book.title, author: book.author, year: book.year, category: book.category,
+    description: book.description, source: book.source, license: 'public-domain',
+    chapters: book.chapters.map((c) => ({ title: c.title, blocks: c.blocks })),
+  };
+  const json = JSON.stringify(ordered);
+  const path = join(OUT_DIR, `${book.id}.book`);
+  writeFileSync(path, json + '\n');
+  console.log(`  → ${path}: ${ordered.chapters.length} chapters, ${(Buffer.byteLength(json) / 1024).toFixed(0)} KB`);
+  if (Buffer.byteLength(json) > 6 * 1024 * 1024) console.warn('  ! larger than 6 MB');
+}
+function report(b) {
+  let words = 0, gaps = 0, greek = 0;
+  for (const c of b.chapters) for (const x of c.blocks) { const t = textOf(x); words += t.split(/\s+/).length; gaps += (t.match(/\[…\]/g) || []).length; greek += (t.match(/\[(Greek|Hebrew)\]/g) || []).length; }
+  const small = b.chapters.filter((c) => c.blocks.reduce((n, x) => n + textOf(x).length, 0) < 1500).map((c) => c.title);
+  console.log(`  ${b.chapters.length} chapters, ${words.toLocaleString()} words, ${gaps} […] (${(gaps / words * 1000).toFixed(2)}/1k words), ${greek} [Greek]/[Hebrew]${small.length ? '; short: ' + small.join(' | ') : ''}`);
+}
+function checkBook(b) {
+  const problems = [];
+  for (const c of b.chapters) {
+    if (!c.blocks.length) problems.push(`empty chapter "${c.title}"`);
+    for (const x of c.blocks) {
+      const t = textOf(x);
+      if (/<\/?[a-z][^>]*>/i.test(t)) problems.push(`markup in "${c.title}": ${t.slice(0, 60)}`);
+      if (/\u0000|�|⟦|`/.test(t)) problems.push(`bad character in "${c.title}": ${t.slice(0, 60)}`);
+    }
+  }
+  if (problems.length) console.warn('  ! ' + problems.slice(0, 8).join('\n  ! '));
+}
+
+const IS_MAIN = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (IS_MAIN && CCEL_OUTLINE) {
+  execFileSync('node', [join(HERE, 'ccel-to-library.mjs'), ccelVolPath(CCEL_OUTLINE), '--outline'], { stdio: 'inherit' });
+  process.exit(0);
+}
+const failed = [];
+if (IS_MAIN) for (const spec of BOOKS) if ((!ONLY && !spec.skip) || ONLY?.includes(spec.id)) { try { buildManton(spec); } catch (e) { console.error(`  ! ${spec.id} failed: ${e.stack}`); failed.push(spec.id); } }
+if (failed.length) { console.error(`\nFailed: ${failed.join(', ')}`); process.exitCode = 1; }
