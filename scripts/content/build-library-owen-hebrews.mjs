@@ -6,21 +6,33 @@
  *
  *   node scripts/content/build-library-owen-hebrews.mjs <rawDir> [--only id,id] [--part a,b,c] [--out-dir dir]
  *
- *   <rawDir>    where the downloads are kept (ccel/, ia/, xml/, img/ …). Missing files are
- *               downloaded. Everything there is treated as data only; work files go to <rawDir>/work.
- *   --only      build only these ids (a book in volumes by its base id or any volume id)
+ *   <rawDir>    where the downloads are kept (ccel/, ia/, xml/, meta/, reocr/, tessdata/). Missing
+ *               files are downloaded. Everything there is treated as data only; work files go to
+ *               <rawDir>/work.
+ *   --only      build only these ids (a book in volumes by its base id or any volume id;
+ *               owen-hebrews-N-1 builds both parts of Hebrews volume N)
  *   --part      build only these parts: a (Hebrews), b (CCEL Owen), c (Canons of Dort)
  *   --out-dir   write the .book files here instead of content/library
+ *   (for checking: --dump-layout <iaId>[:p0-p1[:reocr]] and DUMP_GOOLD=<iaId>[:p0-p1] write the
+ *   page layout / paragraphs of a scan to <rawDir>/work; NO_OCR=1 never runs Tesseract)
+ *
+ * Part A needs `tesseract` (eng; the grc and heb models are fetched) when a volume's page images
+ * have not been read yet: about 5,000 pages in all, several hours on four cores.
  *
  * Part B — CCEL (Goold's edition of Owen's Works, 1850–53). ThML is converted with
  * ccel-to-library.mjs as build-library-ccel-gutenberg-2.mjs does for the other Owen books:
  * Goold's prefatory notes, analyses and editorial notes are dropped, CCEL's descriptions,
  * indexes and footnotes are never converted; Owen's own front matter is kept.
  *
- * Part C — The Canons of Dort with the Rejection of Errors, in the English of the Reformed
- * Protestant Dutch Church (see buildDort below for the source and its cross-check).
+ * Part C — The Canons of Dort with the Rejection of Errors, in Thomas Scott's translation
+ * (Philadelphia, 1841; see buildDort below for the source and its cross-check).
  *
- * Part A — Owen on Hebrews (see the comment above the Hebrews section).
+ * Part A — Owen on Hebrews, in Goold's numbering of the seven Hebrews volumes (see the comment
+ * above the Hebrews section): vol. 1 and 2 the Exercitations, 3 Heb. 1:1–3:6, 4 Heb. 3:7–5:14,
+ * 6 Heb. 8–10 (Goold), 7 Heb. 11–13 (the 1840 London edition: Goold's volume is not on
+ * archive.org). Vol. 5 (Heb. 6–7) is not built: Goold's volume is not on archive.org and only one
+ * scan of the 1840 edition's volume is. A volume of more than 230,000 words is built in two parts,
+ * owen-hebrews-N-1 and -2, divided at a chapter of Hebrews where one falls near the middle.
  *
  * Output: content/library/<id>.book. Run `npm run content:index` afterwards.
  */
@@ -976,6 +988,7 @@ function gooldParas(id, { pages: range } = {}) {
     const L = ls[Math.min(2, ls.length - 1)] ?? medL, R = rs[Math.min(2, rs.length - 1)] ?? medR, W = R - L;
     for (const x of lines) if (x.l < L - 0.5 * H && x.l < L) x.l = Math.max(x.l, L); // (an indent is measured from the column)
     // running head (first line) and signature mark (a "VOL. XX." line at the foot)
+    if (p > p0 + 20 && lines.slice(0, 3).some((x) => /\b(GENERAL\s+INDEX|INDEX\s+OF\s+(TEXTS|PASSAGES|SCRIPTURE))\b/.test(x.text))) break; // the indexes at the end
     const isHead = (x) => /EXPOSITION|EPISTLE|HEBREWS|\bCHAP\b|\bCHAP\.|EXERCITATION|PREFACE|CONTENTS|INDEX/.test(x.text) && x.n <= 9 || /^\W*\d{1,3}\W*$/.test(x.text) || /^\W*\d{1,3}\s|\s\d{1,3}\W*$/.test(x.text) && x.n <= 8 && !/[a-z]{4}/.test(x.text);
     { const top = (lines.find((x) => x.n >= 3 && /[A-Za-z]{3}/.test(x.text)) || lines[0]).t; lines = lines.filter((x, i) => !(i < 6 && lines.length > 4 && (x.t < top - 0.3 * H && x.n <= 3 || x.t < top + 0.6 * H && (isHead(x) || x.n <= 2 && !/[a-z]{3}/.test(x.text))))); }
     while (lines.length && /^\W*VOL\b|^\W*[A-Z]{0,3}\W*$|^\W*\d{1,3}\W*$/.test(lines[lines.length - 1].text) && lines[lines.length - 1].n <= 5) lines.pop();
@@ -1023,7 +1036,6 @@ function gooldParas(id, { pages: range } = {}) {
     // paragraphs: a first-line indent, a centred heading, or a short line ending the one before
     for (const [i, x] of lines.entries()) {
       const ind = x.l - L, rgap = R - x.r;
-      if (process.env.DEBUG_LINES) console.log(p, L, R, Math.round(H), x.l, x.r, x.side ? "S" : "", x.text.slice(0, 40));
       const centred = ind > 2 * H && rgap > 2 * H && Math.abs(ind - rgap) < Math.max(3 * H, 0.12 * W) && (!/[a-z]{3}/.test(x.text) && /[A-Z]{3}/.test(x.text) || /^(VERSES?|Verses?|CHAPTER)\b/.test(x.text) || x.text.length <= 18 && /\d[.,]?$/.test(x.text) && x.n <= 4);
       const kind = centred ? 'h' : 'p';
       const prev = i > 0 ? lines[i - 1] : null;
@@ -1059,7 +1071,7 @@ function knownWord(w) {
 }
 const ROMAN_TOK = /^(?=[ivxlcdm]+$)m*(c[md]|d?c{0,3})(x[cl]|l?x{0,3})(i[xv]|v?i{0,3})$/i;
 /** Is a token plausible English/Latin text (a known word, a number, a reference, an abbreviation)? */
-function plausible(tok) {
+function plausible(tok, strict = false) {
   const core = tok.replace(/^[“‘"(\[—–-]+|[”’"),.;:!?\]—–-]+$/g, '');
   if (!core) return true;
   if (/^\d+[a-z]{0,2}$/.test(core) || /^[\d,.\-–:]+$/.test(core)) return true;
@@ -1067,7 +1079,7 @@ function plausible(tok) {
   if (/^\[(Greek|Hebrew)\]$/.test(core)) return true;
   if (!LATIN_WORD.test(core.replace(/[’'-]/g, ''))) return false;
   if (core.split(/[-’']/).every((p) => !p || knownWord(p))) return true;
-  if (/^[A-Z][a-z]+$/.test(core) && core.length > 2) return true; // a proper name
+  if (/^[A-Z][a-z]+$/.test(core) && core.length > 2 && !strict) return true; // a proper name
   return false;
 }
 /** Words in Greek or Hebrew letters → [Greek] / [Hebrew]; misread runs next to them go too. */
@@ -1089,7 +1101,7 @@ function markScripts(t) {
       if (!nb) return;
       const core = x.w.replace(/^[“‘"(\[]+|[”’"),.;:!?\]—–-]+$/g, '');
       if (!core || /^(Syr|Vulg|Heb|Gr|Lat|Chald|LXX|Targ|ver|chap|Isa|Ps|Gen|Rom|cap|lib|i\.e|viz|etc|&c)\.?$/i.test(core)) return;
-      if (!plausible(x.w) || core.length <= 2 && !/^(a|I|O|of|in|to|is|it|as|by|or|be|he|we|so|no|on|at|an|do|if|my|ye|us|me|up|am)$/i.test(core) && !/^\d+$/.test(core)) { x.s = nb.s; changed = true; return; }
+      if (!plausible(x.w, nb.s === 'G') || core.length <= 2 && !/^(a|I|O|of|in|to|is|it|as|by|or|be|he|we|so|no|on|at|an|do|if|my|ye|us|me|up|am)$/i.test(core) && !/^\d+$/.test(core)) { x.s = nb.s; changed = true; return; }
       // figures beside Hebrew are Hebrew letters misread, unless they are a reference ("Dan. x. 18")
       if (/^\d+$/.test(core) && nb.s === 'H' && !/^([ivxlc]+|[A-Z][a-z]*|ver|chap|verse|p|pp)\.,?$/i.test(toks[i - 1]?.w || '') && !/^[ivxlc]+[.,]/.test(toks[i + 1]?.w || '')) { x.s = 'H'; changed = true; }
     });
@@ -1158,7 +1170,7 @@ function gooldBlocks(paras) {
   for (const p of paras) {
     let t = gooldTidy(markScripts(joinLines(p.lines)));
     if (!t) continue;
-    if (/^END OF (VOL|THE)\b/i.test(t)) break; // what follows is the library's back matter
+    if (/^END OF (VOL|THE)\b/i.test(t) || p.kind === 'h' && /^(GENERAL\s+)?INDEX\b/i.test(t)) break; // what follows is the index or the library's back matter
     if (p.kind === 'h') {
       inNote = false;
       if (/^CHAP/i.test(t)) { out.push({ kind: 'chapter', text: t }); continue; }
@@ -1216,7 +1228,7 @@ function crossNumbers(book, witnesses) {
 const HEB_DESC_END = 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against a second copy.';
 const wordsOf = (c) => c.blocks.reduce((n, x) => n + (tx(x).match(/\S+/g) || []).length, 0);
 /** Blocks → sections, one for each verse-section of the exposition as printed. */
-function heSections(blocks, { firstChapter, firstVerse = 1, verseParas = false }) {
+function heSections(blocks, { firstChapter, firstVerse = 1, verseParas = false, requireChapter = false }) {
   const secs = [];
   let ch = firstChapter - 1, next = firstVerse, cur = null;
   const open = (s) => { cur = { ...s, blocks: [] }; secs.push(cur); };
@@ -1224,6 +1236,7 @@ function heSections(blocks, { firstChapter, firstVerse = 1, verseParas = false }
     // (a volume may open in the middle of a chapter, under that chapter's heading)
     if (b.kind === 'chapter') { if (ch < firstChapter && firstVerse > 1) { ch = firstChapter; next = firstVerse; } else { ch = Math.max(ch + 1, firstChapter); next = 1; open({ ch, intro: true }); } continue; }
     if (b.kind === 'verse') {
+      if (requireChapter && ch < firstChapter) continue; // (the end of the chapter before, in a volume begun part way)
       if (ch < firstChapter) { ch = firstChapter; next = firstVerse; }
       // the printed numbers, where they make sense here (Owen gives a group of verses, "Verses 14–16",
       // and then expounds them one by one); otherwise the next verse in order
@@ -1366,7 +1379,7 @@ function heFinal(t) {
     // "so" and "is" in italic, read as figures
     .replace(/([a-z,;] )80 (?=(?:it|the|is|that|far|much|many|also|great|he|they|we|doth|did|was)\b)/g, '$1so ')
     .replace(/(\b(?![Vv]er\b|[Vv]erse\b|[Cc]hap\b|[Pp]salm\b|[Pp]age\b|[Pp]art\b|[Bb]ook\b)[a-z]{2,} )18 (?=(?:a|an|the|in|it|not|no|to|of|that|this|his|our|their|one|by|so|said|called|here|there)\b)/g, '$1is ')
-    .replace(/\binthe\b/g, 'in the').replace(/\bJast\b/g, 'last').replace(/“ns\.”/g, '“us.”')
+    .replace(/\binthe\b/g, 'in the').replace(/\bitis\b/g, 'it is').replace(/\bItis\b/g, 'It is').replace(/\bisno\b/g, 'is no').replace(/\bThisis\b/g, 'This is').replace(/\ballthings\b/g, 'all things').replace(/\bete\.(?=[\s,;:)]|$)/g, 'etc.').replace(/\bJast\b/g, 'last').replace(/“ns\.”/g, '“us.”')
     .replace(/\[(Greek|Hebrew)\]\s*\[(Greek|Hebrew)\]/g, '[$1] [$2]')
     .replace(/^[’‘]\s+/, '').replace(/(^|\s)\[\s(?=[A-Z(“])/g, '$1').replace(/^([“‘(]?)([A-Z])([A-Z]{2,})(?=[\s,;:]+[a-z])/, (m, q, a, b) => (/^(II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)$/.test(a + b) ? m : q + a + b.toLowerCase()))
     .replace(/\s+([,;:.!?])(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim();
@@ -1374,35 +1387,78 @@ function heFinal(t) {
 
 // ───── the Exercitations (Hebrews vols. I–II) ─────
 const parseRoman = (s) => { const m = /\b([IVXL]{1,7})\b/.exec(s.replace(/[lL](?=[IVX]|\b)/g, 'I')); return m ? fromRoman(m[1]) : null; };
-/** Blocks → chapters: the author's prefaces and dedication, then one chapter for each Exercitation. */
-function exSections(blocks, { firstEx = 1, frontTitles = [] } = {}) {
+/** Blocks → chapters: the author's dedication and prefaces, then one chapter for each Exercitation.
+ *  Goold's general preface, his notes on the prefaces and his "Subsidiary notes" after the
+ *  Exercitations are left out. */
+function exSections(blocks, { firstEx = 1, front: frontRule = true, exByTitle = [] } = {}) {
   const out = [];
-  let cur = null, n = firstEx - 1, started = false, wantTitle = false, front = 0, pendingPart = [];
+  let cur = null, n = firstEx - 1, started = false, wantTitle = false, pendingPart = [], skip = false, dedication = false, prefaces = 0, series = '';
   const open = (title, opts = {}) => { cur = { title, blocks: [], ...opts }; out.push(cur); };
+  const seenHeads = new Set();
   for (const b of blocks) {
     const t = b.text;
-    if (b.kind === 'h' && /^Exercitations?\s+[IVXLl1]+\b/i.test(t) && !/^Exercitations\s+(on|concerning)/i.test(t)) {
+    // the editor's summary of the doctrinal and practical observations of the whole exposition, at the end
+    if (/^(Summary|Doctrinal and Practical Observations)\b/i.test(t) && b.kind === 'h' && started) break;
+    // an Exercitation whose heading was lost, known by its title
+    const byTitle = (exByTitle || []).find((x) => b.kind === 'h' && x.re.test(t) && n === x.n - 1);
+    if (byTitle) { n = byTitle.n; open(`${series}Exercitation ${toRoman(n)}. ${byTitle.title}`, { ex: n }); wantTitle = false; seenHeads.clear(); skip = false; continue; }
+    if (b.kind === 'h' && (/^Exercitations?\s+[IVXLl1]+\b/i.test(t) || /^EXERCITATION\s+\S+$/i.test(t) && t.length < 30) && !/^Exercitations\s+(on|concerning)/i.test(t)) {
       const r = parseRoman(t.toUpperCase());
-      n = r && (r === n + 1 || r === 1) ? r : n + 1;
-      open(`Exercitation ${toRoman(n)}`, { ex: n });
+      const restart = r === 1 && n > 2;
+      n = r && (r === 1 && (n === 0 || restart) || r >= n + 1 && r <= n + 2) ? r : n + 1;
+      if (restart) series = 'Of a Day of Sacred Rest, ';
+      if (cur && cur.sabbathPreface && !cur.blocks.length) out.pop();
+      open(`${series}Exercitation ${toRoman(n)}`, { ex: n });
       if (pendingPart.length) { cur.blocks.push(...pendingPart); pendingPart = []; }
-      started = true; wantTitle = true;
+      started = true; wantTitle = true; skip = false; seenHeads.clear();
       continue;
     }
-    if (b.kind === 'h' && wantTitle && cur && !cur.blocks.length) { cur.title += `. ${t.replace(/\.$/, '')}`; continue; }
-    if (b.kind === 'h' && !started && /^(?:[IVXl]{1,4}\.?\s*[—-]+\s*)?(To the|The Preface|Preface\b|To the Reader)/i.test(t)) {
-      const r = /^([IVXl]{1,4})\.?\s*[—-]+\s*(.*)$/.exec(t);
-      open(frontTitles[front++] || (r ? `Preface ${r[1].replace(/l/g, 'I')}: ${r[2]}` : t).replace(/[.,]$/, '')); continue;
+    // Goold's notes after an Exercitation
+    if (b.kind === 'h' && /^(Subsidiary|Supplementary)?\s*Notes?\s+on\s+Exercitation|^Subsidiary\s+Note|^Supplementary\s+Note|^By the Editor/i.test(t)) { skip = true; continue; }
+    // the preface to the Exercitations on the sabbath, part way through the second volume
+    if (b.kind === 'h' && started && /^To the Reader/i.test(t)) { open('Of a Day of Sacred Rest: To the Reader', { sabbathPreface: true }); wantTitle = false; skip = false; continue; }
+    if (b.kind === 'h' && !pendingPart.length && /^(Exercitations|Concerning|Wherein|Together With|And Also)\b/i.test(t)) continue; // (a title page)
+    if (skip) { if (b.kind === 'h' && /^Part\s+[IVXl]+/i.test(t)) skip = false; else continue; }
+    if (b.kind === 'h' && wantTitle && cur && !cur.blocks.length) { cur.title += `${/\.\s/.test(cur.title) ? ' ' : '. '}${t.replace(/^[‘'“]/, '').replace(/\.$/, '')}`; continue; }
+    // the dedication and Owen's prefaces (after Goold's general preface and his note on the prefaces)
+    if (frontRule && b.kind === 'h' && !started) {
+      if (/Right Honourable/i.test(t)) { open('Epistle Dedicatory, to Sir William Morrice'); dedication = true; continue; }
+      if (/^General Preface|^Note in Regard|^Prefatory Notices/i.test(t)) { if (!dedication) cur = null; continue; }
+      if ((dedication || prefaces) && /Christian\s+Reader|Preface|To the Reader/i.test(t)) {
+        // only a numbered heading ("II.—TO THE CHRISTIAN READER") begins a preface: the same words alone are its salutation or running head
+        if (!/^\W{0,3}(?:\S{1,6}\s*[.,]?\s*[—–-]+|\[Greek\])\s*/.test(t)) continue;
+        prefaces++;
+        const label = /Preface to the Reader/i.test(t) ? 'The Preface to the Reader' : /Preface/i.test(t) ? 'The Preface' : 'To the Christian Reader';
+        open(`Preface ${toRoman(prefaces)}: ${label}`);
+        continue;
+      }
     }
     if (b.kind === 'h' && /^Part\s+[IVXl]+/i.test(t)) { pendingPart.push({ t: 'h', text: t.replace(/[.,]$/, '') }); continue; }
-    if (b.kind === 'h' && pendingPart.length) { pendingPart[pendingPart.length - 1].text += `: ${t.replace(/[.,]$/, '')}`; continue; }
+    if (b.kind === 'h' && pendingPart.length && !(cur && cur.blocks.length && started && !/^[A-Z][a-z]/.test(t))) { pendingPart[pendingPart.length - 1].text += `: ${t.replace(/[.,]$/, '')}`; continue; }
     if (!cur) continue;
-    // the numbered argument at the head of an Exercitation
-    if (wantTitle && b.kind === 'p' && /^1\.\s/.test(t) && /\b2\.\s/.test(t) && t.length < 4000) { cur.blocks.push({ t: 'q', text: t }); wantTitle = false; continue; }
-    wantTitle = false;
+    if (!dedication && !started && !prefaces) continue;
+    // the title and the numbered argument at the head of an Exercitation: "THE CANONICAL AUTHORITY … 1. The canonical …"
+    if (wantTitle && b.kind === 'p' && !/[a-z]/.test(t) && t.length < 200) { cur.title += `${/\.\s/.test(cur.title) ? ' ' : '. '}${titleCase(t.replace(/^[‘'“]/, '').replace(/[.,]$/, ''))}`; continue; }
+    if (wantTitle && b.kind === 'p') {
+      wantTitle = false;
+      const m = /^([A-Z][A-Z ,;:’'—-]{8,}?[A-Z][.,]?)\s+(?=\d|[A-Z][a-z])(.*)$/s.exec(t);
+      let rest = t;
+      if (m && !/[a-z]/.test(m[1])) { if (!/\.\s/.test(cur.title)) cur.title += `. ${titleCase(m[1].replace(/[.,]$/, ''))}`; rest = m[2]; }
+      cur.title = cur.title.replace(/\[\s*/g, '[').replace(/\s*\]/g, ']');
+      if (rest.length < 5000 && (/\b2\.\s/.test(rest) && /\b3\.\s/.test(rest) || /^\d[\d\-–,]*\.?\s/.test(rest) && /—|\b\d+[\-–]\d+\./.test(rest) || (rest.match(/—/g) || []).length >= 2)) { cur.blocks.push({ t: 'q', text: rest }); continue; }
+      if (rest !== t) { cur.blocks.push(rest); continue; }
+    }
     if (b.kind === 'chapter' || b.kind === 'verse' || b.kind === 'verseText') continue;
+    if (b.kind === 'h') { const k = normKey(t); if (seenHeads.has(k)) continue; seenHeads.add(k); } // (a running head)
     cur.blocks.push(b.kind === 'p' ? t : { t: b.kind, text: t });
   }
+  for (const c of out) {
+    // a running head read into the title: "… Sin and Grace Necessity of the Priest…"
+    const m = /^((?:Of a Day of Sacred Rest, )?Exercitation [IVXL]+\. )(.*)$/.exec(c.title);
+    if (m) { const k = m[2].indexOf(m[2].slice(0, 12), 12); if (k > 0) c.title = m[1] + m[2].slice(0, k).trim(); }
+    c.blocks = c.blocks.filter((x) => !/^[“"]?Search the Scriptures/i.test(tx(x)));
+  }
+  for (const c of out) c.title = c.title.replace(/\s+/g, ' ').replace(/[.,;:]\s*$/, '').replace(/^(Of a Day of Sacred Rest, Exercitation [IVX]+)\. Concerning (a|the) Day of Sacred Rest\.?\s*/i, '$1. ');
   return out.filter((c) => c.blocks.length);
 }
 function buildExercitations(spec) {
@@ -1422,11 +1478,11 @@ function buildExercitations(spec) {
   return parts.map((p, i) => {
     const id = parts.length > 1 ? `owen-hebrews-${spec.vol}-${i + 1}` : `owen-hebrews-${spec.vol}`;
     const exs = p.map((c) => (/^Exercitation ([IVXL]+)/.exec(c.title) || [])[1]).filter(Boolean);
-    const range = exs.length ? `Exercitations ${exs[0]}–${exs[exs.length - 1]}` : '';
+    const range = parts.length === 1 && spec.rangeLabel || (exs.length ? `Exercitations ${exs[0]}–${exs[exs.length - 1]}` : '');
     return writeBook({
       id, title: `An Exposition of the Epistle to the Hebrews, Volume ${spec.vol}${parts.length > 1 ? `, Part ${i + 1}` : ''}: ${spec.subtitle}${range ? ` (${range})` : ''}`,
       author: 'John Owen', year: spec.year || 1668, category: 'puritan',
-      description: `${spec.description(range)} ${spec.descEnd || HEB_DESC_END}`,
+      description: `${spec.description(range, parts.length > 1 ? i : -1)} ${spec.descEnd || HEB_DESC_END}`,
       source: `https://archive.org/details/${spec.ia}`,
       chapters: chunkLong(p.map((c) => ({ title: c.title, blocks: c.blocks })), 90000),
       note: spec.note,
@@ -1616,17 +1672,23 @@ const HEBREWS = [
     ][Math.max(0, i)]}`,
     descEnd: 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against the 1840 London edition (no second scan of Goold’s volume is to be had).',
     note: 'Goold vol. XXIII; no second scan of the Goold volume: checked against the 1840 London edition' },
-  { vol: 7, ia: 'vindicationofdis00walk', pages: [390, 815], firstChapter: 11, verseParas: true, witness: ['vindicationofdis00walk', 'anexpositionepi01unkngoog'], year: 1684,
-    description: (r) => `${HEB_INTRO} Volume 7 (${r}): faith and the cloud of witnesses from Abel to the prophets, the race set before us and the fatherly chastening of God, Sinai and Zion, and the closing exhortations to love, holiness and steadfastness.`,
+  { vol: 7, ia: 'vindicationofdis00walk', pages: [390, 815], firstChapter: 11, verseParas: true, requireChapter: true, witness: ['vindicationofdis00walk', 'anexpositionepi01unkngoog'], year: 1684,
+    description: (r, i) => `${HEB_INTRO} Volume 7${i >= 0 ? `, Part ${i + 1}` : ''} (${r}): ${[
+      'the nature of faith, “the substance of things hoped for,” and its works in the elders from Abel, Enoch and Noah, through Abraham, Isaac, Jacob and Joseph, to Moses, the passage of the Red Sea, Rahab, and the judges, kings and prophets who through faith subdued kingdoms and were tortured, not accepting deliverance.',
+      'the race set before us, looking unto Jesus, the fatherly chastening of God, the call to follow peace and holiness, the warning from Esau, mount Sinai and mount Zion, the shaking of heaven and earth and the kingdom that cannot be moved, and the closing exhortations to brotherly love, contentment, remembrance of those who rule, steadfastness in grace, bearing Christ’s reproach without the camp, the sacrifice of praise, and the apostle’s prayer to the God of peace.',
+    ][Math.max(0, i)]}`,
     descEnd: TEGG_END,
     note: 'Goold vol. XXIV is not on archive.org: built from the 1840 London (Tegg) edition, vol. IV, and checked against a second copy of it' },
 ];
 const EXERCITATIONS = [
-  { vol: 1, year: 1668, ia: 'worksofjohnowend0018owen', subtitle: 'Exercitations on the Epistle', witness: ['worksofjohnowend0018owen', 'expositionofepis184001owen'],
-    description: (r) => `The preliminary Exercitations to Owen’s Hebrews (${r}): the canonical authority, writer, time and language of the epistle, the Jewish church and its Scriptures, and the promises of the Messiah, his coming and the time of it, proved against the Jews.`,
+  { vol: 1, year: 1668, ia: 'worksofjohnowend0018owen', subtitle: 'Exercitations on the Epistle and on the Messiah', witness: ['worksofjohnowend0018owen', 'expositionofepis184001owen'],
+    description: (r, i) => `The preliminary Exercitations to Owen’s Hebrews${i >= 0 ? `, Part ${i + 1}` : ''} (${r}): ${[
+      'Owen’s dedication and his five prefaces to the four folio volumes of the work; then the canonical authority, writer, time and language of the epistle, its citations of the Old Testament, the oneness of the church and the Jewish division of the Old Testament, and the promises of the Messiah given of old, vindicated against the Jews.',
+      'the proof that the Messiah is come, from Haggai, Malachi and Daniel’s weeks; Jesus of Nazareth proved the only true Messiah and the objections of the Jews answered; and the state and institutions of the Jewish church referred to in the epistle — the law and its sanction, the tabernacle and ark, the priesthood and the sacrifices.',
+    ][Math.max(0, i)]}`,
     descEnd: 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against the 1840 London edition (no second scan of Goold’s volume is to be had).',
     note: 'Goold vol. XVIII; no second scan of the Goold volume: checked against the 1840 London edition' },
-  { vol: 2, year: 1674, ia: 'worksofjohnowend0019owen', subtitle: 'Exercitations on the Priesthood of Christ and the Day of Sacred Rest', witness: ['worksofjohnowend0019owen', 'owensworks19owenuoft', 'worksjohnowenvo03unkngoog'],
+  { vol: 2, year: 1674, firstEx: 25, rangeLabel: 'Exercitations XXV–XXXIV, and Exercitations I–VI on the Sabbath', exByTitle: [{ re: /^The Practical Observance of the Lord’s Day$/, n: 6, title: 'The Practical Observance of the Lord’s Day' }], ia: 'worksofjohnowend0019owen', subtitle: 'The Priesthood of Christ and the Day of Sacred Rest', witness: ['worksofjohnowend0019owen', 'owensworks19owenuoft', 'worksjohnowenvo03unkngoog'],
     description: (r) => `The later Exercitations to Owen’s Hebrews (${r}): the original, nature and discharge of the priesthood of Christ, the covenant of the Redeemer and his call to the office, against the Socinians; and the original, nature, use and continuance of a day of sacred rest.`,
     note: 'Goold vol. XIX; second copies: the 1862 Edinburgh issue (T. & T. Clark) and a second 1854 copy' },
 ];

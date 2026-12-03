@@ -2,24 +2,3 @@
 # One pattern per line: commentary/devotional ids, "topical", or library file names (regex).
 # Remove a line once that content has been checked.
 ^canons-of-dort-full\.book$
-^owen-display-of-arminianism\.book$
-^owen-divine-justice\.book$
-^owen-duty-of-pastors-and-people\.book$
-^owen-eshcol\.book$
-^owen-gospel-church\.book$
-^owen-justification\.book$
-^owen-saints-perseverance-1\.book$
-^owen-saints-perseverance-2\.book$
-^owen-saints-perseverance-3\.book$
-^owen-sermons-1\.book$
-^owen-sermons-2\.book$
-^owen-sermons-3\.book$
-^owen-sermons-4\.book$
-^owen-trinity\.book$
-^owen-worship-of-god\.book$
-^owen-hebrews-3-1\.book$
-^owen-hebrews-3-2\.book$
-^owen-hebrews-4-1\.book$
-^owen-hebrews-4-2\.book$
-^owen-hebrews-6-1\.book$
-^owen-hebrews-6-2\.book$
