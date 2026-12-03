@@ -401,8 +401,13 @@ function tcpBlocks(el, rep, out = []) {
       case 'q': case 'epigraph': case 'argument': case 'quote': case 'cit': {
         const inner = tcpBlocks(c, rep, []);
         const bibl = kids(c, 'bibl').map((b) => para(b)).join(' ');
+        const at = out.length;
         for (const b of inner) out.push(typeof b === 'string' ? { t: 'q', text: b } : b);
+        // (Bates) a printed argument is never a chapter's epigraph
+        if (c.name === 'argument') for (const b of out.slice(at)) if (b.t === 'q') b.arg = true;
         if (bibl && !inner.length) push({ t: 'q', text: bibl });
+        // (Bates) the reference printed over a sermon's text: kept with it, for the epigraph
+        else if (bibl && out[at] && typeof out[at] === 'object') out[at].ref = bibl;
         break;
       }
       case 'bibl': break; // handled by q
@@ -495,9 +500,11 @@ function tcpBook(file, spec, rep) {
 function splitAnchors(chapter, anchors) {
   if (!anchors || !anchors.length) return [chapter];
   const out = [{ title: chapter.title, blocks: [] }];
-  let k = 0;
+  let k = 0, seen = 0;
   for (const x of chapter.blocks) {
-    if (k < anchors.length && new RegExp(anchors[k][0], 'i').test(textOf(x))) {
+    // (Bates) an anchor's optional third member: how many earlier matches to pass over
+    if (k < anchors.length && new RegExp(anchors[k][0], 'i').test(textOf(x)) && seen++ >= (anchors[k][2] || 0)) {
+      seen = 0;
       out.push({ title: typeof anchors[k][1] === 'function' ? anchors[k][1](textOf(x)) : anchors[k][1], blocks: [] });
       k++;
       if (typeof x === 'object' && x.t === 'h' && textOf(x).length < 120) continue;
@@ -723,8 +730,11 @@ function buildTcp(spec) {
       c.title += '. ' + titleCase(words.replace(/[,;:.\s]+$/, '')).replace(/\b(O|I)\b/gi, (x) => x.toUpperCase());
     }
     if (spec.dropArgument && /^Chapter /.test(c.title)) while (c.blocks[0] && typeof c.blocks[0] === 'object' && textOf(c.blocks[0]).length < 300) c.blocks.shift();
-    if (spec.sigFirst && c.blocks[0]?.t === 'q' && !c.blocks[0].arg) c.blocks[0] = { t: 'sig', text: c.blocks[0].text };
-    for (const x of c.blocks) if (typeof x === 'object') delete x.arg;
+    if (spec.sigFirst && c.blocks[0]?.t === 'q' && !c.blocks[0].arg && !c.noSig) {
+      const f = c.blocks[0];
+      c.blocks[0] = { t: 'sig', text: f.ref ? `“${f.text.replace(/^[“"‘']+|[”"’']+$/g, '').replace(/[,;:]$/, '.')}” — ${fmtRef(f.ref)}` : f.text };
+    }
+    for (const x of c.blocks) if (typeof x === 'object') { delete x.arg; delete x.ref; }
   }
   if (spec.fix) spec.fix(book, rep);
   if (spec.witness) {
@@ -811,6 +821,16 @@ function chunkLong(chapters, max = 40000) {
 
 // ═════════════════════════════ the books ═════════════════════════════
 const tcpSource = (id) => `https://github.com/textcreationpartnership/${id}`;
+// "HEB. 2.15." → "Hebrews 2:15", "Psal. CXXX. 4." → "Psalm 130:4"
+const BOOK_NAMES = { gen: 'Genesis', exod: 'Exodus', deut: 'Deuteronomy', job: 'Job', ps: 'Psalm', psa: 'Psalm', psal: 'Psalm', psalm: 'Psalm', prov: 'Proverbs', eccl: 'Ecclesiastes', eccles: 'Ecclesiastes', isa: 'Isaiah', jer: 'Jeremiah', lam: 'Lamentations', ezek: 'Ezekiel', dan: 'Daniel', hos: 'Hosea', mic: 'Micah', mal: 'Malachi', mat: 'Matthew', matt: 'Matthew', matth: 'Matthew', mark: 'Mark', luke: 'Luke', luk: 'Luke', joh: 'John', john: 'John', act: 'Acts', acts: 'Acts', rom: 'Romans', cor: 'Corinthians', gal: 'Galatians', eph: 'Ephesians', phil: 'Philippians', col: 'Colossians', thess: 'Thessalonians', tim: 'Timothy', tit: 'Titus', heb: 'Hebrews', jam: 'James', pet: 'Peter', rev: 'Revelation' };
+function fmtRef(r) {
+  const m = /^\s*(?:([123]|I{1,3})\s*)?([A-Za-z]+)\.?\s*([IVXLCivxlc]+|\d+)[.,:]?\s*(?:v(?:er|erse)?\.?\s*)?(\d+)(?:\s*[-–,]\s*(\d+))?/.exec(r);
+  const name = m && BOOK_NAMES[m[2].toLowerCase()];
+  if (!name) return r.replace(/\s+/g, ' ').replace(/[.\s]+$/, '');
+  const n = m[1] ? (/^\d$/.test(m[1]) ? m[1] : String(m[1].length)) + ' ' : '';
+  const ch = /^\d+$/.test(m[3]) ? m[3] : fromRoman(m[3]);
+  return `${n}${name} ${ch}:${m[4]}${m[5] ? '–' + m[5] : ''}`;
+}
 function sentenceTitle(prefix, strip) {
   return (t) => {
     let s = t.replace(strip, '').trim();
@@ -851,7 +871,7 @@ BOOKS.push({
 const anchored = (prefix, first, rest) => ({ title: `${prefix}, Chapter I. ${first}`, anchors: rest.map(([re, t], i) => [re, `${prefix}, Chapter ${roman(i + 2)}. ${t}`]) });
 BOOKS.push({
   id: 'bates-four-last-things', kind: 'tcp', title: 'The Four Last Things: Death, Judgment, Heaven, Hell', author: 'William Bates', year: 1691, category: 'puritan',
-  description: 'Four discourses, “practically considered and applied”: on Hebrews 2:15, how Christ frees his people from the fear of death; on Acts 17:31, the certainty and righteousness of the last judgment; on Psalm 16:11, the fulness of joy in God’s presence, with a long application on choosing and seeking heaven; and on Mark 9:44, the extremity and eternity of the punishment of hell. From the first edition of 1691, in its original spelling.',
+  description: 'Four discourses, “practically considered and applied”: on Hebrews 2:15, how Christ frees his people from the fear of death; on Acts 17:31, the certainty and righteousness of the last judgment; on Psalm 16:11, the fulness of joy in God’s presence, with a long application on choosing and seeking heaven; and on Mark 9:48, the extremity and eternity of the punishment of hell. From the first edition of 1691, in its original spelling.',
   source: tcpSource('A26786'), tcp: ['A26786'], regularise: true, sigFirst: true, chunk: 45000,
   witness: ['fourlastthingsde00bate', 'fourlastthingsna00bate', 'wholeworksrevwb00bategoog'],
   parts: [{ tcp: 'A26786', chapters: [
@@ -861,7 +881,7 @@ BOOKS.push({
       ['^III\\. I now come to shew how the Death of Christ frees us', 'The Fear of Death Removed by the Death of Christ'],
       ['^Before I proceed to the third Head, I shall resolve a Question', 'Why Believers Die, and the Certainty of Their Resurrection'],
       ['^The fourth General to be considered is, the Persons', 'Who Are Delivered by Christ from the Fear of Death'],
-      ['^To apply this Point, let us', 'Application: Our Obligations to Our Redeemer, and the Danger of an Unprepared Death'],
+      ['^To apply this Point, let us', 'Application: Our Obligations to Our Redeemer'],
       ['^4\\. How incongruous is it to delay', 'Application: The Folly of Delaying Reconciliation with God'],
       ['^2\\. The careful preserving our selves from wilful presumptuous Sins', 'Application: How Death Is Made Comfortable, and How Christians Should Die'],
     ]) },
@@ -874,7 +894,7 @@ BOOKS.push({
     ]) },
     { path: '2.5', ...anchored('Of Heaven', 'The Enjoyment of the Divine Presence in Heaven', [
       ['^This will appear by considering whatever is requisite', 'The Perfection of Heavenly Happiness'],
-      ['^1\\. The Understanding shall clearly see the most excellent Objects', 'The Vision of God'],
+      ['^To unfold this more particularly', 'The Vision of God'],
       ['^2\\. I will consider the blessed Effects of the Vision of God', 'The Effects of the Vision of God upon the Saints'],
       ['^3\\. Union with God by Knowledg and Love', 'Union with God by Knowledge and Love'],
       ['^4\\. In Heaven the innumerable Company of Angels', 'The Communion of the Saints, and the Eternity of Their Joy'],
@@ -892,8 +912,164 @@ BOOKS.push({
       ['^I shall now draw some practical In', 'Application: Practical Inferences'],
     ]) },
   ] }],
+  fix: (b) => { const c = b.chapters.find((x) => /^Of Hell, Chapter III/.test(x.title)); if (['q', 'sig'].includes(c.blocks[0].t)) c.blocks[0] = c.blocks[0].text; },
 });
-// @@BOOKS@@
+// ───────────── 3. Spiritual Perfection Unfolded and Enforced (1699) ─────────────
+const PERFECTION = [
+  'The Text Opened: Cleansing from the Pollutions of the Flesh', 'Anger, Covetousness, and the Lust of the Eyes', 'Pride', 'Pollutions of the Spirit: Infidelity, Hypocrisy and Envy',
+  'The Perfection of Holiness', 'Faith, the First Principle of Perfection', 'The Power of Faith to Overcome All That Opposes Our Salvation', 'Love, the Leading Affection',
+  'Hope and Fear', 'The Promise That God Will Be Our Father, a Motive to Perfect Holiness', 'Signs of Excellent Holiness', 'The Means of Rising to Perfection: Faith, Prayer and the Word',
+  'Continual Watchfulness',
+];
+BOOKS.push({
+  id: 'bates-spiritual-perfection', kind: 'tcp', title: 'Spiritual Perfection Unfolded and Enforced', author: 'William Bates', year: 1699, category: 'puritan',
+  description: 'Bates’s last book, on 2 Corinthians 7:1, “let us cleanse ourselves from all filthiness of the flesh and spirit, perfecting holiness in the fear of God”: the sins of flesh and spirit to be purged — sensuality, anger, covetousness, pride, infidelity, hypocrisy and envy — the nature of evangelical perfection, the graces of faith, love, hope and fear in which it consists, the promises that urge it, its signs, and the means of rising to it. From the first edition of 1699, in its original spelling.',
+  source: tcpSource('A26810'), tcp: ['A26810'], regularise: true, sigFirst: true, chunk: 45000,
+  witness: ['spiritualperfect00bate', 'wholeworksrevwb00unkngoog'],
+
+  parts: [{ tcp: 'A26810', chapters: [
+    { path: '1.3', title: 'The Preface' },
+    ...PERFECTION.map((t, i) => ({ path: `2.${i + 1}`, title: `Chapter ${roman(i + 1)}. ${t}` })),
+  ] }],
+});
+
+// ───────────── 4. The Great Duty of Resignation (1684) ─────────────
+// One continuous discourse in the first edition: divided where the author passes to a new head.
+BOOKS.push({
+  id: 'bates-duty-of-resignation', kind: 'tcp', title: 'The Great Duty of Resignation to the Divine Will in Afflictions', author: 'William Bates', year: 1684, category: 'puritan',
+  description: 'On Matthew 26:39, “not as I will, but as thou wilt”: from the example of our suffering Saviour in Gethsemane, what entire resignation to the will of God under the sharpest afflictions allows and requires, the arguments for it from God’s sovereignty, righteousness, power, fatherly love and wisdom, motives from Christ and the suffering saints, and seven directions for attaining it. From the first edition of 1684, in its original spelling.',
+  source: tcpSource('A26794'), tcp: ['A26794'], regularise: true, sigFirst: true, chunk: 45000,
+  witness: ['wholeworksrevwb00unkngoog'],
+  parts: [{ tcp: 'A26794', chapters: [
+    { path: '1.3', title: 'The Preface' },
+    { path: '2.1', title: 'The Text Opened, and What Is Consistent with Resignation', anchors: [
+      ['^Secondly; I shall now proceed to explicate what is included', 'What Is Implied in Resignation'],
+      ['^I shall now propound the Arguments that will clearly convince', 'Arguments for Resignation: God’s Right, Righteousness, Power and Fatherly Love'],
+      ['^Fifthly; The infinite Wisdom of God orders', 'The Wisdom of God Orders All Things for the Best'],
+      ['^First; by way of Reproof', 'Application: Reproof, and the Example of Our Suffering Saviour'],
+      ['^Secondly; The Consideration of the Suffering Saints', 'Motives from the Suffering Saints, and from Our Own Perfection and Felicity'],
+      ['^Secondly; To these Motives I shall add some Directions', 'Directions for the Performance of This Duty'],
+    ] },
+  ] }],
+});
+
+// ───────────── 5. Sermons of the Forgiveness of Sins, on Psalm 130:4 (1696) ─────────────
+BOOKS.push({
+  id: 'bates-forgiveness-of-sins', kind: 'tcp', title: 'The Forgiveness of Sins: Sermons upon Psalm 130:4', author: 'William Bates', year: 1696, category: 'puritan',
+  description: 'Sermons on Psalm 130:4, “But there is forgiveness with thee, that thou mayest be feared”: what forgiveness contains, that it is God’s prerogative and that he is ready to forgive on the gracious terms of the gospel, the extent and entireness of his pardon, and the uses — a caution against abusing it, comfort for wounded consciences, confession of sin, forgiving others, and thankfulness. From the first edition of 1696, in its original spelling.',
+  source: tcpSource('A26806'), tcp: ['A26806'], regularise: true, sigFirst: true, chunk: 45000,
+  witness: ['wholeworksrevwb00unkngoog'],
+  parts: [{ tcp: 'A26806', chapters: [
+    { path: '2.1', title: 'The Text Opened, and What Is Contained in Forgiveness', anchors: [
+      ['^2\\. I shall next demonstrate, that Forgiveness belongs to God', 'Forgiveness the Prerogative of God'],
+      ['^2dly\\. God is ready to forgive', 'God Is Ready to Forgive: The Gracious Terms of the Gospel'],
+      ['^3\\. That God is ready to forgive, is fully proved', 'Further Proofs That God Is Ready to Forgive'],
+      ['^3\\. I now come to the third general Head', 'God Is Abundant in Forgiveness'],
+      ['^The APPLICATION\\.?$', 'Application: A Caution against Abusing This Doctrine, and Comfort for the Wounded in Spirit'],
+      ['^3dly\\. Let us be excited to seek the pardoning Mercy', 'Application: Seeking Pardon by the Confession of Sin'],
+      ['^2\\. Our pardoning the Offences of others', 'Application: Forgiving Others, and Thankfulness for Pardon'],
+    ] },
+  ] }],
+});
+
+// ───────────── 6. The Soveraign and Final Happiness of Man (1680) ─────────────
+// Not built by default: three quarters of it was taken over by Bates into the Application of
+// "Of Heaven" in The Four Last Things (1691), which the library has. `--only` builds it.
+const FINAL_HAPPINESS = [
+  'The False Happiness Men Pursue, and Rules for Finding the True', 'The Revelation of Man’s Final Happiness in the Gospel', 'The Causes of Heavenly Happiness, and the Holiness Required for It',
+  'Faith in the Redeemer, and the Sincere Choice of Heaven', 'The Choice of Heaven Must Be Early', 'The Choice of Heaven Must Be Constant',
+  'How Men Are Induced to Choose a False Happiness: Directions for Our Choice', 'A Steadfast Belief of Eternal Things', 'Consideration Requisite to a Wise Choice',
+  'The Objects of Consideration', 'Further Motives: God Desires the Happiness of Men', 'The Threatening of Hell', 'The Last Direction: Earnest Prayer for the Spirit',
+];
+BOOKS.push({
+  id: 'bates-final-happiness-of-man', kind: 'tcp', skip: true, title: 'The Sovereign and Final Happiness of Man, with the Effectual Means to Obtain It', author: 'William Bates', year: 1680, category: 'puritan',
+  description: 'Bates on the true end of man: the false happiness most men pursue, the clear revelation of heavenly blessedness in the gospel, the mercy of God and the obedience of Christ as its causes, and the holiness, faith, and early, sincere and constant choice required of all who would obtain it, with directions and motives for making that choice. From the first edition of 1680, in its original spelling.',
+  source: tcpSource('A26808'), tcp: ['A26808'], regularise: true, chunk: 45000,
+  witness: ['tcp:A26786'],
+  // the printed arguments are set as headings here: shown as each chapter's summary
+  fix: (b) => { for (const c of b.chapters) if (c.blocks[0]?.t === 'h' && c.blocks[0].text.length > 80) c.blocks[0] = { t: 'q', text: c.blocks[0].text }; },
+  parts: [{ tcp: 'A26808', chapters: [
+    { path: '1.2', title: 'The Preface' },
+    ...FINAL_HAPPINESS.map((t, i) => ({ path: `2.${i + 1}`, title: `Chapter ${roman(i + 1)}. ${t}` })),
+  ] }],
+});
+
+// ───────────── 7. The Danger of Prosperity (1685) ─────────────
+BOOKS.push({
+  id: 'bates-danger-of-prosperity', kind: 'tcp', title: 'The Danger of Prosperity', author: 'William Bates', year: 1685, category: 'puritan',
+  description: 'Sermons on Proverbs 1:32, “the prosperity of fools shall destroy them”: how prosperity abused feeds the lusts and passions, breeds neglect of God, exposes to Satan, defeats the means of grace and makes men shrink from suffering for Christ; the folly and certain ruin of prosperous sinners; and rules for using prosperity well. From the first edition of 1685, in its original spelling.',
+  source: tcpSource('A26784'), tcp: ['A26784'], regularise: true, sigFirst: true, chunk: 45000,
+  witness: ['fourlastthingsde00bate', 'wholeworksrevwb00unkngoog'],
+  parts: [{ tcp: 'A26784', chapters: [
+    { path: '1.2', title: 'The Preface' },
+    { path: '2.1', title: 'The Text Opened', anchors: [
+      ['^1\\. Prosperity is the continual Incentive', 'Prosperity Inflames the Passions, and Inclines Sinners to Neglect God'],
+      ['^3\\. Prosperity exposes dangerously to the tempting Power of Satan', 'Prosperity Exposes Men to Satan’s Temptations, and to Corrupting Others'],
+      ['^4\\. The Prosperity of Sinners usually renders the means of Grace ineffectual', 'Prosperity Renders the Means of Grace Ineffectual'],
+      ['^5\\. Prosperity renders Men averse from suffering', 'Prosperity Makes Men Averse to Suffering for Christ, and to Repentance'],
+      ['^The second thing to be consider.d, is the Folly', 'The Folly of Prosperous Sinners'],
+      ['^3\\. We are to consider the Justice, the certainty', 'The Justice, Certainty and Heaviness of Their Destruction'],
+      ['^It now follows, that by Application', 'Application: Inferences from the Doctrine'],
+      ['^In the last place, from hence we should be warned', 'Application: Rules for Using Prosperity Aright'],
+    ] },
+  ] }],
+});
+
+// ───────────── 8. The Sure Trial of Uprightness (1689) ─────────────
+BOOKS.push({
+  id: 'bates-sure-trial-of-uprightness', kind: 'tcp', title: 'The Sure Trial of Uprightness', author: 'William Bates', year: 1689, category: 'puritan',
+  description: 'Sermons on Psalm 18:23, “I was also upright before him, and I kept myself from mine iniquity”: that keeping oneself from one’s own peculiar sin is an undeceiving evidence of sincerity — how that sin may be found out from temperament, age, calling, condition, company and times, and from its effects — with motives and means for mortifying it. From the first edition of 1689, in its original spelling.',
+  source: tcpSource('A26811'), tcp: ['A26811'], regularise: true, sigFirst: true, chunk: 45000,
+  witness: ['fourlastthingsde00bate', 'wholeworksrevwb00unkngoog'],
+  parts: [{ tcp: 'A26811', chapters: [
+    { path: '1.3', title: 'The Preface' },
+    { path: '2.1', title: 'The Text Opened, and the Doctrine', anchors: [
+      ['^1\\. What Sin may be denominated a Man.s own', 'How a Man’s Own Sin Is Found Out: The Temper of the Body and the Ages of Life', 1],
+      ['^2\\. I shall now consider the moral Causes of habitual Sins', 'How a Man’s Own Sin Is Found Out: His Calling, Condition, Company and Times'],
+      ['^2\\. I come to show how the peculiar Sin may be discovered from its Effects', 'How a Man’s Own Sin Is Discovered from Its Effects'],
+      ['^2\\. I will now consider what the preserving himself', 'What Keeping Oneself from One’s Own Sin Implies, and How It Proves Uprightness'],
+      ['^The APPLICATION\\.?$', 'Application: Judging Ourselves by This Rule'],
+      ['^2\\. Let us be excited to keep our selves with all Diligence', 'Application: Motives to Keep Ourselves from Our Own Sin'],
+      ['^4\\. Consider how dearly our Sins cost our Saviour', 'Application: Christ’s Sufferings, the Reward of Uprightness, and the Woeful Effects of Sin'],
+      ['^I shall now propound the Means that are requisite', 'Application: Means of Preserving Ourselves from Our Own Sins'],
+    ] },
+  ] }],
+});
+
+// ───────────── 9. Considerations of the Existence of God and of the Immortality of the Soul (1676) ─────────────
+const EXISTENCE = [
+  'The Being of God Proved from the Frame of the World', 'The Air, the Winds, the Sea and the Earth', 'The Body and Soul of Man', 'The World Not Made by Chance, nor by the Necessity of Nature',
+  'The Beginning of the World', 'The Belief of a Deity No Political Invention', 'The Duties of Reasonable Creatures to Their Maker', 'The Immortality of the Soul: Its Spiritual Nature',
+  'The Acts of the Will Prove the Soul Spiritual', 'The Moral Arguments for the Soul’s Immortality', 'The Justice of God an Argument of Future Recompences', 'Further Arguments for Future Recompences',
+  'What Influence the Doctrine of a Future State Should Have upon Our Practice',
+];
+BOOKS.push({
+  id: 'bates-existence-of-god', kind: 'tcp', title: 'Considerations of the Existence of God and of the Immortality of the Soul', author: 'William Bates', year: 1676, category: 'puritan',
+  description: 'Bates’s apologetic “for the cure of infidelity”: the being of God proved from the frame of the world and of man, from the beginning of the world and the universal consent of mankind; the immortality of the soul from its spiritual nature and from the moral arguments of God’s justice; and the influence the belief of future recompences should have upon our lives. From the first edition of 1676, in its original spelling.',
+  source: tcpSource('A26782'), tcp: ['A26782'], regularise: true, chunk: 45000,
+  witness: ['wholeworksrevwb01bategoog'],
+  parts: [{ tcp: 'A26782', chapters: [
+    { path: '1.2', title: 'The Preface' },
+    ...EXISTENCE.map((t, i) => ({ path: `2.${i + 1}`, title: `Chapter ${roman(i + 1)}. ${t}` })),
+  ] }],
+});
+
+// ───────────── 10. The funeral sermon for Richard Baxter (1692) ─────────────
+BOOKS.push({
+  id: 'bates-funeral-sermon-for-baxter', kind: 'tcp', title: 'A Funeral Sermon for Mr. Richard Baxter, with an Account of His Life', author: 'William Bates', year: 1692, category: 'biography',
+  description: 'Bates’s sermon at the funeral of his friend Richard Baxter (died 8 December 1691), on Luke 23:46, “Father, into thy hands I commend my spirit” — the ground and blessedness of the saints’ committing their souls to God — followed by his account of Baxter’s life, ministry at Kidderminster, writings, graces, last sickness and dying words. From the first edition of 1692, in its original spelling.',
+  source: tcpSource('A26788'), tcp: ['A26788'], regularise: true, sigFirst: true, chunk: 45000,
+  witness: ['funeralsermonfor00bate', 'wholeworksrevwb01bategoog'],
+  parts: [{ tcp: 'A26788', chapters: [
+    { path: '1.2', title: 'Dedication to Sir Henry Ashurst' },
+    { path: '2.1', title: 'The Sermon: Committing the Soul into the Hands of God', anchors: [
+      ['^The Application\\.?$', 'The Application'],
+      ['^I have now finisht my Discourse upon the Text', 'An Account of the Life and Death of Mr. Richard Baxter'],
+      ['^Postscript\\.?$', 'Postscript'],
+    ] },
+  ] }],
+});
+
 
 // ═════════════════════════════ main ═════════════════════════════
 function buildOne(spec) {
@@ -903,7 +1079,8 @@ function buildOne(spec) {
   else throw new Error(`unknown kind ${spec.kind}`);
   if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
   // stray marks of marginal notes ("*") left in the running text
-  mapBlocks(book, (x) => { const t = textOf(x).replace(/(^|\s)\*+(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim(); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
+  // (Bates) and a raised point printed for a full stop ("evil·") or as a stray mark (" · ")
+  mapBlocks(book, (x) => { const t = textOf(x).replace(/(^|\s)\*+(?=\s|$)/g, '$1').replace(/(?<=[a-z])·(?=\s|$)/g, '.').replace(/\s·\s/g, ' ').replace(/\s{2,}/g, ' ').trim(); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
   checkBook(book);
   writeBook(book);
 }
