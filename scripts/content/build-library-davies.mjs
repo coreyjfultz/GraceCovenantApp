@@ -158,7 +158,7 @@ const kjvCache = new Map();
 function kjv(book) { if (!kjvCache.has(book)) kjvCache.set(book, readJson(join(KJV_DIR, `${book}.json`))); return kjvCache.get(book); }
 let KJV_NAMES = null;
 function kjvName(id) { KJV_NAMES ||= Object.fromEntries(readJson(join(ROOT, 'content', 'bible', 'kjv', 'meta.json')).books.map((b) => [b.id, b.name])); return KJV_NAMES[id]; }
-const BOOK_ABBR = { gen: 'GEN', genesis: 'GEN', exod: 'EXO', exodus: 'EXO', ex: 'EXO', lev: 'LEV', num: 'NUM', numb: 'NUM', deut: 'DEU', deuteronomy: 'DEU', josh: 'JOS', joshua: 'JOS', judg: 'JDG', ruth: 'RUT', sam: 'SA', samuel: 'SA', kings: 'KI', chron: 'CH', chronicles: 'CH', ezra: 'EZR', neh: 'NEH', nehemiah: 'NEH', esth: 'EST', job: 'JOB', ps: 'PSA', psa: 'PSA', psal: 'PSA', psalm: 'PSA', psalms: 'PSA', prov: 'PRO', proverbs: 'PRO', eccles: 'ECC', eccl: 'ECC', ecclesiastes: 'ECC', cant: 'SNG', song: 'SNG', isa: 'ISA', isaiah: 'ISA', jer: 'JER', jeremiah: 'JER', lam: 'LAM', lamentations: 'LAM', ezek: 'EZK', ezekiel: 'EZK', dan: 'DAN', daniel: 'DAN', hos: 'HOS', hosea: 'HOS', joel: 'JOL', amos: 'AMO', obad: 'OBA', jonah: 'JON', mic: 'MIC', micah: 'MIC', nah: 'NAM', hab: 'HAB', habakkuk: 'HAB', zeph: 'ZEP', zephaniah: 'ZEP', hag: 'HAG', haggai: 'HAG', zech: 'ZEC', zechariah: 'ZEC', mal: 'MAL', malachi: 'MAL', matt: 'MAT', mat: 'MAT', matthew: 'MAT', mark: 'MRK', luke: 'LUK', john: 'JHN', acts: 'ACT', rom: 'ROM', romans: 'ROM', cor: 'CO', corinthians: 'CO', gal: 'GAL', galatians: 'GAL', eph: 'EPH', ephes: 'EPH', ephesians: 'EPH', phil: 'PHP', philippians: 'PHP', col: 'COL', colossians: 'COL', thess: 'TH', thessalonians: 'TH', tim: 'TI', timothy: 'TI', tit: 'TIT', titus: 'TIT', philem: 'PHM', heb: 'HEB', hebrews: 'HEB', jas: 'JAS', james: 'JAS', pet: 'PE', peter: 'PE', jude: 'JUD', rev: 'REV', revelation: 'REV', revelations: 'REV' };
+const BOOK_ABBR = { gen: 'GEN', genesis: 'GEN', exod: 'EXO', exodus: 'EXO', ex: 'EXO', lev: 'LEV', num: 'NUM', numb: 'NUM', deut: 'DEU', deuteronomy: 'DEU', josh: 'JOS', joshua: 'JOS', judg: 'JDG', ruth: 'RUT', sam: 'SA', samuel: 'SA', kings: 'KI', chron: 'CH', chronicles: 'CH', ezra: 'EZR', neh: 'NEH', nehemiah: 'NEH', esth: 'EST', job: 'JOB', ps: 'PSA', psa: 'PSA', psal: 'PSA', psalm: 'PSA', psalms: 'PSA', prov: 'PRO', proverbs: 'PRO', eccles: 'ECC', eccl: 'ECC', ecclesiastes: 'ECC', cant: 'SNG', song: 'SNG', isa: 'ISA', isaiah: 'ISA', jer: 'JER', jeremiah: 'JER', lam: 'LAM', lamentations: 'LAM', ezek: 'EZK', ezekiel: 'EZK', dan: 'DAN', daniel: 'DAN', hos: 'HOS', hosea: 'HOS', joel: 'JOL', amos: 'AMO', obad: 'OBA', jonah: 'JON', mic: 'MIC', micah: 'MIC', nah: 'NAM', hab: 'HAB', habakkuk: 'HAB', zeph: 'ZEP', zephaniah: 'ZEP', hag: 'HAG', haggai: 'HAG', zech: 'ZEC', zechariah: 'ZEC', mal: 'MAL', malachi: 'MAL', matt: 'MAT', mat: 'MAT', matthew: 'MAT', mark: 'MRK', luke: 'LUK', john: 'JHN', acts: 'ACT', rom: 'ROM', romans: 'ROM', cor: 'CO', corinthians: 'CO', gal: 'GAL', galatians: 'GAL', galat: 'GAL', eph: 'EPH', ephes: 'EPH', ephesians: 'EPH', phil: 'PHP', philippians: 'PHP', col: 'COL', colossians: 'COL', thess: 'TH', thessalonians: 'TH', tim: 'TI', timothy: 'TI', tit: 'TIT', titus: 'TIT', philem: 'PHM', heb: 'HEB', hebrews: 'HEB', jas: 'JAS', james: 'JAS', pet: 'PE', peter: 'PE', jude: 'JUD', rev: 'REV', revelation: 'REV', revelations: 'REV' };
 /** "1 Thess. ii. 8" → { book: '1TH', chapter: 2, verse: 8, endVerse } */
 function parseRef(ref) {
   const m = /^(?:([123])\s*)?([A-Za-z]+)\.?\s+([ivxlcIVXLC]+|\d+)\.?\s*,?\s*(\d+)(?:\s*[-–,]\s*(\d+))?/.exec(ref.trim());
@@ -181,6 +181,8 @@ function kjvQuote(quote, r) {
   if (!text) return null;
   const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
   const k = text.split(/\s+/);
+  // the first word of each verse
+  const starts = new Set(); { let n = 0; const ch = kjv(r.book).chapters[r.chapter - 1]; for (const v of ch.slice(r.verse - 1, (r.endVerse || r.verse) + 1)) { starts.add(n); n += v.split(/\s+/).length; } }
   const kn = k.map(norm);
   const q = quote.split(/\s+/).map(norm).filter(Boolean);
   if (q.length < 2) return null;
@@ -202,9 +204,12 @@ function kjvQuote(quote, r) {
   const span = k.slice(best.i, best.j + 1);
   // most of the quotation's words in order
   const sn = span.map(norm);
-  let common = 0, x = 0; for (const w of q) { const f = sn.indexOf(w, x); if (f >= 0) { common++; x = f + 1; } }
+  let prev = new Array(sn.length + 1).fill(0);
+  for (const w of q) { const cur = [0]; for (let j = 1; j <= sn.length; j++) cur[j] = w === sn[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]); prev = cur; }
+  const common = prev[sn.length];
   if (common / q.length < 0.75) return null;
-  return span.join(' ').replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[,;:.]$/, '');
+  const VERSE_START = /^(And|For|But|Even|That|Which|Who|Whom|Because|Saying|Casting|To|In|Of|With|Neither|Nor|Or|Yet|So|Being|Having|If|When|Lest|Unto|How|What|Wherein|Whereby|Shall|Will|Should|Being|Not|Now|Then|Than|Upon|Through|Where|While|Whether|Until|As|By|From|At|Even)$/;
+  return span.map((w, n) => (n > best.i - best.i && n > 0 && VERSE_START.test(w) && starts.has(best.i + n) && !/[.?!]$/.test(span[n - 1]) ? w.toLowerCase() : w)).join(' ').replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[,;:.]$/, '');
 }
 
 // ═════════════════════════════ scans: page layout (archive.org _djvu.xml) ═════════════════════════════
@@ -236,7 +241,7 @@ const SENT_END = /[.!?:;"”’')\]]\s*$/;
  * stanza (stanzas told apart by the space between them). Returns
  * [{ kind: 'p'|'n'|'v', lines: [text…], page, small, centred }].
  */
-function scanParas(id, { from = 0, to = Infinity, headRe = null } = {}) {
+function scanParas(id, { from = 0, to = Infinity, headRe = null, versePages = [] } = {}) {
   const pages = xmlPages(id).filter((p) => p.index >= from && p.index <= to);
   const all = pages.flatMap((p) => p.paras.flat()).filter((x) => x.n >= 5);
   const H = median(all.map((x) => x.h));
@@ -261,7 +266,9 @@ function scanParas(id, { from = 0, to = Infinity, headRe = null } = {}) {
       /^\W{0,3}[\dIlio|]{1,3}\W{0,2}\s+\S|\S\s+\W{0,2}[\dIlio|SB]{1,3}\W{0,3}$/.test(tt) && tt.replace(/[^A-Z]/g, '').length >= 3
       || /^\W{0,3}[xXvViIlL1|]{1,7}\W{0,2}\s+\S|\S\s+\W{0,2}[xXvViIlL1|UJ\]\\]{1,7}\W{0,3}$/.test(tt) && /\b(LIFE|TIMES|AUTHOR|PREFACE|AUTHUR|AUTHOE)\b/i.test(tt)
       || /^\W*\d{1,3}\W*$/.test(tt)
-      || headRe && headRe.test(tt));
+      || headRe && headRe.test(tt)
+      // a running head whose page number was lost: a short line in capitals over the text
+      || tt.length < 60 && /\s/.test(tt) && lowerShare(tt) < 0.15 && !/^(SERMON|POEMS|PREFACE|CONTENTS|INTRODUCTORY|A HYMN|HYMN|END OF)/i.test(tt) && lines[1] && !/^SERMON/i.test(lines[1].text) && lowerShare(lines[1].text) > 0.5);
     if (isHead) { stats.heads++; lines.shift(); }
     // foot: signature marks ("4*", "Vol. I. 5"), stamps, specks — short lines at the bottom
     for (;;) {
@@ -295,7 +302,8 @@ function scanParas(id, { from = 0, to = Infinity, headRe = null } = {}) {
     const body = lines.filter((x) => !notePis.has(x.pi));
     const noteLines = lines.filter((x) => notePis.has(x.pi));
     // verse: lines set in from both margins, two or more together
-    const verseLike = body.map((x, i) => x.l - L > H * 0.9 && R - x.r > H * 2.5 && /[a-z]/.test(x.text) && !/^SERMON/i.test(x.text) && x.r - x.l > H * 3 && !(i > 0 && /[-¬]$/.test(body[i - 1].text.trim())));
+    const forced = versePages.length && pg.index >= versePages[0] && pg.index <= versePages[1];
+    const verseLike = body.map((x, i) => forced ? lowerShare(x.text) > 0.4 : x.l - L > H * 0.9 && R - x.r > H * 2.5 && /[a-z]/.test(x.text) && !/^SERMON/i.test(x.text) && x.r - x.l > H * 3 && !(i > 0 && /[-¬]$/.test(body[i - 1].text.trim())));
     const verse = verseLike.map((v, i) => v && (verseLike[i - 1] || verseLike[i + 1]));
     const vgaps = []; for (let i = 1; i < body.length; i++) if (verse[i] && verse[i - 1]) { const d = body[i].t - body[i - 1].t; if (d > H * 0.6 && d < P * 1.2) vgaps.push(d); }
     const VP = Math.min(P, median(vgaps) || P); // line pitch of the verse (often in smaller type)
@@ -517,28 +525,38 @@ function crossCheck(paras, { same = [], other = [], label = '' } = {}) {
       const r = m.w.map((q) => x.W.raw[q]).join(' ');
       reads.push({ r, low: lowTok(r), same: x.same, two: m.w.length === 2, join: !!m.join });
     }
+    if (process.env.DEBUG_WORD === pl) console.log("    debug", pl, JSON.stringify(reads), wit.map((x) => { const m = x.map[i]; return m?.w ? x.W.text.slice(x.W.pos[m.w[0]] - 60, x.W.pos[m.w[0]] + 40).replace(/\s+/g, " ") : null; }));
     if (!reads.length) continue;
-    if (!knownTok(pl) || (toks[i + 1] && reads.some((x) => x.join) && !knownTok(P[i + 1]))) {
+    const canJoin = toks[i + 1] && toks[i + 1].pi === toks[i].pi && !/\d/.test(pl + P[i + 1]) && !/^[ivxlc]+$/.test(pl) && !/^[ivxlc]+$/.test(P[i + 1]) && (!knownTok(pl) || !knownTok(P[i + 1]));
+    if (!knownTok(pl) || (canJoin && reads.some((x) => x.join))) {
       stats.unknown++;
       // the readings that are words, weighted: the same printing 1, another edition ½
       const score = new Map();
       for (const x of reads) {
-        const ok = x.two ? x.r.split(' ').every((w) => knownTok(w.toLowerCase())) : knownTok(x.low);
+        const ok = x.two ? x.r.split(' ').every((w) => w.length >= 2 && knownTok(w.toLowerCase())) && x.low.replace(' ', '') !== pl : knownTok(x.low);
         if (!ok || /\d/.test(x.r)) continue;
-        const pw = x.join && toks[i + 1] ? pl + P[i + 1] : pl;
-        if (x.join && knownTok(pl) && knownTok(P[i + 1])) continue;
+        if (x.join && !canJoin) continue;
+        const pw = x.join ? pl + P[i + 1] : pl;
         const d = editDistance(pw.replace(/\s/g, ''), x.low.replace(/\s/g, ''));
-        const near = d <= Math.max(2, Math.ceil(pw.length / 2)) || /[^a-z']/.test(pw);
+        if (x.join && (d > (pw.length >= 8 ? 2 : 1) || x.low === pl || x.low === P[i + 1])) continue;
+        const near = pw.length <= 2 ? d <= 1 : d <= Math.max(2, Math.ceil(pw.length / 2)) || /[^a-z']/.test(pw);
         if (!near) continue;
         if (!x.same && d > Math.max(1, Math.floor(pw.length / 3)) && !/[^a-z']/.test(pw)) continue;
         const key = x.low + (x.join ? '\u0001' : '');
         score.set(key, (score.get(key) || 0) + (x.same ? 1 : 0.5));
       }
+      // no reading is a word (a Latin quotation, a name): the reading the other copies agree on
+      if (!score.size && !/^[A-Z]/.test(p)) {
+        const agree = new Map();
+        for (const x of reads) if (!x.two && !x.join && /^[a-z]+$/.test(x.low) && x.low !== pl && editDistance(pl, x.low) <= Math.max(1, Math.floor(pl.length / 3))) agree.set(x.low, (agree.get(x.low) || 0) + (x.same ? 1 : 0.5));
+        const best = [...agree].sort((a, b) => b[1] - a[1])[0];
+        if (best && best[1] >= 1.5) score.set(best[0], best[1]);
+      }
       const ranked = [...score].sort((a, b) => b[1] - a[1]);
       if (ranked.length && (!ranked[1] || ranked[0][1] > ranked[1][1])) {
         const key = ranked[0][0], join = key.endsWith('\u0001'), best = key.replace('\u0001', '');
         const orig = reads.find((x) => x.low === best && x.join === join).r;
-        edits.set(i, { rep: recase(p, orig), join });
+        edits.set(i, { rep: /^\d$/.test(p) ? orig.toUpperCase() : recase(p, orig), join });
         if (join) stats.joined++; else if (orig.includes(' ')) stats.split++; else stats.filled++;
       }
       continue;
@@ -613,6 +631,7 @@ function crossCheck(paras, { same = [], other = [], label = '' } = {}) {
 function ocrClean(t) {
   return t
     .replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ')
+    .replace(/v\/(?=[a-z])/g, "w").replace(/\bv[\/,.](?=(?:ith|hich|orld|ould|hat|ill|ere|as|ay|ays|hen|here|ho|hom|hose|ord|ords|ork|orks|ell|isdom|ithout|ithin|ise|ar|ars|ant|ants|e)\b)/g, 'w').replace(/\bV[\/,.](?=[a-z])/g, 'W') // "w" read as "v/" 
     .replace(/(^|\n)\s*(?:u|11|K|«|\*'|'\*|\*\*|“\*)\s+(?=[A-Z])/g, '$1"') // an opening quote misread at the start of a line of verse
     .replace(/(^|\s)(?:\*\*|'\*|\*'|"\*|\*")\s?(?=[A-Za-z])/g, '$1"')
     .replace(/(?<=\s)\/(?=\s+[a-z]{2,})/g, 'I') // italic I read as "/"
@@ -625,6 +644,15 @@ function ocrClean(t) {
     .replace(/(^|\s)[*†‡§¶■•♦]+(?=\s|$)/g, '$1')
     .replace(/[■•♦^|]/g, '')
     .trim();
+}
+/** Stops the cross-check could not settle, and stray signs. */
+function stopFallback(t) {
+  return t
+    .replace(/(?<=[a-z])\s?[1%\\](?=\s*[—"”]|\s+["“]?[A-Z]|\s*$)/g, '?')
+    .replace(/(?<=[a-z])\s[%\\$}](?=\s+[a-z])/g, ';')
+    .replace(/\{(?=[A-Za-z])/g, '(').replace(/(?<=[a-z])\}(?=[\s,.;:])/g, ')')
+    .replace(/[<>#{}\\|^~_=+@]/g, '').replace(/%(?!\d)/g, '')
+    .replace(/[£¥©®¢§]/g, ' ').replace(/[ \t]{2,}/g, ' ').replace(/\s+([,.;:!?])/g, '$1');
 }
 /** Curl straight quotes: attached to the word before → closing, to the word after → opening, free →
  *  alternating within the paragraph. */
@@ -675,7 +703,7 @@ function ocrRepairWords(book) {
 // ═════════════════════════════ scans: the sermons ═════════════════════════════
 /** "Jer. xxxi. 18, 19, 20." → { book, chapter, verses: [18,19,20] } */
 function parseCite(ref) {
-  const m = /^(?:([123])\s*|(I)\s+)?([A-Za-z]+)\.?\s*([ivxlcIVXLC]+|\d+)[.,]?\s*(\d+(?:\s*(?:[,–-]|and)\s*\d+)*)/.exec(ref.trim().replace(/\s+/g, ' '));
+  const m = /^\W{0,2}(?:([123])\.?\s*|(I)\s+)?([A-Za-z]+)[.,]?\s*([A-Za-z]{1,8}|\d+)[.,]?\s*(\d+(?:\s*(?:[,–-]|and)\s*\d+)*)/.exec(ref.trim().replace(/\s+/g, ' '));
   if (!m) return null;
   m.splice(1, 2, m[1] || (m[2] ? '1' : undefined));
   let code = BOOK_ABBR[m[2].toLowerCase()];
@@ -683,7 +711,8 @@ function parseCite(ref) {
   const n = m[1];
   if (code === 'JHN' && n) code = `${n}JN`;
   else if (code.length === 2) { if (!n) return null; code = n + code; }
-  const chapter = /^\d+$/.test(m[3]) ? +m[3] : fromRoman(m[3]);
+  const chapter = /^\d+$/.test(m[3]) ? +m[3] : ocrRoman(m[3]);
+  if (!chapter) return null;
   const verses = [];
   for (const part of m[4].split(/\s*(?:,|and)\s*/)) {
     const r = /^(\d+)\s*[–-]\s*(\d+)$/.exec(part);
@@ -692,10 +721,17 @@ function parseCite(ref) {
   if (!verses.length) return null;
   return { book: code, chapter, verses };
 }
+/** A chapter number in roman figures as the scan may read it: "m", "hi", "in" for iii, "xn" for
+ *  xii, "vm" for viii, "Lin" for liii, "IL" for ii. */
+function ocrRoman(t) {
+  const tries = [t.toLowerCase(), t.toLowerCase().replace(/hi|in|m/g, 'iii').replace(/n|u/g, 'ii'), t.toLowerCase().replace(/l(?=[il]*$)/g, 'i'), t.toLowerCase().replace(/hi|in|m/g, 'iii').replace(/n|u/g, 'ii').replace(/l(?=[il]*$)/g, 'i')];
+  for (const x of tries) if (/^[ivxlc]+$/.test(x) && ROMAN_RE.test(x.toUpperCase())) return fromRoman(x);
+  return 0;
+}
 function citeLabel(c) {
   const v = c.verses;
   const contiguous = v.every((x, i) => i === 0 || x === v[i - 1] + 1);
-  return `${kjvName(c.book)} ${c.chapter}:${v.length === 1 ? v[0] : contiguous ? `${v[0]}–${v[v.length - 1]}` : v.join(', ')}`;
+  return `${kjvName(c.book).replace(/^Psalms$/, 'Psalm')} ${c.chapter}:${v.length === 1 ? v[0] : contiguous ? `${v[0]}–${v[v.length - 1]}` : v.join(', ')}`;
 }
 /** A sermon's text, "Luke xvi. 27—31.—Then he said, …", as a {t:'sig'} block. */
 function sermonSig(text, rep) {
@@ -703,17 +739,34 @@ function sermonSig(text, rep) {
   const m = /^(.{3,40}?\d[\d,\s–-]*(?:and\s+\d+)?)\.?\s*(?:[—–-]+\s*|(?=[A-Z/]))(.+)$/s.exec(t0);
   if (!m) { rep.push(`text not parsed: ${text.slice(0, 80)}`); return { t: 'sig', text }; }
   const cite = parseCite(m[1]);
-  let quote = m[2].replace(/[“”"]/g, '').replace(/[.,;:\s]+$/, '').trim();
+  let quote = m[2].replace(/[“”"]/g, '').replace(/[.,;:\s]+$/, '').replace(/^0\b/, 'O').replace(/,?\s*(?:&c|and)\.?$/, '').trim();
   if (!cite || !kjvName(cite.book)) { rep.push(`reference not understood: ${m[1]}`); return { t: 'sig', text: `“${quote}.” — ${m[1].trim()}` }; }
   // contiguous verses: the KJV words, when the printed text is the KJV's
   const v = cite.verses;
-  const k = kjvQuote(quote, { book: cite.book, chapter: cite.chapter, verse: v[0], endVerse: v[v.length - 1] });
-  if (k) quote = k;
+  let k = kjvQuote(quote, { book: cite.book, chapter: cite.chapter, verse: v[0], endVerse: v[v.length - 1] });
+  if (!k && v.length > 1 && !v.every((x, i) => i === 0 || x === v[i - 1] + 1)) {
+    // "27, 29" for "27, 28": the verses from the first, as many as were cited
+    for (const last of [v[0] + v.length - 1, v[v.length - 1]]) {
+      const kk = kjvQuote(quote, { book: cite.book, chapter: cite.chapter, verse: v[0], endVerse: last });
+      if (kk) { k = kk; cite.verses = Array.from({ length: last - v[0] + 1 }, (_, i) => v[0] + i); break; }
+    }
+  }
+  if (!k) {
+    // a misread chapter number: the one chapter of the book whose verses match
+    const hits = [];
+    for (let c = 1; c <= kjv(cite.book).chapters.length; c++) {
+      if (c === cite.chapter) continue;
+      const kk = kjvQuote(quote, { book: cite.book, chapter: c, verse: v[0], endVerse: v[v.length - 1] });
+      if (kk) hits.push([c, kk]);
+    }
+    if (hits.length === 1) { rep.push(`chapter read as ${cite.chapter}, set to ${hits[0][0]} (${kjvName(cite.book)})`); cite.chapter = hits[0][0]; k = hits[0][1]; }
+  }
+  if (k) quote = k.replace(/^\((.*)\)$/, '$1').replace(/^\(([^()]*)$/, '$1').replace(/\.\)$/, '');
   else rep.push(`text kept as printed (${citeLabel(cite)}): ${quote.slice(0, 70)}`);
   const end = /[?!]$/.test(quote) ? '' : '.';
   return { t: 'sig', text: `“${quote}${end}” — ${citeLabel(cite)}` };
 }
-const REF_START = /^(?:[123I]\s*)?[A-Z][a-z]{1,12}\.?\s*[ivxlcIVXLC]+[.,]?\s*\d/;
+const REF_START = /^\W{0,2}(?:[123I]\.?\s*)?[A-Za-z]{2,12}[.,]?\s*[A-Za-z]{1,8}[.,]?\s*\d[\d,\s\-–]*(?:and\s*\d+)?[.,]?-?\s*(?:[—–-]|(?=[A-Z/“"]))/;
 const lowerShare = (t) => { const L = t.replace(/[^A-Za-z]/g, ''); return L.length ? t.replace(/[^a-z]/g, '').length / L.length : 0; };
 /** A footnote as a block after its paragraph: verse kept line by line; one that is only Scripture
  *  references is dropped. */
@@ -739,10 +792,13 @@ function noteBlock(n) {
  *   start     a regex for the paragraph after which the sermons begin (the half-title)
  */
 function buildScan(spec) {
-  const paras = scanParas(spec.ia, { from: spec.fromPage || 0 });
+  const paras = scanParas(spec.ia, { from: spec.fromPage || 0, versePages: spec.versePages || [] });
   const items = paras.map((p) => ({ ...p, text: ocrClean(p.kind === 'v' ? p.lines.join('\n') : joinLines(p.lines)) }));
-  crossCheck(items, { same: spec.same, other: (spec.other || []).map((x) => x), label: '' });
-  for (const x of items) x.text = smartQuotes(x.text);
+  // the text and the footnotes separately (a note set after a paragraph that runs on to the next page
+  // is out of the order of the other copies)
+  crossCheck(items.filter((x) => x.kind !== 'n'), { same: spec.same, other: spec.other || [], label: 'text: ' });
+  crossCheck(items.filter((x) => x.kind === 'n'), { same: spec.same, other: spec.other || [], label: 'notes: ' });
+  for (const x of items) { x.text = smartQuotes(stopFallback(x.text)); for (const [re, r] of spec.pre || []) x.text = x.text.replace(re, r); }
   const rep = [];
   const chapters = [];
   const blocksOf = (list) => {
@@ -766,42 +822,79 @@ function buildScan(spec) {
     const list = items.slice(a + (f.skip ?? 1), b);
     let blocks = blocksOf(list);
     if (f.fix) blocks = f.fix(blocks);
-    chapters.push({ title: f.title, blocks, chunk: f.chunk });
+    chapters.push({ title: f.title, blocks, chunk: f.chunk, keepLatin: f.keepLatin });
     pos = b;
   }
   // the sermons
-  const s0 = items.findIndex((x, i) => i >= pos && spec.start.test(x.text));
+  const s0 = items.findIndex((x, i) => i >= pos && x.page >= spec.startPage);
   if (s0 < 0) throw new Error(`${spec.id}: start not found`);
   const heads = [];
-  for (let i = s0; i < items.length; i++) if (items[i].kind === 'p' && /^SERMON[S.,]?\s+[IVXLCl1Tn]+\S*\s*\.?$/.test(items[i].text.trim()) && items[i].text.length < 22) heads.push(i);
+  for (let i = s0; i < items.length; i++) if (items[i].kind === 'p' && /^S[EI][RE]MON[S.,]?\s+[IVXLCl1Tn][IVXLCl1Tn ]*\S?\s*[.,*]?$/.test(items[i].text.trim()) && items[i].text.length < 24) heads.push(i);
   if (heads.length !== spec.titles.length) {
     console.warn(`  ! ${heads.length} sermon headings found, ${spec.titles.length} expected`);
     for (const h of heads) console.warn(`    ${items[h].text}`);
     throw new Error(`${spec.id}: sermon headings`);
   }
   heads.forEach((h, k) => {
-    const end = k + 1 < heads.length ? heads[k + 1] : items.findIndex((x, i) => i > h && spec.end && spec.end.test(x.text));
+    const end = k + 1 < heads.length ? heads[k + 1] : items.findIndex((x, i) => i > h && spec.end.test(x.text));
     let list = items.slice(h + 1, end > 0 ? end : items.length);
     // the title lines (in capitals), then the text
     while (list.length && list[0].kind === 'p' && lowerShare(list[0].text) < 0.25 && !REF_START.test(list[0].text)) list.shift();
-    let sig = null;
+    const sigs = [];
     if (list.length && REF_START.test(list[0].text)) {
       let t = list.shift().text;
       // a text that runs on into a second line set as its own paragraph
-      while (list.length && !/[.?!]["”’]?$/.test(t.trim()) && list[0].text.length < 120) t += ' ' + list.shift().text;
-      sig = sermonSig(t, rep);
+      while (list.length && !/[.?!]["”’]?\s*—?$/.test(t.trim()) && list[0].text.length < 120 && /^[a-z]/.test(list[0].text) && !/^(with|and)$/i.test(list[0].text.trim())) t += ' ' + list.shift().text;
+      sigs.push(sermonSig(t.replace(/\s*—\s*$/, ''), rep));
+      // a second text: "with" / "Chap. xxxiv. 6, 7.—…"
+      if (list.length > 1 && /^(with|and)\.?$/i.test(list[0].text.trim()) && /^(Chap|Ver)/.test(list[1].text)) {
+        list.shift();
+        const book = /^\W{0,2}((?:[123]\.?\s*)?[A-Za-z]+)/.exec(t)[1];
+        sigs.push(sermonSig(list.shift().text.replace(/^Chap[.,]?/, book + '.'), rep));
+      }
     } else rep.push(`no text found for sermon ${roman(spec.first + k)}`);
     const n = spec.first + k;
-    chapters.push({ title: `Sermon ${roman(n)}. ${spec.titles[k]}`, blocks: [...(sig ? [sig] : []), ...blocksOf(list)] });
+    chapters.push({ title: `Sermon ${roman(n)}. ${spec.titles[k]}`, blocks: [...sigs, ...blocksOf(list)] });
   });
+  // back matter
+  for (const f of spec.back || []) {
+    const a = items.findIndex((x, i) => i > heads[heads.length - 1] && f.from.test(x.text));
+    const b = items.findIndex((x, i) => i > a && f.to.test(x.text));
+    if (a < 0 || b < 0) throw new Error(`${spec.id}: back matter "${f.title}" not found`);
+    let blocks = blocksOf(items.slice(a + (f.skip ?? 1), b));
+    if (f.fix) blocks = f.fix(blocks);
+    chapters.push({ title: f.title, blocks });
+  }
   const book = { ...spec, chapters };
+  dropLatin(book);
   tidyScanBook(book);
+  if (spec.fix) spec.fix(book);
   for (const r of rep) console.log(`  · ${r}`);
   return book;
 }
 const SMALL_WORDS = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'from', 'in', 'into', 'nor', 'of', 'on', 'or', 'the', 'to', 'unto', 'upon', 'with']);
 function titleCase(s) {
   return s.toLowerCase().replace(/[a-z][a-z’']*/g, (w, off) => (off > 0 && SMALL_WORDS.has(w) ? w : w[0].toUpperCase() + w.slice(1))).replace(/\b(Ii|Iii|Iv|Vi|Vii|Viii|Ix|Xi|Xii)\b/g, (m) => m.toUpperCase());
+}
+const LATIN_WORDS = new Set('et est non quod qui quae quam nec neque neq ut ad cum sed atq atque ille hoc hanc haec esse omnia tam enim ab ex vel ac sunt deorum deus dei nos vos nobis vobis mihi tibi sibi eius ejus ego tu quo qua quis quid etiam jam nunc ubi ibi inter sine super sub pro autem igitur ergo modo tamen tantum totus omnes omnium urbem terra coelo caelo atq simul quoq quoque deum dicit'.split(' '));
+/** Long quotations in Latin (classical authors cited in footnotes and in the text) whose OCR cannot be
+ *  checked against a dictionary: dropped, and the number reported. Short ones are kept. */
+function dropLatin(b) {
+  let n = 0, words = 0;
+  for (const c of b.chapters) {
+    if (c.keepLatin) continue;
+    c.blocks = c.blocks.filter((x) => {
+      if (x.t === 'sig' || x.t === 'h') return true;
+      const ws = (textOf(x).match(/[A-Za-z]+/g) || []).map((w) => w.toLowerCase());
+      if (ws.length < 10) return true;
+      const lat = ws.filter((w) => LATIN_WORDS.has(w)).length / ws.length;
+      const eng = ws.filter((w) => vcount(w) >= 2 && !LATIN_WORDS.has(w)).length / ws.length;
+      const drop = lat >= 0.1 && eng < 0.6;
+      if (drop) { n++; words += ws.length; if (process.env.SHOW_DROPS) console.log(`    latin dropped (${c.title.slice(0, 20)}): ${textOf(x).slice(0, 90)}`); }
+      return !drop;
+    });
+  }
+  console.log(`  Latin quotations dropped: ${n} (${words} words)`);
 }
 /** Clean-ups after the cross-check, over the whole book. */
 function tidyScanBook(b) {
@@ -828,12 +921,45 @@ BOOKS.push({
   same: ['sermonsonimportais01davi', 'sermonsonimporta185401davi'], other: [SAME_1864_A, SAME_1864_B],
   front: [
     { title: 'Preface to the First London Edition, by Thomas Gibbons', from: /^PREFACE$/, to: /^CONTENTS$/, skip: 3 },
-    { title: 'Introduction: The Life and Times of the Author, by Albert Barnes', from: /^INTRODUCTORY ESSAY$/, to: /^SERMONS$/, skip: 4, chunk: true },
+    { title: 'Introduction: The Life and Times of the Author, by Albert Barnes', from: /^INTRODUCTORY ESSAY$/, to: /^SERMONS$/, skip: 4, chunk: true, keepLatin: true },
   ],
-  start: /^IMPORTANT SUBJECTS\.?$/,
+  startPage: 74, end: /^END OF VOLUME/,
   first: 1,
   titles: ['The Divine Authority and Sufficiency of the Christian Religion', 'The Method of Salvation through Jesus Christ', 'Sinners Entreated to Be Reconciled to God', 'The Nature and Universality of Spiritual Death', 'The Nature and Process of Spiritual Life', 'Poor and Contrite Spirits the Objects of the Divine Favor', 'The Nature and Danger of Making Light of Christ and Salvation', 'The Compassion of Christ to Weak Believers', 'The Connection between Present Holiness and Future Felicity', 'The Mediatorial Kingdom and Glories of Jesus Christ', 'Things Unseen to Be Preferred to Things Seen', 'The Sacred Import of the Christian Name', 'The Divine Mercy to Mourning Penitents', 'Christ Precious to All True Believers', 'The Danger of Lukewarmness in Religion', 'The Divine Government the Joy of Our World', 'The Name of God Proclaimed by Himself', 'God Is Love', 'The General Resurrection', 'The Universal Judgment', 'The One Thing Needful', 'Saints Saved with Difficulty, and the Certain Perdition of Sinners', 'Indifference to Life Urged from Its Shortness and Vanity', 'The Preaching of Christ Crucified the Mean of Salvation', 'Ingratitude to God an Heinous but General Iniquity', 'The Sufferings of Christ, and Their Consequent Joys and Blessings'],
 });
+
+BOOKS.push({
+  id: 'davies-sermons-2', kind: 'scan', title: 'Sermons on Important Subjects, Volume 2', author: 'Samuel Davies', year: 1766, category: 'sermons',
+  description: 'The second volume of Samuel Davies’s sermons — on family religion, the Christian feast, looking to Christ, repentance, regeneration and the divine life in the soul, justification by faith, and the gospel invitation — preached in Hanover County, Virginia, and at the College of New Jersey. From a scan of the 1841 New York edition, checked against other copies.',
+  source: 'https://archive.org/details/sermonsonimportagt02davi', ia: 'sermonsonimportagt02davi',
+  same: ['sermonsonimportant02davi', 'sermonsimportant0000revs', 'sermonsonimport00barngoog', 'sermonsonimport01barngoog'], other: [SAME_1864_A, SAME_1864_B],
+  startPage: 14, end: /^END OF VOLUME/,
+  first: 27,
+  titles: ['Life and Immortality Revealed in the Gospel', 'Jesus Christ the Only Foundation', 'The Necessity and Excellence of Family Religion', 'The Rule of Equity', 'Dedication to God Argued from Redeeming Mercy', 'The Christian Feast', 'The Nature and Blessedness of Sonship with God', 'A Sermon on the New Year', 'An Enrolment of Our Names in Heaven the Noblest Source of Joy', 'The Success of the Gospel by the Divine Power upon the Souls of Men', 'The Divine Perfections Illustrated in the Method of Salvation, through the Sufferings of Christ', 'Religion the Highest Wisdom, and Sin the Greatest Madness and Folly', 'Rejection of Christ a Common, but Most Unreasonable Iniquity', 'The Doom of the Incorrigible Sinner', 'The Nature of Looking to Christ Opened and Explained', 'Arguments to Enforce Our Looking to Christ', 'The Vessels of Mercy and the Vessels of Wrath Delineated', 'The Nature and Necessity of True Repentance', 'The Tender Anxieties of Ministers for Their People', 'The Wonderful Compassions of Christ to the Greatest Sinners', 'The Nature of Love to God and Christ Opened and Enforced', 'The Nature and Author of Regeneration', 'The Divine Life in the Souls of Men Considered', 'The Divine Life in the Souls of Men Considered (continued)', 'The Ways of Sin Hard and Difficult', 'The Characters of the Whole and Sick, in a Spiritual Sense, Considered and Contrasted', 'A Sight of Christ the Desire and Delight of Saints in All Ages', 'The Law and Gospel', 'The Gospel Invitation', 'The Nature of Justification, and the Nature and Concern of Faith in It', 'The Success of the Ministry of the Gospel, Owing to a Divine Influence', 'The Rejection of Gospel-Light the Condemnation of Men'],
+});
+BOOKS.push({
+  id: 'davies-sermons-3', kind: 'scan', title: 'Sermons on Important Subjects, Volume 3', author: 'Samuel Davies', year: 1766, category: 'sermons',
+  description: 'The third volume of Samuel Davies’s sermons: his occasional sermons — on the death of George II, to the Virginia militia in the French and Indian War, on Braddock’s defeat, the earthquake, sickness and thanksgiving — with sermons on the ministry, his farewell to Hanover, and three of his poems. From a scan of the 1845 New York edition, checked against a second copy.',
+  source: 'https://archive.org/details/sermonsonimportant03davi', ia: 'sermonsonimportant03davi',
+  same: ['sermonsonimporta00davi'], other: [SAME_1864_A, SAME_1864_B],
+  startPage: 12, end: /^POEMS,?$/, versePages: [500, 504],
+  pre: [[/^»ER\./, 'Jer.'], [/\bJVation\b/g, 'Nation']],
+  back: [{ title: 'Poems', from: /^POEMS,?$/, to: /^Date Due/, skip: 0, fix: daviesPoems }],
+  first: 59,
+  titles: ['A New-Year’s Gift', 'On the Death of His Late Majesty, King George II', 'Religion and Patriotism the Constituents of a Good Soldier', 'The Crisis: or, the Uncertain Doom of Kingdoms at Particular Times', 'The Curse of Cowardice', 'The Signs of the Times', 'The Happy Effects of the Pouring Out of the Spirit', 'A Time of Unusual Sickness and Mortality Improved', 'The Religious Improvement of the Late Earthquakes', 'Serious Reflections on War', 'On the Defeat of General Braddock, Going to Fort Duquesne', 'God the Sovereign of All Kingdoms', 'A Thanksgiving Sermon for National Blessings', 'Practical Atheism, in Denying the Agency of Divine Providence, Exposed', 'The Primitive and Present State of Man Compared', 'The Certainty of Death: A Funeral Sermon', 'Evidences of the Want of Love to God', 'The Objects, Grounds, and Evidences of the Hope of the Righteous', 'The Love of Souls, a Necessary Qualification for the Ministerial Office', 'The Office of a Bishop a Good Work', 'A Christmas-Day Sermon', 'Christians Solemnly Reminded of Their Obligations', 'The Guilt and Doom of Impenitent Hearers', 'The Apostolic Valediction Considered and Applied'],
+});
+/** The three poems at the end of volume 3: their titles set as headings. */
+function daviesPoems(blocks) {
+  const titles = [[/BIRTH OF JOHN ROGERS/i, 'On the Birth of John Rogers Davies, the Author’s Third Son'], [/WORDS OF OUR LORD|LOVEST THOU/i, 'On the Words of Our Lord, “Lovest Thou Me?” John 21:17'], [/^Of my dear flock/, 'A Minister’s Reflections on the Death of One of His People']];
+  const out = [];
+  for (const x of blocks) {
+    const t = textOf(x);
+    if (x.t !== 'v' && /^(POEMS|THE AUTHOR|ON THE|LOVEST|A MINISTER)/i.test(t) && lowerShare(t) < 0.3) continue;
+    for (const [re, title] of titles) if (re.test(t) && !out.some((b) => b.text === title)) out.push({ t: 'h', text: title });
+    out.push(x);
+  }
+  return out;
+}
 
 // ═════════════════════════════ main ═════════════════════════════
 function chunkLong(chapters, max = 40000) {

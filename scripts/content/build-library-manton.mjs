@@ -1217,6 +1217,56 @@ function kjvSig(ref) {
   if (!vs.length) return null;
   return `“${vs.join(' ').replace(/[,;:]$/, '.')}” — ${ref}`;
 }
+/**
+ * Mend a misread quotation of verses v1–v2 word by word against the KJV: the quotation is
+ * aligned with the verses, and a word that differs from its KJV counterpart is replaced when it
+ * is not a known word or is a near miss ("lie" for "he", "Hood" for "blood"). Manton's own
+ * wording elsewhere (a clause, "And" before it) is kept.
+ */
+function kjvWindow(bookId, ch, v1, v2, quote, vocab) {
+  const verses = kjv(bookId).chapters[ch - 1].slice(v1 - 1, v2);
+  if (!verses.length) return null;
+  const k = verses.join(' ').split(/\s+/);
+  const norm = (w) => w.toLowerCase().replace(/[^a-z]/g, '');
+  const kn = k.map(norm);
+  const toks = quote.split(/\s+/).filter(Boolean);
+  const qn = toks.map(norm);
+  // longest common subsequence alignment
+  const n = qn.length, m = kn.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = qn[i] && qn[i] === kn[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  if (L[0][0] < Math.max(2, qn.filter(Boolean).length * 0.5)) return null;
+  const pairs = [];
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (qn[i] && qn[i] === kn[j]) { pairs.push([i, j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+  }
+  const known = (w) => (vocab?.get(w) || 0) >= 2;
+  const out = toks.slice();
+  // the gaps between matched words: replace when the counts agree, or when all the quotation's words are unknown
+  const anchors = [[-1, pairs.length ? pairs[0][1] - Math.min(pairs[0][0], pairs[0][1]) - 1 : -1], ...pairs, [n, pairs.length ? pairs[pairs.length - 1][1] + (n - pairs[pairs.length - 1][0]) : m]];
+  for (let p = 0; p + 1 < anchors.length; p++) {
+    const [qa, ka] = anchors[p], [qb, kb] = anchors[p + 1];
+    const qs = [], ks = [];
+    for (let i = qa + 1; i < qb; i++) qs.push(i);
+    for (let j = ka + 1; j < kb && j < m; j++) if (j >= 0) ks.push(j);
+    if (!qs.length || !ks.length) continue;
+    if (qs.length === ks.length) {
+      qs.forEach((i, t) => { const w = qn[i], kw = kn[ks[t]]; if (w && w !== kw && (!known(w) || (editDistance(w, kw) <= 2 && w.length >= 3))) out[i] = toks[i].replace(/[A-Za-z]+(?:[-'][A-Za-z]+)*/, (x) => (/^[A-Z]/.test(x) ? kw[0].toUpperCase() + kw.slice(1) : kw)); });
+    } else if (qs.every((i) => !known(qn[i])) && Math.abs(qs.length - ks.length) <= 2) {
+      const punct = (toks[qs[qs.length - 1]].match(/[^A-Za-z]+$/) || [''])[0];
+      out.splice(qs[0], qs.length, ...ks.map((j, t) => (t === ks.length - 1 ? kn[j] + punct : kn[j])), ...new Array(qs.length - 1).fill(null));
+    }
+  }
+  const res = out.filter((x) => x !== null);
+  // words still not in the verse (misread, or broken: "righteous ness"): give the KJV words of the matched stretch
+  if (res.some((t, i) => { const w = norm(t); return w && !kn.includes(w) && !(i === 0 && w === 'and'); }) || /\[Greek\]/.test(quote)) {
+    const j0 = Math.max(0, pairs[0][1] - pairs[0][0]), j1 = Math.min(m - 1, pairs[pairs.length - 1][1] + (n - 1 - pairs[pairs.length - 1][0]));
+    let span = k.slice(j0, j1 + 1).join(' ');
+    if (/^and$/i.test(qn[0]) && kn[j0] !== 'and') span = `And ${span[0].toLowerCase()}${span.slice(1)}`;
+    return span.replace(/^[a-z]/, (c) => c.toUpperCase()).replace(/[,;:]$/, '');
+  }
+  return res.join(' ');
+}
 /** The verse(s) of `bookId` chapter `ch` whose KJV words best match a printed text. */
 function kjvLocate(bookId, ch, text) {
   const verses = kjv(bookId).chapters[ch - 1];
@@ -1334,7 +1384,7 @@ function splitText(t) {
 }
 const quoteWords = (w) => {
   let t = w.replace(/^\s*(?:[1-3]\s*)?[A-Z]{3,}[A-Za-z]*\.?\s+[IVXLC]+\.?\s*(?:v\.|ver\.|vers\.)?\s*[\d, ]+\.?\s*/, '') // a reference printed inside the quotation
-    .replace(/^[\s—–-]+/, '').replace(/^[“"‘']+|[”"’']+$/g, '').replace(/[\s—–-]+([.?!]?)$/, '$1').replace(/[,;:]$/, '.').trim();
+    .replace(/^[\s—–.,;:-]+/, '').replace(/^[“"‘']+|[”"’']+$/g, '').replace(/[\s—–-]+([.?!]?)$/, '$1').replace(/[,;:]$/, '.').trim();
   t = t.replace(/^[a-z]/, (c) => c.toUpperCase());
   return `“${t}”`.replace(/([^.?!])”$/, '$1.”');
 };
@@ -1492,6 +1542,151 @@ function tcpSermons(file, part, rep) {
 /** TCP front matter (an epistle or preface) as one chapter */
 function tcpFront(file, path, title, rep) { return tcpBook(file, { chapters: [{ path, title }] }, rep).map((c) => ({ ...c, fixedTitle: true })); }
 
+// ═════════════════════════════ Manton: Hebrews 11 from the Nichol OCR ═════════════════════════════
+/**
+ * The sermons on Hebrews 11 (Nichol vols XIII–XV) are in neither CCEL nor the TCP. Their text
+ * is the archive.org OCR of the Toronto scans (…mantuoft), cross-checked word by word against
+ * the Princeton scans (…mant) of the same volumes; the text of each sermon is mended from the
+ * KJV where the OCR misread it, and Greek and Hebrew words (which OCR turns to gibberish) are
+ * shown as "[Greek]".
+ */
+const HEB_RUNNING = /SERM[O0]NS?\s+UP[O0][NXK]\s+HEB|^\s*\[?S[EK]R\.\s+[IVXLC]+\.?\]?\s*$|^\s*(?:VER|YER|VEK|YEK)\S*\.?\s*[\dIl]+\.?\]/i;
+/**
+ * The three volumes' text, cut to the sermons on Hebrews 11, with a "@@S n" line where sermon n
+ * begins. A sermon's heading is looked for between the last page headed with the previous
+ * sermon's number ("[SER. XXXV.") and the first page headed with its own; when the OCR lost the
+ * heading, the sermon begins at its text ("… — HEB. xi. 7.") in that stretch.
+ */
+let HEB_LINES = null;
+function hebrewsText() {
+  if (HEB_LINES) return HEB_LINES;
+  const vol = (v) => readFileSync(iaSrc(`completeworksoft${v}mantuoft`), 'utf8').replace(/\r/g, '').split('\n');
+  const from = (lines, re, nth = 1) => { let k = 0; const i = lines.findIndex((l) => re.test(l.trim()) && ++k === nth); if (i < 0) throw new Error(`hebrews: ${re} not found`); return i; };
+  const v13 = vol('13'), v14 = vol('14'), v15 = vol('15');
+  const c15 = v15.slice(from(v15, /^S\w+\s+LXIII\.?$/) - 4);
+  const parts = [
+    v13.slice(from(v13, /^ELEVENTH\s+CHAPTER\s+OF\s+HEBREWS/)),
+    v14.slice(from(v14, /^S\w+\s+XVIII\.?$/) - 4),
+    c15.slice(0, from(c15, /^A\s+TREATISE\b/)),
+  ];
+  const romanOcr = (r) => { const t = r.replace(/Y/g, 'V').replace(/[l1]/g, 'I'); return /^[IVXLC]+$/.test(t) ? fromRoman(t) : 0; };
+  const out = [];
+  let expect = 1;
+  for (const lines of parts) {
+    // the sermon named in each page's running head
+    const head = lines.map((l) => { if (!/HEB/i.test(l) || l.length > 70) return 0; const m = /\[\s*\S{1,4}\.?,?\s*([IVXLCYl1]{1,8})\s*[.,;]?\s*$/.exec(l.trim()); return m ? romanOcr(m[1]) : 0; });
+    const anchors = new Map();
+    let lo = 0;
+    while (expect <= 65) {
+      const firstOwn = head.findIndex((n, i) => i >= lo && n === expect);
+      const nextHead = head.findIndex((n, i) => i >= lo && n > expect);
+      if (firstOwn < 0 && nextHead < 0) break; // continues in the next volume
+      let hi = firstOwn >= 0 ? firstOwn : nextHead;
+      const lastPrev = (() => { let k = -1; head.forEach((n, i) => { if (i < hi && n && n < expect) k = i; }); return k; })();
+      // the page on which a sermon begins already carries its number, so look a page further
+      const nextOther = head.findIndex((n, i) => i > hi && n > expect);
+      const win = [Math.max(lo, lastPrev + 1), Math.min(hi + 90, nextOther < 0 ? lines.length : nextOther)];
+      const headRe = new RegExp(`S\\W*[EK]\\W*[RKB]\\W*[MN]\\W*[O0]\\W*[NX]\\W*\\s+${romanRe(expect)}\\s*[.,]?\\s*$`);
+      let at = -1;
+      for (let i = win[0]; i < win[1] && i < lines.length; i++) if (lines[i].trim().length < 30 && headRe.test(lines[i].trim())) { at = i + 1; break; }
+      if (at < 0) for (let i = win[0]; i < win[1] && i < lines.length; i++) {
+        if (/H\s*E\s*B\s*\.?\s*x\S{0,2}\.?\s*[\d, \-]+\.\s*$/.test(lines[i]) && /[—-]\s*H|^\W*H\s*E\s*B/.test(lines[i].trim())) { let k = i; while (k > win[0] && lines[k - 1].trim()) k--; at = k; break; }
+      }
+      if (at < 0) throw new Error(`hebrews: sermon ${expect} not found (lines ${win[0]}–${win[1]})`);
+      anchors.set(at, expect);
+      lo = at;
+      expect++;
+    }
+    lines.forEach((l, i) => { if (anchors.has(i)) out.push('', `@@S ${anchors.get(i)}`, ''); if (!HEB_RUNNING.test(l)) out.push(l); });
+  }
+  if (expect !== 66) throw new Error(`hebrews: only ${expect - 1} sermons found`);
+  HEB_LINES = out;
+  return out;
+}
+const romanRe = (n) => roman(n).split('').map((ch) => (ch === 'I' ? '[IlL1]' : ch === 'V' ? '[VY]' : ch === 'X' ? '[XK]' : ch)).join('\\s*');
+/** Greek words come out of the OCR as runs of nonsense ("8v<ria or irlffTt^"): mark them. */
+function markGreek(t, vocab) {
+  const known = (w) => (vocab.get(w.toLowerCase()) || 0) >= 2;
+  const odd = (w) => {
+    const L = w.replace(/[^A-Za-z]/g, '');
+    if (!L || L.length < 2 && !/[<>^~{}|\\*#@$%=+]/.test(w)) return false;
+    if (known(L) || /^[ivxlcIVXLC]+$/.test(L)) return false;
+    return /[<>^~{}|\\*#@$%=+]/.test(w) || /[a-z][A-Z]/.test(w) || /\d[A-Za-z]|[A-Za-z]\d/.test(w) || /[^aeiouy\W\d]{5,}/i.test(L);
+  };
+  const toks = t.replace(/—/g, ' \u2014 ').split(/(\s+)/);
+  let changed = false;
+  for (let i = 0; i < toks.length; i += 2) {
+    if (!toks[i] || !odd(toks[i])) continue;
+    let j = i;
+    while (j + 2 < toks.length && j - i < 8 && toks[j + 2] && (odd(toks[j + 2]) || (!known(toks[j + 2].replace(/[^A-Za-z]/g, '')) && toks[j + 2].replace(/[^A-Za-z]/g, '').length > 1 && !/^[ivxlcIVXLC]+[.,;]?$/.test(toks[j + 2])))) j += 2;
+    const trail = (toks[j].match(/[,;:.)]+$/) || [''])[0];
+    toks.splice(i, j - i + 1, `[Greek]${trail}`);
+    changed = true;
+  }
+  return changed ? toks.join('').replace(/(\[Greek\][,;:]?\s*){2,}/g, '[Greek] ').replace(/ \u2014 /g, '—') : t;
+}
+function buildHebrews(spec) {
+  const all = hebrewsText();
+  const at = (n) => all.indexOf(`@@S ${n}`);
+  const [first, last] = spec.range;
+  const raw = all.slice(at(first), last < 65 ? at(last + 1) : all.length);
+  const chapters = [];
+  for (let n = first; n <= last; n++) chapters.push({ find: '@@S', re: `^@@S ${n}$`, title: `Sermon ${n}` });
+  const part = join(RAW, 'work', `${spec.id}.src.txt`);
+  mkdirSync(dirname(part), { recursive: true });
+  writeFileSync(part, raw.join('\n'));
+  const { text, titles } = prepareOcr({ ...spec, chapters }, part);
+  const tmpTxt = join(RAW, 'work', `${spec.id}.txt`);
+  const tmpBook = join(RAW, 'work', `${spec.id}.book`);
+  writeFileSync(tmpTxt, text);
+  execFileSync('node', [TEXT, tmpTxt, '--id', spec.id, '--ocr', '--chapter', '^@@CHAPTER', '--titles', titles.join('|'), '--min-chars', '50', '--out', tmpBook], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const book = { ...spec, chapters: readJson(tmpBook).chapters };
+  const vocab = new Map(modernVocab());
+  for (const c of book.chapters) for (const x of c.blocks) for (const w of textOf(x).toLowerCase().match(/[a-z]+/g) || []) vocab.set(w, (vocab.get(w) || 0) + 0.25);
+  const fixAbbr = (t) => t
+    .replace(/\b[KEB]om\.(?=\s)/g, 'Rom.').replace(/\bKev\.(?=\s)/g, 'Rev.').replace(/\bEev\.(?=\s)/g, 'Rev.').replace(/\bMai\.(?=\s)/g, 'Mal.').replace(/\bBxod\.(?=\s)/g, 'Exod.').replace(/\bGrod\b/g, 'God')
+    .replace(/\b[Il](?=[xvi]{1,6}\b)/g, 'l').replace(/\bxr\.(?=\s)/g, 'xi.').replace(/(^|[—\s])(?:ll|Il|lI|II|H)EB\.(?=\s)/g, '$1HEB.').replace(/\bHeb\.\s+xL\b/g, 'Heb. xi.')
+    .replace(/\b(\w{2,})\s+(tion|tions|sion|sions|ment|ments|ness|ance|ence|dence|ings|ledge|ture|eousness)\b/g, (m, a, b) => ((vocab.get((a + b).toLowerCase()) || 0) >= 2 && !((vocab.get(a.toLowerCase()) || 0) >= 2 && (vocab.get(b) || 0) >= 2) ? a + b : m));
+  // "w" read as "i v" or "iu" ("i vas", "iuas"), a closing quote read as "/"
+  const fixW = (t) => t.replace(/\b([iI]) ?[vu]([a-z]{1,9})\b/g, (m, i, rest) => ((vocab.get('w' + rest) || 0) >= 5 && !((vocab.get(m.toLowerCase().replace(/ /g, '')) || 0) >= 2) ? (i === 'I' ? 'W' : 'w') + rest : m))
+    .replace(/([a-z.,;?!])\/(?=\s|$)/g, '$1’');
+  // a text whose reference fell into the next paragraph ("…pleased God.—" / "HEB. xi. 5.")
+  for (const c of book.chapters) for (let k = 0; k < Math.min(3, c.blocks.length - 1); k++) {
+    if (/[—-]\s*$/.test(textOf(c.blocks[k])) && /^H\s*E\s*B\.?\s*x\S{0,2}\.?\s*[\d, \-]+\.?$/.test(textOf(c.blocks[k + 1]).trim())) { c.blocks.splice(k, 2, `${textOf(c.blocks[k])}${textOf(c.blocks[k + 1]).trim()}`); break; }
+  }
+  mapBlocks(book, (x) => {
+    const t = smartQuotes(markGreek(fixW(fixAbbr(ocrTidy(textOf(x)))), vocab)).replace(/&c;/g, '&c.;')
+      .replace(/\bVOL\.\s+[xvilXVIL1]+\.\s+\d*\s*[A-Z]{0,2}\s+(?=[a-z])/g, '') // a printer's signature mark
+      // an opening quotation mark the OCR lost after a reference: "2 Sam. x. 12, Be of good courage … good.’"
+      .replace(/((?:[1-3]\s)?[A-Z][a-z]+\.?\s+[ivxlc]+\.\s*[\d\-–, ]*\d,\s)(?=[A-Z][^‘’]{2,400}’)/g, '$1‘')
+      .replace(/—(?=[A-Z][^‘’—]{2,300}’)/g, '—‘');
+    if (!t || /^[\W\d]{0,3}$/.test(t)) return null;
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  crossCorrect(book, spec.witness, vocab);
+  ocrRepairWords(book, modernVocab());
+  // the text of each sermon: "By which he obtained witness … gifts.—HEB. XI. 4." → a sig, mended from the KJV
+  book.chapters.forEach((c, ci) => {
+    // a text left at the end of the previous sermon, its reference opening this one
+    const prev = book.chapters[ci - 1];
+    if (prev && /^\W*H\s*E\s*B\.?\s*x\S{0,2}\.?\s*[\d, \-]+\.?$/.test(textOf(c.blocks[0]).trim()) && /[—-]\s*$/.test(textOf(prev.blocks[prev.blocks.length - 1]))) {
+      c.blocks[0] = `${textOf(prev.blocks.pop())}${textOf(c.blocks[0]).trim()}`;
+    }
+  });
+  for (const c of book.chapters) {
+    const i = c.blocks.findIndex((x, k) => k < 3 && /(?:—|-|\s)\s*H\s*E\s*B\s*\.?\s*[xX][iIlL1]\.?\s*[\d, \-–]+\.?\s*$/.test(textOf(x)) && textOf(x).length < 700);
+    if (i < 0) { console.warn(`  ! ${c.title}: no text found`); continue; }
+    const t = textOf(c.blocks[i]).replace(/^[“"‘']+/, '');
+    const m = /^(.*?)[\s.,;:]*[—-]*\s*H\s*E\s*B\s*\.?\s*[xX][iIlL1]\.?\s*([\d, \-–]+)\.?\s*$/.exec(t);
+    const vs = m[2].match(/\d+/g).map(Number);
+    const ref = `Hebrews 11:${vs[0]}${vs.length > 1 ? '–' + vs[vs.length - 1] : ''}`;
+    const mended = kjvWindow('HEB', 11, vs[0], vs[vs.length - 1], m[1], vocab);
+    c.blocks.splice(0, i + 1, { t: 'sig', text: `${quoteWords(mended || m[1])} — ${ref}` });
+    c.title = `${c.title}. ${ref}`;
+  }
+  return book;
+}
+
 // ═════════════════════════════ the books ═════════════════════════════
 const NICHOL = 'From the Nichol edition of Manton’s Works (1870–75), as transcribed by CCEL.';
 const sectionsOf = (node) => node.children.filter((c) => typeof c !== 'string' && /^div\d$/.test(c.name));
@@ -1599,8 +1794,14 @@ BOOKS.push(
     },
   },
 );
+BOOKS.push({
+  id: 'manton-philippians-3', kind: 'ccel', title: 'Sermons on Philippians 3:7–21', author: 'Thomas Manton', year: 1701, category: 'puritan', chunk: 45000,
+  description: `Seventeen sermons on Paul’s counting all things loss for the excellency of the knowledge of Christ Jesus: to win Christ and be found in him, to know the power of his resurrection, to forget the things behind and press toward the mark, to walk by the apostle’s pattern, and to wait as citizens of heaven for the Saviour who shall change our vile body. ${NICHOL}`,
+  source: ccelPage('20'),
+  build: () => ccelSermonIds('20', 'i_2').map((id, i) => ccelSermon('20', id, i + 1, { kjvBook: ['PHP', 3] })),
+});
 // Psalm 119: five volumes from CCEL, the sixth (sermons 159–190) from the first edition
-const PS119_DESC = (a, b, va, vb) => `Sermons ${a}–${b} of Manton’s one hundred and ninety sermons on Psalm 119, preached verse by verse at his Tuesday lecture: the blessedness of the undefiled, delight in God’s word, affliction and comfort, and the life of obedience (verses ${va}–${vb}).`;
+const PS119_DESC = (a, b, va, vb) => `Sermons ${a}–${b} of Manton’s one hundred and ninety sermons on Psalm 119, preached verse by verse: the blessedness of the undefiled, delight in God’s word, affliction and comfort, and the life of obedience (verses ${va}–${vb}).`;
 PS119_VOLS.slice(0, 5).forEach(([a, b], i) => BOOKS.push({
   id: `manton-psalm-119-${i + 1}`, kind: 'ccel', title: `Sermons on Psalm 119, Volume ${i + 1}`, author: 'Thomas Manton', year: 1681, category: 'puritan', chunk: 45000,
   description: null, ps119: [a, b], source: ccelPage(['06', '06', '07', '07', '08'][i]),
@@ -1647,7 +1848,7 @@ BOOKS.push(
   },
   {
     id: 'manton-romans-8-2', kind: 'tcp', title: 'Sermons on Romans 8, Part 2 (Verses 17–37)', author: 'Thomas Manton', year: 1684, category: 'puritan',
-    description: `The second half of Manton’s sermons on Romans 8: heirs of God and joint-heirs with Christ, the sufferings of this present time, the earnest expectation of the creature, the groaning of creation and of the saints, the Spirit helping our infirmities in prayer, all things working together for good, the golden chain of predestination, calling, justification and glorification, and the triumph of faith — “Who shall separate us from the love of Christ?” — with more than conquerors. ${FIRST(1684)}`,
+    description: `The second half of Manton’s sermons on Romans 8: heirs of God and joint-heirs with Christ, the sufferings of this present time, the earnest expectation of the creature, the groaning of creation and of the saints, the Spirit helping our infirmities in prayer, all things working together for good, the golden chain of predestination, calling, justification and glorification, and the triumph of faith: “Who shall separate us from the love of Christ?” ${FIRST(1684)}`,
     source: tcpSource('A51846'), tcp: ['A51846'], regularise: true, chunk: 45000, witness: IA('12'),
     parts: [{ tcp: 'A51846', sermons: true, path: '2.2.2.1', from: 25, to: 47, book: ['ROM', 8] }],
   },
@@ -1666,16 +1867,43 @@ BOOKS.push(
   },
 );
 
+const HEB_SOURCE = 'https://archive.org/details/completeworksoft14mantuoft';
+const OCR_NOTE = 'From scans of the Nichol edition of Manton’s Works (1870–75), vols. XIII–XV.';
+BOOKS.push(
+  {
+    id: 'manton-hebrews-11-1', kind: 'ocr', title: 'By Faith: Sermons on Hebrews 11, Part 1 (Verses 1–5)', author: 'Thomas Manton', year: 1689, category: 'puritan', chunk: 45000,
+    description: `The first of three volumes of Manton’s sixty-five sermons on the eleventh chapter of Hebrews: faith the substance of things hoped for and the evidence of things not seen, the elders’ good report, the worlds framed by the word of God, Abel’s more excellent sacrifice, and Enoch who walked with God and pleased him. ${OCR_NOTE}`,
+    source: HEB_SOURCE, range: [1, 23], witness: ['completeworksoft13mant', 'completeworksoft14mant'],
+  },
+  {
+    id: 'manton-hebrews-11-2', kind: 'ocr', title: 'By Faith: Sermons on Hebrews 11, Part 2 (Verses 6–10)', author: 'Thomas Manton', year: 1689, category: 'puritan', chunk: 45000,
+    description: `Manton’s sermons on Hebrews 11:6–10: without faith it is impossible to please God, he that cometh to God must believe that he is and that he is a rewarder of them that diligently seek him; Noah moved with fear preparing the ark; and Abraham going out, not knowing whither he went, and looking for a city which hath foundations. ${OCR_NOTE}`,
+    source: HEB_SOURCE, range: [24, 43], witness: ['completeworksoft14mant'],
+  },
+  {
+    id: 'manton-hebrews-11-3', kind: 'ocr', title: 'By Faith: Sermons on Hebrews 11, Part 3 (Verses 11–31)', author: 'Thomas Manton', year: 1689, category: 'puritan', chunk: 45000,
+    description: `Manton’s sermons on Hebrews 11:11–31: Sarah’s faith, the patriarchs who died in faith confessing themselves strangers and pilgrims, Abraham’s offering of Isaac, the blessings of Isaac and Jacob, Joseph’s charge concerning his bones, Moses choosing affliction with the people of God and enduring as seeing him who is invisible, the passover, the Red Sea, Jericho and Rahab. ${OCR_NOTE}`,
+    source: HEB_SOURCE, range: [44, 65], witness: ['completeworksoft14mant', 'completeworksoft15mant'],
+  },
+);
+
 // ═════════════════════════════ main ═════════════════════════════
 function buildManton(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);
   let book;
   if (spec.kind === 'tcp') book = buildTcp(spec);
   else if (spec.kind === 'ccel') book = { ...spec, chapters: spec.build.call(spec) };
+  else if (spec.kind === 'ocr') book = buildHebrews(spec);
   else throw new Error(`unknown kind ${spec.kind}`);
   book.description = spec.description; book.title = spec.title;
   if (spec.chunk) book.chapters = chunkLong(book.chapters, spec.chunk);
   mapBlocks(book, (x) => { const t = textOf(x).replace(/(^|\s)\*+(?=\s|$)/g, '$1').replace(/⟦\d+⟧\s*/g, '').replace(/\s{2,}/g, ' ').trim(); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
+  // OCR debris in the sources: "^" read for a comma ("afar off:^ when") or a space, a stray
+  // backslash, and "{" for an opening bracket in the scanned Hebrews 11.
+  mapBlocks(book, (x) => {
+    const t = textOf(x).replace(/([A-Za-z)])\^+(?=\s+[a-z])/g, '$1,').replace(/\^+(?=[a-z])/g, ' ').replace(/\s*\^+/g, '').replace(/\\+/g, '').replace(/\{\s?(?=[A-Z!(])/g, '').replace(/ {2,}/g, ' ').trim();
+    return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null;
+  });
   checkBook(book);
   report(book);
   if (spec.kind === 'ccel') writeBookPlain(book); else writeBook(book);

@@ -46,6 +46,7 @@ function takeOpt(name) {
 const ONLY = takeOpt('--only')?.split(',').map((s) => s.trim()) || null;
 const PARTS = takeOpt('--part')?.split(',').map((s) => s.trim().toLowerCase()) || ['a', 'b', 'c'];
 const OUT_DIR = resolve(takeOpt('--out-dir') || LIB);
+const DUMP = takeOpt('--dump-layout'); // (for checking) write the page-layout text of one archive.org item to <rawDir>/work and stop
 const RAW = resolve(argv[0] || join(ROOT, '.cache', 'raw-owen-hebrews'));
 const WORK = join(RAW, 'work');
 mkdirSync(WORK, { recursive: true });
@@ -483,6 +484,796 @@ BOOKS.push(
   },
 );
 
+// ════════════════════════════ scans: shared OCR helpers ════════════════════════════
+// (copied from build-library-scans-2.mjs: the page layout of an archive.org _djvu.xml, and the
+// vocabulary of the library's transcribed books)
+const normHead = (s) => s.toUpperCase().replace(/[^A-Z]/g, '');
+function editDistance(a, b) {
+  const m = a.length, n = b.length;
+  let prev = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const cur = [i];
+    for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[n];
+}
+
+// ═════════════════════════════ page layout (archive.org _djvu.xml) ═════════════════════════════
+// The plain OCR text (_djvu.txt) loses the page: footnotes in small type run into the text,
+// and paragraphs split by a page break cannot be told from new ones. The _djvu.xml has every
+// word with its position, so the text can be rebuilt page by page: running heads and page
+// numbers dropped, footnotes (a run of small-type lines at the foot of a page) set apart and
+// placed after the paragraph they belong to, small-type extracts inside the text marked as
+// quotations, and paragraphs found by their indented first line.
+const xmlSrc = (id) => rawPath(`xml/${id}.xml`, `https://archive.org/download/${id}/${id}_djvu.xml`);
+const decXml = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n));
+const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+/** Pages of lines: { text, l, r, t, b, h (median word height), n (words) } */
+function xmlPages(id) {
+  const xml = readFileSync(xmlSrc(id), 'utf8');
+  return xml.split('<OBJECT ').slice(1).map((pg, pageNo) => {
+    const lines = [];
+    for (const ln of pg.split('<LINE').slice(1)) {
+      const ws = [...ln.matchAll(/<WORD coords="(-?\d+),(-?\d+),(-?\d+),(-?\d+)[^"]*"[^>]*>([^<]*)<\/WORD>/g)].map((m) => ({ l: +m[1], b: +m[2], r: +m[3], t: +m[4], w: decXml(m[5]) })).filter((w) => w.w.trim());
+      if (!ws.length) continue;
+      lines.push({ text: ws.map((w) => w.w).join(' '), words: ws, l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), t: Math.min(...ws.map((w) => w.t)), b: Math.max(...ws.map((w) => w.b)), h: median(ws.map((w) => w.b - w.t)), n: ws.length, page: pageNo });
+    }
+    // lines without a position (coords 0) stay where the OCR put them
+    for (const [i, x] of lines.entries()) if (x.t <= 0 && x.l <= 0) { x.noPos = true; x.t = i > 0 ? lines[i - 1].t + 1 : 0; x.l = i > 0 ? lines[i - 1].l : 0; x.r = i > 0 ? lines[i - 1].r : 0; x.h = i > 0 ? lines[i - 1].h : x.h; }
+    lines.sort((a, c) => (Math.abs(a.t - c.t) < Math.min(a.h, c.h) * 0.5 ? a.l - c.l : a.t - c.t));
+    // words of one printed line split into two OCR lines (side by side): join them
+    const out = [];
+    for (const x of lines) { const p = out[out.length - 1]; if (p && Math.abs(p.t - x.t) < Math.min(p.h, x.h) * 0.5 && x.l > p.r) { p.text += ' ' + x.text; p.words = [...p.words, ...x.words]; p.r = x.r; p.b = Math.max(p.b, x.b); p.n += x.n; } else out.push({ ...x }); }
+    return out;
+  });
+}
+const NOTE_MARK = /^\s*(?:[*†‡§¶|]|\(\d{1,2}\)|\d{1,2}\b|[a-z/]\s)/;
+/**
+ * Rebuild the text of an archive.org scan from its page layout. Options:
+ *   noteMark  regex for the start of a footnote (default NOTE_MARK)
+ *   small     a line is in small type below this share of the body text height (default 0.86)
+ *   pages     [first, last] page indexes to use
+ * Returns text in the form text-to-library.mjs reads (paragraphs separated by blank lines),
+ * with "⟦q⟧" before a small-type extract and "⟦n⟧" before each footnote paragraph.
+ */
+function layoutText(id, opts = {}) {
+  const pages = opts.pageData || xmlPages(id); // (pageData added here: pages read again with tesseract)
+  const [p0, p1] = opts.pages || [0, pages.length - 1];
+  const all = pages.slice(p0, p1 + 1).flat().filter((x) => x.n >= 5);
+  const H = median(all.map((x) => x.h)); // body type height
+  const smallH = H * (opts.small || 0.86);
+  // line pitch of the body type, and of each line (distance to the nearest line above or below)
+  const pitchOf = (lines, i) => Math.min(i > 0 ? lines[i].t - lines[i - 1].t : 1e9, i + 1 < lines.length ? lines[i + 1].t - lines[i].t : 1e9);
+  const P = median(pages.slice(p0, p1 + 1).flatMap((ls) => ls.map((x, i) => (x.n >= 5 && x.h >= smallH ? pitchOf(ls, i) : 0)).filter((d) => d > H && d < H * 4)));
+  const isSmall = (lines, i) => {
+    const x = lines[i];
+    const gaps = [];
+    for (let j = Math.max(1, i - 2); j <= Math.min(lines.length - 1, i + 2); j++) { const d = lines[j].t - lines[j - 1].t; if (d > H * 0.5 && d < H * 3) gaps.push(d); }
+    if (!gaps.length) return x.h < smallH;
+    const sp = median(gaps);
+    return sp < P * 0.72 || (x.h < smallH && Math.min(sp, pitchOf(lines, i)) < P * 0.9) || (sp < P * 0.82 && x.h < H * 0.97);
+  };
+  const markRe = opts.noteMark || NOTE_MARK;
+  const paras = []; // { kind: 'p'|'h'|'q'|'n', lines: [] }
+  let cur = null; // the open body paragraph
+  let pending = []; // notes waiting for the end of the current paragraph
+  let openNote = null; // a note that runs on to the next page
+  let lastNote = null;
+  let prevPageLines = [], pageLines0 = [];
+  const close = () => {
+    if (cur) {
+      // a paragraph mostly in small type is an extract
+      if (cur.kind === 'p' && cur.small.filter(Boolean).length / cur.small.length > 0.6) { cur.kind = 'q'; stats.quotes++; }
+      paras.push(cur); cur = null;
+    } if (pending.length) { paras.push(...pending); pending = []; } };
+  const stats = { notes: 0, quotes: 0, heads: 0 };
+  if (opts.lineFix) for (const ls of pages) for (const x of ls) x.text = opts.lineFix(x.text);
+  for (let p = p0; p <= p1; p++) {
+    let lines = pages[p].filter((x) => x.text.trim());
+    prevPageLines = pageLines0;
+    const pageLines = []; // body lines of this page: { para, idx }
+    pageLines0 = pageLines;
+    if (!lines.length) continue;
+    const wide = lines.filter((x) => x.n >= 4);
+    if (!wide.length) { continue; }
+    // the text column: the second-outermost line ends (verse or a short page must not narrow it)
+    const ls = wide.map((x) => x.l).sort((a, b) => a - b), rs = wide.map((x) => x.r).sort((a, b) => b - a);
+    const L = ls[Math.min(1, ls.length - 1)], R = rs[Math.min(1, rs.length - 1)];
+    // specks and marks in the margins: words outside the text column
+    lines = lines.map((x) => {
+      if (x.noPos) return x;
+      const ws = x.words.filter((w) => w.l > L - H * 1.5 && w.r < R + H * 1.5);
+      if (ws.length === x.words.length) return x;
+      if (!ws.length) return null;
+      return { ...x, words: ws, text: ws.map((w) => w.w).join(' '), l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), n: ws.length };
+    }).filter(Boolean);
+    if (!lines.length) continue;
+    // running head: the first line, if it is short and carries a page number or recurs (left to dropRunningHeads otherwise)
+    const head = lines[0];
+    const headNorms = (opts.heads || []).map(normHead);
+    const core = normHead(head.text.replace(/^\S{1,4}\s+|\s+\S{1,4}$/g, ''));
+    if (headNorms.length && core.length >= 5 && lines.length > 3 && (/[a-z]{2}/.test(head.text) || /\d/.test(head.text) || opts.capsHeads) && headNorms.some((h) => Math.abs(h.length - core.length) <= 4 && editDistance(h, core) <= Math.max(2, Math.floor(h.length / 5)))) lines = lines.slice(1);
+    else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3) lines = lines.slice(1);
+    // signature marks and specks at the foot
+    while (lines.length && lines[lines.length - 1].text.replace(/\s/g, '').length <= 6 && !/[a-z]{3}/.test(lines[lines.length - 1].text)) lines.pop();
+    // a scrap of a few words well below the text (a library stamp, show-through)
+    while (lines.length > 3) { const z = lines[lines.length - 1], y = lines[lines.length - 2]; if (z.n <= 4 && z.r - z.l < (R - L) * 0.4 && z.t - y.t > H * 3.5) lines.pop(); else break; }
+    lines = lines.filter((x) => !(x.text.replace(/[^A-Za-z]/g, '').length === 0 && x.text.trim().length <= 3));
+    if (!lines.length) continue;
+    // footnotes: the trailing run of small-type lines (unless the small type runs on at the top
+    // of the next page: then it is an extract)
+    const small0 = lines.map((x, i) => isSmall(lines, i));
+    // a single line misjudged among small-type lines is small type too
+    const small = small0.map((v, i) => v || (i > 0 && small0[i - 1] && (i + 1 >= lines.length || small0[i + 1]) && lines[i].h < H * 1.05));
+    let k = lines.length;
+    while (k > 0 && small[k - 1]) k--;
+    // the footnotes begin below a wider space: lines between it and the small type are notes too
+    if (k < lines.length) {
+      for (let j = Math.max(1, k - 4); j < k; j++) {
+        if (lines[j].t - lines[j - 1].t > P * 1.4 && lines[j].h < H * 1.02 && small.slice(j).filter(Boolean).length >= (lines.length - j) * 0.6) { k = j; break; }
+      }
+    }
+    let notes = lines.slice(k);
+    const next = pages[p + 1]?.filter((x) => x.text.trim()) || [];
+    const nextTopSmall = next.length > 2 && isSmall(next, 1) && isSmall(next, 2);
+    const runsOn = openNote || lastNote && notes.length && /^\W{0,2}[a-z]/.test(notes[0].text) && lastNote.page === p - 1;
+    if (notes.length && (opts.noNotes || k === 0 && !runsOn || notes.every((x) => x.n < 4) || nextTopSmall && !markRe.test(notes[0].text) && !runsOn)) notes = [];
+    const body = lines.slice(0, lines.length - notes.length);
+    if (process.env.DEBUG_PAGE && +process.env.DEBUG_PAGE === p) lines.forEach((x, i) => console.log(`    ${small[i] ? 'S' : ' '} ${i >= body.length ? 'N' : ' '} h${x.h} t${x.t} ${x.text.slice(0, 60)}`));
+    const indent = (x) => x.l - L;
+    let pitch = median(body.slice(1).map((x, i) => x.t - body[i].t).filter((d) => d > 0)) || H * 2;
+    // lines of verse: indented and ending well short of the margin, two or more together
+    const verseLike = body.map((x) => indent(x) > H * 1.2 && R - x.r > H * 3 && x.n >= 2 && !/^[^a-z]*$/.test(x.text));
+    const verse = verseLike.map((v, i) => v && (verseLike[i - 1] || verseLike[i + 1]) && opts.verse !== false);
+    for (let i = 1; i < body.length; i++) if (!verse[i] && verse[i - 1] && indent(body[i]) > H * 1.2 && R - body[i].r > H && /[a-z]/.test(body[i].text) && !(R - body[i].r > 2 * H && Math.abs(indent(body[i]) - (R - body[i].r)) < 2 * H) && opts.verse !== false) verse[i] = true;
+    // a paragraph set with a hanging indent (first line out, the rest in): the second line is not a new paragraph
+    const hanging = (i) => i > 0 && cur && cur.lines.length === 1 && indent(body[i - 1]) < H * 0.4 && R - body[i - 1].r < H * 1.5 && Math.abs(indent(body[i]) - indent(body[i + 1] || body[i])) < H * 0.4;
+    for (const [i, x] of body.entries()) {
+      if (verse[i]) { close(); const v = { kind: 'v', lines: [x.text] }; paras.push(v); pageLines.push({ para: v, idx: 0 }); stats.verse = (stats.verse || 0) + 1; continue; }
+      const small = isSmall(body, i) && x.n >= 3;
+      const centred = indent(x) > 2 * H && R - x.r > 2 * H && Math.abs(indent(x) - (R - x.r)) < 4 * H;
+      const isHead = centred && (x.text.length < 70 || /^[^a-z]*$/.test(x.text));
+      const gap = i > 0 ? x.t - body[i - 1].t : 0;
+      const kind = isHead ? 'h' : 'p';
+      const curKind = cur && (cur.kind === 'h' ? 'h' : 'p');
+      // small type continuing across a page break joins the paragraph above it only if it was small too
+      const smallTurn = cur && cur.kind !== 'h' && i === 0 && cur.small.length && (cur.small.filter(Boolean).length / cur.small.length > 0.5) !== small;
+      // the first line of a page carries on the paragraph above when that ended in a broken word or this begins in lower case
+      const carries = !process.env.NOCARRY && cur && cur.kind === 'p' && kind === 'p' && cur.lines.length && (/[a-z][-¬]\s*$/.test(cur.lines[cur.lines.length - 1]) && /^\W{0,2}[a-z]/.test(x.text) || i === 0 && /^\W{0,2}[a-z]/.test(x.text));
+      const starts = !carries && (kind !== curKind || smallTurn) || kind === 'h' && gap > pitch * 1.6 || !carries && kind !== 'h' && (indent(x) - (i > 0 && !verse[i - 1] ? Math.max(0, indent(body[i - 1])) : 0) > H * 0.7 && indent(x) < H * 6) && !hanging(i) || i > 0 && gap > pitch * 1.7 && kind !== 'h';
+      if (!cur || starts) { close(); cur = { kind, lines: [], small: [] }; if (kind === 'h') stats.heads++; }
+      cur.lines.push(x.text);
+      pageLines.push({ para: cur, idx: cur.lines.length - 1 });
+      cur.small.push(small);
+      // a short last line ends a paragraph (not a heading)
+      if (kind !== 'h' && R - x.r > H * 4 && /[.!?:;”’"')]\s*$/.test(x.text)) close();
+    }
+    // notes of this page
+    const NL = notes.length ? Math.min(...notes.map((x) => x.l)) : 0;
+    const pendingBefore = pending.length;
+    for (const [i, x] of notes.entries()) {
+      const isStart = markRe.test(x.text) && (i === 0 || x.l - NL > H * 0.3 || /[.!?:;”’"')]\s*$/.test(notes[i - 1].text));
+      if (i === 0 && !isStart && !openNote && lastNote && lastNote.page === p - 1 && /^\W{0,2}[a-z]/.test(x.text)) openNote = lastNote; // a note running on from the page before
+      if (i === 0 && openNote && !isStart) { openNote.lines.push(x.text); openNote.page = p; lastNote = openNote; continue; }
+      if (isStart || !openNote) { openNote = { kind: 'n', lines: [] }; pending.push(openNote); stats.notes++; }
+      else if (x.l - NL > H * 0.6 && i > 0 && /[.!?:”’"]\s*$/.test(notes[i - 1].text)) { openNote = { kind: 'n', lines: [], cont: true }; pending.push(openNote); }
+      openNote.lines.push(x.text);
+      openNote.page = p;
+      lastNote = openNote;
+    }
+    // notes placed after the paragraph that carries their mark ("covenant of works, d")
+    if (opts.anchorNotes) {
+      const fresh = pending.slice(pendingBefore).filter((n) => n.lines.length);
+      let from = 0, target = null;
+      for (const n of fresh) {
+        if (n.cont) { if (target) { n.anchored = true; target.after.push(n); } continue; }
+        target = null;
+        const mk = /^\s*(?:([a-z]|\d{1,2}|[*†‡§])\s|(\/))/.exec(n.lines[0])?.slice(1).find(Boolean);
+        if (!mk) continue;
+        const alts = mk === 'f' || mk === '/' ? ['f', '/'] : mk === 'l' ? ['l', '1', 'I'] : [mk];
+        const esc = alts.map((a) => a.replace(/[*/]/g, (c) => '\\' + c)).join('|');
+        const weak = /^[aio]$/.test(mk); // also words: only where a word cannot be
+        const re = new RegExp(`(^|[\\s,.;:!?)"”’'])(${esc})(?=${weak ? '[,.;:!?)"”’]|\\s*$|\\s+[A-Z]' : '[\\s,.;:!?)"”’]|$'})`);
+        // the mark is on this page, or now and then near the foot of the page before
+        const search = [...pageLines.slice(from), ...(from === 0 && !weak ? prevPageLines.slice(-30) : [])];
+        for (let k = 0; k < search.length; k++) {
+          const pl = search[k];
+          const line = pl.para.lines[pl.idx];
+          const m = re.exec(line);
+          if (!m) continue;
+          // not a numeral in a Scripture reference ("Gen. i. 27")
+          if (/[A-Z][a-z]{1,6}\.\s*$/.test(line.slice(0, m.index + m[1].length)) || /^\.\s*\d/.test(line.slice(m.index + m[0].length))) continue;
+          pl.para.lines[pl.idx] = line.slice(0, m.index) + m[1] + line.slice(m.index + m[0].length).replace(/^\s+(?=[,.;:!?)])/, '');
+          n.anchored = true; (pl.para.after ||= []).push(n); target = pl.para; stats.anchored = (stats.anchored || 0) + 1;
+          if (k + from < pageLines.length) from = k + from;
+          break;
+        }
+      }
+      pending = pending.filter((n) => !n.anchored);
+    }
+    if (openNote && /[.!?”’"]\s*$/.test(openNote.lines[openNote.lines.length - 1] || '.')) openNote = null;
+    if (!notes.length) openNote = null;
+    if (!cur && pending.length) close();
+  }
+  close();
+  if (opts.log !== false) console.log(`  layout: ${p1 - p0 + 1} pages, body height ${H}, ${stats.notes} footnotes, ${stats.quotes} small-type extracts, ${stats.heads} heading lines`);
+  if (stats.verse) console.log(`  layout: ${stats.verse} lines of verse`);
+  if (stats.anchored) console.log(`  layout: ${stats.anchored} footnotes placed by their marks`);
+  const ser = (x) => (x.kind === 'q' ? '⟦q⟧' : x.kind === 'n' ? '⟦n⟧' : x.kind === 'v' ? '⟦v⟧' : '') + x.lines.join('\n');
+  return paras.flatMap((x) => [x, ...(x.after || [])]).filter((x) => x.lines.length).map(ser).join('\n\n');
+}
+
+
+const iaSrc = (id) => rawPath(`ia/${id}.txt`, `https://archive.org/download/${id}/${id}_djvu.txt`);
+let MODERN = null;
+/** Word counts from transcribed (non-OCR) books in the library and the KJV. */
+function modernVocab() {
+  if (MODERN) return MODERN;
+  MODERN = new Map();
+  const add = (s) => { for (const w of s.toLowerCase().match(/[a-z]+/g) || []) MODERN.set(w, (MODERN.get(w) || 0) + 1); };
+  for (const f of readdirSync(LIB)) {
+    if (!f.endsWith('.book') || /^owen-hebrews|^canons-of-dort-full/.test(f)) continue;
+    try {
+      const b = readJson(join(LIB, f));
+      if (/archive\.org|textcreationpartnership|quod\.lib|hathitrust/.test(b.source || '')) continue;
+      for (const c of b.chapters || []) for (const x of c.blocks) add(tx(x));
+    } catch { /* ignore */ }
+  }
+  const kjvDir = join(ROOT, 'content', 'bible', 'kjv', 'books');
+  for (const f of readdirSync(kjvDir)) for (const ch of readJson(join(kjvDir, f)).chapters) for (const v of ch) add(v);
+  return MODERN;
+}
+
+// (also from build-library-scans-2.mjs: word-level correction from other scans of the same text)
+function mapBlocks(b, fn) {
+  for (const c of b.chapters) c.blocks = c.blocks.flatMap((x) => { const r = fn(x, c); return r == null ? [] : r; });
+}
+const textOf = tx;
+/** Correct OCR misreadings by comparing with another scan (or a transcription) of the same text. */
+function crossCorrect(book, witnesses, vocab, label = 'cross-check') {
+  const tok = (s) => s.replace(/-\s*\n\s*/g, '').replace(/[^A-Za-z']+/g, ' ').trim().split(' ').filter(Boolean);
+  const raw = witnesses.flatMap((w) => tok(readFileSync(iaSrc(w), 'utf8')));
+  const witnessFiles = witnesses;
+  const words = raw.map((w) => w.toLowerCase());
+  const idx2 = new Map();
+  for (let i = 0; i + 1 < words.length; i++) { const k = words[i] + ' ' + words[i + 1]; (idx2.get(k) || idx2.set(k, []).get(k)).push(i); }
+  const p1Idx = new Map();
+  for (let i = 0; i < words.length; i++) (p1Idx.get(words[i]) || p1Idx.set(words[i], []).get(words[i])).push(i);
+  const known = (w) => (vocab.get(w.toLowerCase().replace(/'s$|’s$/, '')) || 0) >= 2;
+  const dist = (a, b) => {
+    const m = a.length, n = b.length; const d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+    for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  };
+  let fixed = 0, suspects = 0;
+  mapBlocks(book, (x) => {
+    const t = textOf(x);
+    const parts = t.split(/([A-Za-z]+(?:['’][a-z]+)?)/);
+    const wordsAt = [];
+    for (let i = 1; i < parts.length; i += 2) wordsAt.push(i);
+    for (let wi = 0; wi < wordsAt.length; wi++) {
+      const i = wordsAt[wi];
+      const w = parts[i];
+      if (known(w) || w.length < 2 || /^[A-Z][a-z]+$/.test(w) && wi > 0 && !/[.?!]\s*$/.test(parts[i - 1])) continue; // leave proper names alone
+      suspects++;
+      const p2 = wordsAt[wi - 2] != null ? parts[wordsAt[wi - 2]].toLowerCase() : null;
+      const p1 = wordsAt[wi - 1] != null ? parts[wordsAt[wi - 1]].toLowerCase() : null;
+      const n1 = wordsAt[wi + 1] != null ? parts[wordsAt[wi + 1]].toLowerCase() : null;
+      const n2 = wordsAt[wi + 2] != null ? parts[wordsAt[wi + 2]].toLowerCase() : null;
+      const cands = new Map();
+      if (p2 && p1) for (const q of idx2.get(p2 + ' ' + p1) || []) { const c = raw[q + 2]; if (c && (!n1 || words[q + 3] === n1)) cands.set(c.toLowerCase(), c); }
+      if (n1 && n2 && p1) for (const q of idx2.get(n1 + ' ' + n2) || []) { const c = raw[q - 1]; if (c && words[q - 2] === p1) cands.set(c.toLowerCase(), c); }
+      if (!cands.size && p1 && n1) {
+        // weaker evidence: same word before and after, and the reading is close to the OCR's
+        const near = (p1Idx.get(p1) || []).filter((q) => words[q + 2] === n1).map((q) => raw[q + 1]);
+        const uniq = [...new Set(near.map((c) => c.toLowerCase()))];
+        if (uniq.length === 1) cands.set(uniq[0], near[0]);
+      }
+      const good = [...cands.values()].filter((c) => known(c) && c.toLowerCase() !== w.toLowerCase() && dist(c.toLowerCase(), w.toLowerCase()) <= Math.max(2, Math.floor(w.length / 3)));
+      if (good.length === 1) {
+        const c = good[0];
+        parts[i] = /^[A-Z]/.test(w) ? c[0].toUpperCase() + c.slice(1) : c.toLowerCase() === c ? c : c.toLowerCase();
+        fixed++;
+        if (process.env.SHOW_FILLS) console.log(`    ${p1} [${w} → ${parts[i]}] ${n1}`);
+      }
+    }
+    const t2 = parts.join('');
+    return typeof x === 'string' ? t2 : { ...x, text: t2 };
+  });
+  console.log(`  ${label}: ${fixed} of ${suspects} unknown words corrected from ${witnessFiles.length} other text(s)`);
+}
+
+/** Real words that are common misreadings of other words ("hut" for "but", "he" for "be"):
+ *  take the other scan's reading where it agrees on the words before and after. */
+const CONFUSABLE = { hut: ['but'], he: ['be'], lie: ['he', 'be'], arc: ['are'], bad: ['had'], hare: ['have'], tho: ['the'], ho: ['he', 'be'], bo: ['be'], sec: ['see'], wo: ['we'], hy: ['by'], tbe: ['the'], ail: ['all'], fiom: ['from'], bis: ['his'], tbat: ['that'], liis: ['his'], lias: ['has'], liave: ['have'], tlie: ['the'], ot: ['of'], ou: ['on'], iu: ['in'], aud: ['and'], wliich: ['which'], wbich: ['which'], lier: ['her'], tlien: ['then'], wlio: ['who'], wben: ['when'], bim: ['him'] };
+function crossConfusables(book, witnesses) {
+  const tok = (s) => s.replace(/-\s*\n\s*/g, '').replace(/[^A-Za-z']+/g, ' ').trim().split(' ').filter(Boolean).map((w) => w.toLowerCase());
+  const words = witnesses.flatMap((w) => tok(readFileSync(iaSrc(w), 'utf8')));
+  const idx = new Map();
+  for (let i = 0; i + 1 < words.length; i++) { const k = words[i] + ' ' + words[i + 1]; (idx.get(k) || idx.set(k, []).get(k)).push(i); }
+  let fixed = 0;
+  mapBlocks(book, (x) => {
+    const parts = textOf(x).split(/([A-Za-z]+(?:['’][a-z]+)?)/);
+    const at = []; for (let i = 1; i < parts.length; i += 2) at.push(i);
+    for (let wi = 0; wi < at.length; wi++) {
+      const w = parts[at[wi]], alt = CONFUSABLE[w.toLowerCase()];
+      if (!alt || wi < 2 || wi + 1 >= at.length) continue;
+      const p2 = parts[at[wi - 2]].toLowerCase(), p1 = parts[at[wi - 1]].toLowerCase(), n1 = parts[at[wi + 1]].toLowerCase();
+      const seen = new Set((idx.get(p2 + ' ' + p1) || []).filter((q) => words[q + 3] === n1).map((q) => words[q + 2]));
+      const hit = alt.filter((a) => seen.has(a));
+      if (hit.length === 1 && !seen.has(w.toLowerCase())) { parts[at[wi]] = /^[A-Z]/.test(w) ? hit[0][0].toUpperCase() + hit[0].slice(1) : hit[0]; fixed++; }
+    }
+    const t = parts.join('');
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  console.log(`  confusable words corrected from the other scan: ${fixed}`);
+}
+
+/** A second pass of OCR word repair: one confusable-letter substitution that turns an unknown
+ *  word into a common one (tvhich → which, quiclcened → quickened, hy → by). */
+const OCR_SHORT = { hy: 'by', aud: 'and', iu: 'in', tbe: 'the', tlie: 'the', thai: 'that', lor: 'for', bv: 'by', ihey: 'they', tne: 'the', tjie: 'the', thej: 'they', ivliat: 'what', foi: 'for', ot: 'of', oi: 'of', ol: 'of', oj: 'of', bnt: 'but', tbat: 'that', wbich: 'which', bim: 'him', bis: 'his', liis: 'his', liim: 'him', aiid: 'and', anil: 'and', thau: 'than', tliat: 'that', tliis: 'this', tbis: 'this', witb: 'with', wliich: 'which', wlio: 'who', wliat: 'what', liave: 'have', bave: 'have', bo: null, istew: 'new', jstow: 'now', jsto: 'no', eomans: 'romans', uithout: 'without', shoion: 'shown', heejp: 'keep', sjpirit: 'spirit', fowrth: 'fourth', tlic: 'the', wliicli: 'which', tliem: 'them', tlie: 'the' };
+const OCR_SUBS = [['tv', 'w'], ['iv', 'w'], ['vv', 'w'], ['li', 'h'], ['J', 'h'], ['ii', 'u'], ['ii', 'n'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['1', 'l'], ['l', 't'], ['t', 'l'], ['0', 'o'], ['y', 'v'], ['v', 'y'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['k', 'h'], ['lc', 'k'], ['ni', 'm'], ['fi', 'h'], ['j', 'g'], ['g', 'q'], ['x', 'z'], ['I', 'l'], ['3', 's'], ['5', 's'], ['2', 'z'], ['j3', 'p'], ['23', 'p'], ['jp', 'p'], ['7n', 'm'], ['7i', 'n'], ['¥', 'W'], ['tl', 'd'], ['E', 'R'], ['IV', 'W'], ['rp', 'T'], ['Tv', 'W'], ['av', 'w'], ['h', 'li'], ['7n', 'n'], ['7i', 'n']];
+function ocrRepairWords(book, vocab) {
+  const count = (w) => vocab.get(w) || 0;
+  let fixed = 0;
+  const fix = (w) => {
+    const lower = w.toLowerCase();
+    if (count(lower) >= 2 || /^[A-Z]{2,}$/.test(w)) return w;
+    if (lower in OCR_SHORT) { const r = OCR_SHORT[lower]; if (!r) return w; fixed++; return /^[A-Z]/.test(w) ? r[0].toUpperCase() + r.slice(1) : r; }
+    if (w.length < 3) return w;
+    const cands = new Map();
+    for (const [a, b] of OCR_SUBS) {
+      let i = w.indexOf(a);
+      while (i >= 0) { const c = (w.slice(0, i) + b + w.slice(i + a.length)).toLowerCase(); if (count(c) >= 10) cands.set(c, count(c)); i = w.indexOf(a, i + 1); }
+    }
+    const ranked = [...cands].sort((x, y) => y[1] - x[1]);
+    if (!ranked.length || (ranked[1] && ranked[1][1] * 3 > ranked[0][1])) return w;
+    fixed++;
+    const r = ranked[0][0];
+    return /^[A-Z]/.test(w) ? r[0].toUpperCase() + r.slice(1) : r;
+  };
+  mapBlocks(book, (x) => {
+    const t = textOf(x).replace(/[A-Za-z0-9]*[A-Za-z][A-Za-z0-9]*/g, (w) => (/^[A-Z][a-z]+$/.test(w) && count(w.toLowerCase()) === 0 ? w : fix(w)));
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  console.log(`  ocr repair: ${fixed} words`);
+}
+
+/** Common slips in these OCR texts that the generic converter does not handle. */
+function ocrTidy(s) {
+  return s
+    .replace(/([a-z]) 1(?=\s+[A-Z“"]|\s*$)/g, (m, a, off, all) => (/\b(chapter|verse|ver|chap|book|part|page|no|vol|psalm|hymn|art|article)$/i.test(all.slice(Math.max(0, off - 12), off + 1)) ? m : `${a}?`))
+    .replace(/\s*•+\s*(?=[,.;:!?”])/g, '').replace(/\s*•+\s*/g, ' ')
+    .replace(/([a-z]) 1(?=—)/g, '$1?')
+    .replace(/(^|\s)''\s?(?=[A-Za-z])/g, '$1“')
+    .replace(/\b(am|have|had|was|that|if|when|as|so|and|but|which|shall|will|may|can|could|would|should|did|do) 1 (?=[a-z]{2,})/g, '$1 I ')
+    .replace(/(^|\s)_(?=\s)/g, '')
+    .replace(/(\s)”(?=[A-Za-z])/g, '$1“').replace(/([,.;:!?])“(?=[A-Za-z])/g, '$1” ')
+    .replace(/\s*[«»±]\s*/g, ' ').replace(/(?<=[a-z])¥/g, 'f').replace(/€\s?/g, '‘').replace(/\b([aA])v(ere|as|hich|ould|ith|ill|hen|hat|here|ho|hom|hose|ay|ays|ell|ork|orks|ord|ords|orld|ithout|ithin|hole|hether|orship|ants|ise|isdom)\b/g, (m, a, r) => (a === 'A' ? 'W' : 'w') + r).replace(/\b([wW])[tT7]([hiaeo][a-z]+)/g, (m, w, r) => (/^(?:[hi][a-z]+|ords?|as|ere|ere|ay|ays|e)$/.test(r) ? w + r : m))
+    .replace(/\s+([,;:!?])/g, '$1')
+    .replace(/,(?=[A-Za-z])/g, ', ')
+    .replace(/\s*—\s*/g, '—')
+    .replace(/(\w)\s*-\s+(?=[a-z])/g, '$1') // "ne- cessary" left by a line break
+    .replace(/\s*\.\s*\.\s*\./g, '...')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+
+// ════════════════════════════ fresh OCR of page images (Tesseract, English + Greek + Hebrew) ════════════════════════════
+// archive.org's own OCR of Goold's Hebrews reads Owen's Greek and Hebrew as Latin-letter
+// nonsense ("TloAumepas xal rorurpirws"), which cannot be told from misread English. The page
+// images are therefore read again with Tesseract using its English, ancient Greek and Hebrew
+// models together, so that Greek and Hebrew come out in their own scripts and can be marked
+// "[Greek]" / "[Hebrew]" with certainty. The language models (tessdata_fast grc and heb, with the
+// system's eng) are fetched into <rawDir>/tessdata; the page images (archive.org /page/n<i>.jpg)
+// and the word boxes (TSV) are kept in <rawDir>/reocr/<id>/. Needs `tesseract` only for pages
+// whose TSV is missing.
+function ensureTessdata() {
+  const dir = join(RAW, 'tessdata');
+  mkdirSync(dir, { recursive: true });
+  for (const l of ['grc', 'heb']) rawPath(`tessdata/${l}.traineddata`, `https://cdn.jsdelivr.net/gh/tesseract-ocr/tessdata_fast@main/${l}.traineddata`);
+  for (const f of ['eng.traineddata', 'osd.traineddata', 'configs', 'tessconfigs']) {
+    const sys = ['/usr/share/tesseract-ocr/5/tessdata', '/usr/share/tesseract-ocr/4.00/tessdata', '/usr/share/tessdata'].map((d) => join(d, f)).find((p) => existsSync(p));
+    if (!existsSync(join(dir, f)) && sys) execFileSync('cp', ['-r', sys, join(dir, f)]);
+  }
+  return dir;
+}
+function iaImageCount(id) {
+  const p = rawPath(`meta/${id}.json`, `https://archive.org/metadata/${id}/metadata`);
+  return Number(readJson(p).result?.imagecount || 0);
+}
+function reocrPages(id, count = iaImageCount(id)) {
+  const dir = join(RAW, 'reocr', id);
+  mkdirSync(dir, { recursive: true });
+  const missing = [];
+  for (let i = 0; i < count; i++) if (!existsSync(join(dir, `n${i}.tsv`))) missing.push(String(i));
+  if (missing.length && !process.env.NO_OCR) {
+    console.log(`  reading ${missing.length} page images of ${id} with tesseract (eng+grc+heb) …`);
+    const tess = ensureTessdata();
+    const list = join(dir, 'missing.txt');
+    writeFileSync(list, missing.join('\n') + '\n');
+    const one = 'd="$1"; id="$2"; i="$3"; img="$d/n$i.jpg"; '
+      + '[ -s "$img" ] || curl -sS -L --fail --retry 3 -m 300 -o "$img" "https://archive.org/download/$id/page/n$i.jpg" || exit 0; '
+      + 'OMP_THREAD_LIMIT=1 tesseract "$img" "$d/n$i.tmp" -l eng+grc+heb --psm 4 tsv >/dev/null 2>&1; mv "$d/n$i.tmp.tsv" "$d/n$i.tsv"';
+    execFileSync('bash', ['-c', `TESSDATA_PREFIX="$3" xargs -P 4 -I{} bash -c '${one}' _ "$0" "$1" {} < "$2"`, dir, id, list, tess], { stdio: 'inherit' });
+  }
+  const pages = [];
+  for (let i = 0; i < count; i++) {
+    const f = join(dir, `n${i}.tsv`);
+    if (!existsSync(f)) { pages.push([]); continue; }
+    const rows = readFileSync(f, 'utf8').split('\n').slice(1).map((r) => r.split('\t')).filter((r) => r[0] === '5' && r[11] && r[11].trim());
+    const byLine = new Map();
+    for (const r of rows) {
+      const key = `${r[2]}.${r[3]}.${r[4]}`;
+      const w = { l: +r[6], t: +r[7], r: +r[6] + +r[8], b: +r[7] + +r[9], c: Math.round(+r[10]), w: r[11] };
+      (byLine.get(key) || byLine.set(key, []).get(key)).push(w);
+    }
+    // the height of a line is that of its lower-case letters' bodies: use the median of the word boxes
+    const lines = [...byLine.values()].map((ws) => ({ text: ws.map((w) => w.w).join(' '), words: ws, l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), t: Math.min(...ws.map((w) => w.t)), b: Math.max(...ws.map((w) => w.b)), h: median(ws.map((w) => w.b - w.t)), n: ws.length, page: i }));
+    lines.sort((a, c) => (Math.abs(a.t - c.t) < Math.min(a.h, c.h) * 0.5 ? a.l - c.l : a.t - c.t));
+    const out = [];
+    for (const x of lines) { const p = out[out.length - 1]; if (p && Math.abs(p.t - x.t) < Math.min(p.h, x.h) * 0.5 && x.l > p.r) { p.text += ' ' + x.text; p.words = [...p.words, ...x.words]; p.r = x.r; p.b = Math.max(p.b, x.b); p.n += x.n; } else out.push({ ...x }); }
+    pages.push(out);
+  }
+  return pages;
+}
+
+// ════════════════════════════ Part A: Owen on Hebrews (Goold's edition) ════════════════════════════
+// W. H. Goold's edition of the Exposition of the Epistle to the Hebrews (Edinburgh: Johnstone &
+// Hunter, 1854–55; Works vols. XVIII–XXIV, Hebrews vols. I–VII). The archive.org scans of the
+// Graduate Theological Union's set (worksofjohnowend00NNowen) are read again with Tesseract
+// (reocrPages) and the text is rebuilt from the page layout here:
+//  • running heads, page numbers and printer's signatures are dropped;
+//  • Owen's side-notes (the Greek word under discussion, set in the margin beside the text) are
+//    dropped: they repeat a word of the text;
+//  • Goold's footnotes (his "Various readings", "Exposition", "Translations" and other notes, in
+//    the smallest type below a rule at the foot of the page) are dropped, as in the library's other
+//    Owen books; Owen's own critical notes on each verse (in a middle size of type) are kept;
+//  • every word in Greek or Hebrew letters (Owen prints the Syriac version in Hebrew letters too)
+//    becomes "[Greek]" or "[Hebrew]", as elsewhere in the library;
+//  • the text is then checked word by word against archive.org's own reading of the same scan and
+//    against a second copy of the edition, or, where no second scan of Goold's edition exists,
+//    against the 1840 London edition (Tegg), which prints the same text.
+/** Lines of one page: { text, words, l, r, t, b, h, n }, from the Tesseract word boxes. */
+function gooldParas(id, { pages: range } = {}) {
+  const pages = reocrPages(id);
+  const [p0, p1] = range || [0, pages.length - 1];
+  const paras = []; // { kind: 'p'|'h', lines: [], small: [], page }
+  let cur = null;
+  const close = () => { if (cur && cur.lines.length) paras.push(cur); cur = null; };
+  const stats = { notes: 0, side: 0, heads: 0 };
+  // the line pitch of the body type, over the whole volume
+  const allPitch = [];
+  for (let p = p0; p <= p1; p++) { const ls = pages[p].filter((x) => x.n >= 5); for (let i = 1; i < ls.length; i++) allPitch.push(ls[i].t - ls[i - 1].t); }
+  const hist = new Map(); for (const d of allPitch) if (d > 20 && d < 150) hist.set(d, (hist.get(d) || 0) + 1);
+  const PB = [...hist].sort((a, b) => b[1] - a[1])[0]?.[0] || 55;
+  console.log(`  ${id}: body line pitch ${PB}`);
+  for (let p = p0; p <= p1; p++) {
+    let lines = pages[p].filter((x) => x.text.trim());
+    if (lines.length < 3) continue;
+    const H = median(lines.flatMap((x) => x.words.map((w) => w.b - w.t)).filter((h) => h > 8)) || 30; // word height
+    const wide = lines.filter((x) => x.n >= 5);
+    if (!wide.length) continue;
+    const ls = wide.map((x) => x.l).sort((a, b) => a - b), rs = wide.map((x) => x.r).sort((a, b) => b - a);
+    const L = ls[Math.min(2, ls.length - 1)], R = rs[Math.min(2, rs.length - 1)], W = R - L;
+    // running head (first line) and signature mark (a "VOL. XX." line at the foot)
+    const isHead = (x) => /EXPOSITION|EPISTLE|HEBREWS|\bCHAP\b|\bCHAP\.|EXERCITATION|PREFACE|CONTENTS|INDEX/.test(x.text) && x.n <= 9 || /^\W*\d{1,3}\W*$/.test(x.text) || /^\W*\d{1,3}\s|\s\d{1,3}\W*$/.test(x.text) && x.n <= 8 && !/[a-z]{4}/.test(x.text);
+    { const top = (lines.find((x) => x.n >= 3 && /[A-Za-z]{3}/.test(x.text)) || lines[0]).t; lines = lines.filter((x, i) => !(i < 6 && lines.length > 4 && (x.t < top - 0.3 * H && x.n <= 3 || x.t < top + 0.6 * H && (isHead(x) || x.n <= 2 && !/[a-z]{3}/.test(x.text))))); }
+    while (lines.length && /^\W*VOL\b|^\W*[A-Z]{0,3}\W*$|^\W*\d{1,3}\W*$/.test(lines[lines.length - 1].text) && lines[lines.length - 1].n <= 5) lines.pop();
+    // side-notes: a short cluster of words at the edge of a line, set off by a wide space, or a
+    // short line at the edge of the column beside lines narrowed to make room for it
+    lines = lines.map((x) => {
+      const ws = [...x.words].sort((a, b) => a.l - b.l);
+      const groups = [[ws[0]]];
+      for (let i = 1; i < ws.length; i++) { if (ws[i].l - ws[i - 1].r > 2.6 * H) groups.push([]); groups[groups.length - 1].push(ws[i]); }
+      if (groups.length < 2) return x;
+      const width = (g) => g[g.length - 1].r - g[0].l;
+      let keep = groups;
+      if (groups[0].length <= 4 && width(groups[0]) < 0.3 * W && groups[0][0].l < L + 0.1 * W) { keep = keep.slice(1); stats.side++; }
+      if (keep.length > 1 && keep[keep.length - 1].length <= 4 && width(keep[keep.length - 1]) < 0.3 * W && keep[keep.length - 1].slice(-1)[0].r > R - 0.1 * W) { keep = keep.slice(0, -1); stats.side++; }
+      if (keep === groups) return x;
+      const nw = keep.flat();
+      return { ...x, words: nw, text: nw.map((w) => w.w).join(' '), l: Math.min(...nw.map((w) => w.l)), r: Math.max(...nw.map((w) => w.r)), n: nw.length };
+    });
+    const narrowL = (x) => x.l > L + 0.12 * W, narrowR = (x) => x.r < R - 0.12 * W;
+    lines = lines.filter((x, i) => {
+      if (x.n > 4 || x.r - x.l > 0.3 * W) return true;
+      const near = lines.filter((y, j) => j !== i && Math.abs(y.t - x.t) < 1.25 * H && y.n >= 4);
+      if (x.l < L + 0.06 * W && x.r < L + 0.32 * W && near.length && near.every(narrowL)) { stats.side++; return false; }
+      if (x.r > R - 0.06 * W && x.l > R - 0.32 * W && near.length && near.every(narrowR)) { stats.side++; return false; }
+      return true;
+    });
+    if (!lines.length) continue;
+    // line pitch: the distance to the line above (or below, for the first)
+    const pitch = lines.map((x, i) => (i > 0 ? x.t - lines[i - 1].t : (lines[1] ? lines[1].t - x.t : 0)));
+    // Goold's footnotes: the run of lines at the foot of the page in the smallest type (about four
+    // fifths of the body's line pitch), below a wider space
+    const P = median(pitch.filter((d) => d > H && d < 3 * H)) || 2 * H;
+    const Tf = 0.8 * PB;
+    while (lines.length > 3 && lines[lines.length - 1].n <= 2 && !/[a-z]{3}/.test(lines[lines.length - 1].text)) { lines.pop(); pitch.pop(); }
+    let k = lines.length;
+    for (let i = lines.length - 1; i > 0; i--) {
+      const gap = lines[i].t - lines[i - 1].t;
+      if (gap <= 0.93 * PB) continue; // still in small type (or in the body)
+      const run = pitch.slice(i + 1);
+      const marked = /^\W{0,2}(?:[1-9*†‡§¹²³⁴]\s*[A-Z“‘"])/.test(lines[i].text) || /^\W{0,4}(Various\s+R|EXPOSITION|TRANSLATION)/i.test(lines[i].text);
+      if (gap > 1.22 * Tf && (run.length >= 3 && median(run) <= Tf * 1.02 || marked && (run.length < 3 || median(run) <= 0.92 * PB))) k = i;
+      break;
+    }
+    if (k < lines.length) { stats.notes++; if (process.env.DEBUG_NOTES) console.log(`p${p} notes: ${lines.slice(k).map((x) => x.text.slice(0, 40)).join(' | ')}`); lines = lines.slice(0, k); }
+    // paragraphs: a first-line indent, a centred heading, or a short line ending the one before
+    for (const [i, x] of lines.entries()) {
+      const ind = x.l - L, rgap = R - x.r;
+      const centred = ind > 2 * H && rgap > 2 * H && Math.abs(ind - rgap) < Math.max(3 * H, 0.12 * W) && (!/[a-z]{3}/.test(x.text) && /[A-Z]{3}/.test(x.text) || /^(VERSES?|Verses?|CHAPTER)\b/.test(x.text));
+      const kind = centred ? 'h' : 'p';
+      const prev = i > 0 ? lines[i - 1] : null;
+      const prevShort = cur && cur.kind === 'p' && cur.lastR !== undefined && cur.lastR < cur.R - 3 * H && /[.!?:;”’"')—]\s*$/.test(cur.lines[cur.lines.length - 1]);
+      const indented = ind > 0.8 * H && ind < 4.2 * H && !(prev && Math.abs(prev.l - x.l) < 0.5 * H && i > 0 && cur && cur.lines.length > 1);
+      const carries = cur && cur.kind === 'p' && kind === 'p' && (i === 0 || /[a-z,;-]\s*$/.test(cur.lines[cur.lines.length - 1])) && /^\W{0,2}[a-z]/.test(x.text);
+      const start = !cur || kind !== cur.kind || kind === 'h' && prev && x.t - prev.t > 1.6 * P || kind === 'p' && !carries && (indented || prevShort);
+      if (start) { close(); cur = { kind, lines: [], page: p }; if (kind === 'h') stats.heads++; }
+      cur.lines.push(x.text);
+      cur.lastR = x.r; cur.R = R;
+    }
+  }
+  close();
+  console.log(`  ${id}: pages ${p0}–${p1}, ${paras.length} paragraphs, ${stats.heads} headings, ${stats.notes} pages of footnotes dropped, ${stats.side} side-notes dropped`);
+  return paras;
+}
+
+// ───── from paragraphs of lines to text ─────
+const GREEK_CH = /[Ͱ-Ͽἀ-῿]/;
+const HEBREW_CH = /[֐-׿יִ-ﭏ₪]/;
+const LATIN_WORD = /^[A-Za-zæœÆŒ]+$/;
+let KNOWN_CACHE = null;
+function knownWord(w) {
+  const V = modernVocab();
+  const k = w.toLowerCase().replace(/[’']s$/, '');
+  return (V.get(k) || 0) >= 2;
+}
+const ROMAN_TOK = /^(?=[ivxlcdm]+$)m*(c[md]|d?c{0,3})(x[cl]|l?x{0,3})(i[xv]|v?i{0,3})$/i;
+/** Is a token plausible English/Latin text (a known word, a number, a reference, an abbreviation)? */
+function plausible(tok) {
+  const core = tok.replace(/^[“‘"(\[—–-]+|[”’"),.;:!?\]—–-]+$/g, '');
+  if (!core) return true;
+  if (/^\d+[a-z]{0,2}$/.test(core) || /^[\d,.\-–:]+$/.test(core)) return true;
+  if (ROMAN_TOK.test(core) && core.length <= 6) return true;
+  if (/^\[(Greek|Hebrew)\]$/.test(core)) return true;
+  if (!LATIN_WORD.test(core.replace(/[’'-]/g, ''))) return false;
+  if (core.split(/[-’']/).every((p) => !p || knownWord(p))) return true;
+  if (/^[A-Z][a-z]+$/.test(core) && core.length > 2) return true; // a proper name
+  return false;
+}
+/** Words in Greek or Hebrew letters → [Greek] / [Hebrew]; misread runs next to them go too. */
+function markScripts(t) {
+  let toks = t.split(/\s+/).filter(Boolean).map((w) => ({ w, s: HEBREW_CH.test(w) ? 'H' : GREEK_CH.test(w) ? 'G' : null }));
+  // a single Greek letter standing for an English "a" between English words
+  toks.forEach((x, i) => { if (x.s === 'G' && /^[ἀἁἂἃἄἅάὰα]$/.test(x.w) && toks[i + 1] && !toks[i + 1].s && /^[a-z]{2,}/.test(toks[i + 1].w) && knownWord(toks[i + 1].w.replace(/[^A-Za-z]/g, ''))) { x.w = 'a'; x.s = null; } });
+  // absorb misread neighbours: a token that is not plausible text, next to a marked one (repeat)
+  for (let pass = 0; pass < 6; pass++) {
+    let changed = false;
+    toks.forEach((x, i) => {
+      if (x.s) return;
+      const nb = [toks[i - 1], toks[i + 1]].find((y) => y && y.s);
+      if (!nb) return;
+      const core = x.w.replace(/^[“‘"(\[]+|[”’"),.;:!?\]]+$/g, '');
+      if (!core || /^(Syr|Vulg|Heb|Gr|Lat|Chald|LXX|Targ|ver|chap|Isa|Ps|Gen|Rom|cap|lib|i\.e|viz|etc|&c)\.?$/i.test(core)) return;
+      if (!plausible(x.w) || core.length <= 2 && !/^(a|I|O|of|in|to|is|it|as|by|or|be|he|we|so|no|on|at|an|do|if|my|ye|us|me|up|am)$/i.test(core) && !/^\d+$/.test(core)) { x.s = nb.s; changed = true; }
+    });
+    if (!changed) break;
+  }
+  // "<misread Syriac>, Syr." — what stands before ", Syr." is Syriac in Hebrew letters
+  for (let i = 0; i < toks.length; i++) {
+    if (!/^Syr[.,]/.test(toks[i].w)) continue;
+    for (let j = i - 1; j >= Math.max(0, i - 4); j--) {
+      if (toks[j].s) break;
+      if (plausible(toks[j].w) && !/^[A-Z]{2,}/.test(toks[j].w)) break;
+      toks[j].s = 'H';
+    }
+  }
+  // runs of marked tokens become one marker, keeping the punctuation after the last
+  const out = [];
+  for (let i = 0; i < toks.length; i++) {
+    const x = toks[i];
+    if (!x.s) { out.push(x.w); continue; }
+    let j = i;
+    while (toks[j + 1] && toks[j + 1].s === x.s) j++;
+    const tail = (toks[j].w.match(/[,.;:!?”’)]+$/) || [''])[0].replace(/^[”’)]+/, '');
+    const head = (toks[i].w.match(/^[“‘(]+/) || [''])[0];
+    out.push(`${head && x.s === 'G' ? '' : ''}[${x.s === 'G' ? 'Greek' : 'Hebrew'}]${tail}`);
+    i = j;
+  }
+  return out.join(' ').replace(/\[(Greek|Hebrew)\]\s+\[\1\]/g, '[$1]').replace(/\[(Greek|Hebrew)\]([,;:.]?)\s+\[\1\]/g, '[$1]$2');
+}
+/** Join the lines of a paragraph: words broken at a line end, and lines of misread noise. */
+function joinLines(lines) {
+  const keep = lines.filter((l, i) => {
+    const ws = l.trim().split(/\s+/);
+    if (ws.length > 3 || i === 0 && lines.length === 1) return true;
+    return ws.some((w) => GREEK_CH.test(w) || HEBREW_CH.test(w) || (/[A-Za-z]{3}/.test(w) && plausible(w)) || /^\d/.test(w));
+  });
+  let t = '';
+  for (const l0 of keep) {
+    const l = l0.trim();
+    const m = /([A-Za-z]+)[-¬]$/.exec(t);
+    const n = /^([a-z]+)/.exec(l);
+    if (m && n) {
+      const joined = m[1] + n[1];
+      if (knownWord(joined) || !(knownWord(m[1]) && knownWord(n[1]))) t = t.slice(0, -1) + l;
+      else t = t + l; // a hyphened compound: keep the hyphen
+    } else t = t ? `${t} ${l}` : l;
+  }
+  return t;
+}
+/** OCR slips common in these scans. */
+function gooldTidy(t) {
+  return t
+    .replace(/(^|\s)[*>»]\s?(?=[A-Za-z])/g, '$1“').replace(/(^|\s)[|¦_](?=\s)/g, '$1')
+    .replace(/([a-z][,.;:]?)[¹²³1!](?=[\s—]|$)/g, (m, a) => a) // footnote marks
+    .replace(/“\s+/g, '“').replace(/\s+”/g, '”').replace(/‘\s+/g, '‘')
+    .replace(/,,/g, ',').replace(/\s+([,;:.!?])(?=\s|$)/g, '$1')
+    .replace(/\s*—\s*/g, '—').replace(/\s*[-–]{2,}\s*/g, '—')
+    .replace(/(\w)\s*-\s+(?=[a-z])/g, '$1')
+    .replace(/\bLorp\b/g, 'Lord').replace(/\bLorD\b/g, 'Lord').replace(/\bGop\b/g, 'God').replace(/\bJEHOVAH\b/g, 'Jehovah')
+    .replace(/\s{2,}/g, ' ').trim();
+}
+const GOOLD_NOTE = /^\W{0,4}(?:[1-9*†‡§]\s*)?(Various\s+R[eE][aA][dD]|EXPOSITION\s*\.?\s*[—-]|Exposition\s*\.?\s*[—-]|TRANSLATIONS?\s*\.?\s*[—-]|Translations?\s*\.?\s*[—-])/;
+/** Paragraphs → blocks: [{ kind: 'chapter'|'verse'|'h'|'p'|'q', text, n?, a?, b? }] */
+function gooldBlocks(paras) {
+  const out = [];
+  let inNote = false;
+  for (const p of paras) {
+    let t = gooldTidy(markScripts(joinLines(p.lines)));
+    if (!t) continue;
+    if (p.kind === 'h') {
+      inNote = false;
+      if (/^CHAP/i.test(t)) { out.push({ kind: 'chapter', text: t }); continue; }
+      if (/^VERSES?\b/i.test(t)) { out.push({ kind: 'verse', text: t, nums: (t.match(/\d+/g) || []).map(Number) }); continue; }
+      if (!/[A-Za-z]{3}/.test(t)) continue;
+      out.push({ kind: 'h', text: t });
+      continue;
+    }
+    // Goold's notes that were not set apart at the foot of the page
+    if (GOOLD_NOTE.test(t)) { inNote = true; continue; }
+    if (inNote && (/—\s*(?:[A-Z][a-z]+|ED)\.$/.test(t) || /—(Stuart|Ebrard|Tholuck|Bloomfield|Delitzsch|De Wette|Craik|Turner|Conybeare|Alford|Bleek|Scholefield|Moll|Lünemann|Kuinoel)/.test(t))) continue;
+    inNote = false;
+    if (/—\s?ED\.$/.test(t) && t.length < 600) continue;
+    // nothing but Greek or Hebrew (the text of a verse, a side-note)
+    const bare = t.replace(/\[(Greek|Hebrew)\]/g, '').replace(/^Ver(?:ses?|\.)?\s*[\d,\s\-–]+\.?—?/, '').replace(/[\W\d_]/g, '');
+    if (bare.length < 4) continue;
+    const kind = /^Ver(?:ses?|\.)\s*[\d,\s\-–]+\.?\s*—/.test(t) ? 'q' : 'p';
+    out.push({ kind, text: t });
+  }
+  return out;
+}
+
+// ════════════════════════════ Part C: the Canons of Dort with the Rejection of Errors ════════════════════════════
+// Thomas Scott's translation, "The Articles of the Synod of Dort, and its Rejection of Errors"
+// (London, 1818), in the American edition with Samuel Miller's introduction (Philadelphia:
+// Presbyterian Board of Publication, 1841). Scott translated from the Latin of the Sylloge
+// Confessionum, calling each head of doctrine a "chapter". The text is rebuilt from the page
+// layout of one scan (footnotes, which are Scott's, set apart and dropped) and checked word by
+// word against four other scans of the same edition. Scott's remarks between the heads (his
+// notes on the abridgements of Tilenus and Heylin), the list of subscribers, the sentence on the
+// Remonstrants, the States General's approbation and his closing remarks are left out: only the
+// canons, their rejections of errors and the conclusion are kept.
+const DORT_MAIN = 'articlesofsynodo00syno_0';
+const DORT_WITNESS = ['articlesofsynodo1841syno', 'articlesofsynodo00syno_1', 'articlesofsynodo00syno_2', 'articlesofsynodo0000syno'];
+const DORT_HEADS = [
+  { re: /^CHAPTER\s+I\.?$/, title: 'The First Head of Doctrine: Of Divine Predestination', articles: 18, errors: 9 },
+  { re: /^CHAPTER\s+II\.?$/, title: 'The Second Head of Doctrine: Of the Death of Christ, and the Redemption of Men Thereby', articles: 9, errors: 7 },
+  { re: /^CHAPTERS\s+III\.?\s*&\s*IV\.?$/, title: 'The Third and Fourth Heads of Doctrine: Of Man’s Corruption, and the Manner of His Conversion to God', articles: 17, errors: 9 },
+  { re: /^CHAPTER\s+V\b/, title: 'The Fifth Head of Doctrine: Of the Perseverance of the Saints', articles: 15, errors: 9 },
+];
+function buildDort() {
+  const V = modernVocab();
+  const known = (w) => (V.get(w.toLowerCase()) || 0) >= 2;
+  let paras = layoutText(DORT_MAIN).split(/\n\n+/);
+  // Scott's footnotes and the running heads go (lines are kept until the articles are counted)
+  const RUNHEAD = /^\s*(?:(?:A\s?R\s?T\s?I\s?C\s?L\s?E\s?S|AUTI\s?CLES|A\s?RTIC\s?I?ES|AR\s?TIC\s?L\s?E\s?S)\s+O\s?F\s+T\s?H\s?E|S\s?Y\s?N\s?O\s?D\s+O[FP]\s+D\s?O\s?[RE]\s?[TU]\s?T?)[.,]?\s*$|^\s*\d{1,3}\s*$/;
+  // Scott marks his footnotes with * † ‡ §: a "footnote" without a mark is body text set close above them
+  // (a page's footnotes carry on at the foot of the next without a mark: only a numbered article is taken back)
+  const isHead = (l) => { const k = normHead(l); return RUNHEAD.test(l) || (k.length >= 9 && k.length <= 15 && !/[a-z]{2}/.test(l) && (editDistance(k, 'ARTICLESOFTHE') <= 3 || editDistance(k, 'SYNODOFDORT') <= 3)); };
+  paras = paras.map((p) => (/^⟦n⟧\s*(?:Art\.\s*)?\d{1,2}\.\s+[A-Z][a-z]/.test(p) && !/(Confession|England)[.,]?\s*(Art[^\n]*)?$/.test(p) ? p.slice(3) : p))
+    .filter((p) => !p.startsWith('⟦n⟧')).map((p) => p.replace(/^⟦[qv]⟧/, '').split('\n').map((l) => l.replace(/\s+(?:S\s?Y\s?N\s?O\s?D|A\s?R\s?T\s?I\s?C\s?L\s?E\s?S)\s+O[FP]\s+(?:D\s?O\s?R\s?T|T\s?H\s?E)[.,]?\s*$/, '')).filter((l) => !isHead(l)).join('\n').trim()).filter(Boolean);
+  const flat = (p) => p.replace(/\s*\n\s*/g, ' ');
+  const join = (t) => t.replace(/([A-Za-z]+)[-¬]\s*\n\s*([a-z]+)/g, (m, a, b) => (known(a + b) || !(known(a) && known(b)) ? a + b : `${a}-${b}`)).replace(/\s*\n\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  const at = (re, from = 0) => { const i = paras.findIndex((p, k) => k >= from && re.test(flat(p))); if (i < 0) throw new Error(`canons-of-dort-full: ${re} not found after paragraph ${from}`); return i; };
+  // the numbered items of a run of paragraphs, line by line: a line that begins with the next
+  // number (or a misreading of it) after a line that ends a sentence starts the next item
+  const NUM = /^\s*(?:Art\.\s*)?(1\s\d|l\s?\d|\d{1,2}|[LlIiS]|li)[.,]?\s+(?=\S)/;
+  const items = (list, n, label) => {
+    const out = [];
+    const lines = list.flatMap((p) => p.split('\n').map((l, i) => ({ l, first: i === 0 })));
+    let prevEnds = true;
+    for (const { l, first } of lines) {
+      const m = NUM.exec(l);
+      const want = out.length + 1;
+      const num = m && (/^\d|^l\s?\d/.test(m[1]) ? Number(m[1].replace(/\s/g, '').replace(/^l/, '1')) : null);
+      if (m && want <= n && (num === want || /^\s*Who\s+(teach|usurp)/.test(l.slice(m[0].length)) || (num === null && (/^\s*(Who|They|The|But|And|That|This|God)\b/.test(l.slice(m[0].length)) || first))) && (prevEnds || first)) out.push(l.slice(m[0].length));
+      else if (out.length) out[out.length - 1] += '\n' + l;
+      prevEnds = /[.?!:;"”*)'’][*†‡tfX]?\s*$/.test(l);
+    }
+    if (process.env.DEBUG_DORT) console.log(label + '\n' + out.map((p, i) => `    ${i + 1}. ${flat(p).slice(0, 60)}`).join('\n'));
+    if (out.length !== n) console.warn(`  ! canons-of-dort-full: ${label}: ${out.length} items (expected ${n})`);
+    return out.map(join);
+  };
+  const chapters = [];
+  let pos = 0;
+  for (const [k, h] of DORT_HEADS.entries()) {
+    const start = at(h.re, pos);
+    const artEnd = at(/^These\s+\S+\s+articles\b/, start);
+    const rejHead = at(/^REJECTION\s+OF\s+ERRORS/, artEnd);
+    const rejIntro = at(/rejects\s+the\s+errors/, rejHead);
+    const next = k + 1 < DORT_HEADS.length ? at(DORT_HEADS[k + 1].re, rejIntro) : at(/^CONCLUSION\.?$/, rejIntro);
+    const firstArt = start + 1;
+    let rejEnd = paras.findIndex((p, i) => i > rejIntro && i < next && /^"?\s*That we thus think and judge/.test(flat(p)));
+    if (rejEnd < 0) rejEnd = next;
+    const arts = items(paras.slice(firstArt, artEnd), h.articles, `${h.title}, articles`);
+    const errs = items(paras.slice(rejIntro + 1, rejEnd), h.errors, `${h.title}, rejection of errors`);
+    // the subscription, and Scott's note on the subscribers, follow the first head's last error
+    errs[errs.length - 1] = errs[errs.length - 1].replace(/\s*[“"]?\s*That we thus think and judge[\s\S]*$/, '');
+    chapters.push({ title: h.title, blocks: [
+      ...arts.map((t, i) => `Article ${i + 1}. ${t}`),
+      { t: 'h', text: 'Rejection of Errors' },
+      join(paras[rejIntro]).replace(/^.*?(The\s+orthodox\s+doctrine)/i, '$1'),
+      ...errs.map((t, i) => `${i + 1}. ${t}`),
+    ] });
+    pos = next;
+  }
+  const c0 = at(/^CONCLUSION\.?$/, pos);
+  const c1 = at(/^THE\s+DECISION\s+OF\s+THE\s+SYNOD/, c0);
+  const concl = [];
+  for (const p0 of paras.slice(c0 + 1, c1)) {
+    const p = join(p0);
+    const prev = concl[concl.length - 1];
+    if (prev && /[a-z]-$/.test(prev)) concl[concl.length - 1] = prev.slice(0, -1) + p;
+    else if (prev && /^[a-z(]/.test(p)) concl[concl.length - 1] += ' ' + p; else concl.push(p);
+  }
+  chapters.push({ title: 'Conclusion', blocks: concl });
+  const book = {
+    id: 'canons-of-dort-full', title: 'The Canons of Dort, with the Rejection of Errors', author: 'Synod of Dort', year: 1619, category: 'confession',
+    description: 'The judgment of the Synod of Dort (1618–19) on the five points in dispute with the Remonstrants — predestination, the death of Christ, man’s corruption and conversion, and the perseverance of the saints — each head of doctrine with its articles and its rejection of errors, and the Synod’s conclusion. In Thomas Scott’s translation from the Latin (1818), from a scan of the Philadelphia edition of 1841, checked against four other copies; Scott’s notes and remarks are left out.',
+    source: `https://archive.org/details/${DORT_MAIN}`, chapters,
+  };
+  // tidy: footnote marks, OCR slips, quotation marks
+  mapBlocks(book, (x) => {
+    const t = tx(x)
+      .replace(/([.,;:!?)"”'’a-z])\s?[*†‡§]+(?=\s|$)/g, '$1').replace(/([.,;:!?)"”])[tfX](?=\s|$)/g, '$1').replace(/\s[*†‡§]\s/g, ' ')
+      .replace(/\{/g, '(').replace(/\}/g, ')').replace(/\s+([,;:.!?)])/g, '$1').replace(/\(\s+/g, '(').replace(/\s{2,}/g, ' ')
+      .replace(/(^|[\s(—])"\s*/g, '$1“').replace(/\s*"(?=[\s,.;:!?)—]|$)/g, '”').replace(/"/g, '”')
+      .replace(/(^|[\s(“])'(?=\w)/g, '$1‘').replace(/'/g, '’').trim();
+    return typeof x === 'string' ? t : { ...x, text: t };
+  });
+  const vocab = new Map(V);
+  crossCorrect(book, DORT_WITNESS, vocab);
+  crossConfusables(book, DORT_WITNESS);
+  ocrRepairWords(book, V);
+  if (DORT_FIX.length) mapBlocks(book, (x) => { let t = tx(x); for (const [a, b] of DORT_FIX) t = t.replace(a, b); return typeof x === 'string' ? t : { ...x, text: t }; });
+  writeBook(book);
+}
+// misreadings left after the cross-check (checked against the page images)
+const DORT_FIX = [
+  // a footnote (the Collect for Easter Day) run into the last error of the third and fourth heads
+  [/\s*“Almighty God, we humbly beseech thee[\s\S]*$/, ''],
+  [/, but the Spirit suffered them not\.$/, ', but the Spirit suffered them not.”'],
+  [/Apostle, 66 All/, 'Apostle, “All'], [/souls\.J$/, 'souls.'], [/world\. t$/, 'world.'],
+  // Greek, misread
+  [/\(%v7tri xata Qsov — /, '([Greek] — '], [/\(\^vz<<xo\$\)/, '([Greek])'], [/\$v%ixov/, '[Greek]'], [/\(<\\v™<>t\)/, '([Greek])'], [/rtoufcrft sx6a\(Sly\./, '[Greek].'], [/\(sTtuj\^yiaav\)/, '([Greek])'],
+  // Latin glosses and figures, misread (read from the page images)
+  [/vita eternd donantur/, 'vita æterna donantur'], [/fabidantes/, 'fabulantes'], [/ubtrius/, 'uberioris'], [/certitadine/, 'certitudine'], [/\[multiplicem\)/, '(multiplicem)'],
+  [/\(prse aliis\)\]/, '(præ aliis);'], [/\(pre aliis\)/, '(præ aliis)'], [/\(prae aliis\)/, '(præ aliis)'], [/nomi\?iatim/, 'nominatim'], [/\(nnmeris,\)/, '(numeris,)'], [/Rev\. xiii\. S\. xvii\. S\./, 'Rev. xiii. 8. xvii. 8.'],
+  [/Eph\. ii\. S\./, 'Eph. ii. 8.'], [/ii\. S— 10/, 'ii. 8—10'], [/Rom\. v\. S, 9/, 'Rom. v. 8, 9'], [/peccaiwn/, 'peccatum'], [/\(Jit\)/, '(fit)'], [/vivijicatio/, 'vivificatio'], [/vere Jideles/, 'vere fideles'],
+  [/concupiscent Us/, 'concupiscentiis'], [/\(nasvi\)/, '(nævi)'], [/prxstat/, 'præstat'], [/\[erutos\)/, '(erutos)'], [/\[or pursuit, studio\)/, '(or pursuit, studio)'], [/\[mater i am\)/, '(materiam)'],
+  [/\(Turci\$mum:\)\\/, '(Turcismum:)'], [/\[hinc i\?ide,\)/, '(hinc inde,)'], [/ \(views intuitu\)/, ''], [/\(admit hint,\)/, '(admittunt,)'], [/\(repute\)/, '(reputet)'], [/\(pugnat eum\.\)/, '(pugnat cum,)'],
+  [/(^|[\s(])[M«] (?=[A-Z])/g, '$1“'], [/\/’/g, '.”'], [/:’\^/, ':”'], [/:’5/, ':”'], [/heaven\. “Luke/, 'heaven.” Luke'], [/is death\. “$/, 'is death.”'], [/2 Thess\. i\. 1 1\./, '2 Thess. i. 11.'],
+  [/Ps\. ex\. 4/, 'Ps. cx. 4'], [/1 John hi\. 9/, '1 John iii. 9'], [/\bMatt, /g, 'Matt. '], [/“0 (man|Father)/g, '“O $1'], [/, 0 Father/, ', O Father'], [/By-nature/, 'By nature'], [/Holy- Spirit/, 'Holy Spirit'], [/doublings/, 'doubtings'], [/run neth/, 'runneth'],
+  [/sin\. and born/, 'sin, and born'], [/strength, But God/, 'strength. But God'], [/perseverence/, 'perseverance'], [/&c$/, '&c.'], [/Pelagianism,$/, 'Pelagianism.'], [/before hand/, 'beforehand'],
+];
+
 // ════════════════════════════ run ════════════════════════════
 function runCcelBooks() {
   for (const bk of BOOKS) {
@@ -501,6 +1292,22 @@ function runCcelBooks() {
   }
 }
 
+if (process.env.DUMP_GOOLD) {
+  const [id, range] = process.env.DUMP_GOOLD.split(':');
+  const ps = gooldParas(id, range ? { pages: range.split('-').map(Number) } : {});
+  writeFileSync(join(WORK, `${id}.goold.txt`), ps.map((x) => `[${x.kind} p${x.page}] ${x.lines.join(' / ')}`).join('\n'));
+  writeFileSync(join(WORK, `${id}.blocks.txt`), gooldBlocks(ps).map((x) => `[${x.kind}] ${x.text}`).join('\n\n'));
+  process.exit(0);
+}
+if (DUMP) {
+  const [id, range, reocr] = DUMP.split(':');
+  const out = join(WORK, `${id}.layout.txt`);
+  const o = range ? { pages: range.split('-').map(Number) } : {};
+  if (reocr) o.pageData = reocrPages(id);
+  writeFileSync(out, layoutText(id, o));
+  console.log(out);
+  process.exit(0);
+}
 runCcelBooks();
-// (Parts A and C follow.)
+if (PARTS.includes('c') && (!ONLY || ONLY.includes('canons-of-dort-full'))) { console.log('\n▶ canons-of-dort-full'); buildDort(); }
 console.log('\n' + summary.map((s) => `${s.id}: ${s.chapters} chapters, ${s.kb.toFixed(0)} KB, ${s.words} words${s.note ? ' — ' + s.note : ''}`).join('\n'));
