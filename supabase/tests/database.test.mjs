@@ -134,5 +134,15 @@ await expectFail('two records for one website sermon', () => as('admin', `insert
 await as('admin', `delete from sermons where id = $1`, [sermonId]);
 ok('deleting a sermon keeps member notes', (await q(`select sermon_id from notes where id = $1`, [noteId])).rows[0].sermon_id === null);
 
+// deleting an account
+await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
+await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));
+await as('bob', `insert into prayer_requests (body) values ('Pray for my exam next week')`);
+await as('bob', `insert into notes (id, title) values ('44444444-4444-4444-8444-444444444444', 'Bob note')`);
+await as('bob', `select delete_my_account()`);
+ok('deleted account removes the sign-in and profile', (await q(`select count(*)::int n from auth.users where id = $1`, [U.bob])).rows[0].n === 0 && (await q(`select count(*)::int n from profiles where id = $1`, [U.bob])).rows[0].n === 0);
+ok('deleted account removes their notes and prayer requests', (await q(`select count(*)::int n from notes where user_id = $1`, [U.bob])).rows[0].n === 0 && (await q(`select count(*)::int n from prayer_requests where user_id = $1`, [U.bob])).rows[0].n === 0);
+ok('other members are untouched', (await q(`select count(*)::int n from profiles`)).rows[0].n === 4);
+
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

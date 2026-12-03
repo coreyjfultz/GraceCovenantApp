@@ -57,6 +57,11 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async signOut() {
       await sb.auth.signOut();
     },
+    async deleteMyAccount() {
+      check(await sb.rpc('delete_my_account'));
+      // The account no longer exists on the server, so only the copy on this device is cleared.
+      await sb.auth.signOut({ scope: 'local' });
+    },
     onAuthChange(cb) {
       const { data } = sb.auth.onAuthStateChange(() => cb());
       return () => data.subscription.unsubscribe();

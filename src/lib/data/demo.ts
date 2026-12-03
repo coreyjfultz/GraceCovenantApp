@@ -169,6 +169,14 @@ export function createDemoBackend(): Backend {
       setJSON('demo-signed-in', false);
       authListeners.forEach((l) => l());
     },
+    async deleteMyAccount() {
+      // The demo has no real accounts: start the sample church over and sign out.
+      db = seed();
+      save();
+      signedIn = false;
+      setJSON('demo-signed-in', false);
+      authListeners.forEach((l) => l());
+    },
     onAuthChange(cb) {
       authListeners.add(cb);
       return () => authListeners.delete(cb);

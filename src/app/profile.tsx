@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 
 import { Avatar, Button, Field, Note, Row, Screen, Section, Segmented, Txt } from '@/components/ui';
 import { api, type Role } from '@/lib/data';
-import { attempt } from '@/lib/dialogs';
+import { attempt, confirm, notify } from '@/lib/dialogs';
+import { forgetNotesOnDevice } from '@/lib/notes';
 import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
 
@@ -41,6 +42,41 @@ export default function Profile() {
       ) : null}
 
       <Button title="Sign out" variant="ghost" icon="log-out-outline" style={{ marginTop: space.xl }} onPress={() => attempt(async () => { await api.signOut(); router.back(); })} />
+
+      <Section title="Delete account">
+        <Note>
+          Deleting your account removes your profile and directory listing, your saved notes, prayer requests, chat messages,
+          event and volunteer sign-ups. It can’t be undone. The Bible, library and sermons still work without an account.
+        </Note>
+        <Button
+          title="Delete my account"
+          variant="danger"
+          icon="trash-outline"
+          style={{ marginTop: space.md }}
+          onPress={() => deleteAccount(profile.id, refresh)}
+        />
+      </Section>
     </Screen>
   );
+}
+
+async function deleteAccount(uid: string, refresh: () => Promise<void>) {
+  const sure = await confirm(
+    'Delete your account?',
+    'Your profile, notes, prayer requests, messages and sign-ups will be permanently deleted. This can’t be undone.',
+    'Continue',
+    true,
+  );
+  if (!sure) return;
+  const really = await confirm('Are you sure?', 'This is the last step. Your account will be deleted now.', 'Delete my account', true);
+  if (!really) return;
+  const done = await attempt(async () => {
+    await api.deleteMyAccount();
+    return true;
+  });
+  if (!done) return;
+  forgetNotesOnDevice(uid);
+  await refresh();
+  router.replace('/');
+  notify('Account deleted', 'Your account and everything saved with it have been deleted.');
 }

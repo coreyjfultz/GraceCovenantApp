@@ -180,6 +180,12 @@ export function syncNotes(uid: string): Promise<void> {
   return syncing;
 }
 
+/** Remove a deleted account's notes from this device (their server copies are already gone). */
+export function forgetNotesOnDevice(uid: string) {
+  writeStored(storeKey(uid), {});
+  writeStored(pulledKey(uid), null);
+}
+
 /** Keeps notes in sync while the app is open (mounted once at the root). */
 export function NotesSync() {
   const { profile, loading } = useSession();

@@ -119,6 +119,8 @@ export interface Backend {
   signIn(email: string, password: string): Promise<void>;
   signUp(email: string, password: string, fullName: string): Promise<{ needsConfirmation: boolean }>;
   signOut(): Promise<void>;
+  /** Permanently delete the signed-in member's account and everything stored with it, then sign out. */
+  deleteMyAccount(): Promise<void>;
   onAuthChange(cb: () => void): () => void;
   updateMyProfile(patch: Partial<Pick<Profile, 'full_name' | 'phone'>>): Promise<void>;
 

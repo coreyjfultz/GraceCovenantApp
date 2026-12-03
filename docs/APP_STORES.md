@@ -108,8 +108,18 @@ Both stores need, for each app:
   info, user content — messages, prayer requests, notes — linked to the user, not used for
   tracking or ads), content rating (all ages), target audience (adults; not designed for
   children).
-- **Account deletion:** both stores require that members can delete their account. The app's
-  profile screen should offer it (I'll add this before release if it isn't there yet).
+- **Account deletion:** both stores require that members can delete their account. The app has
+  it: **Profile → Delete my account** (two confirmations). It permanently removes the member's
+  sign-in, profile, notes, prayer requests, chat messages and event/volunteer sign-ups; events and
+  sermons they posted as an admin stay, without their name. The church's only pastor can't delete
+  their account until another member has been made pastor.
+
+  Google Play also asks for a **web link** where people can request deletion without the app. Add
+  a short page to the church website (e.g. `gracecovenant-church.com/delete-account`) saying:
+  *"To delete your Grace Covenant app account, open the app, tap Profile, then Delete my account.
+  If you can't use the app, email office@… from the address you signed up with and we'll delete
+  it within 7 days."* For such an email request, an admin deletes the account in Supabase Studio
+  (*Authentication → Users →* the member *→ Delete user*), which removes the same data.
 - **A demo login for the reviewers.** The church features need an approved account, so give
   Apple and Google a test account (e.g. `review@gracecovenant-church.com`) in the review notes,
   already approved in the app. Without it, Apple in particular will reject the app.
