@@ -34,8 +34,8 @@ The scripts this guide uses are in `deploy/selfhost/`.
 
 > **Testing note.** The scripts in `deploy/selfhost/` were written against Supabase's
 > self-hosting files as of December 2026 (release `self-hosted/v0.8.6`) and syntax-checked,
-> but not run against a live Supabase server. Go through steps 1–9 once, then do the
-> restore drill in step 10 before telling the congregation the app is live.
+> but not run against a live Supabase server. Go through steps 1–10 once, then do the
+> restore drill in step 11 before telling the congregation the app is live.
 
 ---
 
@@ -180,9 +180,10 @@ ports on the church router, and without a static IP address.
    sudo cloudflared service install                  # runs it at every boot
    ```
 3. **Check it** from a phone with Wi-Fi off. Open `https://app.example.org/auth/v1/health`;
-   it should show a short line of text, not an error. Open `https://app.example.org/`; it should
-   say *Not Found*. That is deliberate: the tunnel only passes the app's own requests, and keeps
-   the dashboard off the internet.
+   it should show a short message from the server, such as `No API key found in request`, which
+   means the server answered. A browser error page means it did not. Open
+   `https://app.example.org/`; it should say *Not Found*. That is deliberate: the tunnel only
+   passes the app's own requests, and keeps the dashboard off the internet.
 
 **Sermon audio.** Upload sermon files from the dashboard at church (`http://192.168.1.50:8000` →
 Storage → sermons), not through the public address: Cloudflare's free plan limits uploads to
@@ -220,7 +221,75 @@ Backups are kept in `/var/backups/church-app` (14 nightly, 8 weekly) and copied 
    ```
    The last lines should say *Backup written* and *Copied off-site*.
 
-## 8. Connect the app
+## 8. Always on: starts by itself after any reboot or power cut
+
+The goal: nobody ever has to log in to the church computer or the VM to start anything. Each
+layer starts the next one by itself.
+
+```
+power returns → computer turns on (BIOS) → Windows starts → Hyper-V starts the VM
+  → Ubuntu starts → Docker → the app server (church-app.service) → Cloudflare tunnel
+  → every 5 minutes, a health check restarts anything that stopped
+```
+
+**On the church computer (Windows).** Use **Hyper-V**: it runs VMs as a Windows service, so they
+start at boot even if nobody signs in to Windows. Hyper-V needs Windows 10/11 **Pro** (or
+Windows Server); on Windows Home, see the note at the end.
+
+1. **Turn on after a power cut:** restart the computer, enter the BIOS/UEFI setup (usually F2,
+   F10, F12 or Del at the logo) and set **Restore on AC Power Loss** (also called "AC Recovery" or
+   "After Power Failure") to **Power On**.
+2. **Never sleep:** Settings → System → Power → *Screen and sleep*: set "When plugged in, put my
+   device to sleep after" to **Never**. (The screen may still turn off; that's fine.) In
+   PowerShell (as administrator): `powercfg /change standby-timeout-ac 0` and
+   `powercfg /change hibernate-timeout-ac 0`.
+3. **Start the VM with Windows:** Hyper-V Manager → right-click the VM → Settings →
+   **Automatic Start Action** → *Always start this virtual machine automatically*, with a startup
+   delay of **60 seconds** (lets Windows finish starting first). **Automatic Stop Action** →
+   *Shut down the guest operating system*. In PowerShell (administrator), the same:
+   ```powershell
+   Set-VM -Name "church-app" -AutomaticStartAction Start -AutomaticStartDelay 60 -AutomaticStopAction ShutDown
+   ```
+4. **Windows updates:** Windows restarts itself for updates; that's fine, because everything
+   comes back on its own. To keep restarts out of service times: Settings → Windows Update →
+   Advanced options → **Active hours** → e.g. 6 AM–10 PM.
+5. **Keep the IP fixed:** the router's DHCP reservation for the VM (step 1) keeps
+   `http://<VM-IP>:8000` (the dashboard) at the same address.
+
+**Inside the VM (Ubuntu).** Ubuntu itself starts the server:
+
+```bash
+sudo systemctl enable docker                     # Docker at boot (normally already on)
+sudo cp /opt/GraceCovenantApp/deploy/selfhost/systemd/church-app*.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now church-app.service church-app-check.timer
+sudo systemctl is-enabled cloudflared            # the tunnel (step 6) — should say "enabled"
+```
+
+- `church-app.service` starts Supabase at every boot.
+- `church-app-check.timer` looks every 5 minutes and restarts any part that has stopped (you
+  can see what it did with `journalctl -u church-app-check`).
+- Security updates install themselves (`unattended-upgrades`, step 2). If one needs a reboot,
+  Ubuntu doesn't reboot on its own unless you turn that on:
+  `echo 'Unattended-Upgrade::Automatic-Reboot "true"; Unattended-Upgrade::Automatic-Reboot-Time "03:00";' | sudo tee /etc/apt/apt.conf.d/52church-reboot`
+
+**Test it before going live — the reboot drill:**
+1. Unplug the church computer (yes, really) while the app is open on your phone.
+2. Plug it back in, and don't touch anything.
+3. Within about 5 minutes the app should work again (sign in, open chat).
+4. If not: check the BIOS setting (computer didn't turn on), Hyper-V's start action (VM didn't
+   start), or `sudo systemctl status church-app cloudflared` inside the VM.
+
+**Know when it's down:** a free monitor such as [UptimeRobot](https://uptimerobot.com) can check
+`https://app.example.org/auth/v1/health` every 5 minutes and email you if it stops answering
+(set it to treat any answer, even "No API key", as up — or check for the word "API").
+
+**Windows Home instead of Pro:** VirtualBox works too, but VMs don't start without someone
+signing in. Either upgrade to Pro (recommended), or set Windows to sign in automatically and add
+a Task Scheduler task "At log on" running
+`"C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" startvm "church-app" --type headless`.
+
+## 9. Connect the app
 
 In the app repository on your computer, put the values `install-app.sh` printed into `.env`:
 
@@ -239,7 +308,7 @@ Members).
 Push notifications go through Expo's service as before; see `SETUP.md` → "Push notifications",
 step 1. The server-side parts of that step were done by `install-app.sh`.
 
-## 9. Keeping it running
+## 10. Keeping it running
 
 | When | What |
 |---|---|
@@ -254,7 +323,7 @@ Useful commands, run in `/opt/supabase-project`:
 - `sh run.sh restart`: restart everything.
 - `df -h`: disk space.
 
-## 10. Restoring (practise this once before going live)
+## 11. Restoring (practise this once before going live)
 
 **From a weekly full backup (simplest).** This works on the same server, or on a new VM set up
 as in step 2 with Docker installed ([Docker's Ubuntu instructions](https://docs.docker.com/engine/install/ubuntu/)):
@@ -290,4 +359,4 @@ point at it, and check that you can sign in and see this week's prayer requests.
 
 The app doesn't care where its server is. To move later in either direction, restore a backup
 on the new server (or import a database dump into a hosted Supabase project), then change the
-two values in step 8 and publish an app update.
+two values in step 9 and publish an app update.

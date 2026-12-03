@@ -1,0 +1,19 @@
+[Unit]
+# Starts the church app server (Supabase in Docker) every time the VM boots, after Docker and the
+# network are up. Docker would restart the containers on its own too; this makes sure the whole
+# stack comes up even after an update or an unclean shutdown.
+Description=Church app server (self-hosted Supabase)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/supabase-project
+ExecStart=/usr/bin/sh run.sh start
+ExecStop=/usr/bin/sh run.sh stop
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

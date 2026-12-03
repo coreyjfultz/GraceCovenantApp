@@ -1,0 +1,8 @@
+[Unit]
+Description=Check the church app server is healthy, and restart it if not
+After=church-app.service
+
+[Service]
+Type=oneshot
+# If any key service isn't running and healthy, restart the stack (and note it in the journal).
+ExecStart=/usr/bin/bash -c 'for c in supabase-db supabase-auth supabase-rest supabase-storage supabase-envoy realtime-dev.supabase-realtime supabase-edge-functions; do s=$(docker inspect -f "{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{else}}healthy{{end}}" "$c" 2>/dev/null); if [ "$s" != "running/healthy" ]; then echo "church app: $c is ${s:-missing} - restarting"; cd /opt/supabase-project && sh run.sh start; exit 0; fi; done'
