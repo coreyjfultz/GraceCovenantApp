@@ -2251,7 +2251,7 @@ BOOKS.push({
     // Schaff's bracketed references to his sources ("[Friedberg, 1: 350]", "[Migne, 76: 1154]", "[Nic. Fathers, 3: 255]");
     // his bracketed glosses of the sense ("[in their living and duty]") and the Scripture places stay
     replaceAll(b, [[/\s?\[(?:Friedberg|Migne|Nic\.\s?Fathers|Nicene Fathers|Mon\.|Loserth|Schaff|Opp\.|Du Pin|Hefele|Mansi|Wyclif|See )[^\]]{0,80}\]/g, ''], [/\s?\[[^\]]{0,60}(?:Friedberg|Migne|Nic\.\s?Fathers)[^\]]{0,60}\]/g, ''],
-      [/\bChrisf['’]?s\b/g, 'Christ’s'], [/\b([1-3I]? ?[A-Z][a-z]{1,6}\.? )n(?=:\s?\d)/g, '$111'], [/\(([il])\)(?= [A-Z])/g, '(1)'], [/^Io the\b/, 'In the'], [/ (\d+): (\d)/g, ' $1:$2'], [/\bprcesciti\b/g, 'praesciti'], [/^Doce, consule, castiga, sol are, remit te, jer, ora\.$/, 'Doce, consule, castiga, solare, remitte, fer, ora.']]);
+      [/\bChrisf['’]?s\b/g, 'Christ’s'], [/\b([1-3I]? ?[A-Z][a-z]{1,6}\.? )n(?=:\s?\d)/g, '$111'], [/\(([il])\)(?= [A-Za-z])/g, '(1)'], [/^Io the\b/, 'In the'], [/ (\d+): (\d)/g, ' $1:$2'], [/\bprcesciti\b/g, 'praesciti'], [/^Doce, consule, castiga, sol are, remit te, jer, ora\.$/, 'Doce, consule, castiga, solare, remitte, fer, ora.']]);
     // notes the layout did not set apart ("1 The Vulgate adds: …"), and the paragraphs they broke in two
     for (const c of b.chapters) c.blocks = c.blocks.filter((x) => !(typeof x === 'string' && x.length < 500 && /^[1-9]\s+(?!(?:Cor|Pet|Tim|John|Thess|Kings|Sam|Chron)\b)[A-Z“]/.test(x)));
     for (const c of b.chapters) c.blocks = c.blocks.reduce((out, x) => { const p = out[out.length - 1]; if (typeof x === 'string' && /^[a-z]/.test(x) && typeof p === 'string') out[out.length - 1] = /[a-z]-$/.test(p) ? p.slice(0, -1) + x : `${p} ${x}`; else out.push(x); return out; }, []);
