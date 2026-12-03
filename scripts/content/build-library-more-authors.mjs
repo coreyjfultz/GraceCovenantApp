@@ -1239,7 +1239,7 @@ function layoutText(id, opts = {}) {
     lines = lines.map((x) => {
       if (x.noPos) return x;
       const tol = opts.marginTol ?? 1.5; // (marginTol added here: glosses printed close beside the text)
-      const ws = x.words.filter((w) => (opts.medianColumn ? w.r > L - H * tol && w.l < R + H * tol : w.l > L - H * tol && w.r < R + H * tol));
+      const ws = x.words.filter((w) => (opts.medianColumn ? w.l > L - H * tol && w.l < R + H * tol : w.l > L - H * tol && w.r < R + H * tol));
       if (ws.length === x.words.length) return x;
       if (!ws.length) return null;
       return { ...x, words: ws, text: ws.map((w) => w.w).join(' '), l: Math.min(...ws.map((w) => w.l)), r: Math.max(...ws.map((w) => w.r)), n: ws.length };
