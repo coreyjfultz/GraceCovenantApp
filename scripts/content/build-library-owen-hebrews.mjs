@@ -1028,6 +1028,12 @@ function gooldParas(id, { pages: range } = {}) {
 const GREEK_CH = /[Ͱ-Ͽἀ-῿]/;
 const HEBREW_CH = /[֐-׿יִ-ﭏ₪]/;
 const LATIN_WORD = /^[A-Za-zæœÆŒ]+$/;
+/** A token that is no word, number or reference: Hebrew (or Syriac) read as figures and signs, "5°82)", "7%", "M822" */
+const JUNK_TOK = (w) => {
+  const core = w.replace(/^[“‘"(\[]+|[”’"),.;:!?\]]+$/g, '');
+  if (!core || /^(\d+(st|nd|rd|th|d)|\d+[,.:]\d+|[ivxlc]+\.\d+)$/i.test(core)) return false;
+  return /[°%¥¢™©@#{}<>»«\\]/.test(core) && /[A-Za-z0-9]/.test(core) || /^[A-Z]{1,3}\d+[A-Z]?$/.test(core) || /^\d+[A-Z]{1,3}$/.test(core) || /\d[a-z]+\d|[a-z]\d+[a-z]/i.test(core);
+};
 let KNOWN_CACHE = null;
 function knownWord(w) {
   const V = modernVocab();
@@ -1050,7 +1056,9 @@ function plausible(tok) {
 /** Words in Greek or Hebrew letters → [Greek] / [Hebrew]; misread runs next to them go too. */
 function markScripts(t) {
   t = t.replace(/[\u200E\u200F\u202A-\u202E\u2066-\u2069]/g, '');
-  let toks = t.split(/\s+/).filter(Boolean).map((w) => ({ w, s: HEBREW_CH.test(w) ? 'H' : GREEK_CH.test(w) ? 'G' : null }));
+  // stray marks standing alone (a misread speck or quotation mark)
+  t = t.replace(/(^|\s)[=~+»«©®|¦>°¢@#{}<\\]+(?=\s|$)/g, '$1').replace(/(^|\s)[~>]+(?=[A-Za-z(])/g, '$1');
+  let toks = t.split(/\s+/).filter(Boolean).map((w) => ({ w, s: HEBREW_CH.test(w) ? 'H' : GREEK_CH.test(w) ? 'G' : JUNK_TOK(w) ? 'H' : null }));
   // the roman numeral of a chapter read as Hebrew vavs ("Acts וו. 28")
   toks.forEach((x, i) => { if (x.s === 'H' && /^[.,]?[וןי]{1,4}[.,;:]?$/.test(x.w) && toks[i - 1] && /^(?:[1-3]\s?)?[A-Z][a-z]{1,6}\.?$|^[ivxlc]+[.,;]$|^chap\.$/.test(toks[i - 1].w)) { x.w = x.w.replace(/[וןי]/g, 'i').replace(/^[.,]/, ''); x.s = null; } });
   // a single Greek letter standing for an English "a" between English words
@@ -1100,7 +1108,7 @@ function joinLines(lines) {
   let t = '';
   for (const l0 of keep) {
     const l = l0.trim();
-    const m = /([A-Za-z]+)[-¬]$/.exec(t);
+    const m = /([A-Za-z]+)[-¬=~+»]$/.exec(t);
     const n = /^([a-z]+)/.exec(l);
     if (m && n) {
       const joined = m[1] + n[1];
@@ -1150,6 +1158,119 @@ function gooldBlocks(paras) {
     out.push({ kind, text: t });
   }
   return out;
+}
+
+// ───── the books ─────
+const HEB_DESC_END = 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against a second copy.';
+const wordsOf = (c) => c.blocks.reduce((n, x) => n + (tx(x).match(/\S+/g) || []).length, 0);
+/** Blocks → sections, one for each verse-section of the exposition as printed. */
+function heSections(blocks, { firstChapter, firstVerse = 1 }) {
+  const secs = [];
+  let ch = firstChapter - 1, next = firstVerse, cur = null;
+  const open = (s) => { cur = { ...s, blocks: [] }; secs.push(cur); };
+  if (firstVerse > 1) { ch = firstChapter; }
+  for (const b of blocks) {
+    if (b.kind === 'chapter') { ch++; next = 1; open({ ch, intro: true }); continue; }
+    if (b.kind === 'verse') {
+      if (ch < firstChapter) ch = firstChapter;
+      const a = next;
+      const nums = b.nums.filter((n) => n >= a && n < a + 12);
+      const end = nums.length ? Math.max(...nums) : a;
+      open({ ch, a, b: end });
+      next = end + 1;
+      continue;
+    }
+    if (!cur) open({ ch: Math.max(ch, firstChapter), intro: true });
+    cur.blocks.push(b.kind === 'p' ? b.text : { t: b.kind, text: b.text });
+  }
+  const out = [];
+  for (const s of secs) {
+    if (!s.blocks.length) continue;
+    s.title = s.intro ? `Hebrews ${s.ch}: Introduction` : `Hebrews ${s.ch}:${s.a}${s.b > s.a ? `–${s.b}` : ''}`;
+    out.push(s);
+  }
+  // a short introduction opens the first verse-section of its chapter
+  for (let i = out.length - 2; i >= 0; i--) {
+    const s = out[i];
+    if (s.intro && chapterChars(s) < 4000 && out[i + 1] && out[i + 1].ch === s.ch) { out[i + 1].blocks.unshift(...s.blocks); out.splice(i, 1); }
+  }
+  return out;
+}
+const heRange = (secs) => {
+  const f = secs[0], l = secs[secs.length - 1];
+  const start = `${f.ch}:${f.intro ? 1 : f.a}`;
+  const lastCh = l.ch;
+  return { f, l, label: `Hebrews ${f.ch}${f.intro || f.a === 1 ? '' : `:${f.a}`}–${l.ch === f.ch && !(f.intro || f.a === 1) ? '' : lastCh}${(l.intro ? '' : (l.b ? `:${l.b}` : ''))}`, start };
+};
+function heLabel(secs, versesInChapter) {
+  const f = secs[0], l = secs[secs.length - 1];
+  const fa = f.intro ? 1 : f.a;
+  const lb = l.intro ? null : l.b;
+  const whole = (c, v) => v === 1;
+  const endWhole = lb && versesInChapter[l.ch] === lb;
+  if (fa === 1 && (endWhole || !lb)) return f.ch === l.ch ? `Hebrews ${f.ch}` : `Hebrews ${f.ch}–${l.ch}`;
+  return `Hebrews ${f.ch}:${fa}–${l.ch === f.ch ? '' : `${l.ch}:`}${lb || versesInChapter[l.ch]}`;
+}
+const HEB_VERSES = { 1: 14, 2: 18, 3: 19, 4: 16, 5: 14, 6: 20, 7: 28, 8: 13, 9: 28, 10: 39, 11: 40, 12: 29, 13: 25 };
+/** Split sections into parts of at most `max` words, at a chapter of Hebrews where one falls near the even split. */
+function splitParts(secs, max = 230000) {
+  const total = secs.reduce((n, s) => n + wordsOf(s), 0);
+  const n = Math.ceil(total / max);
+  if (n <= 1) return [secs];
+  const parts = [];
+  let start = 0;
+  for (let k = 1; k < n; k++) {
+    const target = (total * k) / n;
+    let acc = 0, best = -1, bestScore = Infinity;
+    for (let i = 0; i < secs.length; i++) {
+      if (i > start) {
+        const score = Math.abs(acc - target) / total - (secs[i].ch !== secs[i - 1].ch ? 0.12 : 0);
+        if (score < bestScore) { bestScore = score; best = i; }
+      }
+      acc += wordsOf(secs[i]);
+    }
+    parts.push(secs.slice(start, best));
+    start = best;
+  }
+  parts.push(secs.slice(start));
+  return parts;
+}
+function buildHebrewsVolume(spec) {
+  console.log(`\n▶ owen-hebrews-${spec.vol} (${spec.ia})`);
+  const paras = gooldParas(spec.ia, { pages: spec.pages });
+  const blocks = gooldBlocks(paras);
+  let secs = heSections(blocks, spec);
+  const book = { chapters: secs };
+  // the word-by-word check against archive.org's reading of the same scan and the other copies
+  const vocab = new Map(modernVocab());
+  for (const c of book.chapters) for (const x of c.blocks) for (const w of tx(x).toLowerCase().match(/[a-z]+/g) || []) vocab.set(w, (vocab.get(w) || 0) + 0.25);
+  crossCorrect(book, spec.witness, vocab);
+  crossConfusables(book, spec.witness);
+  mapBlocks(book, (x) => { const t = heFinal(tx(x)); return t ? (typeof x === 'string' ? t : { ...x, text: t }) : null; });
+  secs = book.chapters.filter((c) => c.blocks.length);
+  const parts = splitParts(secs);
+  const written = [];
+  parts.forEach((p, i) => {
+    const label = heLabel(p, HEB_VERSES);
+    const id = parts.length > 1 ? `owen-hebrews-${spec.vol}-${i + 1}` : `owen-hebrews-${spec.vol}`;
+    const title = `An Exposition of the Epistle to the Hebrews, Volume ${spec.vol}${parts.length > 1 ? `, Part ${i + 1}` : ''}: ${label}`;
+    written.push(writeBook({
+      id, title, author: 'John Owen', year: 1680, category: 'puritan',
+      description: `${spec.description(label)} ${spec.descEnd || HEB_DESC_END}`,
+      source: `https://archive.org/details/${spec.ia}`,
+      chapters: chunkLong(p.map((s) => ({ title: s.title, blocks: s.blocks })), 90000),
+      note: spec.note,
+    }));
+  });
+  return written;
+}
+/** Last fixes of the joined text. */
+function heFinal(t) {
+  return t
+    .replace(/\binthe\b/g, 'in the').replace(/\bJast\b/g, 'last').replace(/“ns\.”/g, '“us.”')
+    .replace(/\[(Greek|Hebrew)\]\s*\[(Greek|Hebrew)\]/g, '[$1] [$2]')
+    .replace(/^[’‘]\s+/, '')
+    .replace(/\s+([,;:.!?])(?=\s|$)/g, '$1').replace(/\s{2,}/g, ' ').trim();
 }
 
 // ════════════════════════════ Part C: the Canons of Dort with the Rejection of Errors ════════════════════════════
@@ -1311,5 +1432,15 @@ if (DUMP) {
   process.exit(0);
 }
 runCcelBooks();
+const HEBREWS = [
+  { vol: 3, ia: 'worksofjohnowend0020owen', pages: [8, 585], firstChapter: 1, witness: ['worksofjohnowend0020owen', 'owensworks20owenuoft', 'expositionofepis184002owen'],
+    description: (r) => `Owen’s great exposition of Hebrews, verse by verse: the Greek and the ancient versions weighed word by word, Owen’s own translation, the exposition, and the doctrines and observations drawn from each verse. Volume 3 (${r}): God’s speaking in the Son, the Son’s person and glory as heir of all, creator and upholder of all, his sacrifice and exaltation, and his pre-eminence above the angels, with the warning against neglecting so great salvation.`,
+    note: 'Goold vol. XX; checked against the 1862 Edinburgh issue (T. & T. Clark) and the 1840 London edition' },
+];
+if (PARTS.includes('a')) for (const v of HEBREWS) {
+  const ids = [`owen-hebrews-${v.vol}`, `owen-hebrews-${v.vol}-1`, `owen-hebrews-${v.vol}-2`];
+  if (ONLY && !ids.some((id) => ONLY.includes(id))) continue;
+  buildHebrewsVolume(v);
+}
 if (PARTS.includes('c') && (!ONLY || ONLY.includes('canons-of-dort-full'))) { console.log('\n▶ canons-of-dort-full'); buildDort(); }
 console.log('\n' + summary.map((s) => `${s.id}: ${s.chapters} chapters, ${s.kb.toFixed(0)} KB, ${s.words} words${s.note ? ' — ' + s.note : ''}`).join('\n'));

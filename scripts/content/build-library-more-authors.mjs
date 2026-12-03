@@ -1696,6 +1696,16 @@ function abbyyTidy(b) {
   ]);
 }
 
+/** The text between the Gutenberg header and footer, with Unix line ends. */
+function gutText(n) {
+  let t = readFileSync(gutSrc(n), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const a = t.search(/^\*\*\* ?START OF/m);
+  if (a >= 0) t = t.slice(t.indexOf('\n', a) + 1);
+  const e = t.search(/^\*\*\* ?END OF/m);
+  if (e >= 0) t = t.slice(0, e);
+  return t;
+}
+
 // ════════════════════════════════ the books ════════════════════════════════
 const BOOKS = [];
 
@@ -1762,7 +1772,13 @@ function edwardsTidy(b) {
     .replace(/^A great\. argument/, 'A great argument').replace(/with an eye to thee things/, 'with an eye to these things')
     .replace(/when he had made roan,/, 'when he had made man,').replace(/Death it opposed to life/, 'Death is opposed to life')
     .replace(/The following Discourse in intended/, 'The following Discourse is intended').replace(/even for in own sake/, 'even for mine own sake')
-    .replace(/I trust it will he allowed/, 'I trust it will be allowed'));
+    .replace(/I trust it will he allowed/, 'I trust it will be allowed')
+    .replace(/foresee the fixture acts/, 'foresee the future acts').replace(/\bor soma other\b/, 'or some other').replace(/called Arminianismt believe/, 'called Arminianism; I believe')
+    .replace(/\bvulgularly\b/, 'vulgarly').replace(/\bSadducces\b/, 'Sadducees').replace(/\binnoncent\b/, 'innocent').replace(/by ordinary genetion/, 'by ordinary generation')
+    .replace(/\bthatallare\b/, 'that all are').replace(/\bwhomwe\b/, 'whom we').replace(/\bcausemany\b/, 'cause many').replace(/\.andJudg\./, '. and Judg.')
+    .replace(/may be onein us/, 'may be one in us').replace(/might be called tress of righteousness/, 'might be called trees of righteousness').replace(/second perso n in/, 'second person in')
+    .replace(/such an emaciation and expression/, 'such an emanation and expression').replace(/\bnecrssariis\b/, 'necessariis').replace(/ad ulrumque/, 'ad utrumque').replace(/\bcateris paribus/, 'caeteris paribus')
+    .replace(/\b(self|burnt)- (?=[a-z])/g, '$1-').replace(/General Position$/, 'General Positions').replace(/Dr\. T- make/, 'Dr. T. make').replace(/in chap\. chap\. /, 'in chap. '));
 }
 
 BOOKS.push({
@@ -1902,26 +1918,62 @@ const WF_RENAME = {
   26: 'The Eternity of Hell-Torments',
   57: 'A Sermon Preached before the Governor, Council and Assembly of Georgia (1770)',
 };
-const WF = 'In the modernised spelling of CCEL’s Selected Sermons of George Whitefield, the sermons of his Works (London, 1771–72).';
+const WF = 'In the modernised spelling of CCEL’s Selected Sermons of George Whitefield: the sermons of his Works (London, 1771–72), with “The Method of Grace” and “The Good Shepherd.”';
+const BIBLE_BOOKS = { GENESIS: 'Genesis', EXODUS: 'Exodus', JOSHUA: 'Joshua', PSALM: 'Psalm', PSALMS: 'Psalms', PROVERBS: 'Proverbs', ECCLESIASTES: 'Ecclesiastes', ISAIAH: 'Isaiah', JEREMIAH: 'Jeremiah', DANIEL: 'Daniel', ZECHARIAH: 'Zechariah', MATTHEW: 'Matthew', MARK: 'Mark', LUKE: 'Luke', JOHN: 'John', ACTS: 'Acts', ROMANS: 'Romans', CORINTHIANS: 'Corinthians', GALATIANS: 'Galatians', EPHESIANS: 'Ephesians', PHILIPPIANS: 'Philippians', COLOSSIANS: 'Colossians', TIMOTHY: 'Timothy', HEBREWS: 'Hebrews', PETER: 'Peter', JAMES: 'James', REVELATION: 'Revelation', REVELATIONS: 'Revelation', JUDE: 'Jude', SAMUEL: 'Samuel', KINGS: 'Kings', NUMBERS: 'Numbers', DEUTERONOMY: 'Deuteronomy', ECCLES: 'Ecclesiastes', ZECH: 'Zechariah', ISA: 'Isaiah', MATT: 'Matthew', HEB: 'Hebrews', ROM: 'Romans', GEN: 'Genesis', COR: 'Corinthians', CANTICLES: 'Song of Solomon', 'SOLOMON’S SONG': 'Song of Solomon', JOB: 'Job', HOSEA: 'Hosea', MICAH: 'Micah' };
+/** The text of each sermon as the contents of the Works (Gutenberg #77034 and #77041, vols. 5–6) give it: { 1: { ref, text } … } */
+function whitefieldTexts() {
+  const out = {};
+  for (const n of [77034, 77041]) {
+    const t = gutText(n);
+    const contents = t.slice(t.indexOf('CONTENTS'), t.search(/\n\s+SERMON I\.\s*\n/));
+    for (const e of contents.split(/⭘\s*/).slice(1)) {
+      const num = /^[*♦]*SERMON ([LXVI]+)\./.exec(e);
+      if (!num) continue;
+      const m = /\n\s+((?:[1-3I]{1,3}\.?\s)?[A-Z’]+(?: [A-Z’]+)?)\.?\s+([ivxlc]+)\.\s*([\d,\s\-–‒]+?(?:, to the [Ee]nd)?)\.?\s*_([\s\S]*?)_\s*$/.exec(e.replace(/\n\s*♦[\s\S]*$/, ''));
+      if (!m) { console.warn(`  ! whitefield: no text in the contents for sermon ${num[1]}`); continue; }
+      const book = m[1].trim().replace(/^(I{1,3})\.?\s/, (x, r) => `${r.length} `);
+      const name = book.replace(/[A-Z’]+(?: [A-Z’]+)?$/, (w) => BIBLE_BOOKS[w] || w[0] + w.slice(1).toLowerCase());
+      const verses = m[3].trim().replace(/\s+/g, ' ').replace(/, to the [Ee]nd$/, ' to the end').replace(/\s*[-–‒]\s*/g, '–').replace(/^(\d+), (\d+)$/, (x, a, b) => (+b === +a + 1 ? `${a}–${b}` : x));
+      const text = m[4].replace(/\s+/g, ' ').replace(/\b(GOD|LORD|JESUS|CHRIST|LAMB)\b/g, (w) => w[0] + w.slice(1).toLowerCase()).replace(/[|‏]/g, '').trim();
+      out[fromRoman(num[1])] = { ref: `${name} ${fromRoman(m[2])}:${verses}`, text };
+    }
+  }
+  return out;
+}
 BOOKS.push({
   id: 'whitefield-sermons', kind: 'ccel', work: 'whitefield/sermons', title: 'Sermons', author: 'George Whitefield', year: 1771, category: 'sermons',
   source: 'https://www.ccel.org/ccel/whitefield/sermons.html',
   flags: [],
   fix: (b) => {
+    const texts = whitefieldTexts();
     for (const c of b.chapters) {
       const m = /^(\d+)\. (.*)$/.exec(c.title);
       if (!m) throw new Error(`whitefield: odd title ${c.title}`);
       const n = +m[1];
-      c.title = (WF_RENAME[n] || m[2]).replace(/'/g, '’');
-      // "Genesis 3:15 — “And I will put…”" → sig
+      const title = (WF_RENAME[n] || m[2].replace(/ Preached .*$/, '')).replace(/'/g, '’');
+      // CCEL's heading (the title again) and its "Genesis 3:15 — “…”" line come off; the text is set as a sig
+      while (c.blocks[0]?.t === 'h') c.blocks.shift();
+      let ccelText = null;
       const f = tx(c.blocks[0]);
-      const s = /^((?:[1-3] )?[A-Z][a-z]+(?: of [A-Z][a-z]+)? \d+:[\d–\-, :]+)\s*—\s*(“.*)$/s.exec(f);
-      if (!s) throw new Error(`whitefield ${n}: no text at the head: ${f.slice(0, 80)}`);
-      let verse = s[2].trim().replace(/[.,;:]+(”?)$/, '$1');
+      const s = /^((?:[1-3] )?[A-Z][a-z]+\.?(?: of [A-Z][a-z]+)? \d+:[\d–\-, :]+)\s*(?:—|,)\s*([“"][\s\S]*)$/.exec(f);
+      if (s && f.length < 3000) { ccelText = s[2].trim().replace(/\s*\(it is actually [^)]*\)/, ''); c.blocks.shift(); }
+      const w = n <= 57 ? texts[n] : null; // 58 and 59 are not in the Works
+      let verse = ccelText || (w && `“${w.text.replace(/^.*?_?\s*The whole verse is:\s*_?/, '').replace(/_/g, '')}”`);
+      if (!verse) throw new Error(`whitefield ${n}: no text for "${title}"`);
+      verse = verse.replace(/[.,;:]+(”?)$/, '$1').replace(/"/g, '”').replace(/^”/, '“');
       if (!/”$/.test(verse)) verse += '”';
-      c.blocks[0] = { t: 'sig', text: `${verse} — ${s[1].replace(/-/g, '–')}` };
+      // the reference: CCEL's or the Works' (each has slips: "Psalm 14" for Psalm 45, "1 Cor. ii. 11" for 2 Cor.),
+      // whichever the KJV bears out
+      const cands = [...(s ? [s[1].replace(/-/g, '–')] : []), ...(w ? [w.ref, ...['1', '2', '3'].map((d) => w.ref.replace(/^[123] /, `${d} `))] : [])];
+      const words = new Set((verse.toLowerCase().match(/[a-z]{3,}/g) || []));
+      const score = (r) => { const pr = parseRef(r.replace(/–/g, '-').replace(/ to the end$/, '')); const k = pr && kjvText(pr); if (!k) return -1; const kw = new Set(k.toLowerCase().match(/[a-z]{3,}/g)); return [...words].filter((x) => kw.has(x)).length / Math.max(1, words.size); };
+      const ranked = [...new Set(cands)].map((r) => [r, score(r)]).sort((a, z) => z[1] - a[1]);
+      const ref = ranked[0][0];
+      if (ranked[0][1] < 0.6) console.warn(`  ! whitefield ${n}: reference ${ref} not borne out by the KJV (${ranked[0][1].toFixed(2)})`);
+      c.blocks.unshift({ t: 'sig', text: `${verse} — ${ref}` });
+      c.title = title;
     }
-    mapText(b, (t) => t.replace(/'/g, '’').replace(/(^|[\s(—])’(?=[A-Za-z])/g, '$1‘').replace(/\bgot o peace\b/, 'got no peace').replace(/ — /g, ' — '));
+    mapText(b, (t) => t.replace(/'/g, '’').replace(/(^|[\s(—“])’(?=[A-Za-z])/g, '$1‘').replace(/\bgot o peace\b/, 'got no peace'));
   },
   volumes: [
     { title: 'Sermons, Volume 1', from: null,
@@ -1954,7 +2006,8 @@ BOOKS.push({
       const chap = fromRoman(/^Chapter ([IVX]+)/.exec(c.title)[1]);
       // the chapter's summary heading, then "SECTION II.—Vs. 3-14." paragraphs divide it
       let blocks = c.blocks;
-      const summary = blocks[0]?.t === 'h' && blocks[0].text.length > 60 ? blocks.shift().text : null;
+      // (the chapter's summary, "The salutation, vs. 1. 2.—thanksgiving…", is left out: the section titles carry it)
+      if (blocks[0] && !/^SECTION [IVX]+\./.test(tx(blocks[0])) && /\bvs\.\s*\d/i.test(tx(blocks[0])) && tx(blocks[0]).length < 500) blocks = blocks.slice(1);
       const parts = [[]];
       for (const x of blocks) {
         if (typeof x === 'string' && /^SECTION [IVX]+\.—\s*Vs?\./i.test(x)) { if (parts[parts.length - 1].length) parts.push([]); continue; }
@@ -1971,7 +2024,7 @@ BOOKS.push({
     return chunkBy(out, 60000);
   },
   fix: (b) => {
-    mapText(b, (t, x) => (x.t === 'h' && /^The End,?$/.test(t) ? null : t).replace?.(/\s+,/g, ',') ?? null);
+    mapText(b, (t, x) => (x.t === 'h' && /^The End,?$/.test(t) ? null : t.replace(/\s+,/g, ',')));
   },
 });
 

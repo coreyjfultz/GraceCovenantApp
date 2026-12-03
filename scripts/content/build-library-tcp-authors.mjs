@@ -674,7 +674,7 @@ const GUT_VOCAB = [['practicalreligio38162gut', '38162-8.txt'], ['achristiandire
 
 // ───────────────────────────── TCP chapter post-processing ─────────────────────────────
 const ORDINAL = { first: 1, second: 2, third: 3, fourth: 4, fovrth: 4, fifth: 5, fift: 5, sixth: 6, sixt: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12, tvvelfth: 12, thirteenth: 13, fourteenth: 14, fovrteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20 };
-function tidyTcpTitle(t, rep) {
+function tidyTcpTitle(t, rep, max = 100) { // (tcp-authors) max: the longest title kept whole
   let s = t.replace(/^❧\s*/, '').replace(/\s+/g, ' ').trim();
   if (rep?.regularise) s = rep.repair(s);
   // (tcp-authors) "The first Chapter." → "Chapter I"
@@ -685,7 +685,7 @@ function tidyTcpTitle(t, rep) {
   if (isCaps(s.replace(/^(Chapter|Direction|Section|Sermon) /, ''))) s = titleCase(s);
   else s = s.replace(/\b[A-Z][A-Z'’]+(?:[ ,]+[A-Z][A-Z'’]+)+\b/g, (m) => (ROMAN_RE.test(m.replace(/\W/g, '')) ? m : titleCase(m)));
   s = s.replace(/^(Chapter|Direction|Section|Sermon|Letter|Part|Example) ([ivxlcIVXLC]+)\b/, (m, a, n) => `${a} ${n.toUpperCase()}`);
-  if (s.length > 100) { const cut = s.slice(0, 95).search(/[;:,][^;:,]*$/); s = (cut > 40 ? s.slice(0, cut) : s.slice(0, 95).replace(/\s+\S*$/, '')) + '…'; }
+  if (s.length > max) { const cut = s.slice(0, max - 5).search(/[;:,][^;:,]*$/); s = (cut > 40 ? s.slice(0, cut) : s.slice(0, max - 5).replace(/\s+\S*$/, '')) + '…'; }
   s = s.replace(/\.{2,}/g, '.').replace(/[.,;:]\s*$/, '').replace(/^(Chapter|Direction|Section|Sermon|Letter|Example|Part|Use|Motive|Rule|Lecture|Discourse) (\d+|[IVXLC]+)\.?(?=\s|$)/, (m, a, n) => `${a} ${/^\d+$/.test(n) ? roman(+n) : n.replace(/IIII/, 'IV')}.`).replace(/\.$/, '');
   return s;
 }
@@ -795,7 +795,7 @@ function buildTcp(spec) {
   let chapters = [];
   for (const part of spec.parts) chapters.push(...tcpBook(tcpSrc(part.tcp), part, rep).map((c, i) => ({ ...c, keep: part.keep })));
   for (const c of chapters) {
-    c.title = (c.prefix || '') + tidyTcpTitle(c.title, rep);
+    c.title = (c.prefix || '') + tidyTcpTitle(c.title, rep, spec.titleLen);
     // "Chapter III" followed by a short "Of the Word of God." line: make that the chapter's subject
     const first = c.blocks[0];
     const subMax = spec.subtitles === true ? 90 : spec.subtitles;
@@ -999,7 +999,7 @@ const BOOKS = [];
 // ───────────── William Ames ─────────────
 BOOKS.push({
   id: 'ames-marrow-of-divinity', kind: 'tcp', title: 'The Marrow of Sacred Divinity', author: 'William Ames', year: 1642, category: 'theology',
-  description: 'The English translation of Ames’s Medulla Theologiae, the Puritan textbook of divinity — “the doctrine of living to God” — set out in two books: faith (God and his works, the fall, redemption by Christ, the application of it in calling, justification, adoption, sanctification and glorification, the church and the sacraments) and observance (virtue, good works, religion and worship, and justice and charity toward our neighbour, through the Ten Commandments). From the first edition of 1642, in its original spelling.',
+  description: 'The English translation of Ames’s Medulla Theologiae, the Puritan textbook of divinity — “the doctrine of living to God” — set out in two books: faith (God and his works, the fall, redemption by Christ, the application of it in calling, justification, adoption, sanctification and glorification, the church and the sacraments) and observance (virtue, good works, religion and worship, and justice and charity toward our neighbour, through the Ten Commandments). From the London edition of 1642, in its original spelling.',
   source: tcpSource('A25291'), tcp: ['A25291'], regularise: true, argTitles: true, chunk: 45000,
   parts: [{ tcp: 'A25291', chapters: [
     { path: '1.2', title: 'A Brief Premonition of the Author' },
@@ -1200,7 +1200,7 @@ function ambroseTitle(path, kind) {
   return `Book ${roman(b)}. ${subjectOf(path[path.length - 1].head)}`;
 }
 const AMBROSE = {
-  kind: 'tcp', group: 'ambrose-looking-unto-jesus', author: 'Isaac Ambrose', year: 1658, category: 'puritan',
+  kind: 'tcp', group: 'ambrose-looking-unto-jesus', author: 'Isaac Ambrose', year: 1658, category: 'puritan', titleLen: 130,
   source: tcpSource('A25241'), tcp: ['A25241'], regularise: true, chunk: 45000,
   witness: ['lookinguntojesus00ambruoft'],
   fix(book) { for (const c of book.chapters) c.title = c.title.replace(/^(Book [IVX]+\. )Of Hopeing\b/, '$1Of Hoping'); },
@@ -1235,7 +1235,7 @@ function strongTitle(path, kind) {
   return `Chapter ${C}, Section ${roman(divNumber(path[2]))}. ${subjectOf(path[2].head)}`;
 }
 const STRONG = {
-  kind: 'tcp', group: 'strong-two-covenants', author: 'William Strong', year: 1678, category: 'theology',
+  kind: 'tcp', group: 'strong-two-covenants', author: 'William Strong', year: 1678, category: 'theology', titleLen: 150,
   source: tcpSource('A61847'), tcp: ['A61847'], regularise: true, chunk: 45000,
   fix(book) { for (const c of book.chapters) c.blocks = c.blocks.filter((x) => !/^The END of the \w+ Book\.?$/i.test(textOf(x))); },
 };
@@ -1261,7 +1261,6 @@ BOOKS.push({
   parts: [{ tcp: 'A61847', chapters: [{ path: '2.3', walk: strongTitle }] }],
 });
 
-//@@BOOKS
 // ═════════════════════════════ main ═════════════════════════════
 function buildOne(spec) {
   console.log(`\n${spec.id} (${spec.kind})`);

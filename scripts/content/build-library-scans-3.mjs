@@ -1148,13 +1148,14 @@ function layoutText(id, opts = {}) {
     // running head: the first line, if it is short and carries a page number or recurs (left to dropRunningHeads otherwise)
     const head = lines[0];
     const headNorms = (opts.heads || []).map(normHead);
+    const nHead = lines.length; // (added here) to tell whether a running head was dropped
     const core = normHead(head.text.replace(/^\S{1,4}\s+|\s+\S{1,4}$/g, ''));
     if (headNorms.length && core.length >= 5 && lines.length > 3 && (/[a-z]{2}/.test(head.text) || /\d/.test(head.text) || opts.capsHeads) && headNorms.some((h) => Math.abs(h.length - core.length) <= 4 && editDistance(h, core) <= Math.max(2, Math.floor(h.length / 5)))) lines = lines.slice(1);
     else if (head && (head.r - head.l) < (R - L) * 0.85 && /^\W{0,3}[\dIVXLCivxlc]{1,5}\b|\b[\dIVXLCivxlc]{1,5}\W{0,3}$|^\W*\d+\W*$/.test(head.text.trim()) && !/\b(CHAP|PART|LETTER|SECT|BOOK|SERMON|LECT|PSALM|PSA|VOL)|CHA\s?PTER|PTER\b/i.test(head.text) && lines.length > 3 && !(opts.keepScraps && !/\d/.test(head.text) && knownShare(head.text) >= 0.75) && !(!/\d/.test(head.text) && head.n >= 5 && knownShare(head.text) >= 0.75)) lines = lines.slice(1); // (added here: a line of verse, or a line of text beginning “I …”, is not a page number)
     // (added here) opts.capsHead: a first line in capitals well above the text, not a heading
     // (opts.keepHead), is a running head even when its page number is misread ("OF THE PAIJTY-
     // CONTRACTOll ON IIEAVEn's HW^. 3R7")
-    if (opts.capsHead && lines.length > 3) {
+    if (opts.capsHead && lines.length > 3 && lines.length === nHead) {
       const h0 = lines[0], L0 = h0.text.replace(/[^A-Za-z]/g, '');
       if (L0.length >= 6 && h0.text.length < 90 && h0.text.replace(/[^A-Z]/g, '').length / L0.length >= 0.7 && !(opts.keepHead && opts.keepHead.test(h0.text.trim())) && lines[1].t - h0.t > (lines[2].t - lines[1].t) * 1.15) lines = lines.slice(1);
     }
@@ -1743,6 +1744,20 @@ function headNumerals(b) {
   const fixRn = (r) => ({ It: 'II', Ii: 'II', Iii: 'III', Y: 'V', 'I Y': 'IV', lY: 'IV', Iy: 'IV', Yi: 'VI', Yii: 'VII', Vi: 'VI', Vii: 'VII', Viii: 'VIII', Iv: 'IV', Ix: 'IX', Xi: 'XI', Xii: 'XII', Ll: 'II', Il: 'II', II: 'II', IV: 'IV', I: 'I', V: 'V' })[r] || r.toUpperCase();
   mapBlocks(b, (x) => (x.t === 'h' ? { ...x, text: x.text.replace(/^(I Y|[IiVvXxlLY]{1,4}|It)[.,](?=\s)/, (m, r) => `${fixRn(r)}.`) } : x));
 }
+/** (added here) A short paragraph in capitals is a sub-heading ("III. CIimST THE PROPHET OF THE
+ *  COVENANT."): make it one, in sentence case. */
+function capsToHead(b) {
+  let n = 0;
+  const sentence = (t) => t.toLowerCase().replace(/^([ivxl]+)\.(?=\s)/, (m, r) => r.toUpperCase() + '.').replace(/(^|[.]\s+)([a-z])/, (m, a, c) => a + c.toUpperCase()).replace(/\b(christ|god|jesus|lord|adam|abraham|david|heaven|spirit|christ’s|god’s|heaven’s)\b/g, (w) => w[0].toUpperCase() + w.slice(1));
+  mapBlocks(b, (x) => {
+    if (typeof x !== 'string' || x.length > 100) return x;
+    const L = x.replace(/[^A-Za-z]/g, '');
+    if (L.length < 8 || x.replace(/[^A-Z]/g, '').length / L.length < 0.75) return x;
+    n++;
+    return { t: 'h', text: sentence(x) };
+  });
+  console.log(`  capital lines made sub-headings: ${n}`);
+}
 /** (added here) Printer's signature lines at the foot of a page ("Vital Godliness. 12", misread
  *  "vital Qodllnees. 2"), given the first word of the title: a layout lineFix. */
 const signatureLine = (word) => {
@@ -1802,7 +1817,7 @@ BOOKS.push({
   source: 'https://archive.org/details/wholeworksoflate08bost', ia: 'wholeworksoflate08bost', witness: ['wholeworkslater08bostgoog'], confusables: true,
   layout: { pages: [380, 607], verse: false, heads: BOSTON_COV_HEADS, capsHead: true, keepHead: /^(A\s+VIEW|HEAD|THE\s+COVENANT)/, lineFix: (l) => quoteMarks(/^\s*VOL\.?\s+[VYI]{2,5}\.?\s+\S{1,3}(\s+\S{1,2})?\s*$/.test(l) ? '' : l) },
   from: '^THE\\s+COVENANT\\s+OF\\s+GRACE\\.?$',
-  prep: (t) => smartenQuotes(joinRefLines(dropTitleHeads(dropRunningHeads(t), BOSTON_COV_HEADS))),
+  prep: (t) => smartenQuotes(joinRefLines(t)),
   chapters: anchors([
     ['^THE\\s+COVENANT\\s+OF\\s+GRACE\\.?$', 'Introduction'],
     ['^HEAD\\s+[IlL1]\\.$', 'Head I. The Parties in the Covenant of Grace'],
@@ -1831,7 +1846,14 @@ BOOKS.push({
     joinHyphenBreaks(b);
     joinVerseBreaks(b);
     replaceAll(b, [[/\s*\bVol\.\s+V[IiLl1]{2,3}\.\s+\d\s?[a-zA-Z]{1,2}\b/g, '']]);
+    capsToHead(b);
     headNumerals(b);
+    const W = { Yer: 'Ver', hira: 'him', tliera: 'them', liira: 'him', liini: 'him', Rora: 'Rom', llora: 'Rom', lloni: 'Rom', Ron: 'Rom', Chiist: 'Christ', Avithal: 'withal', avIio: 'who', betAvixt: 'betwixt', WJierefore: 'Wherefore', Lasthj: 'Lastly', Secondlu: 'Secondly', Tira: 'Tim', Ezok: 'Ezek', xxwi: 'xxxvi', Ileb: 'Heb', Fph: 'Eph', Psalin: 'Psalm', terras: 'terms', np: 'up', raorsel: 'morsel', Thesewere: 'These were', otBfee: 'office', filty: 'filthy', covenat: 'covenant', represenliug: 'representing', niankiacl: 'mankind', recokened: 'reckoned', Kinsmanredeemer: 'kinsman-redeemer', partycontractor: 'party-contractor', Scripturereckoning: 'Scripture-reckoning', suflferiugs: 'sufferings', sulferings: 'sufferings', covenenant: 'covenant', uponVhich: 'upon which', righteusness: 'righteousness', pica: 'plea', whellier: 'whether', particulary: 'particularly', boldnesss: 'boldness', evideiicelh: 'evidenceth', subequent: 'subsequent', Hatino: 'Having', signifition: 'signification', Befoiie: 'Before', incence: 'incense', sufiered: 'suffered', eflfect: 'effect', Christhaving: 'Christ having', snnctification: 'sanctification', assirailiation: 'assimilation', coramnnion: 'communion', Frosi: 'From', peomise: 'promise', aase: 'case', darnness: 'darkness', totering: 'tottering', faast: 'feast', aflford: 'afford', kingdam: 'kingdom', Jast: 'last', bruse: 'bruise', CIimST: 'Christ', oifer: 'offer', henious: 'heinous', deniousiration: 'demonstration', testtfy: 'testify', jlan: 'plan', CHEIST: 'Christ', accomplised: 'accomplished', betrothc: 'betroth', bthhj: '5thly', Adara: 'Adam', Cerlainly: 'Certainly', Scipture: 'Scripture', natuturally: 'naturally', oflTer: 'offer', Aksw: 'Answ', contradistiuguisheth: 'contradistinguisheth', liatli: 'hath', alleuarly: 'allenarly', xsvi: 'xxvi', uot: 'not', autytipe: 'antitype', pepetuity: 'perpetuity', JIAx: 'Man', purposeing: 'purposing', paraphase: 'paraphrase', woi: 'woi' };
+    replaceAll(b, [[/\b[A-Za-z]+\b/g, (w) => (Object.hasOwn(W, w) ? W[w] : w)],
+      [/\bLastli\//g, 'Lastly'], [/\bLtstlt\//g, 'Lastly'], [/\bI\)rimarily\b/g, 'primarily'], [/\bpi-elirainary\b/g, 'preliminary'], [/\bcae tl\.e\b/g, 'case the'], [/\bth\.it\b/g, 'that'], [/\bv\/ithout\b/g, 'without'], [/\bs\?iid\b/g, 'said'], [/\boff\*ections\b/g, 'affections'], [/\bfir\/jt\b/g, 'first'], [/\bpro-, mised\b/g, 'promised'], [/\bpi’omise\b/g, 'promise'],
+      [/\btl:at\b/g, 'that'], [/\bwhei’eby\b/g, 'whereby'], [/\bd;iy\b/g, 'day'], [/\bvho weie\b/g, 'who were'], [/\bap\]\)rehtndiug\b/g, 'apprehending'], [/\bIN uiM\b/g, 'IN HIM'], [/\bmeml\)ers\b/g, 'members'], [/\bdolli also conii\)rohciKl\b/g, 'doth also comprehend'], [/\bA\?orld\b/g, 'world'], [/\bsuflicient i revision\b/g, 'sufficient provision'], [/\bj\)erforraance\b/g, 'performance'], [/\bPhilip, iv\. lb\b/g, 'Philip. iv. 13'],
+      [/\bsj\)i rit\b/g, 'spirit'], [/\bgj-ace\b/g, 'grace'], [/\bl\)resentiug\b/g, 'presenting'], [/\bre\.spect\b/g, 'respect'], [/\bdiff”erent\b/g, 'different'], [/\bscriptui-e-use\b/g, 'scripture-use'], [/\bwoi-ld\b/g, 'world'], [/\bwoi’d\b/g, 'word'], [/\bxs\.i\. 23\b/g, 'xxi. 23'], [/\b4ithly\b/g, '4thly'], [/^Yil (?=The promises)/, 'VII. '], [/\bRom\. dSi THE FAITH OF THE GOSPEL, IfSTATlNG IN THE COVENANT\. V\. 6\b/, 'Rom. v. 6'],
+      [/\befi”oct\b/g, 'effect'], [/\bsuff’ering\b/g, 'suffering'], [/\bfouij ation\b/g, 'foundation'], [/\bRom\. v\. IB\b/g, 'Rom. v. 18'], [/\baccomplisl\.cd\b/g, 'accomplished'], [/\b2dZj\//g, '2dly'], [/^Psalm I xxxix\. 3,/, 'Psalm lxxxix. 3.'], [/^1 Cor\. xv\. 45,/, '1 Cor. xv. 45.'], [/^As mail’s ruin\b/, 'As man’s ruin'], [/\bpre set vation\b/, 'preservation'], [/\bop (?=life|the Spirit)/g, 'of '], [/\bTue peomise\b/, 'The promise'], [/^Righteousness op life,$/, 'Righteousness of life.']]);
   },
 });
 

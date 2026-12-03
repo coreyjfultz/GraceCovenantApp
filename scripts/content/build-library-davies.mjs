@@ -673,27 +673,38 @@ function smartQuotes(text) {
     .replace(/'/g, '’').replace(/‘\s+/g, '‘')
     .replace(/,,/g, ',').replace(/\s*—\s*/g, '—').replace(/(\w)—(?=\s)/g, '$1—');
 }
-const OCR_SUBS = [['tv', 'w'], ['iv', 'w'], ['vv', 'w'], ['Av', 'w'], ['AV', 'W'], ['li', 'h'], ['ii', 'u'], ['ii', 'n'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['1', 'l'], ['1', 'i'], ['l', 't'], ['t', 'l'], ['0', 'o'], ['y', 'v'], ['v', 'y'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['k', 'h'], ['lc', 'k'], ['ni', 'm'], ['fi', 'h'], ['j', 'g'], ['g', 'q'], ['I', 'l'], ['3', 's'], ['5', 's'], ['tl', 'd'], ['E', 'R'], ['C', 'G'], ['G', 'C'], ['B', 'R'], ['K', 'R'], ['h', 'li'], ['z', 'u'], ['zi', 'u'], ['?i', 'n'], ['?', ''], ['%', ''], ['^', ''], ['(', 'c'], ['t', 'f'], ['f', 't'], ['r', 't'], ['t', 'r'], ['n', 'h'], ['h', 'n'], ['A', 'w'], ['a', 'u']];
-/** An unknown word that one common OCR confusion turns into a clearly commoner word. */
+const OCR_SUBS = [['tv', 'w'], ['iv', 'w'], ['vv', 'w'], ['Av', 'w'], ['AV', 'W'], ['li', 'h'], ['ii', 'u'], ['ii', 'n'], ['rn', 'm'], ['m', 'rn'], ['c', 'e'], ['e', 'c'], ['o', 'e'], ['e', 'o'], ['a', 'o'], ['o', 'a'], ['h', 'b'], ['b', 'h'], ['u', 'n'], ['n', 'u'], ['i', 'l'], ['l', 'i'], ['f', 's'], ['s', 'f'], ['1', 'l'], ['1', 'i'], ['l', 't'], ['t', 'l'], ['0', 'o'], ['y', 'v'], ['v', 'y'], ['cl', 'd'], ['ri', 'n'], ['in', 'm'], ['k', 'h'], ['lc', 'k'], ['ni', 'm'], ['fi', 'h'], ['j', 'g'], ['g', 'q'], ['I', 'l'], ['3', 's'], ['5', 's'], ['tl', 'd'], ['E', 'R'], ['C', 'G'], ['G', 'C'], ['B', 'R'], ['K', 'R'], ['h', 'li'], ['z', 'u'], ['zi', 'u'], ['?i', 'n'], ['?', ''], ['%', ''], ['^', ''], ['(', 'c'], ['t', 'f'], ['f', 't'], ['r', 't'], ['t', 'r'], ['n', 'h'], ['h', 'n'], ['A', 'w'], ['a', 'u'],
+  // italic letters as this scan reads them: "wn" as "Ti", "w" as "A", "N" as "JV", "h"/"n" as "/i", "n" as "7i", "m" as "7?i"
+  ['ATi', 'wn'], ['Ti', 'wn'], ['AT', 'wr'], ['JV', 'N'], ['/i', 'n'], ['/i', 'h'], ['r/', 'w'], ['/', 'f'], ['/', 'l'], ['7i', 'n'], ['7?i', 'm'], ['ii)', 'n'], [')', ''], ['))', 'p'], [')', 'p'], ['(i', 'd'], ['(t', 'o'], ['D', 'll'], ['U', 'll'], ['L', 'l'], ['/ie', 'he'], ['T', 't'], ['O', 'o'], ['S', 's'], ['V', 'v'], ['W', 'w'], ['(', ''], ['1', 'I'], ['J', 'I'], ['ie', 'he'], ['b', 'o'], ['7', 'n'], ['Q', 'G'], ['4', 'A']];
+/** An unknown word that one or two common OCR confusions turn into a clearly commoner word. */
 function ocrRepairWords(book) {
   let fixed = 0;
+  const step = (w) => {
+    const out = new Set();
+    for (const [a, b] of OCR_SUBS) { let i = w.indexOf(a); while (i >= 0) { out.add(w.slice(0, i) + b + w.slice(i + a.length)); i = w.indexOf(a, i + 1); } }
+    return out;
+  };
   const fix = (w) => {
-    if (vcount(w) >= 2 || /^[A-Z]{2,}$/.test(w) || w.length < 3) return w;
+    if (vcount(w) >= 2 && /^[A-Za-z']+$/.test(w) || /^[A-Z]{2,}$/.test(w) || w.length < 3) return w;
     const cands = new Map();
-    for (const [a, b] of OCR_SUBS) {
-      let i = w.indexOf(a);
-      while (i >= 0) { const c = (w.slice(0, i) + b + w.slice(i + a.length)).toLowerCase(); if (vcount(c) >= 10 && /^[a-z']+$/.test(c)) cands.set(c, vcount(c)); i = w.indexOf(a, i + 1); }
-    }
+    const one = step(w);
+    const consider = (c, pen) => { const l = c.toLowerCase(); if (/^[a-z']+$/.test(l) && vcount(l) >= 10) cands.set(l, Math.max(cands.get(l) || 0, vcount(l) / pen)); };
+    for (const c of one) consider(c, 1);
+    if (!cands.size && w.length >= 4) for (const c of one) for (const d of step(c)) consider(d, 4);
     const ranked = [...cands].sort((x, y) => y[1] - x[1]);
     if (!ranked.length || (ranked[1] && ranked[1][1] * 3 > ranked[0][1])) return w;
     fixed++;
     const r = ranked[0][0];
     if (process.env.SHOW_FILLS) console.log(`    repair ${w} → ${r}`);
-    return /^[A-Z]/.test(w) ? r[0].toUpperCase() + r.slice(1) : r;
+    return /^[A-Z]/.test(w) && !/^[A-Z][a-z]*[A-Z]/.test(w.replace(/^JV/, 'N')) ? r[0].toUpperCase() + r.slice(1) : /^(JV|[A-Z])/.test(w) ? r[0].toUpperCase() + r.slice(1) : r;
   };
-  mapBlocks(book, (x) => withText(x, textOf(x).replace(/[A-Za-z0-9?%^(]*[A-Za-z][A-Za-z0-9?%^(]*/g, (w) => {
-    const core = w.replace(/^[?%^(]+|[?%^(]+$/g, '');
-    if (!core || /^[A-Z][a-z]+$/.test(core) && vcount(core) === 0 && !/[0-9?%^(]/.test(core)) return w; // a name
+  mapBlocks(book, (x) => withText(x, textOf(x).replace(/[A-Za-z0-9?%^()\/\]]*[A-Za-z][A-Za-z0-9?%^()\/\]]*/g, (w) => {
+    const core = w.replace(/^[(\[]+|[)\]]+$/g, '').replace(/^[?%^]+|[?%^]+$/g, '');
+    if (!core || /^[A-Z][a-z]+$/.test(core) && vcount(core) === 0) return w; // a name
+    if (/^\d+$/.test(core) || /^[ivxlcIVXLC]+$/.test(core)) return w;
+    // only shapes the other copies could not mend (every copy misreads the same italic letters):
+    // a sign or figure inside the word, or a capital after a small letter
+    if (!/[^A-Za-z']|[a-z][A-Z]|^JV/.test(core) || /^\d+(st|nd|rd|th|d)$/.test(core)) return w;
     const f = fix(core);
     return f === core ? w : w.replace(core, f);
   })));
