@@ -29,9 +29,9 @@
  *
  * Part A — Owen on Hebrews, in Goold's numbering of the seven Hebrews volumes (see the comment
  * above the Hebrews section): vol. 1 and 2 the Exercitations, 3 Heb. 1:1–3:6, 4 Heb. 3:7–5:14,
- * 6 Heb. 8–10 (Goold), 7 Heb. 11–13 (the 1840 London edition: Goold's volume is not on
- * archive.org). Vol. 5 (Heb. 6–7) is not built: Goold's volume is not on archive.org and only one
- * scan of the 1840 edition's volume is. A volume of more than 230,000 words is built in two parts,
+ * 6 Heb. 8–10 (Goold), 5 Heb. 6–7 and 7 Heb. 11–13 (the 1840 London edition: Goold's volumes
+ * are not on archive.org). For vol. 5 only one scan of the 1840 volume exists: it is checked
+ * against archive.org's own reading of that scan. A volume of more than 230,000 words is built in two parts,
  * owen-hebrews-N-1 and -2, divided at a chapter of Hebrews where one falls near the middle.
  *
  * Output: content/library/<id>.book. Run `npm run content:index` afterwards.
@@ -725,7 +725,7 @@ function modernVocab() {
   MODERN = new Map();
   const add = (s) => { for (const w of s.toLowerCase().match(/[a-z]+/g) || []) MODERN.set(w, (MODERN.get(w) || 0) + 1); };
   for (const f of readdirSync(LIB)) {
-    if (!f.endsWith('.book') || /^owen-hebrews|^canons-of-dort-full/.test(f)) continue;
+    if (!f.endsWith('.book') || /^owen-hebrews|^canons-of-dort/.test(f)) continue;
     try {
       const b = readJson(join(LIB, f));
       if (/archive\.org|textcreationpartnership|quod\.lib|hathitrust/.test(b.source || '')) continue;
@@ -1228,12 +1228,13 @@ function crossNumbers(book, witnesses) {
 const HEB_DESC_END = 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against a second copy.';
 const wordsOf = (c) => c.blocks.reduce((n, x) => n + (tx(x).match(/\S+/g) || []).length, 0);
 /** Blocks → sections, one for each verse-section of the exposition as printed. */
-function heSections(blocks, { firstChapter, firstVerse = 1, verseParas = false, requireChapter = false }) {
+function heSections(blocks, { firstChapter, firstVerse = 1, verseParas = false, requireChapter = false, lastChapter = 99 }) {
   const secs = [];
   let ch = firstChapter - 1, next = firstVerse, cur = null;
   const open = (s) => { cur = { ...s, blocks: [] }; secs.push(cur); };
   for (const b of blocks) {
     // (a volume may open in the middle of a chapter, under that chapter's heading)
+    if (b.kind === 'chapter' && ch >= lastChapter) break; // (the next volume's chapters, in a volume taken from the middle of a larger one)
     if (b.kind === 'chapter') { if (ch < firstChapter && firstVerse > 1) { ch = firstChapter; next = firstVerse; } else { ch = Math.max(ch + 1, firstChapter); next = 1; open({ ch, intro: true }); } continue; }
     if (b.kind === 'verse') {
       if (requireChapter && ch < firstChapter) continue; // (the end of the chapter before, in a volume begun part way)
@@ -1371,8 +1372,24 @@ function smallCaps(t) {
     return knownWord(v) ? pre + v : m;
   });
 }
+/** Two words run together where the type was close-set ("Thatis", "onthe", "sucha"): split them
+ *  when one part is a common short word and the whole is no word. */
+const SHORT_WORDS = new Set(['a', 'i', 'o', 'an', 'as', 'at', 'be', 'by', 'he', 'if', 'in', 'is', 'it', 'me', 'my', 'no', 'of', 'on', 'or', 'so', 'to', 'up', 'us', 'we', 'ye', 'and', 'are', 'but', 'can', 'did', 'for', 'had', 'has', 'him', 'his', 'how', 'its', 'may', 'not', 'nor', 'our', 'she', 'the', 'was', 'who', 'yet', 'all', 'any', 'one', 'that', 'this', 'such', 'they', 'them', 'then', 'than', 'what', 'with', 'unto', 'upon', 'from', 'have', 'which', 'there', 'their', 'these', 'those', 'shall', 'will', 'doth', 'hath']);
+function splitJoined(t) {
+  const V = modernVocab();
+  const common = (w) => (V.get(w) || 0) >= 20;
+  return t.replace(/\b([A-Za-z]{4,14})\b/g, (w) => {
+    const lw = w.toLowerCase();
+    if ((V.get(lw) || 0) >= 2 || /^[A-Z][a-z]+$/.test(w) && !SHORT_WORDS.has(lw.slice(0, 4)) && !/^(That|This|But|In|On|Is|It|So|And|As|The|For|With|Such|Then|What)/.test(w)) return w;
+    for (let k = 1; k < lw.length; k++) {
+      const a = lw.slice(0, k), b = lw.slice(k);
+      if ((SHORT_WORDS.has(a) && common(b) && b.length >= 2) || (SHORT_WORDS.has(b) && common(a) && a.length >= 3)) return `${w.slice(0, k)} ${w.slice(k)}`;
+    }
+    return w;
+  });
+}
 function heFinal(t) {
-  t = smallCaps(t);
+  t = splitJoined(smallCaps(t));
   return t
     // a chapter's roman numeral read as figures after the name of a book: "Phil. 11. 5" → "Phil. ii. 5"
     .replace(/\b((?:[1-3] )?[A-Z][a-z]{1,6}\.,? )([1lI]{2,3}|[1lI]?v|v[1lI]{1,3}|[1lI]?x|x[1lI]{1,3})([.,;])/g, (m, b, r, p) => (/^(Ver|Chap|Part|Book|Vol|Art|No|Sect|Cap|Lib|Page)\./.test(b) ? m : b + r.replace(/[1lI]/g, 'i') + p))
@@ -1575,7 +1592,9 @@ function buildDort() {
   }
   chapters.push({ title: 'Conclusion', blocks: concl });
   const book = {
-    id: 'canons-of-dort-full', title: 'The Canons of Dort, with the Rejection of Errors', author: 'Synod of Dort', year: 1619, category: 'confession',
+    // The church chose Scott's translation (with the Rejection of Errors) as the library's Canons
+    // of Dort (Dec 2026), replacing the Schaff-based version built by build-library-confessions-theology.mjs.
+    id: 'canons-of-dort', title: 'The Canons of Dort, with the Rejection of Errors', author: 'Synod of Dort', year: 1619, category: 'confession',
     description: 'The judgment of the Synod of Dort (1618–19) on the five points in dispute with the Remonstrants — predestination, the death of Christ, man’s corruption and conversion, and the perseverance of the saints — each head of doctrine with its articles and its rejection of errors, and the Synod’s conclusion. In Thomas Scott’s translation from the Latin (1818), from a scan of the Philadelphia edition of 1841, checked against four other copies; Scott’s notes and remarks are left out.',
     source: `https://archive.org/details/${DORT_MAIN}`, chapters,
   };
@@ -1665,6 +1684,13 @@ const HEBREWS = [
     ][Math.max(0, i)]}`,
     descEnd: 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against the 1840 London edition (no second scan of Goold’s volume is to be had).',
     note: 'Goold vol. XXI; no second scan of the Goold volume: checked against the 1840 London edition' },
+  { vol: 5, year: 1680, ia: 'expositionofepis184003owen', pages: [168, 684], firstChapter: 6, lastChapter: 7, verseParas: true, requireChapter: true, witness: ['expositionofepis184003owen'],
+    description: (r, i) => `${HEB_INTRO} Volume 5${i >= 0 ? `, Part ${i + 1}` : ''} (${r}): ${[
+      'leaving the first principles to go on to perfection, the six foundation doctrines, the warning against falling away after being enlightened, the better things that accompany salvation, the faithfulness of God who will not forget the work of love, and the promise to Abraham confirmed by an oath, the hope that is the anchor of the soul.',
+      'Melchizedek, king of righteousness and priest of the most high God, his greatness above Abraham and Levi, the change of the priesthood and of the law, Christ a priest for ever by an oath, the surety of a better testament, his unchangeable priesthood and his intercession, able to save to the uttermost, a high priest holy, harmless and undefiled.',
+    ][Math.max(0, i)]}`,
+    descEnd: 'From a scan of the 1840 London (Tegg) edition; no second copy was available to check against.',
+    note: 'Goold vol. XXII is not on archive.org: built from the 1840 London (Tegg) edition, vol. III, read again with Tesseract and checked against archive.org\'s own reading of the same scan' },
   { vol: 6, year: 1680, ia: 'worksofjohnowend0023owen', firstChapter: 8, witness: ['worksofjohnowend0023owen', 'expositionofepis184003owen', 'vindicationofdis00walk'],
     description: (r, i) => `${HEB_INTRO} Volume 6${i >= 0 ? `, Part ${i + 1}` : ''} (${r}): ${[
       'Christ the minister of the sanctuary and of the true tabernacle, the pattern shown in the mount, the better covenant established upon better promises, the new covenant of Jeremiah 31 opened at length, the first tabernacle and its furniture, the service of the priests and of the high priest, and Christ come a high priest of good things to come, entering by his own blood into the holy place.',
@@ -1698,5 +1724,5 @@ if (PARTS.includes('a')) {
   for (const v of HEBREWS) if ((!ONLY || vIds(v).some((id) => ONLY.includes(id))) && hasPages(v)) buildHebrewsVolume(v);
   for (const v of EXERCITATIONS) if ((!ONLY || vIds(v).some((id) => ONLY.includes(id))) && hasPages(v)) buildExercitations(v);
 }
-if (PARTS.includes('c') && (!ONLY || ONLY.includes('canons-of-dort-full'))) { console.log('\n▶ canons-of-dort-full'); buildDort(); }
+if (PARTS.includes('c') && (!ONLY || ONLY.includes('canons-of-dort') || ONLY.includes('canons-of-dort-full'))) { console.log('\n▶ canons-of-dort'); buildDort(); }
 console.log('\n' + summary.map((s) => `${s.id}: ${s.chapters} chapters, ${s.kb.toFixed(0)} KB, ${s.words} words${s.note ? ' — ' + s.note : ''}`).join('\n'));

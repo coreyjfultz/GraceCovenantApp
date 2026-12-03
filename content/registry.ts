@@ -265,6 +265,8 @@ export const libraryBooks: Record<string, number> = {
   "owen-hebrews-3-2": require("./library/owen-hebrews-3-2.book"),
   "owen-hebrews-4-1": require("./library/owen-hebrews-4-1.book"),
   "owen-hebrews-4-2": require("./library/owen-hebrews-4-2.book"),
+  "owen-hebrews-5-1": require("./library/owen-hebrews-5-1.book"),
+  "owen-hebrews-5-2": require("./library/owen-hebrews-5-2.book"),
   "owen-hebrews-6-1": require("./library/owen-hebrews-6-1.book"),
   "owen-hebrews-6-2": require("./library/owen-hebrews-6-2.book"),
   "owen-hebrews-7-1": require("./library/owen-hebrews-7-1.book"),

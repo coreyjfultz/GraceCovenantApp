@@ -1880,7 +1880,9 @@ const BOOKS = [
     description: 'The catechism of the Palatinate in 129 questions and answers for the 52 Lord’s Days — man’s misery, his deliverance and his thankfulness — in the old English translation of the Reformed Dutch churches, with Scripture proofs.' },
   { build: buildBelgic, id: 'belgic-confession', title: 'The Belgic Confession', author: 'Guido de Brès', year: 1561, category: 'confession', source: 'https://www.ccel.org/ccel/schaff/creeds3.iv.viii.html',
     description: 'The 37 articles written by the martyr Guido de Brès for the Reformed churches of the Netherlands and revised by the Synod of Dort (1619), in the English of the Reformed (Dutch) Church in America as printed by Philip Schaff (1877).' },
-  { build: buildDort, id: 'canons-of-dort', title: 'The Canons of Dort', author: 'Synod of Dort', year: 1619, category: 'confession', source: 'https://www.ccel.org/ccel/schaff/creeds3.iv.xvi.html',
+  // Replaced by Thomas Scott's translation with the Rejection of Errors
+  // (scripts/content/build-library-owen-hebrews.mjs, --part c); kept for reference only.
+  { skip: true, build: buildDort, id: 'canons-of-dort', title: 'The Canons of Dort', author: 'Synod of Dort', year: 1619, category: 'confession', source: 'https://www.ccel.org/ccel/schaff/creeds3.iv.xvi.html',
     description: 'The Synod of Dort’s answer to the Remonstrants on the five heads of doctrine — election, the death of Christ, man’s corruption and conversion, and the perseverance of the saints — in the English of the Reformed (Dutch) Church in America as printed by Schaff (1877), which gives the positive articles without the rejection of errors.' },
 ];
 
