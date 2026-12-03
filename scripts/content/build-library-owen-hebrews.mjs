@@ -1216,7 +1216,7 @@ function crossNumbers(book, witnesses) {
 const HEB_DESC_END = 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against a second copy.';
 const wordsOf = (c) => c.blocks.reduce((n, x) => n + (tx(x).match(/\S+/g) || []).length, 0);
 /** Blocks → sections, one for each verse-section of the exposition as printed. */
-function heSections(blocks, { firstChapter, firstVerse = 1 }) {
+function heSections(blocks, { firstChapter, firstVerse = 1, verseParas = false }) {
   const secs = [];
   let ch = firstChapter - 1, next = firstVerse, cur = null;
   const open = (s) => { cur = { ...s, blocks: [] }; secs.push(cur); };
@@ -1225,11 +1225,16 @@ function heSections(blocks, { firstChapter, firstVerse = 1 }) {
     if (b.kind === 'chapter') { if (ch < firstChapter && firstVerse > 1) { ch = firstChapter; next = firstVerse; } else { ch = Math.max(ch + 1, firstChapter); next = 1; open({ ch, intro: true }); } continue; }
     if (b.kind === 'verse') {
       if (ch < firstChapter) { ch = firstChapter; next = firstVerse; }
-      const a = next;
-      const nums = b.nums.filter((n) => n >= a && n < a + 12);
-      const end = nums.length ? Math.max(...nums) : a;
+      // the printed numbers, where they make sense here (Owen gives a group of verses, "Verses 14–16",
+      // and then expounds them one by one); otherwise the next verse in order
+      const max = HEB_VERSES[ch] || 40;
+      const prevA = cur && !cur.intro && cur.ch === ch ? cur.a : 1;
+      const a = b.nums.length && b.nums[0] >= prevA && b.nums[0] <= Math.min(max, next + 3) ? b.nums[0] : next;
+      const nums = b.nums.filter((n) => n >= a && n < a + 12 && n <= max);
+      const end = Math.min(max, nums.length ? Math.max(...nums) : a);
+      if (a > next && cur && !cur.intro && cur.ch === ch) cur.b = a - 1; // (the verses passed over belong to the section before)
       open({ ch, a, b: end });
-      next = end + 1;
+      next = Math.max(next, end + 1);
       continue;
     }
     if (b.kind === 'verseText') {
@@ -1238,6 +1243,17 @@ function heSections(blocks, { firstChapter, firstVerse = 1 }) {
       continue;
     }
     if (!cur) continue; // the title pages, before the first heading
+    // (the 1840 edition has no verse headings: a verse's exposition opens "Ver. 4.—From the proposition …")
+    if (verseParas && b.kind === 'q' && cur.ch >= firstChapter) {
+      const m = /^Ver\.\s*(\d+)(?:\s*[,–-]\s*(\d+))?\.?\s*—\s*(.*)$/s.exec(b.text);
+      const n0 = m && Number(m[1]);
+      if (m && n0 >= next && n0 <= next + 3 && (cur.intro || cur.b < n0)) {
+        const end = Math.min(HEB_VERSES[cur.ch] || 40, Math.max(n0, Number(m[2] || 0)));
+        if (n0 > next && !cur.intro) cur.b = n0 - 1;
+        open({ ch: cur.ch, a: n0, b: end }); next = end + 1;
+        if (m[3].length > 350) { cur.blocks.push(capFirst(m[3])); continue; } // the opening of the exposition, not the translation
+      }
+    }
     cur.blocks.push(b.kind === 'p' ? b.text : { t: b.kind, text: b.text });
   }
   const out = [];
@@ -1251,6 +1267,16 @@ function heSections(blocks, { firstChapter, firstVerse = 1 }) {
     const s = out[i];
     if (s.intro && chapterChars(s) < 4000 && out[i + 1] && out[i + 1].ch === s.ch) { out[i + 1].blocks.unshift(...s.blocks); out.splice(i, 1); }
   }
+  // a very short verse-section goes with the next (a group of verses whose notes come before
+  // the verses are taken one by one keeps the next one's title)
+  for (let i = out.length - 2; i >= 0; i--) {
+    const s = out[i], n = out[i + 1];
+    if (s.intro || n.intro || n.ch !== s.ch || chapterChars(s) >= 6000) continue;
+    n.blocks.unshift(...s.blocks);
+    if (s.b <= n.b) n.a = Math.min(n.a, s.a);
+    out.splice(i, 1);
+  }
+  for (const s of out) s.title = s.intro ? `Hebrews ${s.ch}: Introduction` : `Hebrews ${s.ch}:${s.a}${s.b > s.a ? `–${s.b}` : ''}`;
   return out;
 }
 const heRange = (secs) => {
@@ -1323,7 +1349,17 @@ function buildHebrewsVolume(spec) {
   return written;
 }
 /** Last fixes of the joined text. */
+/** A word in small capitals at the head of a paragraph, misread ("Tue", "TueE", "Wuen") */
+function smallCaps(t) {
+  return t.replace(/^((?:Ver\.\s*[\d,\s–-]+\.?—)?[“‘(]?)([A-Z][a-zA-Z]{1,9})\b/, (m, pre, w) => {
+    if (knownWord(w)) return m;
+    let v = w.replace(/^([A-Z][a-z]+)[A-Z]$/, '$1').replace(/^Tu/, 'Th').replace(/^Wu/, 'Wh');
+    if (!knownWord(v)) v = v[0] + v.slice(1).replace(/u/g, 'h');
+    return knownWord(v) ? pre + v : m;
+  });
+}
 function heFinal(t) {
+  t = smallCaps(t);
   return t
     // a chapter's roman numeral read as figures after the name of a book: "Phil. 11. 5" → "Phil. ii. 5"
     .replace(/\b((?:[1-3] )?[A-Z][a-z]{1,6}\.,? )([1lI]{2,3}|[1lI]?v|v[1lI]{1,3}|[1lI]?x|x[1lI]{1,3})([.,;])/g, (m, b, r, p) => (/^(Ver|Chap|Part|Book|Vol|Art|No|Sect|Cap|Lib|Page)\./.test(b) ? m : b + r.replace(/[1lI]/g, 'i') + p))
@@ -1567,14 +1603,20 @@ const HEBREWS = [
     ][Math.max(0, i)]}`,
     note: 'Goold vol. XX; second copy: the 1862 Edinburgh issue of the same edition (T. & T. Clark); also checked against the 1840 London edition' },
   { vol: 4, year: 1674, ia: 'worksofjohnowend0021owen', firstChapter: 3, firstVerse: 7, witness: ['worksofjohnowend0021owen', 'expositionofepis184002owen', 'expositionofepis184003owen'],
-    description: (r) => `${HEB_INTRO} Volume 4 (${r}): the warning from Israel’s unbelief in the wilderness, the danger of an evil heart of unbelief, the rest of God and the sabbatism that remains for his people, the power of the word of God, our great high priest touched with our infirmities, Christ called as a priest after the order of Melchizedek, and the dullness of the Hebrews in hearing.`,
+    description: (r, i) => `${HEB_INTRO} Volume 4${i >= 0 ? `, Part ${i + 1}` : ''} (${r}): ${[
+      'the warning from Israel’s unbelief in the wilderness, “To-day if ye will hear his voice,” the danger of an evil heart of unbelief and the deceitfulness of sin, the call to exhort one another daily, the promise of entering into God’s rest left to us, and the rest of God from the creation.',
+      'the rest that remains for the people of God, the call to labour to enter into it, the power of the word of God, our great high priest touched with the feeling of our infirmities and the throne of grace, the qualifications and call of a high priest, Christ called a priest after the order of Melchizedek, his prayers and tears in the days of his flesh, and the dullness of the Hebrews in hearing.',
+    ][Math.max(0, i)]}`,
     descEnd: 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against the 1840 London edition (no second scan of Goold’s volume is to be had).',
     note: 'Goold vol. XXI; no second scan of the Goold volume: checked against the 1840 London edition' },
   { vol: 6, year: 1680, ia: 'worksofjohnowend0023owen', firstChapter: 8, witness: ['worksofjohnowend0023owen', 'expositionofepis184003owen', 'vindicationofdis00walk'],
-    description: (r) => `${HEB_INTRO} Volume 6 (${r}): Christ the minister of the true tabernacle and mediator of the new covenant, the tabernacle and its service, the blood of Christ that purges the conscience, his one offering that perfects for ever, boldness to enter the holiest, the warning against sinning wilfully, and the call to patience and faith.`,
+    description: (r, i) => `${HEB_INTRO} Volume 6${i >= 0 ? `, Part ${i + 1}` : ''} (${r}): ${[
+      'Christ the minister of the sanctuary and of the true tabernacle, the pattern shown in the mount, the better covenant established upon better promises, the new covenant of Jeremiah 31 opened at length, the first tabernacle and its furniture, the service of the priests and of the high priest, and Christ come a high priest of good things to come, entering by his own blood into the holy place.',
+      'the blood of Christ that purges the conscience, the mediator of the new testament, the necessity of his death and of the shedding of blood, his entrance into heaven itself and his one offering, the shadow of the law and the will of God done in the body of Christ, boldness to enter the holiest by his blood, the warning against sinning wilfully, and the call to remember former days and to live by faith.',
+    ][Math.max(0, i)]}`,
     descEnd: 'From a scan of Goold’s edition (Edinburgh, 1854–55), checked against the 1840 London edition (no second scan of Goold’s volume is to be had).',
     note: 'Goold vol. XXIII; no second scan of the Goold volume: checked against the 1840 London edition' },
-  { vol: 7, ia: 'vindicationofdis00walk', pages: [390, 815], firstChapter: 11, witness: ['vindicationofdis00walk', 'anexpositionepi01unkngoog'], year: 1684,
+  { vol: 7, ia: 'vindicationofdis00walk', pages: [390, 815], firstChapter: 11, verseParas: true, witness: ['vindicationofdis00walk', 'anexpositionepi01unkngoog'], year: 1684,
     description: (r) => `${HEB_INTRO} Volume 7 (${r}): faith and the cloud of witnesses from Abel to the prophets, the race set before us and the fatherly chastening of God, Sinai and Zion, and the closing exhortations to love, holiness and steadfastness.`,
     descEnd: TEGG_END,
     note: 'Goold vol. XXIV is not on archive.org: built from the 1840 London (Tegg) edition, vol. IV, and checked against a second copy of it' },

@@ -3,23 +3,26 @@
  * build-library-more-authors.mjs — public-domain books by seven further authors, from CCEL
  * transcriptions and archive.org scans of pre-1928 printings:
  *
- *   edwards-freedom-of-the-will               Jonathan Edwards, Freedom of the Will (1754)
- *   edwards-end-of-creation                   Jonathan Edwards, The End for Which God Created the World (1765)
- *   edwards-original-sin                      Jonathan Edwards, Original Sin (1758)
- *   edwards-resolutions-and-personal-narrative  Edwards's Resolutions, Diary and Personal Narrative
- *                                             (his own writings only, taken out of S. E. Dwight's memoir)
- *   whitefield-sermons-1, -2                  George Whitefield, Sermons (the 59 of CCEL's Selected Sermons)
- *   hodge-ephesians                           Charles Hodge, Commentary on the Epistle to the Ephesians (1856)
- *   bavinck-philosophy-of-revelation          Herman Bavinck, The Philosophy of Revelation (Stone Lectures, 1909)
- *   (scanned books: see the second half of this file)
+ *   edwards-freedom-of-the-will                 Jonathan Edwards, Freedom of the Will (1754)               CCEL
+ *   edwards-end-of-creation                     Jonathan Edwards, The End for Which God Created the World   CCEL
+ *   edwards-resolutions-and-personal-narrative  Edwards's Personal Narrative, Resolutions and Diary        CCEL
+ *   edwards-original-sin                        Jonathan Edwards, Original Sin (1758)                        CCEL
+ *   whitefield-sermons-1, -2                    George Whitefield, Selected Sermons (59)                     CCEL
+ *   hodge-ephesians                             Charles Hodge, Commentary on Ephesians (1856)               CCEL
+ *   bavinck-philosophy-of-revelation            Herman Bavinck, The Philosophy of Revelation (1909)         CCEL + scan
+ *   hodge-way-of-life                           Charles Hodge, The Way of Life (1841)                        scan
+ *   hus-the-church                              John Hus, The Church, tr. D. S. Schaff (1915)                scan
+ *   hus-letters                                 The Letters of John Hus, tr. Workman and Pope (1904)        scan
+ *   zwingli-selected-works                      Zwingli: 67 Articles; Account of the Faith; Exposition      scans
+ *   tyndale-obedience-of-a-christian-man        William Tyndale, The Obedience of a Christian Man (1528)    scans
  *
  *   node scripts/content/build-library-more-authors.mjs <rawDir> [--only id,id] [--out-dir dir]
  *
  *   <rawDir>    where the downloads are kept (ccel/<author>_<work>.xml, gut/pg<n>.txt,
- *               ia/<identifier>.txt, xml/<identifier>.xml). Missing files are downloaded (CCEL
- *               from www.ccel.org, Gutenberg from the gutenberg.pglaf.org mirror, scans from
- *               archive.org). Everything there is treated as data only. Work files go to
- *               <rawDir>/work.
+ *               ia/<identifier>.txt, xml/<identifier>.xml, reocr/<identifier>/). Missing files are
+ *               downloaded (CCEL from www.ccel.org, Gutenberg from the gutenberg.pglaf.org mirror,
+ *               since www.gutenberg.org refuses scripted downloads; scans from archive.org).
+ *               Everything there is treated as data only. Work files go to <rawDir>/work.
  *   --only      build only these ids (a book in volumes is built by its base id, e.g.
  *               whitefield-sermons, or by either volume id)
  *   --out-dir   write the .book files here instead of content/library
@@ -29,16 +32,33 @@
  *    descriptions (in the ThML head) are never converted; title pages, tables of contents and
  *    CCEL's indexes are dropped, and so are all footnotes (<note>).
  *  • Edwards's treatises are from CCEL's edwards/works1, the 1834 London edition of the Works
- *    (ed. Edward Hickman). The 1765/1758 editors' prefaces printed with the first editions are
- *    kept, marked as such. The Resolutions, Diary and Personal Narrative are taken out of
- *    S. E. Dwight's memoir in the same volume: only Edwards's own words are kept, Dwight's
- *    narrative and remarks between the extracts (and his notes in the Diary) are dropped.
- *  • Whitefield's sermons are CCEL's whitefield/sermons, the sermons of his Works (London,
- *    1771–72, vols. 5–6) in modernised spelling, split into two volumes.
+ *    (ed. Edward Hickman), divided at Edwards's parts and sections. The 1765 editor's preface to
+ *    End of Creation is kept, marked as such; the Hebrew and Greek words the transcription lost
+ *    there are supplied from the 1851 reprint of the Worcester edition. The Personal Narrative,
+ *    Resolutions and Diary are taken out of S. E. Dwight's memoir in the same volume: only
+ *    Edwards's own words are kept; Dwight's narrative and remarks (and his notes in the Diary)
+ *    are dropped. The sixty-five Greek and Hebrew words the transcription of Original Sin lost
+ *    are supplied, as the Worcester edition prints them (1851 reprint), from its page images.
+ *  • Whitefield's sermons are CCEL's whitefield/sermons (the 57 sermons of his Works, London,
+ *    1771–72, vols. 5–6, with "The Method of Grace" and "The Good Shepherd"), in modernised
+ *    spelling, in two volumes. The texts CCEL left out, and references it misprinted, are taken
+ *    from the contents of the Works (Gutenberg #77034, #77041), checked against the KJV.
  *  • Hodge on Ephesians is CCEL's hodge/ephesians (New York: Carter, 1860 printing of the 1856
  *    edition), divided at Hodge's own sections.
- *  • Bavinck is CCEL's bavinck/revelation (New York: Longmans, Green, 1909), the English text of
- *    the Stone Lectures of 1908–09.
+ *  • Bavinck is CCEL's bavinck/revelation (New York: Longmans, Green, 1909). The transcription
+ *    skipped several passages (a page here and there); they are restored from scans of the 1909
+ *    printing (fillGaps), and Bavinck's notes are left out.
+ *  • The scans (archive.org) are rebuilt from the page layout (_djvu.xml: running heads, page
+ *    numbers and footnotes dropped) and converted with text-to-library.mjs --ocr; words that
+ *    are not dictionary words are checked against a second copy of the same edition where one
+ *    exists, and the remaining slips are mended by hand, book by book. Editors' introductions
+ *    and notes are left out: Schaff's (Hus, The Church), Workman and Pope's narrative between
+ *    the letters (Hus, Letters), Jackson's and Hinke's (Zwingli), Russell's and Tyndale's own
+ *    marginal glosses (Tyndale), and Hodge's footnotes of Scripture places (Way of Life).
+ *  • The OCR, vocabulary and page-layout helpers are copied from build-library-spurgeon-luther.mjs
+ *    (that script is not changed); a few options added here to layoutText are marked "(added here)".
+ *    Tyndale's pages are read afresh with Tesseract (needs `convert` and `tesseract` only when
+ *    <rawDir>/reocr/ is empty).
  *
  * Output: content/library/<id>.book. Run `npm run content:index` afterwards.
  */
@@ -1791,7 +1811,7 @@ function edwardsTidy(b) {
   mapText(b, (t) => t
     .replace(/(Dr\. T\.|T\.)‘s/g, '$1’s').replace(/‘s\b/g, '’s')
     .replace(/”([^“”]{1,400})“/g, '“$1”') // a reversed pair of quotation marks
-    .replace(/’’/g, '”')
+    .replace(/’’/g, '”').replace(/([.,;:!?])“(?=\s|$)/g, '$1”')
     .replace(/\bTheuniversal\b/, 'The universal')
     .replace(/\s*\*+(?=\s|$)/g, '').replace(/\|\|/g, '')
     // misprints of the 1834 printing (or its transcription)
@@ -1860,13 +1880,13 @@ BOOKS.push({
     mapText(b, (t) => { if (/NOT ENGLISH/.test(t)) console.warn(`  ! end-of-creation: a word still missing: ${t.slice(t.indexOf('NOT ENGLISH') - 60, t.indexOf('NOT ENGLISH') + 30)}`); return t; });
   },
 });
-// Not built by default (skip): CCEL's transcription of Original Sin lost some sixty-five Greek and Hebrew
-// words ("(NOT ENGLISH)"), several of them the very words the argument turns on (φύσει, τέκνα in
-// Eph. ii. 3; σάρξ and πνεῦμα in Rom. vii–viii). Build it with --only edwards-original-sin once they are
-// supplied (the 1851 reprint of the Worcester edition, archive.org theworksofedward02edwauoft, prints them).
+// CCEL's transcription of Original Sin lost some sixty-five Greek and Hebrew words ("(NOT ENGLISH)"),
+// several of them the very words the argument turns on (φυσει, τεκνα in Eph. ii. 3; σαρξ, πνευμα in
+// Rom. vii–viii). They are supplied (OS_WORDS) from the 1851 reprint of the Worcester edition, read from
+// its page images; the build warns if any is left.
 BOOKS.push({
-  id: 'edwards-original-sin', kind: 'ccel', skip: true, work: 'edwards/works1', title: 'The Great Christian Doctrine of Original Sin Defended', author: 'Jonathan Edwards', year: 1758, category: 'theology',
-  description: 'Edwards’s last great treatise, in reply to Dr. John Taylor of Norwich: the evidence of original sin from the universal sinfulness and mortality of mankind, from Genesis and the texts of the Old and New Testaments (above all Romans 5:12–21), and from redemption by Christ, with answers to the objections — including his account of Adam’s federal headship and the imputation of his sin. ' + HICKMAN,
+  id: 'edwards-original-sin', kind: 'ccel', work: 'edwards/works1', title: 'The Great Christian Doctrine of Original Sin Defended', author: 'Jonathan Edwards', year: 1758, category: 'theology',
+  description: 'Edwards’s last great treatise, in reply to Dr. John Taylor of Norwich: the evidence of original sin from the universal sinfulness and mortality of mankind, from Genesis and the texts of the Old and New Testaments (above all Romans 5:12–21), and from redemption by Christ, with answers to the objections — including his account of Adam’s federal headship and the imputation of his sin. ' + HICKMAN + ' Greek and Hebrew words lost in that transcription are supplied from the Worcester edition.',
   flags: ['--only', 'vi', '--level', '4', '--min-chars', '0'],
   build: (chs) => edwardsOutline(chs, {
     dropTitles: [/^VII\. The great christian doctrine of original sin defended$/],
@@ -1896,6 +1916,35 @@ BOOKS.push({
       if (/^Advertisement/.test(c.title)) c.blocks = c.blocks.filter((x) => typeof x === 'string' || x.t !== 'h');
     }
     edwardsTidy(b);
+    // the Greek and Hebrew words the transcription lost ("(NOT ENGLISH)"), supplied as the Worcester edition prints
+    // them — Greek without accents, Hebrew transliterated (reprint, New York, 1851, vol. II, pp. 403–469; archive.org
+    // theworksofedward02edwauoft), read from the page images
+    const OS_WORDS = [
+      ['(NOT ENGLISH) Neshama', 'Neshama'], ['(NOT ENGLISH) Ruach', 'Ruach'], ['(NOT ENGLISH) Nephesh', 'Nephesh'], ['the word (NOT ENGLISH or NOT ENGLISH) Lébh', 'the word Lébh'],
+      ['The word (NOT ENGLISH) Shalom', 'The word Shalom'], ['are called, (NOT ENGLISH). 2 Cor. iv. 11.)', 'are called, (οι ζωντες, 2 Cor. iv. 11.)'], ['the name of (NOT ENGLISH) Isha', 'the name of Isha'],
+      ['flesh and spirit (NOT ENGLISH and NOT ENGLISH)', 'flesh and spirit (σαρξ and πνευμα)'], ['The law is (NOT ENGLISH) spiritual, but I am (NOT ENGLISH) carnal', 'The law is (πνευματικος) spiritual, but I am (σαρκικος) carnal'],
+      ['of the mind of the flesh NOT ENGLISH) and of the mind of the spirit (NOT ENGLISH) as if', 'of the mind of the flesh (φρονημα σαρκος) and of the mind of the spirit (φρονημα πνευματος) as if'],
+      ['the mind of the spirit“ (NOT ENGLISH).', 'the mind of the spirit” (φρονημα πνευματος).'], ['uses the word (NOT ENGLISH) mind.', 'uses the word (νους) mind.'],
+      ['fleshly mind (NOT ENGLISH) by the mind of his flesh', 'fleshly mind (υπο του νοος της σαρκος αυτου) by the mind of his flesh'], ['And as by (NOT ENGLISH) spirit, is meant', 'And as by (πνευμα) spirit, is meant'],
+      ['by the epithet (NOT ENGLISH) spiritual', 'by the epithet (πνευματικος) spiritual'], ['carnal, or fleshly (NOT ENGLISH) is meant', 'carnal, or fleshly (σαρκικος) is meant'], ['yet carnal (NOT ENGLISH, fleshly)', 'yet carnal (σαρκικοι, fleshly)'],
+      ['Dr. T. says, by NOT ENGLISH, is meant', 'Dr. T. says, by ψυχικος, is meant'], ['in the place of NOT ENGLISH.', 'in the place of ψυχικος.'], ['sensual (NOT ENGLISH),not having', 'sensual (ψυχικοι), not having'],
+      ['earthly, sensual (NOT ENGLISH) and devilish', 'earthly, sensual (ψυχικη) and devilish'], ['those words (NOT ENGLISH) We were by nature', 'those words (ημεν τεκνα φυσει οργης) We were by nature'],
+      ['his own son in faith, (NOT ENGLISH) is so far', 'his own son in faith, (γνησιον τεκνον) is so far'], ['uses the word here (NOT ENGLISH) in its original', 'uses the word here (γνησιον) in its original'],
+      ['begotten son; NOT ENGLISH being the adjective from NOT ENGLISH, offspring, or the verb, NOT ENGLISH to beget', 'begotten son; γνησιος being the adjective from γονη, offspring, or the verb, γενναω, to beget'],
+      ['uses the word, NOT ENGLISH, in Eph.', 'uses the word, φυσει, in Eph.'], ['The word NOT ENGLISH is no where used', 'The word φυσις is no where used'], ['The emphasis used, (NOT ENGLISH) nature itself', 'The emphasis used, (αυτη η φυσις) nature itself'],
+      ['understand the phrase, (NOT ENGLISH) in this place', 'understand the phrase, (τεκνα φυσει) in this place'], ['both the words, NOT ENGLISH and NOT ENGLISH, in their', 'both the words, τεκνα and φυσις, in their'],
+      ['So the word NOT ENGLISH, from NOT ENGLISH, which', 'So the word φυσις, from φυω, which'], ['And so the word NOT ENGLISH comes from NOT ENGLISH, which', 'And so the word τεκνον comes from τικτω, which'],
+      ['he used NOT ENGLISH, speaking of', 'he used υιοι, speaking of'], ['but here NOT ENGLISH, which is', 'but here τεκνα, which is'], ['observed, from NOT ENGLISH, to bring', 'observed, from τικτω, to bring'],
+      ['by nature, NOT ENGLISH, as the', 'by nature, φυσει Ιουδαιοι, as the'], ['unto the many (NOT ENGLISH).', 'unto the many (εις τους πολλους).'], ['and the NOT ENGLISH. here spoken', 'and the οι πολλοι here spoken'],
+      ['the same with the NOT ENGLISH which he', 'the same with the οι πολλοι which he'], ['the many, NOT ENGLISH. And again, 1 Cor. x. 17. NOT ENGLISH. And the', 'the many, οι πολλοι εν σωμα εσμεν. And again, 1 Cor. x. 17. εν σωμα οι πολλοι εσμεν. And the'],
+      ['a resurrection NOT ENGLISH, and NOT ENGLISH, (ver', 'a resurrection εν αθανασια, and αφθαρσια, (ver'], ['the original word (NOT ENGLISH) signifies both', 'the original word (Chattaah) signifies both'],
+      ['torn of beasts, (NOT ENGLISH) I bare', 'torn of beasts, (Anochi-achattenah) I bare'], ['in the Hebrew it is (NOT ENGLISH) iniquity will', 'in the Hebrew it is (Umetzaanu gnavon) iniquity will'], ['in Hiphil, (NOT ENGLISH) rendered', 'in Hiphil, (hirshiang) rendered'],
+      ['Such words as NOT ENGLISH. NOT ENGLISH, are', 'Such words as αμαρτωλος, αμαρτανω, κριμα, κατακριμα, δικαιοω, δικαιωσις, are'], ['The particle (NOT ENGLISH) even', 'The particle (και) even'],
+      ['—NOT ENGLISH, without the article', '—δια νομου, without the article'], ['except a man (NOT ENGLISH) be begotten', 'except a man (γεννηθη ανωθεν) be begotten'], ['The word (NOT ENGLISH) repentance', 'The word (μετανοια) repentance'],
+      ['represented as a NOT ENGLISH, a being', 'represented as a παλιγγενεσια, a being'], ['Thus repentance, (NOT ENGLISH) the change', 'Thus repentance, (μετανοια) the change'],
+    ];
+    mapText(b, (t) => { t = t.replace(/[\uE000-\uF8FF]/g, ''); for (const [a, z] of OS_WORDS) t = t.split(a).join(z); return t; });
+    mapText(b, (t) => { if (/NOT ENGLISH/.test(t)) console.warn(`  ! original-sin: a word still missing: …${t.slice(Math.max(0, t.indexOf('NOT ENGLISH') - 70), t.indexOf('NOT ENGLISH') + 30)}…`); return t; });
   },
 });
 
@@ -1995,7 +2044,7 @@ function whitefieldTexts() {
   return out;
 }
 BOOKS.push({
-  id: 'whitefield-sermons', kind: 'ccel', work: 'whitefield/sermons', title: 'Sermons', author: 'George Whitefield', year: 1771, category: 'sermons',
+  id: 'whitefield-sermons', kind: 'ccel', work: 'whitefield/sermons', title: 'Selected Sermons', author: 'George Whitefield', year: 1771, category: 'sermons',
   source: 'https://www.ccel.org/ccel/whitefield/sermons.html',
   flags: [],
   fix: (b) => {
@@ -2039,9 +2088,9 @@ BOOKS.push({
       .replace(/ajlalhvtoi” stenagmoi’",?/, 'ἀλαλήτοις στεναγμοῖς,').replace(/the ocloS,/, 'the ὄχλος,').replace(/phronhma sarko”/, 'φρόνημα σαρκός’'));
   },
   volumes: [
-    { title: 'Sermons, Volume 1', from: null,
+    { title: 'Selected Sermons, Volume 1', from: null,
       description: 'Twenty-nine of the sermons of the great evangelist of the Awakening, from “The Seed of the Woman, and the Seed of the Serpent” and “Walking with God” to “Marks of a True Conversion,” “What Think Ye of Christ?”, “The Wise and Foolish Virgins” and “Directions How to Hear Sermons” (Sermons 1–29). ' + WF },
-    { title: 'Sermons, Volume 2', from: /^Christ’s Transfiguration$/,
+    { title: 'Selected Sermons, Volume 2', from: /^Christ’s Transfiguration$/,
       description: 'Thirty more of Whitefield’s sermons, among them “The Care of the Soul Urged as the One Thing Needful,” “The Conversion of Zaccheus,” “The Almost Christian,” “On Regeneration,” “Satan’s Devices,” “The Method of Grace” and his farewell sermon “The Good Shepherd” (Sermons 30–59). ' + WF },
   ],
 });
@@ -2411,20 +2460,33 @@ const TYN = [
 ];
 BOOKS.push({
   id: 'tyndale-obedience-of-a-christian-man', kind: 'ocr', title: 'The Obedience of a Christian Man', author: 'William Tyndale', year: 1528, category: 'reformer',
-  description: `Tyndale’s defence, written in exile at Antwerp, of the Scriptures in the mother tongue and of the obedience God requires of children, wives, servants and subjects — and his attack on the false power of the pope and prelates, the sacraments of their making and the “four senses” of the schoolmen, for the plain literal sense of Scripture. In the modernised spelling of The Works of the English Reformers: William Tyndale and John Frith, vol. I (London: Religious Tract Society, 1831), without the marginal notes. ${SCAN} that edition, checked against four other copies.`,
+  description: `Tyndale’s defence, written in exile at Antwerp, of the Scriptures in the mother tongue and of the obedience God requires of children, wives, servants and subjects — and his attack on the false power of the pope and prelates, the sacraments of their making and the “four senses” of the schoolmen, for the plain literal sense of Scripture. In the modernised spelling of The Works of the English Reformers: William Tyndale and John Frith, vol. I (London: Religious Tract Society, 1831), without the marginal notes. ${SCAN} that edition (its pages read afresh), checked against four other copies.`,
   source: 'https://archive.org/details/bub_gb_8qoMAAAAIAAJ', ia: 'bub_gb_8qoMAAAAIAAJ', witness: ['bub_gb_8qoMAAAAIAAJ', 'worksenglishref00russgoog', 'worksenglishref01russgoog', 'worksenglishref05russgoog', 'The_Works_of_the_English_Reformers'], confusables: true, majority: true,
   // the Obedience's pages (178–395) are read afresh with Tesseract (reocrPages); archive.org's readings of all five copies are the witnesses
   layout: { reocr: true, pages: [176, 396], anchorNotes: true, verse: false, capsHeads: true, headPasses: 2, marginTol: 0.5, medianColumn: true, heads: ['THE OBEDIENCE OF', 'A CHRISTIAN MAN', 'PREFACE TO', 'THE READER', 'THE PROLOGUE', 'UNTO THE BOOK', 'OBEDIENCE OF A CHRISTIAN MAN'] },
-  from: '^(?:⟦[qvn]⟧)?OBEDIENCE\\s+OF\\s+A\\s+CHRISTIAN\\s+MAN,?$', to: '^(?:⟦[qvn]⟧)?(?:THE\\s+)?PRACTICE\\s+OF\\s+PRELATES', toAfter: 'COMPENDIOUS',
+  from: '^(?:⟦[qvn]⟧)?(?:OBEDIENCE\\s+OF\\s+A\\s+CHRISTIAN\\s+MAN,?|\\W{0,3}TO\\s+THE\\s+READER\\.?)$', to: '^(?:⟦[qvn]⟧)?(?:THE\\s+)?PRACTICE\\s+OF\\s+PRELATES', toAfter: 'COMPENDIOUS',
   anchors: seqAnchors(TYN.map(([re, t, o = {}]) => [re, t, o])),
   // the running heads carry the author's name ("166 PREFACE TO [Tyndale.", "Tyndale.] THE READER. 181")
-  prep: (t) => smartenQuotes(t.split('\n').filter((l) => !/\[\s*T[yvrt]\w|\bT[yvt][\w.]{2,8}\s*[a-z]?\s*\]|^\W*\d{1,3}\s+(?:PREFACE|THE\s+OBEDIENCE|A\s+CHRISTIAN)|(?:THE\s+READER|A\s+CHRISTIAN\s+MAN)\.?\s+\d{1,3}\W*$/i.test(l)).join('\n')),
+  prep: (t) => smartenQuotes(t.split('\n').filter((l) => !/\[\s*T[yvrt]\w|\bT[yvt][\w.]{2,8}\s*[a-z]?\s*\]|^\W*\d{1,3}\s+(?:PREFACE|THE\s+OBEDIENCE|A\s+CHRISTIAN)|(?:THE\s+READER|A\s+CHRISTIAN\s+MAN)\.?\s+\d{1,3}\W*$|^\W*[T'‘l][yvrt'’]?[\w.'’]{2,9}\s*[a-z]?\s*[\]\)\}\|]|[\[\(\{]\s*[T'‘lU][\w.,'’]{2,10}\s*$/i.test(l)).join('\n')),
   fix: (b) => {
     scanTidy(b);
     scanTidy2(b, { keepRefs: true });
     dropJunkBlocks(b);
     // the editor's notes (small type; some quote old documents in their own spelling)
     for (const c of b.chapters) c.blocks = c.blocks.filter((x) => x.t !== 'q');
+    // running heads and signature marks left inside paragraphs, specks read as letters, and the fresh reading's usual slips
+    replaceAll(b, [[/\s*(?:The|THE) OBEDIENCE OF \W*[A-Za-z’']*\.?(?=\s)/g, ''], [/\s*\S*T[yv][a-z’']{2,8}\.\s*\]?\s*THE READER\.?/g, ''], [/\s*\bVOL\.\s+[I1l]{1,2}\.\s*\w{0,2}(?=\s)/g, ''],
+      [/ ee eee Oe eee eee ENS/, ''], [/[~©=@£°™]+(?=[a-z])/g, ''], [/\bwhat-~? soever\b/g, 'whatsoever'], [/\[ ?of ?\]/g, '[of]'], [/(\w)\[of\]/g, '$1 [of]'],
+      [/\[ I\b/g, 'I'], [/(?<=\s)[\[\]](?=\s)/g, 'I'], [/\bal\]/g, 'all'], [/\b[13]s\b/g, 'is'], [/\b2d\b/g, 'and'], [/\b£0F\b|\bfOr\b/g, 'for'], [/\b8galn\b/g, 'again'], [/\baNd\b/g, 'and'],
+      [/\bUNpunished\b/g, 'unpunished'], [/^TuatT\b/, 'That'], [/\bitis\b/g, 'it is'], [/\bforo sign\b/g, 'for a sign'], [/\bGop\b/g, 'God'], [/\be@guivocum\b/g, 'aequivocum'], [/ @ more\b/g, ' a more'],
+      [/\bthem4to\b/g, 'them to'], [/‘(?=The (?:literal|chopological|tropological|allegorical|anagogical))/g, ''], [/chrism ‘or\b/g, 'chrism or'], [/\b(\d)Cor\./g, '$1 Cor.'],
+      [/\s+(?:\S+\s+)?\S*[\]).]\s*A CHRISTIAN MAN[.,;]*(?=\s|$)/g, ''], [/\s*Vol\. If\. 2A\s*/g, ' '], [/ and that H rT the reasons/, ' and that the reasons'], [/happen to °\. -:\s*/, 'happen to '],
+      [/to warn ~ xpacr\. congregation/, 'to warn the congregation'], [/\bC2Sily\b/, 'easily'], [/£0F/g, 'for'], [/\b(al|wil|compel|stil)\](?=[\s,.;:])/g, '$1l'], [/(\w)\](?=[\s,.;:])/g, '$1'], [/^\]F /, 'If '],
+      [/\b4(?=Whatsoever)/, ''], [/\bTTropological\b/, 'Tropological'], [/^ANp\b/, 'And'], [/^ConTRARIWISE\b/, 'Contrariwise'], [/^ForasMUCH\b/, 'Forasmuch'], [/this wise understand, - ~~ that/, 'this wise understand, that'],
+      // the drop capitals the fresh reading lost or doubled at the head of a chapter
+      [/^Race, peace, and increase/, 'Grace, peace, and increase'], [/^Fforasmuch as our holy prelates/, 'Forasmuch as our holy prelates'], [/^Fter that Eve/, 'After that Eve'], [/^Et kings \(if/, 'Let kings (if'],
+      [/^Ntichrist shall not/, 'Antichrist shall not'], [/\bintohissheath\b/, 'into his sheath'], [/\bW88 proffered/, 'was proffered'], [/\band\? Cor\./g, 'and 1 Cor.'], [/‘(?=This do in remembrance)/, ''],
+      [/\s+([,;:.])/g, '$1'], [/ {2,}/g, ' ']]);
     openQuotes(b);
   },
 });
@@ -2527,7 +2589,7 @@ function buildOne(spec) {
   let book;
   if (spec.kind === 'ccel') {
     const chs = convertCcel(spec.id, spec.work, spec.flags || [], spec.prep);
-    book = { ...spec, chapters: spec.build ? spec.build(chs) : chs };
+    book = { source: `https://www.ccel.org/ccel/${spec.work}.html`, ...spec, chapters: spec.build ? spec.build(chs) : chs };
   } else if (spec.kind === 'custom') {
     book = { ...spec, chapters: spec.make(spec) };
   } else if (spec.kind === 'ocr') {
