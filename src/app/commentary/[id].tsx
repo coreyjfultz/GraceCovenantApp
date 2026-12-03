@@ -6,10 +6,11 @@ import { PassageChip } from '@/components/Outline';
 import { Blocks, blockText } from '@/components/reader/Blocks';
 import { useParagraphNotes } from '@/components/reader/ParagraphNotes';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
-import { Chip, Empty, Icon, IconButton, Loading, Row, Txt } from '@/components/ui';
+import { Chip, Empty, Icon, IconButton, Row, Txt } from '@/components/ui';
 import { BOOKS, formatReference, getBook } from '@/lib/bible/books';
 import { getChapter } from '@/lib/bible/source';
-import { bestEntryFor, chapterEntries, chaptersWithComment, commentariesFor, getCommentary, useCommentaryBook, type CommentaryEntry } from '@/lib/commentaries';
+import { bestEntryFor, chapterEntries, chaptersWithComment, commentariesFor, commentarySource, getCommentary, useCommentaryBook, type CommentaryEntry } from '@/lib/commentaries';
+import { RemoteGate } from '@/components/RemoteGate';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
 import type { NoteLocation } from '@/lib/notes';
 import { useAsync } from '@/lib/useAsync';
@@ -27,6 +28,7 @@ export default function CommentaryScreen() {
   const meta = getCommentary(params.id);
   const { colors: app } = useTheme();
   const [settings, setSettings] = useState(false);
+  const [attempt, setAttempt] = useState(0); // remounting the chapter view retries a failed download
   if (!meta) return <Empty title="Commentary not found" />;
 
   return (
@@ -43,7 +45,8 @@ export default function CommentaryScreen() {
       />
       {params.book ? (
         <ChapterView
-          key={`${params.id}:${params.book}`}
+          key={`${params.id}:${params.book}:${attempt}`}
+          retry={() => setAttempt((n) => n + 1)}
           id={params.id}
           book={params.book}
           chapterParam={params.chapter}
@@ -108,12 +111,14 @@ function BookList({ id }: { id: string }) {
 }
 
 function ChapterView({
+  retry,
   id,
   book,
   chapterParam,
   verseParam,
   blockParam,
 }: {
+  retry: () => void;
   id: string;
   book: string;
   chapterParam?: string;
@@ -198,8 +203,7 @@ function ChapterView({
   };
   const idx = chapters.indexOf(chapter);
 
-  if (error) return <Empty icon="alert-circle-outline" title="Couldn’t open this commentary" message={error} />;
-  if (cb === undefined) return <Loading />;
+  if (error || cb === undefined) return <RemoteGate src={commentarySource(id, book)} error={error} onRetry={retry} what="commentary" />;
   if (!cb) return <Empty title={`No commentary on ${b?.name ?? book}`} />;
 
   return (

@@ -16,6 +16,14 @@ export const church = {
    * church's WordPress site (its "Sermons" section), so anything posted there appears in the
    * app. Leave url empty to manage sermons only inside the app.
    */
+  /**
+   * Where library books and commentaries that aren't built into the app are downloaded from
+   * (the files published by `npm run content:publish`). A folder on the church's website.
+   */
+  content: {
+    baseUrl: 'https://gracecovenant-church.com/app-content',
+  },
+
   sermonsWebsite: {
     url: 'https://gracecovenant-church.com',
   },

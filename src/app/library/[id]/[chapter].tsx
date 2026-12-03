@@ -5,16 +5,23 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance 
 import { Blocks } from '@/components/reader/Blocks';
 import { useParagraphNotes } from '@/components/reader/ParagraphNotes';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
-import { Empty, Icon, Loading } from '@/components/ui';
-import { useBook, useBookProgress } from '@/lib/library';
+import { Empty, Icon } from '@/components/ui';
+import { RemoteGate } from '@/components/RemoteGate';
+import { bookSource, getCatalogEntry, useBook, useBookProgress } from '@/lib/library';
 import type { NoteLocation } from '@/lib/notes';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
 
 export default function ChapterReader() {
+  // Remounting the reader retries a download that failed (e.g. while offline).
+  const [attempt, setAttempt] = useState(0);
+  return <Reader key={attempt} retry={() => setAttempt((n) => n + 1)} />;
+}
+
+function Reader({ retry }: { retry: () => void }) {
   const { id, chapter: chapterParam, block: blockParam } = useLocalSearchParams<{ id: string; chapter: string; block?: string }>();
   const chapter = Number(chapterParam ?? 0);
   const initialBlock = blockParam != null ? Number(blockParam) : null;
-  const { value: book } = useBook(id);
+  const { value: book, error } = useBook(id);
   const { colors: app } = useTheme();
   const { colors, fontSize } = useReaderTheme();
   const [progress, setProgress, loaded] = useBookProgress();
@@ -47,7 +54,13 @@ export default function ChapterReader() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded, ch]);
 
-  if (book === undefined) return <Loading />;
+  if (book === undefined)
+    return (
+      <>
+        <Stack.Screen options={{ title: getCatalogEntry(id)?.title ?? 'Library' }} />
+        <RemoteGate src={bookSource(id)} error={error} onRetry={retry} />
+      </>
+    );
   if (!book || !ch) return <Empty title="Chapter not found" />;
   const total = book.chapters.length;
   const go = (n: number) => router.replace({ pathname: '/library/[id]/[chapter]', params: { id, chapter: String(n) } });

@@ -1,7 +1,7 @@
 import { commentarySources, devotionalsByVerse } from '../../content/registry';
 import type { Block } from '@/components/reader/Blocks';
-import { readAssetJSON } from './assets';
 import { loadOnce, useContent } from './content';
+import { isRemote, readContentJSON } from './remote';
 
 export type CommentaryMeta = {
   id: string; title: string; shortTitle: string; author: string; year?: number;
@@ -15,10 +15,13 @@ export const getCommentary = (id: string) => commentaries.find((c) => c.id === i
 export const commentariesFor = (book: string) => commentaries.filter((c) => c.books.includes(book));
 
 export function loadCommentaryBook(id: string, book: string): Promise<CommentaryBook | null> {
-  const mod = commentarySources[id]?.books[book];
-  if (mod == null) return Promise.resolve(null);
-  return loadOnce<CommentaryBook>(`cmt:${id}:${book}`, () => readAssetJSON(mod));
+  const src = commentarySources[id]?.books[book];
+  if (src == null) return Promise.resolve(null);
+  return loadOnce<CommentaryBook>(`cmt:${id}:${book}`, () => readContentJSON(src));
 }
+export const commentarySource = (id: string, book: string) => commentarySources[id]?.books[book] ?? null;
+/** Every commentary file that is downloaded on demand. */
+export const remoteCommentaryFiles = () => Object.values(commentarySources).flatMap((c) => Object.values(c.books)).filter(isRemote);
 
 export function useCommentaryBook(id: string | null, book: string | null) {
   return useContent<CommentaryBook | null>(id && book ? `cmt:${id}:${book}` : null, () => loadCommentaryBook(id!, book!));

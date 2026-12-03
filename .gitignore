@@ -47,3 +47,6 @@ __pycache__/
 
 # Local secrets
 .env
+
+# prepared for upload by npm run content:publish
+/.content-publish

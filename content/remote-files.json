@@ -1,0 +1,2290 @@
+[
+ {
+  "from": "library/hodge-commentary-on-the-confession.book",
+  "to": "library/hodge-commentary-on-the-confession.840e8613c4.book"
+ },
+ {
+  "from": "library/booth-reign-of-grace.book",
+  "to": "library/booth-reign-of-grace.bd24288940.book"
+ },
+ {
+  "from": "library/bonar-memoir-of-mcheyne.book",
+  "to": "library/bonar-memoir-of-mcheyne.5ac8e9c869.book"
+ },
+ {
+  "from": "library/alexander-religious-experience.book",
+  "to": "library/alexander-religious-experience.f285488359.book"
+ },
+ {
+  "from": "library/dent-plain-mans-pathway.book",
+  "to": "library/dent-plain-mans-pathway.7b80661aaa.book"
+ },
+ {
+  "from": "library/warfield-faith-and-life.book",
+  "to": "library/warfield-faith-and-life.46a9a45995.book"
+ },
+ {
+  "from": "library/spurgeon-defence-of-calvinism.book",
+  "to": "library/spurgeon-defence-of-calvinism.7544773f41.book"
+ },
+ {
+  "from": "library/spurgeon-around-the-wicket-gate.book",
+  "to": "library/spurgeon-around-the-wicket-gate.b22dc1f408.book"
+ },
+ {
+  "from": "library/spurgeon-prayers.book",
+  "to": "library/spurgeon-prayers.6f53be8a57.book"
+ },
+ {
+  "from": "library/spurgeon-lectures-to-my-students-1.book",
+  "to": "library/spurgeon-lectures-to-my-students-1.abc2aa737a.book"
+ },
+ {
+  "from": "library/spurgeon-lectures-to-my-students-2.book",
+  "to": "library/spurgeon-lectures-to-my-students-2.b4b1e10d80.book"
+ },
+ {
+  "from": "library/spurgeon-lectures-to-my-students-3.book",
+  "to": "library/spurgeon-lectures-to-my-students-3.45d1847664.book"
+ },
+ {
+  "from": "library/spurgeon-only-a-prayer-meeting.book",
+  "to": "library/spurgeon-only-a-prayer-meeting.4f22fd1bcc.book"
+ },
+ {
+  "from": "library/spurgeon-sermons-on-prayer.book",
+  "to": "library/spurgeon-sermons-on-prayer.8b7059063c.book"
+ },
+ {
+  "from": "library/spurgeon-sermons-vol-1.book",
+  "to": "library/spurgeon-sermons-vol-1.b98e56c446.book"
+ },
+ {
+  "from": "library/spurgeon-sermons-vol-2.book",
+  "to": "library/spurgeon-sermons-vol-2.682ec1b9c7.book"
+ },
+ {
+  "from": "library/spurgeon-sermons-vol-3.book",
+  "to": "library/spurgeon-sermons-vol-3.96c4c4895d.book"
+ },
+ {
+  "from": "library/spurgeon-sermons-vol-4.book",
+  "to": "library/spurgeon-sermons-vol-4.44d4c28a40.book"
+ },
+ {
+  "from": "library/spurgeon-sermons-vol-5.book",
+  "to": "library/spurgeon-sermons-vol-5.77f46cd469.book"
+ },
+ {
+  "from": "library/spurgeon-sermons-vol-6.book",
+  "to": "library/spurgeon-sermons-vol-6.ba2370a69f.book"
+ },
+ {
+  "from": "library/spurgeon-soul-winner.book",
+  "to": "library/spurgeon-soul-winner.36d6863767.book"
+ },
+ {
+  "from": "library/bridges-psalm-119.book",
+  "to": "library/bridges-psalm-119.c2398971da.book"
+ },
+ {
+  "from": "library/bridges-christian-ministry.book",
+  "to": "library/bridges-christian-ministry.682405cd78.book"
+ },
+ {
+  "from": "library/hodge-ephesians.book",
+  "to": "library/hodge-ephesians.4ad5fe89e8.book"
+ },
+ {
+  "from": "library/hodge-systematic-theology-1.book",
+  "to": "library/hodge-systematic-theology-1.2418da9420.book"
+ },
+ {
+  "from": "library/hodge-systematic-theology-2.book",
+  "to": "library/hodge-systematic-theology-2.90fcc1d2f6.book"
+ },
+ {
+  "from": "library/hodge-systematic-theology-3.book",
+  "to": "library/hodge-systematic-theology-3.0907ae7b9d.book"
+ },
+ {
+  "from": "library/hodge-systematic-theology-4.book",
+  "to": "library/hodge-systematic-theology-4.6eb6bd1f9b.book"
+ },
+ {
+  "from": "library/hodge-systematic-theology-5.book",
+  "to": "library/hodge-systematic-theology-5.c86b597bf3.book"
+ },
+ {
+  "from": "library/hodge-systematic-theology-6.book",
+  "to": "library/hodge-systematic-theology-6.57fa84da17.book"
+ },
+ {
+  "from": "library/hodge-way-of-life.book",
+  "to": "library/hodge-way-of-life.ad9c893caa.book"
+ },
+ {
+  "from": "library/love-grace-truth-and-growth.book",
+  "to": "library/love-grace-truth-and-growth.8a31a43157.book"
+ },
+ {
+  "from": "library/bounds-prayer-and-praying-men.book",
+  "to": "library/bounds-prayer-and-praying-men.b03b77ce14.book"
+ },
+ {
+  "from": "library/bounds-purpose-in-prayer.book",
+  "to": "library/bounds-purpose-in-prayer.a5a4e58694.book"
+ },
+ {
+  "from": "library/bounds-essentials-of-prayer.book",
+  "to": "library/bounds-essentials-of-prayer.5db97b38fe.book"
+ },
+ {
+  "from": "library/bounds-necessity-of-prayer.book",
+  "to": "library/bounds-necessity-of-prayer.d83adbd989.book"
+ },
+ {
+  "from": "library/bounds-reality-of-prayer.book",
+  "to": "library/bounds-reality-of-prayer.39950e90a5.book"
+ },
+ {
+  "from": "library/bounds-weapon-of-prayer.book",
+  "to": "library/bounds-weapon-of-prayer.6cfd378b6d.book"
+ },
+ {
+  "from": "library/marrow-of-modern-divinity.book",
+  "to": "library/marrow-of-modern-divinity.ded206f375.book"
+ },
+ {
+  "from": "library/hopkins-lords-prayer.book",
+  "to": "library/hopkins-lords-prayer.33b2374a35.book"
+ },
+ {
+  "from": "library/swinnock-fading-of-the-flesh.book",
+  "to": "library/swinnock-fading-of-the-flesh.50f087018b.book"
+ },
+ {
+  "from": "library/whitefield-sermons-1.book",
+  "to": "library/whitefield-sermons-1.4282cf7aa2.book"
+ },
+ {
+  "from": "library/whitefield-sermons-2.book",
+  "to": "library/whitefield-sermons-2.f399e5131a.book"
+ },
+ {
+  "from": "library/scougal-life-of-god.book",
+  "to": "library/scougal-life-of-god.2f4bc8a319.book"
+ },
+ {
+  "from": "library/scudder-christians-daily-walk.book",
+  "to": "library/scudder-christians-daily-walk.2529a3a37b.book"
+ },
+ {
+  "from": "library/bavinck-philosophy-of-revelation.book",
+  "to": "library/bavinck-philosophy-of-revelation.582a2006a5.book"
+ },
+ {
+  "from": "library/bonar-gods-way-of-peace.book",
+  "to": "library/bonar-gods-way-of-peace.49340cc353.book"
+ },
+ {
+  "from": "library/bonar-everlasting-righteousness.book",
+  "to": "library/bonar-everlasting-righteousness.c152b10906.book"
+ },
+ {
+  "from": "library/ambrose-looking-unto-jesus-1.book",
+  "to": "library/ambrose-looking-unto-jesus-1.8b40b05015.book"
+ },
+ {
+  "from": "library/ambrose-looking-unto-jesus-2.book",
+  "to": "library/ambrose-looking-unto-jesus-2.b7234ffeeb.book"
+ },
+ {
+  "from": "library/ambrose-looking-unto-jesus-3.book",
+  "to": "library/ambrose-looking-unto-jesus-3.fce0f076cc.book"
+ },
+ {
+  "from": "library/ryle-knots-untied.book",
+  "to": "library/ryle-knots-untied.98868996d3.book"
+ },
+ {
+  "from": "library/ryle-light-from-old-times.book",
+  "to": "library/ryle-light-from-old-times.a75b070d66.book"
+ },
+ {
+  "from": "library/ryle-practical-religion.book",
+  "to": "library/ryle-practical-religion.14605a41e2.book"
+ },
+ {
+  "from": "library/janeway-token-for-children.book",
+  "to": "library/janeway-token-for-children.654b786533.book"
+ },
+ {
+  "from": "library/janeway-heaven-upon-earth.book",
+  "to": "library/janeway-heaven-upon-earth.b378e38468.book"
+ },
+ {
+  "from": "library/boyce-abstract.book",
+  "to": "library/boyce-abstract.71ab8f4e7c.book"
+ },
+ {
+  "from": "library/alexander-family-worship.book",
+  "to": "library/alexander-family-worship.8c75664571.book"
+ },
+ {
+  "from": "library/burroughs-earthly-mindedness.book",
+  "to": "library/burroughs-earthly-mindedness.2fd77ad5de.book"
+ },
+ {
+  "from": "library/burroughs-gospel-worship.book",
+  "to": "library/burroughs-gospel-worship.72e4b7ef65.book"
+ },
+ {
+  "from": "library/burroughs-evil-of-evils.book",
+  "to": "library/burroughs-evil-of-evils.cac9a19572.book"
+ },
+ {
+  "from": "library/burroughs-rare-jewel-of-contentment.book",
+  "to": "library/burroughs-rare-jewel-of-contentment.06d351c536.book"
+ },
+ {
+  "from": "library/james-earnest-ministry.book",
+  "to": "library/james-earnest-ministry.3b63159de5.book"
+ },
+ {
+  "from": "library/james-anxious-inquirer.book",
+  "to": "library/james-anxious-inquirer.c7dafa06e0.book"
+ },
+ {
+  "from": "library/brown-1-peter-1.book",
+  "to": "library/brown-1-peter-1.3cc4fc9b37.book"
+ },
+ {
+  "from": "library/brown-1-peter-2.book",
+  "to": "library/brown-1-peter-2.3f4faf0ed0.book"
+ },
+ {
+  "from": "library/brown-1-peter-3.book",
+  "to": "library/brown-1-peter-3.404de0cbbe.book"
+ },
+ {
+  "from": "library/brown-haddington-systematic-theology-1.book",
+  "to": "library/brown-haddington-systematic-theology-1.039a718d45.book"
+ },
+ {
+  "from": "library/brown-haddington-systematic-theology-2.book",
+  "to": "library/brown-haddington-systematic-theology-2.db7e3672e0.book"
+ },
+ {
+  "from": "library/bunyan-fear-of-god.book",
+  "to": "library/bunyan-fear-of-god.ec18dda45b.book"
+ },
+ {
+  "from": "library/bunyan-come-and-welcome.book",
+  "to": "library/bunyan-come-and-welcome.78cde7f718.book"
+ },
+ {
+  "from": "library/bunyan-prayer.book",
+  "to": "library/bunyan-prayer.1b05c3e1c9.book"
+ },
+ {
+  "from": "library/bunyan-holy-war.book",
+  "to": "library/bunyan-holy-war.d090d79548.book"
+ },
+ {
+  "from": "library/bunyan-jerusalem-sinner-saved.book",
+  "to": "library/bunyan-jerusalem-sinner-saved.512009f797.book"
+ },
+ {
+  "from": "library/calvin-institutes-1.book",
+  "to": "library/calvin-institutes-1.f259f6a290.book"
+ },
+ {
+  "from": "library/calvin-institutes-2.book",
+  "to": "library/calvin-institutes-2.d89d39dbd7.book"
+ },
+ {
+  "from": "library/calvin-institutes-3.book",
+  "to": "library/calvin-institutes-3.0612336838.book"
+ },
+ {
+  "from": "library/calvin-institutes-4.book",
+  "to": "library/calvin-institutes-4.de4a44609e.book"
+ },
+ {
+  "from": "library/cotton-christ-the-fountain-of-life.book",
+  "to": "library/cotton-christ-the-fountain-of-life.64b2f50b43.book"
+ },
+ {
+  "from": "library/duncan-colloquia-peripatetica.book",
+  "to": "library/duncan-colloquia-peripatetica.778f1874c0.book"
+ },
+ {
+  "from": "library/flavel-keeping-the-heart.book",
+  "to": "library/flavel-keeping-the-heart.a057eed11e.book"
+ },
+ {
+  "from": "library/flavel-token-for-mourners.book",
+  "to": "library/flavel-token-for-mourners.f688e54d3e.book"
+ },
+ {
+  "from": "library/flavel-fountain-of-life-1.book",
+  "to": "library/flavel-fountain-of-life-1.724c94bb92.book"
+ },
+ {
+  "from": "library/flavel-fountain-of-life-2.book",
+  "to": "library/flavel-fountain-of-life-2.2678bb8e9c.book"
+ },
+ {
+  "from": "library/flavel-method-of-grace-1.book",
+  "to": "library/flavel-method-of-grace-1.26d3a8af2c.book"
+ },
+ {
+  "from": "library/flavel-method-of-grace-2.book",
+  "to": "library/flavel-method-of-grace-2.472e0124a4.book"
+ },
+ {
+  "from": "library/flavel-mystery-of-providence.book",
+  "to": "library/flavel-mystery-of-providence.6319ca277f.book"
+ },
+ {
+  "from": "library/gill-cause-of-god-and-truth.book",
+  "to": "library/gill-cause-of-god-and-truth.7162708f84.book"
+ },
+ {
+  "from": "library/howe-delighting-in-god.book",
+  "to": "library/howe-delighting-in-god.6841d0c70f.book"
+ },
+ {
+  "from": "library/howe-blessedness-of-the-righteous.book",
+  "to": "library/howe-blessedness-of-the-righteous.27ab0a4592.book"
+ },
+ {
+  "from": "library/howe-redeemers-tears.book",
+  "to": "library/howe-redeemers-tears.c00dba76d6.book"
+ },
+ {
+  "from": "library/howie-scots-worthies.book",
+  "to": "library/howie-scots-worthies.2d9ef9f05e.book"
+ },
+ {
+  "from": "library/hus-the-church.book",
+  "to": "library/hus-the-church.1def5cd36f.book"
+ },
+ {
+  "from": "library/hus-letters.book",
+  "to": "library/hus-letters.bc1bbd9ec1.book"
+ },
+ {
+  "from": "library/dagg-manual-of-theology.book",
+  "to": "library/dagg-manual-of-theology.644798dee9.book"
+ },
+ {
+  "from": "library/newton-cardiphonia-1.book",
+  "to": "library/newton-cardiphonia-1.8c9791dac4.book"
+ },
+ {
+  "from": "library/newton-cardiphonia-2.book",
+  "to": "library/newton-cardiphonia-2.5549957487.book"
+ },
+ {
+  "from": "library/owen-trinity.book",
+  "to": "library/owen-trinity.3bc27e541d.book"
+ },
+ {
+  "from": "library/owen-worship-of-god.book",
+  "to": "library/owen-worship-of-god.8a1115932b.book"
+ },
+ {
+  "from": "library/owen-holy-spirit.book",
+  "to": "library/owen-holy-spirit.81037a799f.book"
+ },
+ {
+  "from": "library/owen-display-of-arminianism.book",
+  "to": "library/owen-display-of-arminianism.a77fd358bb.book"
+ },
+ {
+  "from": "library/owen-divine-justice.book",
+  "to": "library/owen-divine-justice.1960131e4e.book"
+ },
+ {
+  "from": "library/owen-psalm-130.book",
+  "to": "library/owen-psalm-130.7837a66e8b.book"
+ },
+ {
+  "from": "library/owen-dominion-of-sin-and-grace.book",
+  "to": "library/owen-dominion-of-sin-and-grace.603361d959.book"
+ },
+ {
+  "from": "library/owen-hebrews-1-1.book",
+  "to": "library/owen-hebrews-1-1.ff406c3a92.book"
+ },
+ {
+  "from": "library/owen-hebrews-1-2.book",
+  "to": "library/owen-hebrews-1-2.e07c9e07db.book"
+ },
+ {
+  "from": "library/owen-hebrews-2.book",
+  "to": "library/owen-hebrews-2.9656d8f81f.book"
+ },
+ {
+  "from": "library/owen-hebrews-3-1.book",
+  "to": "library/owen-hebrews-3-1.3da51e05c3.book"
+ },
+ {
+  "from": "library/owen-hebrews-3-2.book",
+  "to": "library/owen-hebrews-3-2.df07d08d54.book"
+ },
+ {
+  "from": "library/owen-hebrews-4-1.book",
+  "to": "library/owen-hebrews-4-1.754072c001.book"
+ },
+ {
+  "from": "library/owen-hebrews-4-2.book",
+  "to": "library/owen-hebrews-4-2.03b774e108.book"
+ },
+ {
+  "from": "library/owen-hebrews-5-1.book",
+  "to": "library/owen-hebrews-5-1.717c6a7952.book"
+ },
+ {
+  "from": "library/owen-hebrews-5-2.book",
+  "to": "library/owen-hebrews-5-2.8190889ffa.book"
+ },
+ {
+  "from": "library/owen-hebrews-6-1.book",
+  "to": "library/owen-hebrews-6-1.99f0734c85.book"
+ },
+ {
+  "from": "library/owen-hebrews-6-2.book",
+  "to": "library/owen-hebrews-6-2.53e6855278.book"
+ },
+ {
+  "from": "library/owen-hebrews-7-1.book",
+  "to": "library/owen-hebrews-7-1.fba1e84499.book"
+ },
+ {
+  "from": "library/owen-hebrews-7-2.book",
+  "to": "library/owen-hebrews-7-2.5da8430168.book"
+ },
+ {
+  "from": "library/owen-eshcol.book",
+  "to": "library/owen-eshcol.386d8faacc.book"
+ },
+ {
+  "from": "library/owen-gospel-grounds.book",
+  "to": "library/owen-gospel-grounds.b251cf789d.book"
+ },
+ {
+  "from": "library/owen-indwelling-sin.book",
+  "to": "library/owen-indwelling-sin.86d64402d6.book"
+ },
+ {
+  "from": "library/owen-glory-of-christ.book",
+  "to": "library/owen-glory-of-christ.551e176bce.book"
+ },
+ {
+  "from": "library/owen-of-temptation.book",
+  "to": "library/owen-of-temptation.bc6f6c2f22.book"
+ },
+ {
+  "from": "library/owen-sacramental-discourses.book",
+  "to": "library/owen-sacramental-discourses.b31d5a9949.book"
+ },
+ {
+  "from": "library/owen-sermons-1.book",
+  "to": "library/owen-sermons-1.5be76d62c7.book"
+ },
+ {
+  "from": "library/owen-sermons-2.book",
+  "to": "library/owen-sermons-2.1ca78e2b77.book"
+ },
+ {
+  "from": "library/owen-sermons-3.book",
+  "to": "library/owen-sermons-3.f1bbbb22d5.book"
+ },
+ {
+  "from": "library/owen-sermons-4.book",
+  "to": "library/owen-sermons-4.f224dd6bf3.book"
+ },
+ {
+  "from": "library/owen-death-of-death.book",
+  "to": "library/owen-death-of-death.5a92a181f1.book"
+ },
+ {
+  "from": "library/owen-justification.book",
+  "to": "library/owen-justification.c979ab684d.book"
+ },
+ {
+  "from": "library/owen-saints-perseverance-1.book",
+  "to": "library/owen-saints-perseverance-1.e94296c8e0.book"
+ },
+ {
+  "from": "library/owen-saints-perseverance-2.book",
+  "to": "library/owen-saints-perseverance-2.c1ef78ae1c.book"
+ },
+ {
+  "from": "library/owen-saints-perseverance-3.book",
+  "to": "library/owen-saints-perseverance-3.37aa03dbdd.book"
+ },
+ {
+  "from": "library/owen-duty-of-pastors-and-people.book",
+  "to": "library/owen-duty-of-pastors-and-people.afc428981c.book"
+ },
+ {
+  "from": "library/owen-spiritually-minded.book",
+  "to": "library/owen-spiritually-minded.9e0e857908.book"
+ },
+ {
+  "from": "library/owen-apostasy-1.book",
+  "to": "library/owen-apostasy-1.c5d4d5892f.book"
+ },
+ {
+  "from": "library/owen-apostasy-2.book",
+  "to": "library/owen-apostasy-2.3c63172d90.book"
+ },
+ {
+  "from": "library/owen-gospel-church.book",
+  "to": "library/owen-gospel-church.e24d52c53a.book"
+ },
+ {
+  "from": "library/owen-holy-spirit-in-prayer.book",
+  "to": "library/owen-holy-spirit-in-prayer.66100d11ae.book"
+ },
+ {
+  "from": "library/preston-golden-sceptre.book",
+  "to": "library/preston-golden-sceptre.861d0ddec3.book"
+ },
+ {
+  "from": "library/edwards-faithful-narrative.book",
+  "to": "library/edwards-faithful-narrative.c27198ba77.book"
+ },
+ {
+  "from": "library/edwards-history-of-redemption-1.book",
+  "to": "library/edwards-history-of-redemption-1.b522096849.book"
+ },
+ {
+  "from": "library/edwards-history-of-redemption-2.book",
+  "to": "library/edwards-history-of-redemption-2.346b13feaa.book"
+ },
+ {
+  "from": "library/edwards-religious-affections.book",
+  "to": "library/edwards-religious-affections.a0b38cb015.book"
+ },
+ {
+  "from": "library/edwards-charity-and-its-fruits.book",
+  "to": "library/edwards-charity-and-its-fruits.20940ece9c.book"
+ },
+ {
+  "from": "library/edwards-freedom-of-the-will.book",
+  "to": "library/edwards-freedom-of-the-will.9242fbc918.book"
+ },
+ {
+  "from": "library/edwards-resolutions-and-personal-narrative.book",
+  "to": "library/edwards-resolutions-and-personal-narrative.964fa60d3c.book"
+ },
+ {
+  "from": "library/edwards-sermons.book",
+  "to": "library/edwards-sermons.5542b77d21.book"
+ },
+ {
+  "from": "library/edwards-end-of-creation.book",
+  "to": "library/edwards-end-of-creation.d1c2d48bfa.book"
+ },
+ {
+  "from": "library/edwards-original-sin.book",
+  "to": "library/edwards-original-sin.b26f649630.book"
+ },
+ {
+  "from": "library/edwards-life-of-brainerd.book",
+  "to": "library/edwards-life-of-brainerd.633e4d0871.book"
+ },
+ {
+  "from": "library/alleine-alarm-to-the-unconverted.book",
+  "to": "library/alleine-alarm-to-the-unconverted.3c098ac0a9.book"
+ },
+ {
+  "from": "library/alleine-life-and-letters.book",
+  "to": "library/alleine-life-and-letters.e6d822adb6.book"
+ },
+ {
+  "from": "library/richmond-annals-of-the-poor.book",
+  "to": "library/richmond-annals-of-the-poor.37c82d1625.book"
+ },
+ {
+  "from": "library/bayly-practice-of-piety.book",
+  "to": "library/bayly-practice-of-piety.e096236877.book"
+ },
+ {
+  "from": "library/berkhof-new-testament-introduction.book",
+  "to": "library/berkhof-new-testament-introduction.354efe3184.book"
+ },
+ {
+  "from": "library/berkhof-summary-of-christian-doctrine.book",
+  "to": "library/berkhof-summary-of-christian-doctrine.e70eb50879.book"
+ },
+ {
+  "from": "library/luther-commentary-on-galatians.book",
+  "to": "library/luther-commentary-on-galatians.b02ab2635f.book"
+ },
+ {
+  "from": "library/luther-simple-way-to-pray.book",
+  "to": "library/luther-simple-way-to-pray.1d9e24cdb8.book"
+ },
+ {
+  "from": "library/luther-good-works.book",
+  "to": "library/luther-good-works.61d971d08a.book"
+ },
+ {
+  "from": "library/luther-christian-liberty.book",
+  "to": "library/luther-christian-liberty.f06556d644.book"
+ },
+ {
+  "from": "library/luther-babylonian-captivity.book",
+  "to": "library/luther-babylonian-captivity.70c431b527.book"
+ },
+ {
+  "from": "library/luther-sermons.book",
+  "to": "library/luther-sermons.9ecc12d7a7.book"
+ },
+ {
+  "from": "library/luther-table-talk.book",
+  "to": "library/luther-table-talk.bf30cb78f9.book"
+ },
+ {
+  "from": "library/luther-bondage-of-the-will.book",
+  "to": "library/luther-bondage-of-the-will.d180bb47c1.book"
+ },
+ {
+  "from": "library/luther-epistles-of-peter-and-jude.book",
+  "to": "library/luther-epistles-of-peter-and-jude.af14f98d6c.book"
+ },
+ {
+  "from": "library/luther-ninety-five-theses.book",
+  "to": "library/luther-ninety-five-theses.e38cc2a005.book"
+ },
+ {
+  "from": "library/luther-address-to-the-christian-nobility.book",
+  "to": "library/luther-address-to-the-christian-nobility.8d081c40de.book"
+ },
+ {
+  "from": "library/henry-method-for-prayer.book",
+  "to": "library/henry-method-for-prayer.d1c91ea90f.book"
+ },
+ {
+  "from": "library/henry-daily-communion-with-god.book",
+  "to": "library/henry-daily-communion-with-god.c16e5f4306.book"
+ },
+ {
+  "from": "library/henry-communicants-companion.book",
+  "to": "library/henry-communicants-companion.b5885bd089.book"
+ },
+ {
+  "from": "library/henry-pleasantness-of-a-religious-life.book",
+  "to": "library/henry-pleasantness-of-a-religious-life.73c2bc0496.book"
+ },
+ {
+  "from": "library/mead-almost-christian.book",
+  "to": "library/mead-almost-christian.40081e7161.book"
+ },
+ {
+  "from": "library/winslow-personal-declension.book",
+  "to": "library/winslow-personal-declension.7f08e3c999.book"
+ },
+ {
+  "from": "library/winslow-work-of-the-holy-spirit.book",
+  "to": "library/winslow-work-of-the-holy-spirit.c1900959fb.book"
+ },
+ {
+  "from": "library/washer-discerning-the-plight-of-man.book",
+  "to": "library/washer-discerning-the-plight-of-man.bfdaaf791b.book"
+ },
+ {
+  "from": "library/washer-discovering-the-glorious-gospel.book",
+  "to": "library/washer-discovering-the-glorious-gospel.0b4a687d7c.book"
+ },
+ {
+  "from": "library/washer-knowing-the-living-god.book",
+  "to": "library/washer-knowing-the-living-god.960bf5fb01.book"
+ },
+ {
+  "from": "library/washer-heartcry-sermon-transcripts.book",
+  "to": "library/washer-heartcry-sermon-transcripts.fab4d84759.book"
+ },
+ {
+  "from": "library/washer-studying-the-holy-scriptures.book",
+  "to": "library/washer-studying-the-holy-scriptures.625a72a665.book"
+ },
+ {
+  "from": "library/doddridge-rise-and-progress.book",
+  "to": "library/doddridge-rise-and-progress.e2889883b0.book"
+ },
+ {
+  "from": "library/venning-sinfulness-of-sin.book",
+  "to": "library/venning-sinfulness-of-sin.33e202eaae.book"
+ },
+ {
+  "from": "library/richard-alleine-heaven-opened.book",
+  "to": "library/richard-alleine-heaven-opened.6eb7c85a97.book"
+ },
+ {
+  "from": "library/baxter-christian-directory-ethics.book",
+  "to": "library/baxter-christian-directory-ethics.6e617a9167.book"
+ },
+ {
+  "from": "library/baxter-christian-directory-economics.book",
+  "to": "library/baxter-christian-directory-economics.a888821aa3.book"
+ },
+ {
+  "from": "library/baxter-christian-directory-ecclesiastics.book",
+  "to": "library/baxter-christian-directory-ecclesiastics.a571e16170.book"
+ },
+ {
+  "from": "library/baxter-christian-directory-politics.book",
+  "to": "library/baxter-christian-directory-politics.9c4825a674.book"
+ },
+ {
+  "from": "library/baxter-treatise-of-death.book",
+  "to": "library/baxter-treatise-of-death.780526f607.book"
+ },
+ {
+  "from": "library/baxter-knowledge-and-love.book",
+  "to": "library/baxter-knowledge-and-love.6bed2dd0d9.book"
+ },
+ {
+  "from": "library/baxter-self-denial.book",
+  "to": "library/baxter-self-denial.7d9ab4e072.book"
+ },
+ {
+  "from": "library/baxter-confirmation-and-restauration.book",
+  "to": "library/baxter-confirmation-and-restauration.78ac2a109a.book"
+ },
+ {
+  "from": "library/baxter-sound-conversion.book",
+  "to": "library/baxter-sound-conversion.bbe77438ff.book"
+ },
+ {
+  "from": "library/baxter-directions-weak-christians.book",
+  "to": "library/baxter-directions-weak-christians.4c01d49991.book"
+ },
+ {
+  "from": "library/baxter-dying-thoughts.book",
+  "to": "library/baxter-dying-thoughts.4771c8d338.book"
+ },
+ {
+  "from": "library/baxter-gods-goodness-vindicated.book",
+  "to": "library/baxter-gods-goodness-vindicated.0ae97fe58e.book"
+ },
+ {
+  "from": "library/baxter-making-light-of-christ.book",
+  "to": "library/baxter-making-light-of-christ.64e23fde93.book"
+ },
+ {
+  "from": "library/baxter-now-or-never.book",
+  "to": "library/baxter-now-or-never.e506a55572.book"
+ },
+ {
+  "from": "library/baxter-autobiography.book",
+  "to": "library/baxter-autobiography.758b4dbc89.book"
+ },
+ {
+  "from": "library/baxter-crucifying-of-the-world.book",
+  "to": "library/baxter-crucifying-of-the-world.f53e965d33.book"
+ },
+ {
+  "from": "library/baxter-divine-life.book",
+  "to": "library/baxter-divine-life.d833779b28.book"
+ },
+ {
+  "from": "library/baxter-life-of-faith-1.book",
+  "to": "library/baxter-life-of-faith-1.bd2f8b7e20.book"
+ },
+ {
+  "from": "library/baxter-life-of-faith-2.book",
+  "to": "library/baxter-life-of-faith-2.563c0cb835.book"
+ },
+ {
+  "from": "library/baxter-self-ignorance.book",
+  "to": "library/baxter-self-ignorance.758b9b248e.book"
+ },
+ {
+  "from": "library/reformed-pastor.book",
+  "to": "library/reformed-pastor.8f4dcf8a0b.book"
+ },
+ {
+  "from": "library/baxter-peace-of-conscience.book",
+  "to": "library/baxter-peace-of-conscience.ab0c5db918.book"
+ },
+ {
+  "from": "library/saints-everlasting-rest.book",
+  "to": "library/saints-everlasting-rest.4236c4159b.book"
+ },
+ {
+  "from": "library/sibbes-description-of-christ.book",
+  "to": "library/sibbes-description-of-christ.15ae9daf9f.book"
+ },
+ {
+  "from": "library/sibbes-bowels-opened.book",
+  "to": "library/sibbes-bowels-opened.5a1b418329.book"
+ },
+ {
+  "from": "library/sibbes-returning-backslider.book",
+  "to": "library/sibbes-returning-backslider.acad7a0c11.book"
+ },
+ {
+  "from": "library/sibbes-souls-conflict.book",
+  "to": "library/sibbes-souls-conflict.f5becd12d1.book"
+ },
+ {
+  "from": "library/steele-remedy-for-wandering-thoughts.book",
+  "to": "library/steele-remedy-for-wandering-thoughts.6c119beba4.book"
+ },
+ {
+  "from": "library/steele-religious-tradesman.book",
+  "to": "library/steele-religious-tradesman.92c2bf384a.book"
+ },
+ {
+  "from": "library/mcheyne-remains.book",
+  "to": "library/mcheyne-remains.c4e01f2c42.book"
+ },
+ {
+  "from": "library/shaw-exposition-of-the-confession.book",
+  "to": "library/shaw-exposition-of-the-confession.f8f89133c3.book"
+ },
+ {
+  "from": "library/traill-throne-of-grace.book",
+  "to": "library/traill-throne-of-grace.b6e343a6de.book"
+ },
+ {
+  "from": "library/davies-miscellaneous-poems.book",
+  "to": "library/davies-miscellaneous-poems.57bfb6e405.book"
+ },
+ {
+  "from": "library/davies-occasional-sermons.book",
+  "to": "library/davies-occasional-sermons.d30fb13bfc.book"
+ },
+ {
+  "from": "library/davies-sermons-1.book",
+  "to": "library/davies-sermons-1.369d9c7c02.book"
+ },
+ {
+  "from": "library/davies-sermons-2.book",
+  "to": "library/davies-sermons-2.41379b4dfc.book"
+ },
+ {
+  "from": "library/davies-sermons-3.book",
+  "to": "library/davies-sermons-3.bf714c35aa.book"
+ },
+ {
+  "from": "library/davies-state-of-religion.book",
+  "to": "library/davies-state-of-religion.cbebd47de9.book"
+ },
+ {
+  "from": "library/lee-secret-prayer.book",
+  "to": "library/lee-secret-prayer.d46c99fb8a.book"
+ },
+ {
+  "from": "library/miller-ruling-elder.book",
+  "to": "library/miller-ruling-elder.074528cf0d.book"
+ },
+ {
+  "from": "library/miller-creeds-and-confessions.book",
+  "to": "library/miller-creeds-and-confessions.87fa6e21eb.book"
+ },
+ {
+  "from": "library/miller-public-prayer.book",
+  "to": "library/miller-public-prayer.0a329a4ad4.book"
+ },
+ {
+  "from": "library/rutherford-letters-1.book",
+  "to": "library/rutherford-letters-1.198929039f.book"
+ },
+ {
+  "from": "library/rutherford-letters-2.book",
+  "to": "library/rutherford-letters-2.b940d4b16f.book"
+ },
+ {
+  "from": "library/charnock-attributes-1.book",
+  "to": "library/charnock-attributes-1.e65ccae54a.book"
+ },
+ {
+  "from": "library/charnock-attributes-2.book",
+  "to": "library/charnock-attributes-2.b4bfc97669.book"
+ },
+ {
+  "from": "library/boston-art-of-man-fishing.book",
+  "to": "library/boston-art-of-man-fishing.cfe9db7394.book"
+ },
+ {
+  "from": "library/boston-covenant-of-grace.book",
+  "to": "library/boston-covenant-of-grace.ee71723033.book"
+ },
+ {
+  "from": "library/boston-fourfold-state.book",
+  "to": "library/boston-fourfold-state.e57af7ba51.book"
+ },
+ {
+  "from": "library/boston-memoirs.book",
+  "to": "library/boston-memoirs.d661fcb044.book"
+ },
+ {
+  "from": "library/boston-crook-in-the-lot.book",
+  "to": "library/boston-crook-in-the-lot.9961f23557.book"
+ },
+ {
+  "from": "library/brooks-cabinet-of-jewels.book",
+  "to": "library/brooks-cabinet-of-jewels.f17b20d112.book"
+ },
+ {
+  "from": "library/brooks-apples-of-gold.book",
+  "to": "library/brooks-apples-of-gold.986803c2cb.book"
+ },
+ {
+  "from": "library/brooks-heaven-on-earth.book",
+  "to": "library/brooks-heaven-on-earth.a8e665dec8.book"
+ },
+ {
+  "from": "library/brooks-mute-christian.book",
+  "to": "library/brooks-mute-christian.4f3d3e1ede.book"
+ },
+ {
+  "from": "library/brooks-privy-key-of-heaven.book",
+  "to": "library/brooks-privy-key-of-heaven.23389e6dbd.book"
+ },
+ {
+  "from": "library/brooks-unsearchable-riches.book",
+  "to": "library/brooks-unsearchable-riches.269b4716f2.book"
+ },
+ {
+  "from": "library/case-treatise-of-afflictions.book",
+  "to": "library/case-treatise-of-afflictions.f40fc19c17.book"
+ },
+ {
+  "from": "library/case-mount-pisgah.book",
+  "to": "library/case-mount-pisgah.18dcb42b50.book"
+ },
+ {
+  "from": "library/goodwin-child-of-light.book",
+  "to": "library/goodwin-child-of-light.2547626a22.book"
+ },
+ {
+  "from": "library/goodwin-heart-of-christ.book",
+  "to": "library/goodwin-heart-of-christ.c22f91a6ce.book"
+ },
+ {
+  "from": "library/goodwin-return-of-prayers.book",
+  "to": "library/goodwin-return-of-prayers.bf5580fbb1.book"
+ },
+ {
+  "from": "library/gouge-riches-increased-by-giving.book",
+  "to": "library/gouge-riches-increased-by-giving.eb72c285ef.book"
+ },
+ {
+  "from": "library/manton-james.book",
+  "to": "library/manton-james.47eabd61e7.book"
+ },
+ {
+  "from": "library/manton-isaiah-53.book",
+  "to": "library/manton-isaiah-53.109b7525a5.book"
+ },
+ {
+  "from": "library/manton-lords-prayer.book",
+  "to": "library/manton-lords-prayer.fa26f38b94.book"
+ },
+ {
+  "from": "library/manton-jude.book",
+  "to": "library/manton-jude.3c1b88b11c.book"
+ },
+ {
+  "from": "library/manton-hebrews-11-1.book",
+  "to": "library/manton-hebrews-11-1.00238f3a03.book"
+ },
+ {
+  "from": "library/manton-hebrews-11-2.book",
+  "to": "library/manton-hebrews-11-2.8955cf98d1.book"
+ },
+ {
+  "from": "library/manton-hebrews-11-3.book",
+  "to": "library/manton-hebrews-11-3.9c5e6dc3e4.book"
+ },
+ {
+  "from": "library/manton-christs-eternal-existence.book",
+  "to": "library/manton-christs-eternal-existence.bc5fdbcbe2.book"
+ },
+ {
+  "from": "library/manton-temptation-and-transfiguration.book",
+  "to": "library/manton-temptation-and-transfiguration.fcbc2bc3d2.book"
+ },
+ {
+  "from": "library/manton-2-thessalonians-2.book",
+  "to": "library/manton-2-thessalonians-2.3e84d15dfa.book"
+ },
+ {
+  "from": "library/manton-2-corinthians-5.book",
+  "to": "library/manton-2-corinthians-5.f867d03b82.book"
+ },
+ {
+  "from": "library/manton-john-17-1.book",
+  "to": "library/manton-john-17-1.6b6907bf64.book"
+ },
+ {
+  "from": "library/manton-john-17-2.book",
+  "to": "library/manton-john-17-2.c8c4207c27.book"
+ },
+ {
+  "from": "library/manton-matthew-25.book",
+  "to": "library/manton-matthew-25.2eda8d22d0.book"
+ },
+ {
+  "from": "library/manton-philippians-3.book",
+  "to": "library/manton-philippians-3.6ae05d81da.book"
+ },
+ {
+  "from": "library/manton-psalm-119-1.book",
+  "to": "library/manton-psalm-119-1.73ff7dd92e.book"
+ },
+ {
+  "from": "library/manton-psalm-119-2.book",
+  "to": "library/manton-psalm-119-2.b82e77a963.book"
+ },
+ {
+  "from": "library/manton-psalm-119-3.book",
+  "to": "library/manton-psalm-119-3.a3bb9702d9.book"
+ },
+ {
+  "from": "library/manton-psalm-119-4.book",
+  "to": "library/manton-psalm-119-4.7d67278370.book"
+ },
+ {
+  "from": "library/manton-psalm-119-5.book",
+  "to": "library/manton-psalm-119-5.1e188b9655.book"
+ },
+ {
+  "from": "library/manton-psalm-119-6.book",
+  "to": "library/manton-psalm-119-6.7b7d6b9ef6.book"
+ },
+ {
+  "from": "library/manton-romans-6.book",
+  "to": "library/manton-romans-6.42e2b13558.book"
+ },
+ {
+  "from": "library/manton-romans-8-1.book",
+  "to": "library/manton-romans-8-1.5d0b057bda.book"
+ },
+ {
+  "from": "library/manton-romans-8-2.book",
+  "to": "library/manton-romans-8-2.703fa703dd.book"
+ },
+ {
+  "from": "library/manton-titus-2.book",
+  "to": "library/manton-titus-2.37e0376dda.book"
+ },
+ {
+  "from": "library/shepard-sincere-convert.book",
+  "to": "library/shepard-sincere-convert.451f0f7988.book"
+ },
+ {
+  "from": "library/vincent-love-to-the-unseen-christ.book",
+  "to": "library/vincent-love-to-the-unseen-christ.7aeb89a4d2.book"
+ },
+ {
+  "from": "library/watson-plea-for-the-godly.book",
+  "to": "library/watson-plea-for-the-godly.1022195f85.book"
+ },
+ {
+  "from": "library/all-things-for-good.book",
+  "to": "library/all-things-for-good.6a487488b0.book"
+ },
+ {
+  "from": "library/watson-heaven-taken-by-storm.book",
+  "to": "library/watson-heaven-taken-by-storm.52f62fbe03.book"
+ },
+ {
+  "from": "library/watson-reading-the-scriptures.book",
+  "to": "library/watson-reading-the-scriptures.fac349f59d.book"
+ },
+ {
+  "from": "library/watson-religion-our-true-interest.book",
+  "to": "library/watson-religion-our-true-interest.8d5035f40b.book"
+ },
+ {
+  "from": "library/art-of-divine-contentment.book",
+  "to": "library/art-of-divine-contentment.abbbf42b1e.book"
+ },
+ {
+  "from": "library/watson-beatitudes.book",
+  "to": "library/watson-beatitudes.4b0ccb1d24.book"
+ },
+ {
+  "from": "library/watson-doctrine-of-repentance.book",
+  "to": "library/watson-doctrine-of-repentance.30bedcda78.book"
+ },
+ {
+  "from": "library/watson-duty-of-self-denial.book",
+  "to": "library/watson-duty-of-self-denial.e60d2c7511.book"
+ },
+ {
+  "from": "library/watson-godly-mans-picture.book",
+  "to": "library/watson-godly-mans-picture.ec1d9961cb.book"
+ },
+ {
+  "from": "library/watson-lords-supper.book",
+  "to": "library/watson-lords-supper.b63bd9d559.book"
+ },
+ {
+  "from": "library/watson-lords-prayer.book",
+  "to": "library/watson-lords-prayer.d2a2caa1bf.book"
+ },
+ {
+  "from": "library/watson-mischief-of-sin.book",
+  "to": "library/watson-mischief-of-sin.ed2b0e2666.book"
+ },
+ {
+  "from": "library/ten-commandments.book",
+  "to": "library/ten-commandments.4d253eb0ee.book"
+ },
+ {
+  "from": "library/wilcox-choice-drop-of-honey.book",
+  "to": "library/wilcox-choice-drop-of-honey.cf9f77db7c.book"
+ },
+ {
+  "from": "library/zwingli-selected-works.book",
+  "to": "library/zwingli-selected-works.039fca4541.book"
+ },
+ {
+  "from": "library/marshall-gospel-mystery-of-sanctification.book",
+  "to": "library/marshall-gospel-mystery-of-sanctification.7315a4d118.book"
+ },
+ {
+  "from": "library/ames-marrow-of-divinity.book",
+  "to": "library/ames-marrow-of-divinity.f71ad75626.book"
+ },
+ {
+  "from": "library/bates-funeral-sermon-for-baxter.book",
+  "to": "library/bates-funeral-sermon-for-baxter.7185fd02c6.book"
+ },
+ {
+  "from": "library/bates-existence-of-god.book",
+  "to": "library/bates-existence-of-god.e1e12c3b34.book"
+ },
+ {
+  "from": "library/bates-spiritual-perfection.book",
+  "to": "library/bates-spiritual-perfection.549513cd3d.book"
+ },
+ {
+  "from": "library/bates-danger-of-prosperity.book",
+  "to": "library/bates-danger-of-prosperity.7ed5249b24.book"
+ },
+ {
+  "from": "library/bates-forgiveness-of-sins.book",
+  "to": "library/bates-forgiveness-of-sins.f59acb77fc.book"
+ },
+ {
+  "from": "library/bates-four-last-things.book",
+  "to": "library/bates-four-last-things.1b6034624e.book"
+ },
+ {
+  "from": "library/bates-duty-of-resignation.book",
+  "to": "library/bates-duty-of-resignation.0f8d2954f6.book"
+ },
+ {
+  "from": "library/bates-harmony-of-the-divine-attributes.book",
+  "to": "library/bates-harmony-of-the-divine-attributes.d5893a49bf.book"
+ },
+ {
+  "from": "library/bates-sure-trial-of-uprightness.book",
+  "to": "library/bates-sure-trial-of-uprightness.b03b5958a1.book"
+ },
+ {
+  "from": "library/bridge-lifting-up-for-the-downcast.book",
+  "to": "library/bridge-lifting-up-for-the-downcast.c9e5a519f4.book"
+ },
+ {
+  "from": "library/cowper-memoir-of-early-life.book",
+  "to": "library/cowper-memoir-of-early-life.a2947d9d7e.book"
+ },
+ {
+  "from": "library/cowper-the-task.book",
+  "to": "library/cowper-the-task.398a2a667e.book"
+ },
+ {
+  "from": "library/gouge-domestical-duties.book",
+  "to": "library/gouge-domestical-duties.473b3cd420.book"
+ },
+ {
+  "from": "library/gurnall-complete-armour-1.book",
+  "to": "library/gurnall-complete-armour-1.dab2a45923.book"
+ },
+ {
+  "from": "library/gurnall-complete-armour-2.book",
+  "to": "library/gurnall-complete-armour-2.ad2f7be26f.book"
+ },
+ {
+  "from": "library/guthrie-christians-great-interest.book",
+  "to": "library/guthrie-christians-great-interest.8ddbf6dc38.book"
+ },
+ {
+  "from": "library/jay-female-scripture-characters.book",
+  "to": "library/jay-female-scripture-characters.e50e9953b7.book"
+ },
+ {
+  "from": "library/jay-prayers-for-families.book",
+  "to": "library/jay-prayers-for-families.b57482fd15.book"
+ },
+ {
+  "from": "library/jay-autobiography.book",
+  "to": "library/jay-autobiography.3b9d01a87c.book"
+ },
+ {
+  "from": "library/jay-christian-contemplated.book",
+  "to": "library/jay-christian-contemplated.e826cd4ac9.book"
+ },
+ {
+  "from": "library/jay-thoughts-on-marriage.book",
+  "to": "library/jay-thoughts-on-marriage.bfe4f1c68d.book"
+ },
+ {
+  "from": "library/perkins-case-of-conscience.book",
+  "to": "library/perkins-case-of-conscience.5babc7ba60.book"
+ },
+ {
+  "from": "library/perkins-golden-chain.book",
+  "to": "library/perkins-golden-chain.e362d0e083.book"
+ },
+ {
+  "from": "library/perkins-grain-of-mustard-seed.book",
+  "to": "library/perkins-grain-of-mustard-seed.d489c40d76.book"
+ },
+ {
+  "from": "library/perkins-lords-prayer.book",
+  "to": "library/perkins-lords-prayer.f4097718c5.book"
+ },
+ {
+  "from": "library/perkins-art-of-prophesying.book",
+  "to": "library/perkins-art-of-prophesying.78299b2e42.book"
+ },
+ {
+  "from": "library/plumer-vital-godliness.book",
+  "to": "library/plumer-vital-godliness.f96bdb4bd8.book"
+ },
+ {
+  "from": "library/spurstowe-wells-of-salvation.book",
+  "to": "library/spurstowe-wells-of-salvation.5931d07d15.book"
+ },
+ {
+  "from": "library/strong-two-covenants-1.book",
+  "to": "library/strong-two-covenants-1.caeea7d09f.book"
+ },
+ {
+  "from": "library/strong-two-covenants-2.book",
+  "to": "library/strong-two-covenants-2.61b290262b.book"
+ },
+ {
+  "from": "library/strong-two-covenants-3.book",
+  "to": "library/strong-two-covenants-3.058ae36ca5.book"
+ },
+ {
+  "from": "library/tyndale-obedience-of-a-christian-man.book",
+  "to": "library/tyndale-obedience-of-a-christian-man.f944702de0.book"
+ },
+ {
+  "from": "library/williams-pantycelyn-english-hymns.book",
+  "to": "library/williams-pantycelyn-english-hymns.d7b30ca3f3.book"
+ },
+ {
+  "from": "commentaries/calvin/1CO.cmt",
+  "to": "commentaries/calvin/1CO.5927e182f7.cmt"
+ },
+ {
+  "from": "commentaries/calvin/1JN.cmt",
+  "to": "commentaries/calvin/1JN.ee231015a4.cmt"
+ },
+ {
+  "from": "commentaries/calvin/1PE.cmt",
+  "to": "commentaries/calvin/1PE.67ec6bb32e.cmt"
+ },
+ {
+  "from": "commentaries/calvin/1TH.cmt",
+  "to": "commentaries/calvin/1TH.88a982893d.cmt"
+ },
+ {
+  "from": "commentaries/calvin/1TI.cmt",
+  "to": "commentaries/calvin/1TI.51c949b5f7.cmt"
+ },
+ {
+  "from": "commentaries/calvin/2CO.cmt",
+  "to": "commentaries/calvin/2CO.06931197ec.cmt"
+ },
+ {
+  "from": "commentaries/calvin/2PE.cmt",
+  "to": "commentaries/calvin/2PE.9e4d99f8f6.cmt"
+ },
+ {
+  "from": "commentaries/calvin/2TH.cmt",
+  "to": "commentaries/calvin/2TH.6a11e2e8ee.cmt"
+ },
+ {
+  "from": "commentaries/calvin/2TI.cmt",
+  "to": "commentaries/calvin/2TI.fda327c9b7.cmt"
+ },
+ {
+  "from": "commentaries/calvin/ACT.cmt",
+  "to": "commentaries/calvin/ACT.f00d3b0058.cmt"
+ },
+ {
+  "from": "commentaries/calvin/AMO.cmt",
+  "to": "commentaries/calvin/AMO.6250378722.cmt"
+ },
+ {
+  "from": "commentaries/calvin/COL.cmt",
+  "to": "commentaries/calvin/COL.214d84cdc2.cmt"
+ },
+ {
+  "from": "commentaries/calvin/DAN.cmt",
+  "to": "commentaries/calvin/DAN.a67175c89c.cmt"
+ },
+ {
+  "from": "commentaries/calvin/DEU.cmt",
+  "to": "commentaries/calvin/DEU.8a4f3f3ef7.cmt"
+ },
+ {
+  "from": "commentaries/calvin/EPH.cmt",
+  "to": "commentaries/calvin/EPH.00d8c4f6d6.cmt"
+ },
+ {
+  "from": "commentaries/calvin/EXO.cmt",
+  "to": "commentaries/calvin/EXO.da62c44f06.cmt"
+ },
+ {
+  "from": "commentaries/calvin/EZK.cmt",
+  "to": "commentaries/calvin/EZK.00999f13e6.cmt"
+ },
+ {
+  "from": "commentaries/calvin/GAL.cmt",
+  "to": "commentaries/calvin/GAL.350d2e07ab.cmt"
+ },
+ {
+  "from": "commentaries/calvin/GEN.cmt",
+  "to": "commentaries/calvin/GEN.dcb27e7e15.cmt"
+ },
+ {
+  "from": "commentaries/calvin/HAB.cmt",
+  "to": "commentaries/calvin/HAB.c628f76ef0.cmt"
+ },
+ {
+  "from": "commentaries/calvin/HAG.cmt",
+  "to": "commentaries/calvin/HAG.d2e726182b.cmt"
+ },
+ {
+  "from": "commentaries/calvin/HEB.cmt",
+  "to": "commentaries/calvin/HEB.59b2ce088c.cmt"
+ },
+ {
+  "from": "commentaries/calvin/HOS.cmt",
+  "to": "commentaries/calvin/HOS.65d58657b0.cmt"
+ },
+ {
+  "from": "commentaries/calvin/ISA.cmt",
+  "to": "commentaries/calvin/ISA.444254bea4.cmt"
+ },
+ {
+  "from": "commentaries/calvin/JAS.cmt",
+  "to": "commentaries/calvin/JAS.554ae9a37a.cmt"
+ },
+ {
+  "from": "commentaries/calvin/JER.cmt",
+  "to": "commentaries/calvin/JER.7bddcc6c61.cmt"
+ },
+ {
+  "from": "commentaries/calvin/JHN.cmt",
+  "to": "commentaries/calvin/JHN.66181d6570.cmt"
+ },
+ {
+  "from": "commentaries/calvin/JOL.cmt",
+  "to": "commentaries/calvin/JOL.28604bc4ab.cmt"
+ },
+ {
+  "from": "commentaries/calvin/JON.cmt",
+  "to": "commentaries/calvin/JON.54620b98a3.cmt"
+ },
+ {
+  "from": "commentaries/calvin/JOS.cmt",
+  "to": "commentaries/calvin/JOS.13bc9e1c18.cmt"
+ },
+ {
+  "from": "commentaries/calvin/JUD.cmt",
+  "to": "commentaries/calvin/JUD.7a2726a1e0.cmt"
+ },
+ {
+  "from": "commentaries/calvin/LAM.cmt",
+  "to": "commentaries/calvin/LAM.2864372f26.cmt"
+ },
+ {
+  "from": "commentaries/calvin/LEV.cmt",
+  "to": "commentaries/calvin/LEV.ab3c4d3475.cmt"
+ },
+ {
+  "from": "commentaries/calvin/LUK.cmt",
+  "to": "commentaries/calvin/LUK.c0f02fa706.cmt"
+ },
+ {
+  "from": "commentaries/calvin/MAL.cmt",
+  "to": "commentaries/calvin/MAL.2f53143bd5.cmt"
+ },
+ {
+  "from": "commentaries/calvin/MAT.cmt",
+  "to": "commentaries/calvin/MAT.5154a2fa43.cmt"
+ },
+ {
+  "from": "commentaries/calvin/MIC.cmt",
+  "to": "commentaries/calvin/MIC.614bb9302c.cmt"
+ },
+ {
+  "from": "commentaries/calvin/MRK.cmt",
+  "to": "commentaries/calvin/MRK.616a42ced7.cmt"
+ },
+ {
+  "from": "commentaries/calvin/NAM.cmt",
+  "to": "commentaries/calvin/NAM.584ce6ffad.cmt"
+ },
+ {
+  "from": "commentaries/calvin/NUM.cmt",
+  "to": "commentaries/calvin/NUM.43bde881e1.cmt"
+ },
+ {
+  "from": "commentaries/calvin/OBA.cmt",
+  "to": "commentaries/calvin/OBA.a944bf8b41.cmt"
+ },
+ {
+  "from": "commentaries/calvin/PHM.cmt",
+  "to": "commentaries/calvin/PHM.6708fd1f78.cmt"
+ },
+ {
+  "from": "commentaries/calvin/PHP.cmt",
+  "to": "commentaries/calvin/PHP.b1442ac39b.cmt"
+ },
+ {
+  "from": "commentaries/calvin/PSA.cmt",
+  "to": "commentaries/calvin/PSA.0d3590bb38.cmt"
+ },
+ {
+  "from": "commentaries/calvin/ROM.cmt",
+  "to": "commentaries/calvin/ROM.bdf1cffb9f.cmt"
+ },
+ {
+  "from": "commentaries/calvin/TIT.cmt",
+  "to": "commentaries/calvin/TIT.a3a98be065.cmt"
+ },
+ {
+  "from": "commentaries/calvin/ZEC.cmt",
+  "to": "commentaries/calvin/ZEC.8f7530499c.cmt"
+ },
+ {
+  "from": "commentaries/calvin/ZEP.cmt",
+  "to": "commentaries/calvin/ZEP.d6f6db8965.cmt"
+ },
+ {
+  "from": "commentaries/mhc/1CH.cmt",
+  "to": "commentaries/mhc/1CH.dbe50a510e.cmt"
+ },
+ {
+  "from": "commentaries/mhc/1CO.cmt",
+  "to": "commentaries/mhc/1CO.0ed4a3d122.cmt"
+ },
+ {
+  "from": "commentaries/mhc/1JN.cmt",
+  "to": "commentaries/mhc/1JN.53ba0799c5.cmt"
+ },
+ {
+  "from": "commentaries/mhc/1KI.cmt",
+  "to": "commentaries/mhc/1KI.bc746fd720.cmt"
+ },
+ {
+  "from": "commentaries/mhc/1PE.cmt",
+  "to": "commentaries/mhc/1PE.6c389f3ed3.cmt"
+ },
+ {
+  "from": "commentaries/mhc/1SA.cmt",
+  "to": "commentaries/mhc/1SA.a6fdbbfc22.cmt"
+ },
+ {
+  "from": "commentaries/mhc/1TH.cmt",
+  "to": "commentaries/mhc/1TH.b0c0eaa20e.cmt"
+ },
+ {
+  "from": "commentaries/mhc/1TI.cmt",
+  "to": "commentaries/mhc/1TI.75c3b18931.cmt"
+ },
+ {
+  "from": "commentaries/mhc/2CH.cmt",
+  "to": "commentaries/mhc/2CH.8ad1c7f480.cmt"
+ },
+ {
+  "from": "commentaries/mhc/2CO.cmt",
+  "to": "commentaries/mhc/2CO.ddabb3e9b5.cmt"
+ },
+ {
+  "from": "commentaries/mhc/2JN.cmt",
+  "to": "commentaries/mhc/2JN.d3b6918437.cmt"
+ },
+ {
+  "from": "commentaries/mhc/2KI.cmt",
+  "to": "commentaries/mhc/2KI.a46933f178.cmt"
+ },
+ {
+  "from": "commentaries/mhc/2PE.cmt",
+  "to": "commentaries/mhc/2PE.6f998bd471.cmt"
+ },
+ {
+  "from": "commentaries/mhc/2SA.cmt",
+  "to": "commentaries/mhc/2SA.4f6f979a01.cmt"
+ },
+ {
+  "from": "commentaries/mhc/2TH.cmt",
+  "to": "commentaries/mhc/2TH.25a9c92526.cmt"
+ },
+ {
+  "from": "commentaries/mhc/2TI.cmt",
+  "to": "commentaries/mhc/2TI.91e2d7a1f7.cmt"
+ },
+ {
+  "from": "commentaries/mhc/3JN.cmt",
+  "to": "commentaries/mhc/3JN.2aa887fbfe.cmt"
+ },
+ {
+  "from": "commentaries/mhc/ACT.cmt",
+  "to": "commentaries/mhc/ACT.166a511b49.cmt"
+ },
+ {
+  "from": "commentaries/mhc/AMO.cmt",
+  "to": "commentaries/mhc/AMO.30d5b7fc09.cmt"
+ },
+ {
+  "from": "commentaries/mhc/COL.cmt",
+  "to": "commentaries/mhc/COL.84dad01438.cmt"
+ },
+ {
+  "from": "commentaries/mhc/DAN.cmt",
+  "to": "commentaries/mhc/DAN.9bbbe0c185.cmt"
+ },
+ {
+  "from": "commentaries/mhc/DEU.cmt",
+  "to": "commentaries/mhc/DEU.b6df71867d.cmt"
+ },
+ {
+  "from": "commentaries/mhc/ECC.cmt",
+  "to": "commentaries/mhc/ECC.9c0974bfbe.cmt"
+ },
+ {
+  "from": "commentaries/mhc/EPH.cmt",
+  "to": "commentaries/mhc/EPH.6c33bb84e1.cmt"
+ },
+ {
+  "from": "commentaries/mhc/EST.cmt",
+  "to": "commentaries/mhc/EST.e444021ebe.cmt"
+ },
+ {
+  "from": "commentaries/mhc/EXO.cmt",
+  "to": "commentaries/mhc/EXO.c4ab5f763c.cmt"
+ },
+ {
+  "from": "commentaries/mhc/EZK.cmt",
+  "to": "commentaries/mhc/EZK.180524fdb2.cmt"
+ },
+ {
+  "from": "commentaries/mhc/EZR.cmt",
+  "to": "commentaries/mhc/EZR.6f05cfae5a.cmt"
+ },
+ {
+  "from": "commentaries/mhc/GAL.cmt",
+  "to": "commentaries/mhc/GAL.25aa9c9cf3.cmt"
+ },
+ {
+  "from": "commentaries/mhc/GEN.cmt",
+  "to": "commentaries/mhc/GEN.1071547cab.cmt"
+ },
+ {
+  "from": "commentaries/mhc/HAB.cmt",
+  "to": "commentaries/mhc/HAB.73da2dda69.cmt"
+ },
+ {
+  "from": "commentaries/mhc/HAG.cmt",
+  "to": "commentaries/mhc/HAG.5e0cf1c382.cmt"
+ },
+ {
+  "from": "commentaries/mhc/HEB.cmt",
+  "to": "commentaries/mhc/HEB.7f56ec5d9e.cmt"
+ },
+ {
+  "from": "commentaries/mhc/HOS.cmt",
+  "to": "commentaries/mhc/HOS.f1f2c2493e.cmt"
+ },
+ {
+  "from": "commentaries/mhc/ISA.cmt",
+  "to": "commentaries/mhc/ISA.cd10b9d3aa.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JAS.cmt",
+  "to": "commentaries/mhc/JAS.f9c1fe29ce.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JDG.cmt",
+  "to": "commentaries/mhc/JDG.58b4901df5.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JER.cmt",
+  "to": "commentaries/mhc/JER.c4d779c574.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JHN.cmt",
+  "to": "commentaries/mhc/JHN.13c4f233db.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JOB.cmt",
+  "to": "commentaries/mhc/JOB.105998d607.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JOL.cmt",
+  "to": "commentaries/mhc/JOL.941b8f76dc.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JON.cmt",
+  "to": "commentaries/mhc/JON.36a8f4ea59.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JOS.cmt",
+  "to": "commentaries/mhc/JOS.3344cde9dd.cmt"
+ },
+ {
+  "from": "commentaries/mhc/JUD.cmt",
+  "to": "commentaries/mhc/JUD.70b368a636.cmt"
+ },
+ {
+  "from": "commentaries/mhc/LAM.cmt",
+  "to": "commentaries/mhc/LAM.1101961aae.cmt"
+ },
+ {
+  "from": "commentaries/mhc/LEV.cmt",
+  "to": "commentaries/mhc/LEV.10f025dee0.cmt"
+ },
+ {
+  "from": "commentaries/mhc/LUK.cmt",
+  "to": "commentaries/mhc/LUK.6bbb3aec3b.cmt"
+ },
+ {
+  "from": "commentaries/mhc/MAL.cmt",
+  "to": "commentaries/mhc/MAL.883a46ad4d.cmt"
+ },
+ {
+  "from": "commentaries/mhc/MAT.cmt",
+  "to": "commentaries/mhc/MAT.284805b179.cmt"
+ },
+ {
+  "from": "commentaries/mhc/MIC.cmt",
+  "to": "commentaries/mhc/MIC.dfb88accaf.cmt"
+ },
+ {
+  "from": "commentaries/mhc/MRK.cmt",
+  "to": "commentaries/mhc/MRK.473dbb9421.cmt"
+ },
+ {
+  "from": "commentaries/mhc/NAM.cmt",
+  "to": "commentaries/mhc/NAM.a85fa2271d.cmt"
+ },
+ {
+  "from": "commentaries/mhc/NEH.cmt",
+  "to": "commentaries/mhc/NEH.0a6ff90503.cmt"
+ },
+ {
+  "from": "commentaries/mhc/NUM.cmt",
+  "to": "commentaries/mhc/NUM.66082a3234.cmt"
+ },
+ {
+  "from": "commentaries/mhc/OBA.cmt",
+  "to": "commentaries/mhc/OBA.5908c77421.cmt"
+ },
+ {
+  "from": "commentaries/mhc/PHM.cmt",
+  "to": "commentaries/mhc/PHM.a9a359bc5e.cmt"
+ },
+ {
+  "from": "commentaries/mhc/PHP.cmt",
+  "to": "commentaries/mhc/PHP.3c12afb623.cmt"
+ },
+ {
+  "from": "commentaries/mhc/PRO.cmt",
+  "to": "commentaries/mhc/PRO.c15dc0b998.cmt"
+ },
+ {
+  "from": "commentaries/mhc/PSA.cmt",
+  "to": "commentaries/mhc/PSA.cdd871290c.cmt"
+ },
+ {
+  "from": "commentaries/mhc/REV.cmt",
+  "to": "commentaries/mhc/REV.e5b994eed3.cmt"
+ },
+ {
+  "from": "commentaries/mhc/ROM.cmt",
+  "to": "commentaries/mhc/ROM.de8de51e67.cmt"
+ },
+ {
+  "from": "commentaries/mhc/RUT.cmt",
+  "to": "commentaries/mhc/RUT.91c08622de.cmt"
+ },
+ {
+  "from": "commentaries/mhc/SNG.cmt",
+  "to": "commentaries/mhc/SNG.4a5984dd38.cmt"
+ },
+ {
+  "from": "commentaries/mhc/TIT.cmt",
+  "to": "commentaries/mhc/TIT.4082e6a89d.cmt"
+ },
+ {
+  "from": "commentaries/mhc/ZEC.cmt",
+  "to": "commentaries/mhc/ZEC.61c14fed56.cmt"
+ },
+ {
+  "from": "commentaries/mhc/ZEP.cmt",
+  "to": "commentaries/mhc/ZEP.ddf2689b34.cmt"
+ },
+ {
+  "from": "commentaries/poole/1CH.cmt",
+  "to": "commentaries/poole/1CH.d951ed8cfd.cmt"
+ },
+ {
+  "from": "commentaries/poole/1CO.cmt",
+  "to": "commentaries/poole/1CO.971d1d1e43.cmt"
+ },
+ {
+  "from": "commentaries/poole/1JN.cmt",
+  "to": "commentaries/poole/1JN.5a1df4b00f.cmt"
+ },
+ {
+  "from": "commentaries/poole/1KI.cmt",
+  "to": "commentaries/poole/1KI.eaa6ca4fbe.cmt"
+ },
+ {
+  "from": "commentaries/poole/1PE.cmt",
+  "to": "commentaries/poole/1PE.881fd4ba8b.cmt"
+ },
+ {
+  "from": "commentaries/poole/1SA.cmt",
+  "to": "commentaries/poole/1SA.a58c8bf7a9.cmt"
+ },
+ {
+  "from": "commentaries/poole/1TH.cmt",
+  "to": "commentaries/poole/1TH.d1af0067ae.cmt"
+ },
+ {
+  "from": "commentaries/poole/1TI.cmt",
+  "to": "commentaries/poole/1TI.15f693dd48.cmt"
+ },
+ {
+  "from": "commentaries/poole/2CH.cmt",
+  "to": "commentaries/poole/2CH.008767d1a8.cmt"
+ },
+ {
+  "from": "commentaries/poole/2CO.cmt",
+  "to": "commentaries/poole/2CO.74ed12f204.cmt"
+ },
+ {
+  "from": "commentaries/poole/2JN.cmt",
+  "to": "commentaries/poole/2JN.983d1b4097.cmt"
+ },
+ {
+  "from": "commentaries/poole/2KI.cmt",
+  "to": "commentaries/poole/2KI.13747fc361.cmt"
+ },
+ {
+  "from": "commentaries/poole/2PE.cmt",
+  "to": "commentaries/poole/2PE.b22c1b7049.cmt"
+ },
+ {
+  "from": "commentaries/poole/2SA.cmt",
+  "to": "commentaries/poole/2SA.9bc5315403.cmt"
+ },
+ {
+  "from": "commentaries/poole/2TH.cmt",
+  "to": "commentaries/poole/2TH.a56730e515.cmt"
+ },
+ {
+  "from": "commentaries/poole/2TI.cmt",
+  "to": "commentaries/poole/2TI.49fb683265.cmt"
+ },
+ {
+  "from": "commentaries/poole/3JN.cmt",
+  "to": "commentaries/poole/3JN.31e99c5bd0.cmt"
+ },
+ {
+  "from": "commentaries/poole/ACT.cmt",
+  "to": "commentaries/poole/ACT.bc441509e7.cmt"
+ },
+ {
+  "from": "commentaries/poole/AMO.cmt",
+  "to": "commentaries/poole/AMO.21c1d2c474.cmt"
+ },
+ {
+  "from": "commentaries/poole/COL.cmt",
+  "to": "commentaries/poole/COL.5f1b5d05c0.cmt"
+ },
+ {
+  "from": "commentaries/poole/DAN.cmt",
+  "to": "commentaries/poole/DAN.3b7396cd33.cmt"
+ },
+ {
+  "from": "commentaries/poole/DEU.cmt",
+  "to": "commentaries/poole/DEU.f09b71be87.cmt"
+ },
+ {
+  "from": "commentaries/poole/ECC.cmt",
+  "to": "commentaries/poole/ECC.8ff09dad5b.cmt"
+ },
+ {
+  "from": "commentaries/poole/EPH.cmt",
+  "to": "commentaries/poole/EPH.fb9d0c872d.cmt"
+ },
+ {
+  "from": "commentaries/poole/EST.cmt",
+  "to": "commentaries/poole/EST.ec7000f944.cmt"
+ },
+ {
+  "from": "commentaries/poole/EXO.cmt",
+  "to": "commentaries/poole/EXO.53d05362b6.cmt"
+ },
+ {
+  "from": "commentaries/poole/EZK.cmt",
+  "to": "commentaries/poole/EZK.0fa0736516.cmt"
+ },
+ {
+  "from": "commentaries/poole/EZR.cmt",
+  "to": "commentaries/poole/EZR.3da6a0f9a0.cmt"
+ },
+ {
+  "from": "commentaries/poole/GAL.cmt",
+  "to": "commentaries/poole/GAL.96c940f93d.cmt"
+ },
+ {
+  "from": "commentaries/poole/GEN.cmt",
+  "to": "commentaries/poole/GEN.b9bfb5e931.cmt"
+ },
+ {
+  "from": "commentaries/poole/HAB.cmt",
+  "to": "commentaries/poole/HAB.aa358e7874.cmt"
+ },
+ {
+  "from": "commentaries/poole/HAG.cmt",
+  "to": "commentaries/poole/HAG.5aa561be44.cmt"
+ },
+ {
+  "from": "commentaries/poole/HEB.cmt",
+  "to": "commentaries/poole/HEB.e6945820b8.cmt"
+ },
+ {
+  "from": "commentaries/poole/HOS.cmt",
+  "to": "commentaries/poole/HOS.433f055662.cmt"
+ },
+ {
+  "from": "commentaries/poole/ISA.cmt",
+  "to": "commentaries/poole/ISA.44e6af560a.cmt"
+ },
+ {
+  "from": "commentaries/poole/JAS.cmt",
+  "to": "commentaries/poole/JAS.6856f8a06f.cmt"
+ },
+ {
+  "from": "commentaries/poole/JDG.cmt",
+  "to": "commentaries/poole/JDG.39c8389fa4.cmt"
+ },
+ {
+  "from": "commentaries/poole/JER.cmt",
+  "to": "commentaries/poole/JER.0ad4e750b8.cmt"
+ },
+ {
+  "from": "commentaries/poole/JHN.cmt",
+  "to": "commentaries/poole/JHN.c13d887dce.cmt"
+ },
+ {
+  "from": "commentaries/poole/JOB.cmt",
+  "to": "commentaries/poole/JOB.bb5eddcf75.cmt"
+ },
+ {
+  "from": "commentaries/poole/JOL.cmt",
+  "to": "commentaries/poole/JOL.794de10647.cmt"
+ },
+ {
+  "from": "commentaries/poole/JON.cmt",
+  "to": "commentaries/poole/JON.eff41fffe2.cmt"
+ },
+ {
+  "from": "commentaries/poole/JOS.cmt",
+  "to": "commentaries/poole/JOS.4676c13117.cmt"
+ },
+ {
+  "from": "commentaries/poole/JUD.cmt",
+  "to": "commentaries/poole/JUD.e0776e3422.cmt"
+ },
+ {
+  "from": "commentaries/poole/LAM.cmt",
+  "to": "commentaries/poole/LAM.d2ca2d4203.cmt"
+ },
+ {
+  "from": "commentaries/poole/LEV.cmt",
+  "to": "commentaries/poole/LEV.7c16ce8f83.cmt"
+ },
+ {
+  "from": "commentaries/poole/LUK.cmt",
+  "to": "commentaries/poole/LUK.e70a5c102c.cmt"
+ },
+ {
+  "from": "commentaries/poole/MAL.cmt",
+  "to": "commentaries/poole/MAL.1e004b77d5.cmt"
+ },
+ {
+  "from": "commentaries/poole/MAT.cmt",
+  "to": "commentaries/poole/MAT.54c89f6a3c.cmt"
+ },
+ {
+  "from": "commentaries/poole/MIC.cmt",
+  "to": "commentaries/poole/MIC.82b38658f5.cmt"
+ },
+ {
+  "from": "commentaries/poole/MRK.cmt",
+  "to": "commentaries/poole/MRK.771c8a3a91.cmt"
+ },
+ {
+  "from": "commentaries/poole/NAM.cmt",
+  "to": "commentaries/poole/NAM.43d00b858a.cmt"
+ },
+ {
+  "from": "commentaries/poole/NEH.cmt",
+  "to": "commentaries/poole/NEH.66c827b860.cmt"
+ },
+ {
+  "from": "commentaries/poole/NUM.cmt",
+  "to": "commentaries/poole/NUM.6442679ad3.cmt"
+ },
+ {
+  "from": "commentaries/poole/OBA.cmt",
+  "to": "commentaries/poole/OBA.66f6e19663.cmt"
+ },
+ {
+  "from": "commentaries/poole/PHM.cmt",
+  "to": "commentaries/poole/PHM.ed0a302ef3.cmt"
+ },
+ {
+  "from": "commentaries/poole/PHP.cmt",
+  "to": "commentaries/poole/PHP.21ed774b1e.cmt"
+ },
+ {
+  "from": "commentaries/poole/PRO.cmt",
+  "to": "commentaries/poole/PRO.f089e00fde.cmt"
+ },
+ {
+  "from": "commentaries/poole/PSA.cmt",
+  "to": "commentaries/poole/PSA.846fd21cd3.cmt"
+ },
+ {
+  "from": "commentaries/poole/REV.cmt",
+  "to": "commentaries/poole/REV.0532f5d510.cmt"
+ },
+ {
+  "from": "commentaries/poole/ROM.cmt",
+  "to": "commentaries/poole/ROM.34f4abadf8.cmt"
+ },
+ {
+  "from": "commentaries/poole/RUT.cmt",
+  "to": "commentaries/poole/RUT.89c2883cfd.cmt"
+ },
+ {
+  "from": "commentaries/poole/SNG.cmt",
+  "to": "commentaries/poole/SNG.03235ea5e2.cmt"
+ },
+ {
+  "from": "commentaries/poole/TIT.cmt",
+  "to": "commentaries/poole/TIT.15967122b2.cmt"
+ },
+ {
+  "from": "commentaries/poole/ZEC.cmt",
+  "to": "commentaries/poole/ZEC.b31ee38583.cmt"
+ },
+ {
+  "from": "commentaries/poole/ZEP.cmt",
+  "to": "commentaries/poole/ZEP.78b68bc58c.cmt"
+ },
+ {
+  "from": "commentaries/ryle/JHN.cmt",
+  "to": "commentaries/ryle/JHN.acaaff9cbe.cmt"
+ },
+ {
+  "from": "commentaries/ryle/LUK.cmt",
+  "to": "commentaries/ryle/LUK.72c04e5af5.cmt"
+ },
+ {
+  "from": "commentaries/ryle/MAT.cmt",
+  "to": "commentaries/ryle/MAT.e1ea23d6b9.cmt"
+ },
+ {
+  "from": "commentaries/ryle/MRK.cmt",
+  "to": "commentaries/ryle/MRK.4389a88989.cmt"
+ },
+ {
+  "from": "commentaries/spurgeon-treasury/PSA.cmt",
+  "to": "commentaries/spurgeon-treasury/PSA.0335376cd0.cmt"
+ },
+ {
+  "from": "commentaries/gill/1CO.cmt",
+  "to": "commentaries/gill/1CO.fae8d751fe.cmt"
+ },
+ {
+  "from": "commentaries/gill/1JN.cmt",
+  "to": "commentaries/gill/1JN.75fa49ced5.cmt"
+ },
+ {
+  "from": "commentaries/gill/1KI.cmt",
+  "to": "commentaries/gill/1KI.24c11ab661.cmt"
+ },
+ {
+  "from": "commentaries/gill/1PE.cmt",
+  "to": "commentaries/gill/1PE.92f5e815d7.cmt"
+ },
+ {
+  "from": "commentaries/gill/1SA.cmt",
+  "to": "commentaries/gill/1SA.4bc0d9a98c.cmt"
+ },
+ {
+  "from": "commentaries/gill/1TH.cmt",
+  "to": "commentaries/gill/1TH.7d0c597acd.cmt"
+ },
+ {
+  "from": "commentaries/gill/1TI.cmt",
+  "to": "commentaries/gill/1TI.6844f77ae2.cmt"
+ },
+ {
+  "from": "commentaries/gill/2CO.cmt",
+  "to": "commentaries/gill/2CO.687efbc66b.cmt"
+ },
+ {
+  "from": "commentaries/gill/2JN.cmt",
+  "to": "commentaries/gill/2JN.d73dc5b236.cmt"
+ },
+ {
+  "from": "commentaries/gill/2KI.cmt",
+  "to": "commentaries/gill/2KI.8e516bfb77.cmt"
+ },
+ {
+  "from": "commentaries/gill/2PE.cmt",
+  "to": "commentaries/gill/2PE.498583139c.cmt"
+ },
+ {
+  "from": "commentaries/gill/2SA.cmt",
+  "to": "commentaries/gill/2SA.08cc2b65ab.cmt"
+ },
+ {
+  "from": "commentaries/gill/2TH.cmt",
+  "to": "commentaries/gill/2TH.6e9d4d20d3.cmt"
+ },
+ {
+  "from": "commentaries/gill/2TI.cmt",
+  "to": "commentaries/gill/2TI.c0f6b68964.cmt"
+ },
+ {
+  "from": "commentaries/gill/3JN.cmt",
+  "to": "commentaries/gill/3JN.987bc6a0cb.cmt"
+ },
+ {
+  "from": "commentaries/gill/ACT.cmt",
+  "to": "commentaries/gill/ACT.712c92353d.cmt"
+ },
+ {
+  "from": "commentaries/gill/AMO.cmt",
+  "to": "commentaries/gill/AMO.1c3628e473.cmt"
+ },
+ {
+  "from": "commentaries/gill/COL.cmt",
+  "to": "commentaries/gill/COL.d921c9e480.cmt"
+ },
+ {
+  "from": "commentaries/gill/DAN.cmt",
+  "to": "commentaries/gill/DAN.d714491afd.cmt"
+ },
+ {
+  "from": "commentaries/gill/DEU.cmt",
+  "to": "commentaries/gill/DEU.335b13a0a5.cmt"
+ },
+ {
+  "from": "commentaries/gill/ECC.cmt",
+  "to": "commentaries/gill/ECC.f9db801619.cmt"
+ },
+ {
+  "from": "commentaries/gill/EPH.cmt",
+  "to": "commentaries/gill/EPH.58c821447e.cmt"
+ },
+ {
+  "from": "commentaries/gill/EST.cmt",
+  "to": "commentaries/gill/EST.e72e4dc1dd.cmt"
+ },
+ {
+  "from": "commentaries/gill/EXO.cmt",
+  "to": "commentaries/gill/EXO.f2db93f812.cmt"
+ },
+ {
+  "from": "commentaries/gill/EZK.cmt",
+  "to": "commentaries/gill/EZK.5d41d1a91e.cmt"
+ },
+ {
+  "from": "commentaries/gill/EZR.cmt",
+  "to": "commentaries/gill/EZR.4bd50d3a3b.cmt"
+ },
+ {
+  "from": "commentaries/gill/GAL.cmt",
+  "to": "commentaries/gill/GAL.a8abf40088.cmt"
+ },
+ {
+  "from": "commentaries/gill/GEN.cmt",
+  "to": "commentaries/gill/GEN.44d3a92f70.cmt"
+ },
+ {
+  "from": "commentaries/gill/HAB.cmt",
+  "to": "commentaries/gill/HAB.aadfc2a7dc.cmt"
+ },
+ {
+  "from": "commentaries/gill/HAG.cmt",
+  "to": "commentaries/gill/HAG.a49784a6dc.cmt"
+ },
+ {
+  "from": "commentaries/gill/HEB.cmt",
+  "to": "commentaries/gill/HEB.fd9e6ebf3e.cmt"
+ },
+ {
+  "from": "commentaries/gill/HOS.cmt",
+  "to": "commentaries/gill/HOS.47ab562bf0.cmt"
+ },
+ {
+  "from": "commentaries/gill/ISA.cmt",
+  "to": "commentaries/gill/ISA.6a79bab677.cmt"
+ },
+ {
+  "from": "commentaries/gill/JAS.cmt",
+  "to": "commentaries/gill/JAS.3b823da040.cmt"
+ },
+ {
+  "from": "commentaries/gill/JDG.cmt",
+  "to": "commentaries/gill/JDG.2e48794307.cmt"
+ },
+ {
+  "from": "commentaries/gill/JER.cmt",
+  "to": "commentaries/gill/JER.e92bbd6784.cmt"
+ },
+ {
+  "from": "commentaries/gill/JHN.cmt",
+  "to": "commentaries/gill/JHN.aacd228acc.cmt"
+ },
+ {
+  "from": "commentaries/gill/JOB.cmt",
+  "to": "commentaries/gill/JOB.ae1863fb0b.cmt"
+ },
+ {
+  "from": "commentaries/gill/JOL.cmt",
+  "to": "commentaries/gill/JOL.69794122f8.cmt"
+ },
+ {
+  "from": "commentaries/gill/JON.cmt",
+  "to": "commentaries/gill/JON.11d67c6ac4.cmt"
+ },
+ {
+  "from": "commentaries/gill/JOS.cmt",
+  "to": "commentaries/gill/JOS.4ed3f1dcd5.cmt"
+ },
+ {
+  "from": "commentaries/gill/JUD.cmt",
+  "to": "commentaries/gill/JUD.0a4d9eaf1f.cmt"
+ },
+ {
+  "from": "commentaries/gill/LAM.cmt",
+  "to": "commentaries/gill/LAM.d021bc701b.cmt"
+ },
+ {
+  "from": "commentaries/gill/LEV.cmt",
+  "to": "commentaries/gill/LEV.2f6d6ae7f2.cmt"
+ },
+ {
+  "from": "commentaries/gill/LUK.cmt",
+  "to": "commentaries/gill/LUK.ad4c41f260.cmt"
+ },
+ {
+  "from": "commentaries/gill/MAL.cmt",
+  "to": "commentaries/gill/MAL.a42e79fe60.cmt"
+ },
+ {
+  "from": "commentaries/gill/MAT.cmt",
+  "to": "commentaries/gill/MAT.5e593a5e37.cmt"
+ },
+ {
+  "from": "commentaries/gill/MIC.cmt",
+  "to": "commentaries/gill/MIC.725445e0e0.cmt"
+ },
+ {
+  "from": "commentaries/gill/MRK.cmt",
+  "to": "commentaries/gill/MRK.2a1f504158.cmt"
+ },
+ {
+  "from": "commentaries/gill/NAM.cmt",
+  "to": "commentaries/gill/NAM.1f08e7316f.cmt"
+ },
+ {
+  "from": "commentaries/gill/NEH.cmt",
+  "to": "commentaries/gill/NEH.8f914dead6.cmt"
+ },
+ {
+  "from": "commentaries/gill/NUM.cmt",
+  "to": "commentaries/gill/NUM.9c13dfebbd.cmt"
+ },
+ {
+  "from": "commentaries/gill/OBA.cmt",
+  "to": "commentaries/gill/OBA.f36b158b38.cmt"
+ },
+ {
+  "from": "commentaries/gill/PHM.cmt",
+  "to": "commentaries/gill/PHM.59918bd17c.cmt"
+ },
+ {
+  "from": "commentaries/gill/PHP.cmt",
+  "to": "commentaries/gill/PHP.40d56f07d7.cmt"
+ },
+ {
+  "from": "commentaries/gill/PRO.cmt",
+  "to": "commentaries/gill/PRO.88580a8813.cmt"
+ },
+ {
+  "from": "commentaries/gill/PSA.cmt",
+  "to": "commentaries/gill/PSA.95c4f6c6ec.cmt"
+ },
+ {
+  "from": "commentaries/gill/REV.cmt",
+  "to": "commentaries/gill/REV.db314cffe5.cmt"
+ },
+ {
+  "from": "commentaries/gill/ROM.cmt",
+  "to": "commentaries/gill/ROM.35c214a196.cmt"
+ },
+ {
+  "from": "commentaries/gill/RUT.cmt",
+  "to": "commentaries/gill/RUT.22e180dc29.cmt"
+ },
+ {
+  "from": "commentaries/gill/SNG.cmt",
+  "to": "commentaries/gill/SNG.f2cb571a8c.cmt"
+ },
+ {
+  "from": "commentaries/gill/TIT.cmt",
+  "to": "commentaries/gill/TIT.623d80ca64.cmt"
+ },
+ {
+  "from": "commentaries/gill/ZEC.cmt",
+  "to": "commentaries/gill/ZEC.fe1fb955d3.cmt"
+ },
+ {
+  "from": "commentaries/gill/ZEP.cmt",
+  "to": "commentaries/gill/ZEP.51475003b0.cmt"
+ }
+]

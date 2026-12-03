@@ -10,6 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const C = path.join(root, 'content');
@@ -258,8 +259,30 @@ for (const d of devotionals) {
   for (const m of d.months) ts += `      ${m}: ${imp(`./devotionals/${d.id}/${String(m).padStart(2, '0')}.json`)},\n`;
   ts += `    },\n  },\n`;
 }
-ts += `};\n\nexport const libraryCatalog: any[] = require('./library/catalog.json');\n\n// Library books are data files (assets), read when opened — see src/lib/assets.ts.\nexport const libraryBooks: Record<string, number> = {\n`;
-for (const b of catalog) ts += `  ${q(b.id)}: require(${q(`./library/${b.id}.book`)}),\n`;
+// Built-in vs downloaded content: books listed in content/bundled.txt (by id or "category:x")
+// are packed into the app; every other book, and every commentary, is published to the church's
+// web host (npm run content:publish) and downloaded the first time it is opened. Remote files
+// carry a content hash in their name, so an updated book is fetched afresh.
+const bundledFile = path.join(C, 'bundled.txt');
+const bundledRules = exists(bundledFile) ? fs.readFileSync(bundledFile, 'utf8').split('\n').map((l) => l.replace(/#.*/, '').trim()).filter(Boolean) : null;
+const isBundled = (b) => !bundledRules || bundledRules.some((r) => (r.startsWith('category:') ? b.category === r.slice(9) : b.id === r));
+const remoteOf = (rel) => {
+  const buf = fs.readFileSync(path.join(C, rel));
+  const hash = crypto.createHash('sha1').update(buf).digest('hex').slice(0, 10);
+  return { path: rel.replace(/(\.[a-z]+)$/, `.${hash}$1`), bytes: buf.length };
+};
+const remoteFiles = [];
+const sourceExpr = (rel, bundled) => {
+  if (bundled) return `require(${q(`./${rel}`)})`;
+  const r = remoteOf(rel);
+  remoteFiles.push({ from: rel, to: r.path });
+  return JSON.stringify(r);
+};
+ts += `};\n\nexport const libraryCatalog: any[] = require('./library/catalog.json');\n\n`;
+ts += `// A built-in data file (asset module), or one downloaded on first use — see src/lib/remote.ts.\n`;
+ts += `export type RemoteFile = { path: string; bytes: number };\nexport type ContentSource = number | RemoteFile;\n\n`;
+ts += `export const libraryBooks: Record<string, ContentSource> = {\n`;
+for (const b of catalog) ts += `  ${q(b.id)}: ${sourceExpr(`library/${b.id}.book`, isBundled(b))},\n`;
 ts += `};\n\nexport const hymnal: any = ${hasHymnal ? `require('./hymnal/hymnal.json')` : 'null'};\n\nexport const hymnAudio: Record<string, any> = {\n`;
 for (const a of audio) ts += `  ${q(a)}: require(${q(`./hymnal/audio/${a}`)}),\n`;
 ts += `};\n\nexport const dailyVerses: any[] = ${hasDaily ? `require('./daily-verses.json')` : '[]'};\n`;
@@ -275,19 +298,22 @@ ts += `\n// Nave's Topical Bible: the whole index, and verse → topic lookups p
 ts += `export const topicalSource: number | null = ${topicalOn ? `require('./topical/nave.dat')` : 'null'};\n`;
 ts += `export const topicsByBook: Record<string, number> = {\n${topicalBooks.map((b) => `  ${q(b)}: require(${q(`./topical/by-book/${b}.dat`)}),\n`).join('')}};\n`;
 ts += `\n// Commentary books are data files (assets), read on demand — see src/lib/commentaries.ts.\n`;
-ts += `export const commentarySources: Record<string, { meta: any; books: Record<string, number> }> = {\n`;
+ts += `export const commentarySources: Record<string, { meta: any; books: Record<string, ContentSource> }> = {\n`;
 for (const c of commentaries) {
   ts += `  ${q(c.id)}: {\n    meta: ${JSON.stringify(c.meta)},\n    books: {\n`;
-  for (const b of c.books) ts += `      ${q(b)}: require(${q(`./commentaries/${c.id}/${b}.cmt`)}),\n`;
+  for (const b of c.books) ts += `      ${q(b)}: ${sourceExpr(`commentaries/${c.id}/${b}.cmt`, !bundledRules)},\n`;
   ts += `    },\n  },\n`;
 }
 ts += `};\n`;
 fs.writeFileSync(path.join(C, 'registry.ts'), ts);
+// The list of files to publish to the web host (npm run content:publish).
+fs.writeFileSync(path.join(C, 'remote-files.json'), JSON.stringify(remoteFiles, null, 1) + '\n');
 
 console.log(`bibles: ${bibles.map((b) => `${b.id}(${b.books.length} books)`).join(', ') || 'none'}`);
 console.log(`plans: ${plans.map((p) => p.id).join(', ') || 'none'}`);
 console.log(`devotionals: ${devotionals.map((d) => `${d.id}(${d.months.length} months)`).join(', ') || 'none'}`);
-console.log(`library: ${catalog.length} books`);
+console.log(`library: ${catalog.length} books (${catalog.filter(isBundled).length} built in, ${catalog.length - catalog.filter(isBundled).length} downloaded on demand)`);
+console.log(`files to publish for download: ${remoteFiles.length} (${(remoteFiles.reduce((n, f) => n + fs.statSync(path.join(C, f.from)).size, 0) / 1e6).toFixed(0)} MB) — npm run content:publish`);
 console.log(`hymnal: ${hasHymnal ? 'yes' : 'no'}, audio files: ${audio.length}`);
 console.log(`commentaries: ${commentaries.map((c) => `${c.id}(${c.books.length} books, ${c.mb} MB)`).join(', ') || 'none'}`);
 console.log(`cross-references: ${xrefBooks.length} books; Strong's tagged KJV: ${strongsBooks.length} books, lexicons: ${['hebrew.dat', 'greek.dat'].filter((f) => exists(path.join(C, 'strongs', f))).length}/2`);

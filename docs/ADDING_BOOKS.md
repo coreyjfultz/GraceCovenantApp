@@ -210,3 +210,21 @@ address).
 | Heidelberg Catechism | Ursinus & Olevianus | 1563 | CCEL https://www.ccel.org/ccel/anonymous/heidelberg |
 | Canons of Dort | Synod of Dort | 1619 | CCEL https://www.ccel.org/ccel/anonymous/canonsofdort |
 | Belgic Confession | Guido de Brès | 1561 | CCEL https://www.ccel.org/ccel/anonymous/bcf |
+
+## Built-in and downloaded books
+
+To keep the app small, only the books listed in `content/bundled.txt` (by id, or
+`category:confession` style) are built into the app. Every other library book, and every
+commentary, is downloaded the first time a member opens it, then kept on the phone for
+offline reading (Settings → Offline library can fetch everything at once or free the space).
+
+After adding or changing books:
+
+1. `npm run content:index` — rebuilds the catalog and lists the files to publish
+   (`content/remote-files.json`); each file's name carries a hash of its contents.
+2. `npm run content:publish` — copies them to `.content-publish/app-content/` and, if a
+   Hostinger upload link is set (see the script's header), uploads only the new ones to
+   `public_html/app-content/` on the church website (`church.config.ts → content.baseUrl`).
+3. Build the app as usual. **Publish before releasing a build**, or new books won't open.
+
+Published files never change (an updated book gets a new name), so old app versions keep working.

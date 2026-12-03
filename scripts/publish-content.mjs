@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+/**
+ * Publish the library books and commentaries that the app downloads on demand.
+ *
+ *   npm run content:index          # first: decides what is built in vs downloaded (content/bundled.txt)
+ *   npm run content:publish        # prepares .content-publish/app-content/ and uploads what's new
+ *
+ * The files go to the folder named by church.config.ts → content.baseUrl (on the church's
+ * Hostinger website: public_html/app-content). Each file's name carries a hash of its contents,
+ * so files never change once published: only new or changed books are uploaded, and the app
+ * fetches the new name when a book is updated.
+ *
+ * Uploading uses Hostinger's file-upload link (TUS). Get one in hPanel or through Hostinger's API
+ * ("Generate upload URL" for the website) and pass it in the environment:
+ *   HOSTINGER_UPLOAD_URL=… HOSTINGER_AUTH_KEY=… HOSTINGER_REST_AUTH_KEY=… npm run content:publish
+ * Without those, the script only prepares the folder (upload it with FTP or the File Manager).
+ * Options: --dry-run (list what would upload), --all (upload everything, not only missing files).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const C = path.join(ROOT, 'content');
+const OUT = path.join(ROOT, '.content-publish', 'app-content');
+const args = process.argv.slice(2);
+const DRY = args.includes('--dry-run');
+const ALL = args.includes('--all');
+
+const config = fs.readFileSync(path.join(ROOT, 'src/church.config.ts'), 'utf8');
+const BASE = (config.match(/content:\s*\{[^}]*baseUrl:\s*'([^']+)'/) || [])[1]?.replace(/\/+$/, '');
+if (!BASE) throw new Error('Set church.config.ts → content.baseUrl first.');
+const FOLDER = new URL(BASE).pathname.replace(/^\/+|\/+$/g, ''); // e.g. "app-content"
+
+const files = JSON.parse(fs.readFileSync(path.join(C, 'remote-files.json'), 'utf8'));
+fs.rmSync(OUT, { recursive: true, force: true });
+for (const f of files) {
+  const dest = path.join(OUT, f.to);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.copyFileSync(path.join(C, f.from), dest);
+}
+// Let the app's web version read the files, and let phones cache them for good (names never change).
+fs.writeFileSync(
+  path.join(OUT, '.htaccess'),
+  ['<IfModule mod_headers.c>', '  Header set Access-Control-Allow-Origin "*"', '  Header set Cache-Control "public, max-age=31536000, immutable"', '</IfModule>', 'Options -Indexes', ''].join('\n'),
+);
+const bytes = files.reduce((n, f) => n + fs.statSync(path.join(OUT, f.to)).size, 0);
+console.log(`Prepared ${files.length} files (${(bytes / 1e6).toFixed(0)} MB) in ${path.relative(ROOT, OUT)}/`);
+
+const UPLOAD = process.env.HOSTINGER_UPLOAD_URL?.replace(/\/+$/, '');
+const AUTH = process.env.HOSTINGER_AUTH_KEY;
+const REST = process.env.HOSTINGER_REST_AUTH_KEY;
+if (!UPLOAD || !AUTH || !REST) {
+  console.log(`No upload link set — upload ${path.relative(ROOT, OUT)}/ to public_html/${FOLDER}/ yourself, or see the header of this script.`);
+  process.exit(0);
+}
+
+const published = async (rel) => {
+  try {
+    const r = await fetch(`${BASE}/${rel}`, { method: 'HEAD' });
+    return r.ok;
+  } catch {
+    return false;
+  }
+};
+const headers = { 'X-Auth': AUTH, 'X-Auth-Rest': REST, 'Tus-Resumable': '1.0.0' };
+async function upload(rel) {
+  const data = fs.readFileSync(path.join(OUT, rel));
+  const url = `${UPLOAD}/${FOLDER}/${rel}?override=true`;
+  const make = await fetch(url, { method: 'POST', headers: { ...headers, 'Upload-Length': String(data.length), 'Upload-Offset': '0' } });
+  if (make.status !== 201) throw new Error(`${rel}: create failed (${make.status} ${await make.text()})`);
+  const put = await fetch(url, { method: 'PATCH', headers: { ...headers, 'Content-Type': 'application/offset+octet-stream', 'Upload-Offset': '0' }, body: data });
+  if (put.status !== 204) throw new Error(`${rel}: upload failed (${put.status} ${await put.text()})`);
+}
+
+const todo = [];
+for (const rel of ['.htaccess', ...files.map((f) => f.to)]) if (ALL || rel === '.htaccess' || !(await published(rel))) todo.push(rel);
+console.log(`${todo.length} file(s) to upload${DRY ? ' (dry run)' : ''}.`);
+if (DRY) {
+  for (const rel of todo.slice(0, 50)) console.log('  ' + rel);
+  process.exit(0);
+}
+let done = 0;
+for (const rel of todo) {
+  for (let tries = 1; ; tries++) {
+    try {
+      await upload(rel);
+      break;
+    } catch (e) {
+      if (tries >= 3) throw e;
+      await new Promise((r) => setTimeout(r, 2000 * tries));
+    }
+  }
+  if (++done % 25 === 0 || done === todo.length) console.log(`  uploaded ${done}/${todo.length}`);
+}
+console.log('Done.');

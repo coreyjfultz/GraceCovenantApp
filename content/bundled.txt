@@ -1,0 +1,18 @@
+# Library books built into the app, so it is useful offline from the first launch.
+# Every other library book, and every commentary, is downloaded the first time it is opened
+# (from church.config.ts → content.baseUrl; publish them with `npm run content:publish`).
+# One entry per line: a book id, or "category:<name>" for a whole category.
+category:confession
+category:catechism
+pilgrims-progress
+grace-abounding
+all-of-grace
+precious-remedies
+mortification-of-sin
+sibbes-bruised-reed
+call-to-the-unconverted
+ryle-holiness
+body-of-divinity
+owen-communion-with-god
+bounds-power-through-prayer
+olney-hymns

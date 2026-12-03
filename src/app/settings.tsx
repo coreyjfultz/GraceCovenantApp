@@ -1,9 +1,14 @@
 import { Stack } from 'expo-router';
+import { useState } from 'react';
 import { Platform, View } from 'react-native';
 
-import { Chip, Group, ListItem, Note, Row, Screen, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
+import { Button, Chip, Group, ListItem, Note, Row, Screen, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { isTranslationAvailable, TRANSLATIONS } from '@/lib/bible/source';
-import { notify } from '@/lib/dialogs';
+import { remoteCommentaryFiles } from '@/lib/commentaries';
+import { attempt, confirm, notify } from '@/lib/dialogs';
+import { remoteBooks } from '@/lib/library';
+import { downloadedSummary, removeAllDownloads, saveAllForOffline, useDownloads } from '@/lib/remote';
+import { formatMB } from '@/lib/sermons/downloads';
 import { formatTime24 } from '@/lib/format';
 import { scheduleDailyVerseReminders } from '@/lib/notifications';
 import { usePrefs } from '@/lib/prefs';
@@ -71,6 +76,59 @@ export default function Settings() {
         </Group>
         <Txt variant="small" style={{ marginTop: space.sm, color: colors.textMuted }}>Text size and page colour are under “Aa” in any reader.</Txt>
       </Section>
+
+      {Platform.OS !== 'web' ? <OfflineLibrary /> : null}
     </Screen>
+  );
+}
+
+/**
+ * Most library books and the commentaries download the first time they're opened. Here a member
+ * can see what's on the phone, fetch everything at once (on Wi-Fi), or free the space.
+ */
+function OfflineLibrary() {
+  useDownloads();
+  const { colors } = useTheme();
+  const [busy, setBusy] = useState<{ done: number; of: number } | null>(null);
+  const books = remoteBooks();
+  const comments = remoteCommentaryFiles();
+  const b = downloadedSummary(books);
+  const c = downloadedSummary(comments);
+  const total = (list: { bytes: number }[]) => list.reduce((n, f) => n + f.bytes, 0);
+  const getAll = async (files: typeof books, label: string) => {
+    const left = files.filter((f) => !downloadedSummary([f]).count);
+    if (!left.length) return;
+    if (!(await confirm(`Download ${label}?`, `${left.length} files, ${formatMB(total(left))}. Best done on Wi-Fi. You can keep using the app meanwhile.`, 'Download'))) return;
+    setBusy({ done: 0, of: left.length });
+    await attempt(() => saveAllForOffline(left, (done) => setBusy({ done, of: left.length })));
+    setBusy(null);
+  };
+  return (
+    <Section title="Offline library">
+      <Group>
+        <ListItem icon="library-outline" title="Library books on this phone" subtitle={`${b.count} of ${books.length} · ${formatMB(b.bytes) || '0 MB'} (the rest download when opened)`} />
+        <ListItem icon="book-outline" title="Commentaries on this phone" subtitle={`${c.count} of ${comments.length} Bible books · ${formatMB(c.bytes) || '0 MB'}`} last />
+      </Group>
+      {busy ? (
+        <Txt variant="small" style={{ marginTop: space.sm }}>Downloading {busy.done} of {busy.of}…</Txt>
+      ) : (
+        <Row wrap style={{ marginTop: space.sm, gap: space.sm }}>
+          <Button small variant="secondary" icon="download-outline" title={`All books (${formatMB(total(books))})`} onPress={() => getAll(books, 'the whole library')} />
+          <Button small variant="secondary" icon="download-outline" title={`All commentaries (${formatMB(total(comments))})`} onPress={() => getAll(comments, 'all the commentaries')} />
+          {b.count + c.count ? (
+            <Button
+              small
+              variant="ghost"
+              icon="trash-outline"
+              title="Remove downloads"
+              onPress={async () => {
+                if (await confirm('Remove downloaded books and commentaries?', 'They download again when you next open them. Your notes and reading places are kept.', 'Remove', true)) removeAllDownloads();
+              }}
+            />
+          ) : null}
+        </Row>
+      )}
+      <Txt variant="small" style={{ marginTop: space.sm, color: colors.textMuted }}>The Bible, confessions, catechisms, devotionals and a few favourite books are always built in.</Txt>
+    </Section>
   );
 }
