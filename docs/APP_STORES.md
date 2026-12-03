@@ -27,7 +27,9 @@ company (or your old invoices and emails) **before creating anything new**:
    *Grace Covenant Church - IN* (`com.subsplashconsulting.s_79PZ3Q`, from the developer the church
    bought it from). A store listing's package name can never change, so this app is published as
    a **new listing** under its own ID, `com.gracecovenantchurch.app` (Android and iPhone), in the
-   same account. See *Retiring the old app* below.
+   same account. **Done for Google Play:** the old app was deleted from the Play Console in
+   December 2026 (its ID stays retired; nothing else is affected). The steps below are kept for
+   the iPhone app and for reference.
 
 ## Step 1 — D-U-N-S number (both stores need it)
 
