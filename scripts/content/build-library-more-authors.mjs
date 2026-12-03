@@ -1234,7 +1234,13 @@ function layoutText(id, opts = {}) {
     const ls = wide.map((x) => x.l).sort((a, b) => a - b), rs = wide.map((x) => x.r).sort((a, b) => b - a);
     let L = ls[Math.min(1, ls.length - 1)], R = rs[Math.min(1, rs.length - 1)];
     // (medianColumn added here) glosses beside many lines: the column is where most lines begin and end
-    if (opts.medianColumn) { L = median(wide.map((x) => x.l)); R = median(wide.map((x) => x.r)); }
+    if (opts.medianColumn) {
+      // the justified edges: the positions where most words begin (left) and end (right)
+      const peak = (vals) => { const h = new Map(); for (const v of vals) { const k = Math.round(v / 12); h.set(k, (h.get(k) || 0) + 1); } let best = null; for (const [k, n] of h) if (!best || n > best[1]) best = [k, n]; return best ? best[0] * 12 : 0; };
+      const ws = wide.flatMap((x) => x.words);
+      L = peak(ws.map((w) => w.l)); R = peak(ws.map((w) => w.r));
+      if (!(R > L + H * 10)) { L = median(wide.map((x) => x.l)); R = median(wide.map((x) => x.r)); }
+    }
     // specks and marks in the margins: words outside the text column
     lines = lines.map((x) => {
       if (x.noPos) return x;
@@ -1840,10 +1846,26 @@ BOOKS.push({
     const intro = b.chapters[1];
     intro.blocks = intro.blocks.filter((x) => !(x.t === 'h' && /^A Dissertation/.test(x.text)));
     edwardsTidy(b);
+    // the Hebrew and Greek words of chapter II, section vi, lost in the transcription ("(NOT ENGLISH)"), supplied as the
+    // Worcester edition prints them, transliterated (reprint, New York, 1851, vol. II, pp. 246–7; archive.org theworksofedward02edwauoft)
+    mapText(b, (t) => t
+      .replace('get me honour (NOT ENGLISH) I will be glorified)', 'get me honour (Ikhabhedha, I will be glorified)')
+      .replace('the Hebrew word (NOT ENGLISH) which is most commonly used', 'the Hebrew word Cabhodh, which is most commonly used')
+      .replace('either the verb, (NOT ENGLISH) which signifies to be heavy', 'either the verb Cabhadh, which signifies to be heavy')
+      .replace('from the adjective (NOT ENGLISH) which signifies heavy', 'from the adjective Cabhedh, which signifies heavy')
+      .replace('The noun (NOT ENGLISH) signifies gravity', 'The noun Cobhedh signifies gravity')
+      .replace('Exod. xix. 16. (NOT ENGLISH) nubes gravis, Vulg. densissima,) a dense', 'Exod. xix. 16. (Gnanatz Cobhedh, nubes gravis, Vulg. densissima,) a dense')
+      .replace('The Hebrew word (NOT ENGLISH) which is commonly translated glory', 'The Hebrew word Cabhodh, which is commonly translated glory')
+      .replace('is the Greek word (NOT ENGLISH) in the New. For as the word (NOT ENGLISH) is generally translated by the just mentioned Greek word (NOT ENGLISH) in the Septuagint', 'is the Greek word δόξα in the New. For as the word Cabhodh is generally translated by the just mentioned Greek word δόξα in the Septuagint'));
+    mapText(b, (t) => { if (/NOT ENGLISH/.test(t)) console.warn(`  ! end-of-creation: a word still missing: ${t.slice(t.indexOf('NOT ENGLISH') - 60, t.indexOf('NOT ENGLISH') + 30)}`); return t; });
   },
 });
+// Not built by default (skip): CCEL's transcription of Original Sin lost some sixty-five Greek and Hebrew
+// words ("(NOT ENGLISH)"), several of them the very words the argument turns on (φύσει, τέκνα in
+// Eph. ii. 3; σάρξ and πνεῦμα in Rom. vii–viii). Build it with --only edwards-original-sin once they are
+// supplied (the 1851 reprint of the Worcester edition, archive.org theworksofedward02edwauoft, prints them).
 BOOKS.push({
-  id: 'edwards-original-sin', kind: 'ccel', work: 'edwards/works1', title: 'The Great Christian Doctrine of Original Sin Defended', author: 'Jonathan Edwards', year: 1758, category: 'theology',
+  id: 'edwards-original-sin', kind: 'ccel', skip: true, work: 'edwards/works1', title: 'The Great Christian Doctrine of Original Sin Defended', author: 'Jonathan Edwards', year: 1758, category: 'theology',
   description: 'Edwards’s last great treatise, in reply to Dr. John Taylor of Norwich: the evidence of original sin from the universal sinfulness and mortality of mankind, from Genesis and the texts of the Old and New Testaments (above all Romans 5:12–21), and from redemption by Christ, with answers to the objections — including his account of Adam’s federal headship and the imputation of his sin. ' + HICKMAN,
   flags: ['--only', 'vi', '--level', '4', '--min-chars', '0'],
   build: (chs) => edwardsOutline(chs, {
@@ -2390,8 +2412,9 @@ const TYN = [
 BOOKS.push({
   id: 'tyndale-obedience-of-a-christian-man', kind: 'ocr', title: 'The Obedience of a Christian Man', author: 'William Tyndale', year: 1528, category: 'reformer',
   description: `Tyndale’s defence, written in exile at Antwerp, of the Scriptures in the mother tongue and of the obedience God requires of children, wives, servants and subjects — and his attack on the false power of the pope and prelates, the sacraments of their making and the “four senses” of the schoolmen, for the plain literal sense of Scripture. In the modernised spelling of The Works of the English Reformers: William Tyndale and John Frith, vol. I (London: Religious Tract Society, 1831), without the marginal notes. ${SCAN} that edition, checked against four other copies.`,
-  source: 'https://archive.org/details/bub_gb_8qoMAAAAIAAJ', ia: 'bub_gb_8qoMAAAAIAAJ', witness: ['worksenglishref00russgoog', 'worksenglishref01russgoog', 'worksenglishref05russgoog', 'The_Works_of_the_English_Reformers'], confusables: true, majority: true,
-  layout: { anchorNotes: true, verse: false, capsHeads: true, headPasses: 2, marginTol: 0.5, medianColumn: true, heads: ['THE OBEDIENCE OF', 'A CHRISTIAN MAN', 'PREFACE TO', 'THE READER', 'THE PROLOGUE', 'UNTO THE BOOK', 'OBEDIENCE OF A CHRISTIAN MAN'] },
+  source: 'https://archive.org/details/bub_gb_8qoMAAAAIAAJ', ia: 'bub_gb_8qoMAAAAIAAJ', witness: ['bub_gb_8qoMAAAAIAAJ', 'worksenglishref00russgoog', 'worksenglishref01russgoog', 'worksenglishref05russgoog', 'The_Works_of_the_English_Reformers'], confusables: true, majority: true,
+  // the Obedience's pages (178–395) are read afresh with Tesseract (reocrPages); archive.org's readings of all five copies are the witnesses
+  layout: { reocr: true, pages: [176, 396], anchorNotes: true, verse: false, capsHeads: true, headPasses: 2, marginTol: 0.5, medianColumn: true, heads: ['THE OBEDIENCE OF', 'A CHRISTIAN MAN', 'PREFACE TO', 'THE READER', 'THE PROLOGUE', 'UNTO THE BOOK', 'OBEDIENCE OF A CHRISTIAN MAN'] },
   from: '^(?:⟦[qvn]⟧)?OBEDIENCE\\s+OF\\s+A\\s+CHRISTIAN\\s+MAN,?$', to: '^(?:⟦[qvn]⟧)?(?:THE\\s+)?PRACTICE\\s+OF\\s+PRELATES', toAfter: 'COMPENDIOUS',
   anchors: seqAnchors(TYN.map(([re, t, o = {}]) => [re, t, o])),
   // the running heads carry the author's name ("166 PREFACE TO [Tyndale.", "Tyndale.] THE READER. 181")

@@ -9,14 +9,16 @@
  *   boston-covenant-of-grace          Thomas Boston, A View of the Covenant of Grace (Whole
  *                                     Works, vol. 8, Aberdeen, 1848)
  *   winslow-work-of-the-holy-spirit   Octavius Winslow, The Inquirer Directed to an Experimental
- *                                     and Practical View of the Work of the Holy Spirit
+ *                                     and Practical View of the Work of the Holy Spirit (London, 1846)
  *   miller-creeds-and-confessions     Samuel Miller, The Utility and Importance of Creeds and
  *                                     Confessions (Philadelphia, 1839)
  *   miller-ruling-elder               Samuel Miller, An Essay on the Warrant, Nature, and Duties
- *                                     of the Office of the Ruling Elder
+ *                                     of the Office of the Ruling Elder (Philadelphia, 1832)
  *   duncan-colloquia-peripatetica     John Duncan, Colloquia Peripatetica, ed. W. Knight
- *   brown-haddington-systematic-theology  John Brown of Haddington, A Compendious View of
- *                                     Natural and Revealed Religion
+ *                                     (Edinburgh, 1879)
+ *   brown-haddington-systematic-theology-1, -2  John Brown of Haddington, A Compendious View
+ *                                     of Natural and Revealed Religion (Philadelphia, 1819), in
+ *                                     two parts
  * (the books actually built are the BOOKS entries below; see each one's comment)
  *
  *   node scripts/content/build-library-scans-3.mjs <rawDir> [--only id,id] [--out-dir dir]
@@ -92,7 +94,9 @@ function mapBlocks(b, fn) {
 // Also a dropped space after a short word before "a"/"the" ("isa king's son", "tothe horns").
 const finalFix = (t) =>
   t.replace(/\bhut\b/g, 'but').replace(/([,:;.!?—] )u (?=[A-Z][a-z])/g, '$1“')
-    .replace(/\b(is|as)a\b(?= [a-z’'-])/g, '$1 a').replace(/\btothe\b/g, 'to the');
+    .replace(/\b(is|as)a\b(?= [a-z’'-])/g, '$1 a').replace(/\btothe\b/g, 'to the')
+    // "1s" for "is", and a stray full stop for a space between short words ("to.a life")
+    .replace(/\b1s\b/g, 'is').replace(/\b(to|of|in|is|as|on|by|at|be)\.(a|an|the)\b(?= [a-z])/g, '$1 $2');
 function writeBook(book) {
   mapBlocks(book, (x) => (typeof x === 'string' ? finalFix(x) : { ...x, text: finalFix(x.text) }));
   const ordered = {
@@ -2033,7 +2037,7 @@ function brownTidy(b) {
   console.log(`  Brown: ${sigs} texts, ${dropped} footnote blocks dropped, ${heads} headings`);
 }
 BOOKS.push({
-  id: 'brown-1-peter', kind: 'ocr', title: 'Expository Discourses on the First Epistle of the Apostle Peter', author: 'John Brown', year: 1848, category: 'sermons',
+  id: 'brown-1-peter', kind: 'ocr', title: 'Expository Discourses on the First Epistle of the Apostle Peter', author: 'John Brown (of Edinburgh)', year: 1848, category: 'sermons',
   inlineHeads: [String.raw`\d{1,3}\s+[A-Z][A-Z ,.—'’-]{3,60}[.,]?\s+[\[|I(]?[pPD][Ii][Ss][Cc][.,]\s*[ivxlcIVXLCtTrRuUHe]{1,6}[.,]?\]?`],
   description: '',
   source: 'https://archive.org/details/expositorydiscou0000brow', ia: 'expositorydiscou0000brow', witness: ['expositorydiscou00brow', 'expositorydiscou00brow_0'], confusables: true, majority: true,
@@ -2346,7 +2350,7 @@ const haddHeadInLine = (l) => (/[a-z]{3}/.test(l) ? l.replace(/(?:^|\s)(?:[xvi]{
 const HADD_HEADS = ['Address to Students of Divinity, &c.', 'Address to Students of Divinity', ...HADD.flatMap(([, , cs]) => cs), 'Of the Social Exercise of Church Power', 'Natural and Revealed Religion'];
 const HADD_DESC = (part) => `John Brown of Haddington's body of divinity, written for his students: ${part}, each doctrine stated with its Scripture proofs and closed with a searching “Reflect” addressed to the reader's own soul. From a scan of the 1819 Philadelphia edition, checked against a second copy.`;
 BOOKS.push({
-  id: 'brown-haddington-systematic-theology', kind: 'ocr', title: 'A Compendious View of Natural and Revealed Religion', author: 'John Brown of Haddington', year: 1782, category: 'theology',
+  id: 'brown-haddington-systematic-theology', kind: 'ocr', title: 'A Compendious View of Natural and Revealed Religion', author: 'John Brown (of Haddington)', year: 1782, category: 'theology',
   description: '',
   source: 'https://archive.org/details/compendiousviewo00bro', ia: 'compendiousviewo00bro', witness: ['compendiousviewo0000brow'], confusables: true,
   layout: { pages: [10, 600], heads: HADD_HEADS, keepHead: /^(ADDRESS|BOOK|CHAP)/, lineFix: (l) => quoteMarks(braceY(haddHeadInLine(l))) },
