@@ -123,7 +123,16 @@ When it asks for addresses, answer (with your domain in place of `example.org`):
 | `SITE_URL` | the church website, e.g. `https://example.org` |
 | `PROXY_DOMAIN` | leave the default (not used; Cloudflare does this job) |
 
-Then log out and back in (so your user can run Docker), and start it:
+Because the script ran with `sudo`, give your own account Docker access and the project
+folder (later steps write to it without `sudo`):
+
+```bash
+sudo usermod -aG docker $USER
+sudo chown -R $USER: /opt/supabase-project
+exit                       # then log back in; `groups` should now list docker
+```
+
+Then start it:
 
 ```bash
 cd /opt/supabase-project
