@@ -57,6 +57,17 @@ The scripts this guide uses are in `deploy/selfhost/`.
 - **Start with the computer:** in Settings → Automatic Start Action, choose **Always start this virtual machine automatically**.
 - **Shut down cleanly:** in Settings → Automatic Stop Action, choose **Shut down the guest operating system**.
 
+**Windows (VirtualBox, on Windows Home or Pro):**
+- **Create it:** New → name `church-app`, the Ubuntu Server ISO, type Linux / Ubuntu (64-bit).
+  Tick **Skip Unattended Installation**, so you install Ubuntu yourself in step 2. Use the
+  sizes above; a dynamically allocated VDI disk is fine.
+- **Network:** Settings → Network → Adapter 1 → **Bridged Adapter**, on the computer's
+  wired network card. (The default, NAT, hides the VM from the church network.)
+- **Don't mix it with Hyper-V.** If Hyper-V, WSL 2 or "Virtual Machine Platform" is turned on
+  in Windows Features, VirtualBox still runs but more slowly. Turn them off unless something
+  else on the computer needs them.
+- **Starting it with Windows:** see step 8, "VirtualBox".
+
 **Proxmox or another hypervisor:** use the same sizes, and turn on "start at boot".
 
 **So it comes back after a power cut:**
@@ -248,9 +259,9 @@ power returns → computer turns on (BIOS) → Windows starts → Hyper-V starts
   → every 5 minutes, a health check restarts anything that stopped
 ```
 
-**On the church computer (Windows).** Use **Hyper-V**: it runs VMs as a Windows service, so they
-start at boot even if nobody signs in to Windows. Hyper-V needs Windows 10/11 **Pro** (or
-Windows Server); on Windows Home, see the note at the end.
+**On the church computer (Windows).** With **Hyper-V** (Windows 10/11 Pro), VMs run as a
+Windows service, so they start at boot even if nobody signs in. With **VirtualBox**, see
+"VirtualBox instead of Hyper-V" after this list.
 
 1. **Turn on after a power cut:** restart the computer, enter the BIOS/UEFI setup (usually F2,
    F10, F12 or Del at the logo) and set **Restore on AC Power Loss** (also called "AC Recovery" or
@@ -293,17 +304,34 @@ sudo systemctl is-enabled cloudflared            # the tunnel (step 6) — shoul
 1. Unplug the church computer (yes, really) while the app is open on your phone.
 2. Plug it back in, and don't touch anything.
 3. Within about 5 minutes the app should work again (sign in, open chat).
-4. If not: check the BIOS setting (computer didn't turn on), Hyper-V's start action (VM didn't
-   start), or `sudo systemctl status church-app cloudflared` inside the VM.
+4. If not: check the BIOS setting (computer didn't turn on), Hyper-V's start action or the
+   VirtualBox autostart service (VM didn't start), or `sudo systemctl status church-app
+   cloudflared` inside the VM.
 
 **Know when it's down:** a free monitor such as [UptimeRobot](https://uptimerobot.com) can check
 `https://app.example.org/auth/v1/health` every 5 minutes and email you if it stops answering
 (set it to treat any answer, even "No API key", as up — or check for the word "API").
 
-**Windows Home instead of Pro:** VirtualBox works too, but VMs don't start without someone
-signing in. Either upgrade to Pro (recommended), or set Windows to sign in automatically and add
-a Task Scheduler task "At log on" running
-`"C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" startvm "church-app" --type headless`.
+**VirtualBox instead of Hyper-V.** Do items 1, 2, 4 and 5 above. Instead of item 3, use
+VirtualBox's autostart service, which starts the VM when Windows boots, before anyone signs in:
+
+1. The Windows account that owns the VM must have a password (the service won't install
+   for an account without one).
+2. In PowerShell **as administrator**:
+   ```powershell
+   cd "C:\Program Files\Oracle\VirtualBox"
+   .\VBoxManage.exe modifyvm "church-app" --autostart-enabled on --autostart-delay 60
+   .\VBoxAutostartSvc.exe install --user=$env:USERNAME      # asks for that account's password
+   ```
+3. Check it with the reboot drill below. If the VM doesn't come back, use the fallback: set
+   Windows to sign in to that account automatically, and add a Task Scheduler task "At log
+   on" that runs
+   `"C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" startvm "church-app" --type headless`.
+
+VirtualBox doesn't always shut the VM down cleanly when Windows restarts for updates. The
+database is built to recover from that, and the nightly backups cover the rest. To be
+safer, set **Active hours** (item 4) wide, and before planned restarts shut the VM down
+first (`sudo poweroff` inside it).
 
 ## 9. Connect the app
 
