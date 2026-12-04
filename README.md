@@ -43,6 +43,10 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   created by admins, open or invite-only. Live updates and push notifications.
 - **Admin tools**: approve members, assign roles, manage sermons, events, volunteer slots,
   groups and resources. The pastor gets a prayer inbox.
+- **Sermon Workshop** (pastors): step-by-step sermon preparation with the library, doctrines
+  and Claude beside your notes. See `docs/SERMON_WORKSHOP.md`.
+
+**Windows**: the same app as a Windows program (installer or portable .exe). See `docs/DESKTOP.md`.
 
 ## Try it
 
@@ -65,7 +69,8 @@ src/lib/                 Bible, plans, devotionals, hymnal, data layer (demo + S
 content/                 Bible text, reading plan, devotionals, library books, hymnal
 scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
-docs/                    Guides: study tools, commentaries, notes & sermon outlines, adding books, the hymnal, the NASB, content format
+desktop/                 The Windows app (Electron around the web build)
+docs/                    Guides: study tools, commentaries, notes & sermon outlines, the Sermon Workshop, the Windows app, adding books, the hymnal, the NASB, content format
 ```
 
 ## Useful commands

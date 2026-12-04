@@ -1,0 +1,64 @@
+{
+  "name": "grace-covenant-desktop",
+  "productName": "Grace Covenant",
+  "version": "0.4.0",
+  "description": "Grace Covenant church app for Windows",
+  "author": "Grace Covenant Church",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.gracecovenant.app",
+    "productName": "Grace Covenant",
+    "artifactName": "Grace-Covenant-${version}.${ext}",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "app/**/*",
+      "app-config.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Grace Covenant",
+      "artifactName": "Grace-Covenant-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Grace-Covenant-${version}-portable.${ext}"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/coreyjfultz/GraceCovenantApp"
+  }
+}

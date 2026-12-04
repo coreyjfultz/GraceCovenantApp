@@ -56,7 +56,8 @@
     "typecheck": "tsc --noEmit",
     "build:web": "expo export --platform web",
     "test:db": "node supabase/tests/database.test.mjs",
-    "content:publish": "node scripts/publish-content.mjs"
+    "content:publish": "node scripts/publish-content.mjs",
+    "build:desktop": "node scripts/build-desktop.mjs"
   },
   "private": true
 }
