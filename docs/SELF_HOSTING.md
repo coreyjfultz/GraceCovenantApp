@@ -344,18 +344,20 @@ first (`sudo poweroff` inside it).
 
 ## 9. Connect the app
 
-In the app repository on your computer, put the values `install-app.sh` printed into `.env`:
+Put the values `install-app.sh` printed into `.env.production` in the app repository, and
+commit it:
 
 ```ini
 EXPO_PUBLIC_SUPABASE_URL=https://app.example.org
 EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
 ```
 
-Then build the app again: a new Android/iPhone build, or `npm start` to try it. The demo
-banner disappears.
+Both are public by design: the key ships inside every copy of the app, and the security rules
+protect the data. Never put the server's `SERVICE_ROLE_KEY` or `JWT_SECRET` there.
 
-For the **Windows app**, add the same two values as repository secrets on GitHub and run the
-"Windows app" workflow, or run `npm run build:desktop` on a Windows PC (`docs/DESKTOP.md`).
+Every production build then uses the server: the phone apps, the website (`npm run build:web`)
+and the Windows app (`docs/DESKTOP.md`). `npm start` stays in demo mode unless you also put
+the values in `.env`.
 
 **Sign up as the pastor straight away.** The first account created becomes the pastor and is
 approved automatically. Everyone after that waits for an admin's approval (More → Admin →

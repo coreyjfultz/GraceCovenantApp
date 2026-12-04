@@ -14,27 +14,19 @@ There are two files:
 
 ## Before you build: the server
 
-Like the phone apps, the Windows app has the server's address built in. Once the server is
-set up (`SETUP.md`), put its address and public key in `.env`:
+Like the phone apps, the Windows app has the server's address built in. It comes from
+`.env.production` in the repository, which holds the server's address and its publishable
+key. Both are public by design. If the server moves, change that file and build again.
 
-```
-EXPO_PUBLIC_SUPABASE_URL=https://your-server
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
-
-Without them the build stops. To build a demo version anyway, add `--demo`.
-
-If the server's address changes later, build the app again.
+To build a demo version with no server, add `--demo`.
 
 ## Building it on GitHub (easiest)
 
 GitHub builds it on a Windows computer of its own:
 
-1. In the repository on GitHub, open **Settings → Secrets and variables → Actions**. Add two
-   repository secrets, `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY`, with
-   the same values as in `.env`.
-2. Open **Actions → Windows app → Run workflow**. Leave "Build a demo version" unticked.
-3. After about 10 minutes, open the finished run and download **grace-covenant-windows**
+1. Open **Actions → Windows app → Run workflow** on `main`. Leave "Build a demo version"
+   unticked.
+2. After about 10 minutes, open the finished run and download **grace-covenant-windows**
    under Artifacts. It is a zip containing the two `.exe` files.
 
 To publish a version, push a tag:

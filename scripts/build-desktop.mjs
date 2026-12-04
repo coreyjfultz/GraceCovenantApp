@@ -2,7 +2,7 @@
 /**
  * Builds the Windows app (an installer .exe and a portable .exe) from the web build.
  *
- *   npm run build:desktop            # needs EXPO_PUBLIC_SUPABASE_URL and _ANON_KEY (in .env)
+ *   npm run build:desktop            # the live server, from .env.production
  *   npm run build:desktop -- --demo  # a demo-mode build, with no server
  *
  * The finished files are in desktop/release/. Run it on Windows, or let GitHub build it
@@ -18,9 +18,10 @@ const DESKTOP = path.join(ROOT, 'desktop');
 const demo = process.argv.includes('--demo');
 const run = (cmd, cwd = ROOT, env = {}) => execSync(cmd, { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
 
-// The server's address and key are built into the app, as for the phone apps.
-function readEnvFile() {
-  const file = path.join(ROOT, '.env');
+// The server's address and key are built into the app, as for the phone apps. Expo reads them
+// from these files (the first that sets a value wins), unless the environment sets them.
+function readEnvFile(name) {
+  const file = path.join(ROOT, name);
   if (!fs.existsSync(file)) return {};
   return Object.fromEntries(
     fs
@@ -31,12 +32,12 @@ function readEnvFile() {
       .map((m) => [m[1], m[2].replace(/^(['"])(.*)\1$/, '$2')]),
   );
 }
-const env = { ...readEnvFile(), ...process.env };
-const live = !!(env.EXPO_PUBLIC_SUPABASE_URL && env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
+const env = { ...readEnvFile('.env'), ...readEnvFile('.env.production'), ...readEnvFile('.env.local'), ...readEnvFile('.env.production.local'), ...process.env };
+const live = !demo && !!(env.EXPO_PUBLIC_SUPABASE_URL && env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
 if (!live && !demo) {
   console.error(
     '\nThe server isn’t set: EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY are empty.\n' +
-      'Put them in .env (see .env.example), or run `npm run build:desktop -- --demo` for a demo build.\n',
+      'Put them in .env.production (see .env.example), or run `npm run build:desktop -- --demo` for a demo build.\n',
   );
   process.exit(1);
 }
@@ -45,7 +46,8 @@ console.log(live ? `Server: ${env.EXPO_PUBLIC_SUPABASE_URL}` : 'Demo mode (no se
 // 1. The web build.
 const out = path.join(DESKTOP, 'app');
 fs.rmSync(out, { recursive: true, force: true });
-run(`npx expo export --platform web --output-dir "${out}" --clear`, ROOT, demo && !live ? { EXPO_PUBLIC_SUPABASE_URL: '', EXPO_PUBLIC_SUPABASE_ANON_KEY: '' } : {});
+// Empty values override the files, so --demo builds without a server.
+run(`npx expo export --platform web --output-dir "${out}" --clear`, ROOT, demo ? { EXPO_PUBLIC_SUPABASE_URL: '', EXPO_PUBLIC_SUPABASE_ANON_KEY: '' } : {});
 
 // 2. What the window needs to know: where library books come from.
 const churchConfig = fs.readFileSync(path.join(ROOT, 'src', 'church.config.ts'), 'utf8');

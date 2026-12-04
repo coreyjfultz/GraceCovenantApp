@@ -36,9 +36,11 @@ the server half of step 4.
    npx supabase db push          # creates all tables and security rules (runs every file in supabase/migrations)
    ```
    (Or paste `supabase/migrations/20261130000000_init.sql` into the Dashboard's SQL Editor.)
-3. Copy `.env.example` to `.env` and fill in the **Project URL** and **anon public key**
-   from Dashboard → Project Settings → API.
-4. Restart `npm start`. The demo banner disappears.
+3. Put the **Project URL** and the **publishable (anon) key** from Dashboard → Project
+   Settings → API into `.env.production`. Every production build (phone apps, website,
+   Windows app) uses it.
+4. To try it while developing, put the same values in `.env` and restart `npm start`. The
+   demo banner disappears.
 5. **Create the pastor's account first.** The very first account to sign up becomes the
    pastor, approved automatically. Everyone after that signs up as a member and waits for
    an admin to approve them (More → Admin dashboard → Members). This keeps the directory,
