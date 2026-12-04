@@ -30,7 +30,7 @@
       "output": "single",
       "favicon": "./assets/images/favicon.png",
       "name": "Grace Covenant",
-      "themeColor": "#1E3A5F"
+      "themeColor": "#0071BC"
     },
     "plugins": [
       "expo-router",
@@ -55,7 +55,7 @@
       [
         "expo-notifications",
         {
-          "color": "#1E3A5F"
+          "color": "#0071BC"
         }
       ],
       "expo-sharing",

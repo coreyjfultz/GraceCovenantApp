@@ -9,7 +9,7 @@ export const palette = {
     cardAlt: '#F1ECE2',
     text: '#1F2430',
     textMuted: '#686C76',
-    primary: '#1E3A5F',
+    primary: '#0071BC', // the logo's blue
     primaryText: '#FFFFFF',
     accent: '#A9844C',
     border: '#E4DDD0',
@@ -23,7 +23,7 @@ export const palette = {
     cardAlt: '#23272F',
     text: '#ECE8E1',
     textMuted: '#A2A5AD',
-    primary: '#8DB2E0',
+    primary: '#6FB3E4', // the logo's blue, lighter for dark backgrounds
     primaryText: '#0E1726',
     accent: '#D6B57E',
     border: '#2C3039',
