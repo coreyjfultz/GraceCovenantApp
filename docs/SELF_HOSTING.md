@@ -5,8 +5,9 @@ instead of Supabase's hosted service. The app is the same either way; only its s
 and key change.
 
 **What runs on the server:** member accounts and sign-in, the church database (sermons, events,
-sign-ups, prayer requests, groups, messages, members' synced notes), live chat, sermon-audio
-files, and the small server functions (daily verse, push notifications, NASB). It is
+sign-ups, prayer requests, groups, messages, members' synced notes, pastors' sermon
+preparations), live chat, sermon-audio files, and the small server functions (daily verse,
+push notifications, NASB, and Claude for the Sermon Workshop). It is
 [Supabase](https://supabase.com), which is open source, run in Docker.
 
 **What doesn't:** the Bible, library, commentaries, devotionals and hymnal are built into the
@@ -150,13 +151,28 @@ bash deploy/selfhost/install-app.sh /opt/supabase-project
 This does four things:
 1. **Secrets:** creates `/opt/supabase-project/.env.functions`, the server functions' secrets.
    Check `CHURCH_TIMEZONE` in that file.
-2. **Server functions:** installs the app's functions (daily verse, notifications, NASB).
+2. **Server functions:** installs the app's functions (daily verse, notifications, NASB,
+   and the Sermon Workshop's Claude helper).
 3. **Database:** creates all the app's tables and security rules.
 4. **Automatic jobs:** sets up the prayer-request and message notifications, and the daily
    verse at 6:30 AM Eastern. To change the time, edit the `cron.schedule` line in the script.
 
 At the end it prints the **server address** and the **publishable key** the app needs. Run the
 same command again after every app update.
+
+**Claude for the Sermon Workshop (optional).** Get an API key from the
+[Claude Console](https://console.anthropic.com) (API keys → Create key). Put it in the
+secrets file, then run the install again so the functions pick it up:
+
+```bash
+sudo nano /opt/supabase-project/.env.functions      # ANTHROPIC_API_KEY=sk-ant-...
+bash deploy/selfhost/install-app.sh /opt/supabase-project
+```
+
+The same file sets the model (`SERMON_ASSIST_MODEL`) and each pastor's daily limit
+(`SERMON_ASSIST_DAILY_LIMIT`, 60 by default). Without a key, the Workshop works and only its
+Claude buttons say Claude isn't set up. The server needs to reach `api.anthropic.com` (it can,
+unless the church firewall blocks outgoing connections).
 
 ## 6. Give it a secure web address (Cloudflare Tunnel)
 
@@ -300,6 +316,9 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
 
 Then build the app again: a new Android/iPhone build, or `npm start` to try it. The demo
 banner disappears.
+
+For the **Windows app**, add the same two values as repository secrets on GitHub and run the
+"Windows app" workflow, or run `npm run build:desktop` on a Windows PC (`docs/DESKTOP.md`).
 
 **Sign up as the pastor straight away.** The first account created becomes the pastor and is
 approved automatically. Everyone after that waits for an admin's approval (More → Admin →

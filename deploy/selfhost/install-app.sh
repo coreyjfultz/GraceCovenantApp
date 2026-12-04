@@ -31,6 +31,8 @@ if [ ! -f .env.functions ]; then
   chmod 600 .env.functions
   echo "Created .env.functions with new secrets. Check CHURCH_TIMEZONE in it."
 fi
+# Settings added in later app versions, for servers set up before them.
+grep -q '^ANTHROPIC_API_KEY=' .env.functions || sed -n '/^# ── Sermon Workshop/,$p' "$HERE/env.functions.example" >> .env.functions
 WEBHOOK_SECRET=$(envget .env.functions WEBHOOK_SECRET)
 CRON_SECRET=$(envget .env.functions CRON_SECRET)
 [ -n "$WEBHOOK_SECRET" ] && [ -n "$CRON_SECRET" ] || { echo "WEBHOOK_SECRET and CRON_SECRET must be set in .env.functions" >&2; exit 1; }
@@ -39,9 +41,12 @@ case "$WEBHOOK_SECRET$CRON_SECRET" in *[!A-Za-z0-9_-]*) echo "Use only letters, 
 # ── 2. Server functions and the church override ────────────────────────────────────────────
 cp "$HERE/docker-compose.church.yml" .
 grep -qE '^COMPOSE_FILE=.*docker-compose\.church\.yml' .env || sh run.sh config add church
-for fn in _shared bible daily-verse notify; do
+# Every function in the repository (bible, daily-verse, notify, sermon-assist, …) and their
+# shared code. Supabase's own "main" and "hello" functions are left alone.
+for dir in "$REPO"/supabase/functions/*/; do
+  fn=$(basename "$dir")
   rm -rf "volumes/functions/$fn"
-  cp -r "$REPO/supabase/functions/$fn" "volumes/functions/$fn"
+  cp -r "$dir" "volumes/functions/$fn"
 done
 sh run.sh recreate functions
 
@@ -84,3 +89,5 @@ echo
 echo "Done. App server installed into $PROJECT."
 echo "Publishable key for the app (EXPO_PUBLIC_SUPABASE_ANON_KEY): $(envget .env SUPABASE_PUBLISHABLE_KEY)"
 echo "Server address for the app (EXPO_PUBLIC_SUPABASE_URL):        $(envget .env SUPABASE_PUBLIC_URL)"
+[ -n "$(envget .env.functions ANTHROPIC_API_KEY)" ] || echo "Claude (Sermon Workshop) is off: put an API key in ANTHROPIC_API_KEY in $PROJECT/.env.functions, then run this again."
+

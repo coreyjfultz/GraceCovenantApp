@@ -72,6 +72,10 @@ Workshop**, and only members with the **pastor** role can see it.
 Claude runs in the `sermon-assist` Supabase edge function, so the API key never reaches
 the app.
 
+**Server at the church (self-hosted):** put the key in `/opt/supabase-project/.env.functions`
+and run `install-app.sh` again (`docs/SELF_HOSTING.md`, step 5). The steps below are for
+Supabase's hosted service.
+
 1. Get an API key from the Claude Console (console.anthropic.com → API keys).
 2. Store the key and deploy the function:
 
