@@ -109,8 +109,8 @@ look it over, then run it:
 
 ```bash
 cd /opt
-curl -fsSL https://supabase.link/setup.sh -o supabase-setup.sh
-less supabase-setup.sh                  # read what it does (q to quit)
+sudo curl -fsSL https://supabase.link/setup.sh -o supabase-setup.sh   # /opt belongs to root, hence sudo
+less supabase-setup.sh                  # read what it does (space to scroll, q to quit)
 sudo sh supabase-setup.sh
 ```
 
