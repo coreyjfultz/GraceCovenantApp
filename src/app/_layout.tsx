@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { NotesSync } from '@/lib/notes';
 import { setupNotifications } from '@/lib/notifications';
+import { PastoralAlerts } from '@/lib/pastoral/alerts';
 import { SessionProvider } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 
@@ -27,6 +28,7 @@ export default function RootLayout() {
         <SessionProvider>
           <StatusBar style={isDark ? 'light' : 'dark'} />
           <NotesSync />
+          <PastoralAlerts />
           <Stack
             screenOptions={{
               headerStyle: { backgroundColor: colors.card },

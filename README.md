@@ -45,6 +45,9 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   groups and resources. The pastor gets a prayer inbox.
 - **Sermon Workshop** (pastors): step-by-step sermon preparation with the library, doctrines
   and Claude beside your notes. See `docs/SERMON_WORKSHOP.md`.
+- **Pastor's Desk** (pastors): a daily prayer list from the congregation (spread across the
+  week), incoming prayer requests, reminders to check on people, and a gentle weekly rhythm
+  for the sermon, with one morning note. See `docs/PASTORS_DESK.md`.
 
 **Windows**: the same app as a Windows program (installer or portable .exe). See `docs/DESKTOP.md`.
 
@@ -70,7 +73,7 @@ content/                 Bible text, reading plan, devotionals, library books, h
 scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
 desktop/                 The Windows app (Electron around the web build)
-docs/                    Guides: study tools, commentaries, notes & sermon outlines, the Sermon Workshop, the Windows app, adding books, the hymnal, the NASB, content format
+docs/                    Guides: study tools, commentaries, notes & sermon outlines, the Sermon Workshop, the Pastor's Desk, the Windows app, adding books, the hymnal, the NASB, content format
 ```
 
 ## Useful commands

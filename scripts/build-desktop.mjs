@@ -57,6 +57,7 @@ fs.writeFileSync(path.join(DESKTOP, 'app-config.json'), JSON.stringify({ content
 // 3. Icon and version from the app.
 fs.mkdirSync(path.join(DESKTOP, 'build'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'assets', 'images', 'icon.png'), path.join(DESKTOP, 'build', 'icon.png'));
+fs.copyFileSync(path.join(ROOT, 'assets', 'images', 'icon.png'), path.join(DESKTOP, 'tray.png'));
 const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8'));
 const pkgFile = path.join(DESKTOP, 'package.json');
 const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));

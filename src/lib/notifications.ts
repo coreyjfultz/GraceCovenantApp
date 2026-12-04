@@ -27,7 +27,7 @@ export function setupNotifications() {
   }
 }
 
-async function ensurePermission() {
+export async function ensurePermission() {
   if (!supported) return false;
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;

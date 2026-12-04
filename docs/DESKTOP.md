@@ -75,5 +75,9 @@ To try the app without packaging it, run `npm run build:desktop -- --demo` once,
 - Links to other sites open in the default browser.
 - **Print** in the Workshop opens Windows' print dialog.
 - Right-clicking text offers spelling suggestions and copy and paste.
+- **Notifications** (the Pastor's Desk) are Windows notifications. With **Keep running in the
+  background** on, closing the window leaves the app in the tray and it starts hidden when
+  the user signs in to Windows (`desktop/preload.cjs` is the only bridge between the pages and
+  Windows). Windows shows notifications only for installed apps, so use the installer for this.
 - Saved data (notes, preparations, downloaded books) is kept in the user's
   `%APPDATA%\Grace Covenant` folder.

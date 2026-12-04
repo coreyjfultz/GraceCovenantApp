@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 
 import { PrayerCard } from '@/components/PrayerCard';
@@ -28,6 +28,7 @@ export default function PastorInbox() {
           <PrayerCard p={{ ...p, author_name: p.author_name ? `${p.author_name}${p.is_anonymous ? ' (posted anonymously)' : ''}` : 'Member' }} />
           <Row style={{ marginTop: -space.sm, marginBottom: space.md }} wrap>
             {p.status === 'open' ? <Button small variant="ghost" icon="sparkles-outline" title="Mark answered" onPress={async () => { await attempt(() => api.markAnswered(p.id)); invalidate('prayer'); }} /> : null}
+            {p.status === 'open' ? <Button small variant="ghost" icon="alarm-outline" title="Remind me" onPress={() => router.push({ pathname: '/pastor/reminders', params: { title: `Check on ${p.author_name ?? 'this request'}`, request_id: p.id } })} /> : null}
             {p.visibility === 'public' ? (
               <Button small variant="ghost" icon={p.hidden ? 'eye-outline' : 'eye-off-outline'} title={p.hidden ? 'Show on prayer list' : 'Hide from prayer list'} onPress={async () => { await attempt(() => api.setPrayerHidden(p.id, !p.hidden)); invalidate('prayer'); }} />
             ) : null}

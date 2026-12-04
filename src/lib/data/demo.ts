@@ -467,6 +467,11 @@ export function createDemoBackend(): Backend {
       return [];
     },
     async pushPreps() {},
+    // Pastor's Desk: in the demo, the prayer list, reminders and rhythm stay on this device.
+    async pullPastoral() {
+      return [];
+    },
+    async pushPastoral() {},
     async uploadPrepPhoto(_prepId, file) {
       return file.uri;
     },

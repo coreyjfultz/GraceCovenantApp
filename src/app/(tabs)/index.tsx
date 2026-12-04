@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DeskCard } from '@/components/pastoral/parts';
 import { Card, Group, Icon, ListItem, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
 import { openBible } from '@/lib/bible/state';
@@ -36,7 +37,7 @@ function greeting() {
 export default function Home() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
-  const { profile } = useSession();
+  const { profile, isPastor } = useSession();
   const { prefs } = usePrefs();
   const today = new Date();
   const verse = verseForDate(today);
@@ -80,6 +81,8 @@ export default function Home() {
             <Text style={[styles.verseRef, { color: colors.primaryText }]}>{verse.reference}</Text>
           </Card>
         ) : null}
+
+        {isPastor ? <DeskCard /> : null}
 
         {services.length ? (
           <Card style={{ marginTop: space.md, flexDirection: 'row', gap: space.md, alignItems: 'center' }}>

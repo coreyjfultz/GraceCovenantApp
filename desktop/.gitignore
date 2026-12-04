@@ -3,3 +3,4 @@ app/
 release/
 app-config.json
 build/icon.png
+tray.png

@@ -122,6 +122,16 @@ export type PrepRecord = {
   updated_at: string;
 };
 
+/** Something on the Pastor's Desk (a person on the prayer list, a reminder, or the pastor's rhythm), as stored on the server (only its author can read it). */
+export type PastoralRecord = {
+  id: string;
+  kind: 'person' | 'reminder' | 'rhythm';
+  data: Record<string, unknown>;
+  deleted: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 /** A request to the Sermon Workshop's Claude assistant (supabase/functions/sermon-assist). */
 export type AssistRequest =
   | { action: 'passage'; ref: string; reference: string; text: string; unit?: string; refresh?: boolean }
@@ -215,6 +225,10 @@ export interface Backend {
   removePrepPhotos(paths: string[]): Promise<void>;
   /** Ask Claude (the sermon-assist function). */
   assist<T = any>(req: AssistRequest): Promise<T>;
+
+  // Pastor's Desk (pastors only; synced like notes, private to their author)
+  pullPastoral(sinceISO: string | null): Promise<PastoralRecord[]>;
+  pushPastoral(items: PastoralRecord[]): Promise<void>;
 
   // push notifications
   registerPushToken(token: string, platform: string): Promise<void>;

@@ -1,4 +1,4 @@
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
@@ -27,11 +27,13 @@ export default function Workshop() {
 function Preparations() {
   usePrepSync();
   const { preps, save, ready } = usePreps();
-  const [adding, setAdding] = useState(false);
+  // From the Pastor's Desk: "I have the text" opens the form with Sunday's date.
+  const params = useLocalSearchParams<{ new?: string; preach_on?: string }>();
+  const [adding, setAdding] = useState(params.new === '1');
   const [passage, setPassage] = useState('');
   const [unit, setUnit] = useState('');
   const [title, setTitle] = useState('');
-  const [date, setDate] = useState('');
+  const [date, setDate] = useState(params.preach_on ?? '');
 
   const create = async () => {
     const r = passageRef(passage);
