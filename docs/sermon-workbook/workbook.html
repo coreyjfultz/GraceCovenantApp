@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reformed Sermon Preparation Workbook — Revised Annotated Edition</title>
+<style>
+  @page { size: Letter; margin: 0.75in 0.8in 0.8in 0.8in; }
+  :root {
+    --ink: #1d2330; --muted: #5b6372; --rule: #c9ced6; --navy: #1f3556; --navy-soft: #eef2f8;
+    --sp: #2a5a8c; --lj: #2f6b4f; --bk: #7a2e3a; --pu: #6b4a22; --cf: #4a4f63; --ws: #7d8590;
+    --rev: #a66a00; --rev-soft: #fff6e3; --guard: #8a2b2b; --guard-soft: #fbeeee;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Georgia", "Times New Roman", serif; color: var(--ink); font-size: 10.2pt; line-height: 1.4; margin: 0; }
+  h1, h2, h3, h4, .badge, .step-no, .label, th, .paper, .revtag, .cover-sub, .eyebrow { font-family: "Helvetica Neue", "Arial", sans-serif; }
+  h1 { font-size: 22pt; color: var(--navy); margin: 0 0 6pt; line-height: 1.15; }
+  h2 { font-size: 15pt; color: var(--navy); margin: 0 0 4pt; line-height: 1.2; }
+  h3 { font-size: 11.2pt; color: var(--navy); margin: 11pt 0 4pt; }
+  h4 { font-size: 10pt; color: var(--navy); margin: 10pt 0 3pt; text-transform: uppercase; letter-spacing: .04em; }
+  p { margin: 0 0 7pt; }
+  ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  .page { break-before: page; }
+  .avoid { break-inside: avoid; }
+  .muted { color: var(--muted); }
+  .small { font-size: 9pt; }
+  em.q { font-style: italic; }
+
+  /* cover */
+  .cover { height: 9.2in; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover .eyebrow { letter-spacing: .3em; font-size: 10pt; color: var(--muted); }
+  .cover h1 { font-size: 34pt; margin: 10pt 0 4pt; }
+  .cover .cover-sub { font-size: 12pt; color: var(--navy); letter-spacing: .05em; }
+  .cover .edition { margin-top: 18pt; display: inline-block; border: 1.5pt solid var(--rev); color: var(--rev); padding: 5pt 12pt; font-family: "Helvetica Neue", Arial, sans-serif; font-weight: bold; letter-spacing: .08em; font-size: 9.5pt; }
+  .cover .box { margin: 22pt auto 0; max-width: 5.6in; text-align: left; }
+
+  /* step header */
+  .step-head { border-bottom: 2pt solid var(--navy); padding-bottom: 5pt; margin-bottom: 6pt; }
+  .step-no { font-size: 9pt; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; }
+  .badges { margin: 4pt 0 2pt; }
+  .badge { display: inline-block; font-size: 7.4pt; font-weight: bold; letter-spacing: .08em; color: #fff; padding: 2pt 6pt; border-radius: 2pt; margin: 0 3pt 3pt 0; text-transform: uppercase; }
+  .b-sp { background: var(--sp); } .b-lj { background: var(--lj); } .b-bk { background: var(--bk); }
+  .b-pu { background: var(--pu); } .b-cf { background: var(--cf); } .b-ws { background: var(--ws); }
+  .srcline { font-size: 8.8pt; color: var(--muted); font-style: italic; margin: 2pt 0 8pt; }
+  .paper { font-size: 8.3pt; color: var(--muted); border: 0.8pt dashed var(--rule); padding: 3pt 7pt; margin: 0 0 9pt; display: flex; gap: 16pt; }
+  .paper span::before { content: "\2610\00a0"; font-size: 10pt; }
+  .paper span.date::before { content: ""; }
+
+  /* boxes */
+  .box { border: 1pt solid var(--rule); background: var(--navy-soft); padding: 7pt 10pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  .box .label { display: block; font-size: 8pt; font-weight: bold; letter-spacing: .12em; color: var(--navy); margin-bottom: 3pt; text-transform: uppercase; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  .doctrine { border-left: 4pt solid var(--navy); }
+  .guard { background: var(--guard-soft); border-color: #e3c4c4; border-left: 4pt solid var(--guard); }
+  .guard .label { color: var(--guard); }
+  .rev { background: var(--rev-soft); border: 1pt solid #ecd39b; border-left: 4pt solid var(--rev); padding: 7pt 10pt; margin: 8pt 0 10pt; break-inside: avoid; }
+  .rev .revtag { display: inline-block; font-size: 7.6pt; font-weight: bold; letter-spacing: .1em; color: #fff; background: var(--rev); padding: 1.5pt 6pt; border-radius: 2pt; margin-bottom: 4pt; }
+  .rev p:last-child, .rev ul:last-child { margin-bottom: 0; }
+  .conf { background: #f3f3f6; border: 1pt solid #d4d6de; border-left: 4pt solid var(--cf); padding: 7pt 10pt; margin: 8pt 0 10pt; break-inside: avoid; font-size: 9.8pt; }
+  .conf .src { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8pt; font-weight: bold; letter-spacing: .06em; color: var(--cf); text-transform: uppercase; display: block; margin-bottom: 2pt; }
+  blockquote { margin: 0 0 6pt; font-style: italic; }
+
+  /* tables */
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.8pt; }
+  th { text-align: left; font-size: 8.2pt; letter-spacing: .06em; text-transform: uppercase; background: var(--navy); color: #fff; padding: 4pt 6pt; }
+  td { border-bottom: 0.7pt solid var(--rule); padding: 4pt 6pt; vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.k { width: 28%; font-weight: bold; color: var(--navy); }
+  td.k2 { width: 20%; font-weight: bold; color: var(--navy); }
+  td.blank { height: 62pt; }
+
+  /* writing lines */
+  .work { margin-top: 10pt; border-top: 1pt solid var(--navy); padding-top: 5pt; }
+  .work > .label { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.4pt; font-weight: bold; letter-spacing: .14em; color: var(--navy); }
+  .prompt { margin: 7pt 0 2pt; font-size: 9.8pt; }
+  .q { break-inside: avoid; }
+  .lines { background: repeating-linear-gradient(to bottom, transparent 0, transparent 21.5pt, #9aa1ad 21.5pt, #9aa1ad 22.2pt); margin-bottom: 4pt; break-inside: avoid; }
+  .l1 { height: 22.2pt; } .l2 { height: 44.4pt; } .l3 { height: 66.6pt; } .l4 { height: 88.8pt; }
+  .l5 { height: 111pt; } .l6 { height: 133.2pt; } .l8 { height: 177.6pt; } .l10 { height: 222pt; } .l12 { height: 266.4pt; }
+
+  .outline { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10pt; line-height: 1.6; }
+  .point { border: 1pt solid var(--rule); padding: 7pt 10pt; margin: 8pt 0; break-inside: avoid; }
+  .point h4 { margin-top: 0; }
+  .point p { margin-bottom: 4pt; }
+  .point b.dir { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 8.2pt; letter-spacing: .08em; color: var(--navy); }
+  .cols { display: flex; gap: 14pt; } .cols > div { flex: 1; }
+  .flow { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 9.6pt; text-align: center; color: var(--navy); }
+  .greek { font-family: "Gentium", "SBL Greek", "Times New Roman", serif; font-style: normal; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div class="eyebrow">REFORMED</div>
+  <h1>Sermon Preparation<br>Workbook</h1>
+  <div class="cover-sub">Spurgeon • Martyn Lloyd-Jones • Joel Beeke<br>with Perkins, the Westminster Directory, Watson and the Confessions</div>
+  <div><span class="edition">REVISED ANNOTATED EDITION • DECEMBER 2026</span></div>
+  <div class="box">
+    <span class="label">Fully worked example</span>
+    <p>Romans 8:28 (NASB 1995), carried through every stage, from context and main thrust to doctrine, confessional testing, experiential and discriminating application, sermon shape, preaching notes and review.</p>
+    <p class="small muted" style="margin:0">Purpose: a repeatable study guide for finding a sermon in Scripture without borrowing another preacher's outline. This workbook brings together principles from the named authors; it does not claim that any one of them published this exact 20-step system. Changes from the August 2026 edition are marked <b style="color:var(--rev)">✎ REVISED</b> and listed on the next page.</p>
+  </div>
+</section>
+
+<!-- ============================== REVISION LOG ============================== -->
+<section class="page">
+  <h1>About This Revised Edition</h1>
+  <p>The August 2026 edition was sound in exegesis and careful about where its ideas came from. A review against the Reformed experiential tradition found it strong on hermeneutics and homiletics, but it reached that tradition only through Beeke's modern summary. It lacked the confessions, the Puritan handbooks, and the self-examination that make the tradition what it is. This edition keeps every step and adds what was missing. Each change is marked in the text with an amber <b style="color:var(--rev)">✎ REVISED</b> box and the number below.</p>
+
+  <table>
+    <tr><th style="width:9%">#</th><th style="width:47%">Change</th><th style="width:44%">Where</th></tr>
+    <tr><td><b>R1</b></td><td>A seventh <b>Confessional test</b> is added to doctrine testing, using the 1689 Confession with Westminster and Three Forms of Unity parallels.</td><td>Step 8; worksheet</td></tr>
+    <tr><td><b>R2</b></td><td>A <b>use of trial</b> (self-examination) is added, with the marks of love to God, held in balance with the ground of assurance.</td><td>Steps 13 (Point IV), 14, 15; worksheet</td></tr>
+    <tr><td><b>R3</b></td><td>The hearer matrix is <b>rebuilt by spiritual state</b> (Perkins's seven conditions), with circumstances as a second layer. The awakened, the backslider and the darkened believer are added.</td><td>Step 15; worksheet</td></tr>
+    <tr><td><b>R4</b></td><td>The <b>textual note is corrected</b>: the shorter reading is the majority and critical-text reading. Point II's heading now works with either reading.</td><td>Worked passage; Steps 12, 13, 19</td></tr>
+    <tr><td><b>R5</b></td><td>The question <b>"Does 'all things' include my own sin?"</b> is now answered, with guardrails.</td><td>Steps 11, 13 (Point II)</td></tr>
+    <tr><td><b>R6</b></td><td>The <b>golden chain</b> (vv. 29–30) is made the ground of "we know"; "foreknew" is treated as God's prior love.</td><td>Steps 5, 7, 11, 13 (Points I, IV), 18</td></tr>
+    <tr><td><b>R7</b></td><td>The <b>context sweep is extended to 8:14–17</b> (adoption, the Spirit's witness, suffering with Christ).</td><td>Step 3</td></tr>
+    <tr><td><b>R8</b></td><td>The <b>Westminster Directory's six "uses"</b> and Perkins's kinds of application now structure the application step.</td><td>Step 14; worksheet</td></tr>
+    <tr><td><b>R9</b></td><td><b>Law and gospel</b> are distinguished; the warning to the unconverted is made plain; Lloyd-Jones's caution on "calling for decisions" is added.</td><td>Steps 15, 16</td></tr>
+    <tr><td><b>R10</b></td><td><b>Attribution corrections</b>: Lloyd-Jones's vocabulary and lecture titles; a fuller and more accurate Spurgeon comparison; Watson added as a second comparison; Puritan and confessional sources added.</td><td>Steps 5–7; Appendices B, E</td></tr>
+  </table>
+
+  <div class="box">
+    <span class="label">For those who prepare on paper</span>
+    <p>Every step now opens with a small line: <b>☐ Done on paper ☐ Skipped ☐ Date ____</b>. The 20 steps are an order of thought, not a form to fill in. If you already did a step in your own notebook, tick it and move on. The steps not to skip, even when time collapses, are listed in Appendix D.</p>
+  </div>
+
+  <h2 style="margin-top:14pt">How to Use This Workbook</h2>
+  <div class="box doctrine">
+    <span class="label">The non-negotiable rule</span>
+    <p>Scripture is the source of the sermon. Spurgeon, Lloyd-Jones, Beeke and the Puritans are teachers of preaching, not substitutes for doing the exegetical and pastoral work yourself. The confessions are subordinate standards: they test our reading of Scripture and never replace it (1689 LBCF 1.10).</p>
+  </div>
+  <ul>
+    <li>Read each step's instructions first, without looking at the Romans example.</li>
+    <li>Try the exercise on your own text in the blank space (or in your notebook).</li>
+    <li>Then read how Romans 8:28 is worked through, and compare the reasoning, not merely the answer.</li>
+    <li>Do not read another preacher's sermon until you have completed context, main thrust, doctrine, proposition, aim and tentative divisions.</li>
+    <li>When you finally compare, ask what he saw that you missed and what he emphasized differently. Never simply replace your work with his headings.</li>
+  </ul>
+</section>
+
+<!-- ============================== VOICES ============================== -->
+<section class="page">
+  <h1>The Voices in This Workbook</h1>
+  <table>
+    <tr><th style="width:24%">Voice</th><th>Main contribution here</th></tr>
+    <tr><td class="k"><span class="badge b-sp">Spurgeon</span></td><td>Substantial doctrine that fits the text; prayerful choice of text; turning the text over from many angles; direct address; illustration; Christ-centred gospel urgency; freer delivery. <i>Lectures to My Students</i>.</td></tr>
+    <tr><td class="k"><span class="badge b-lj">Lloyd-Jones</span></td><td>Discovering the message of the text in its setting; insisting that preaching be theological (finding the doctrine); a sermon with real form and shape; logical progression and climax; dependence on the Spirit and His power; caution about pressing for "decisions." <i>Preaching and Preachers</i> (1971; lectures given at Westminster Seminary in 1969).</td></tr>
+    <tr><td class="k"><span class="badge b-bk">Beeke</span></td><td>Reformed experiential preaching: biblical, doctrinal, experiential, practical; application starting with the preacher; applying throughout; addressing different spiritual conditions; preaching to mind, heart, conscience and life. <i>Reformed Preaching</i> (2018), Part 3.</td></tr>
+    <tr><td class="k"><span class="badge b-pu">Puritan</span> <span class="small muted">✎ R10</span></td><td>The roots Beeke draws on. <b>William Perkins</b>, <i>The Art of Prophesying</i> (Latin 1592; English 1607): law and gospel as the foundation of application; seven conditions of hearers; kinds of application. <b>The Westminster Directory for Public Worship</b> (1645): doctrine brought "home to special use," with six uses including <i>trial</i>. <b>Thomas Watson</b>, <i>All Things for Good</i> (1663): the classic Puritan treatise on Romans 8:28. <b>John Flavel</b>, <i>The Mystery of Providence</i> (1678).</td></tr>
+    <tr><td class="k"><span class="badge b-cf">Confessional</span> <span class="small muted">✎ R1</span></td><td>The Second London Baptist Confession (1689), with Westminster Confession, Heidelberg Catechism, Belgic Confession and Canons of Dort parallels. These guard the doctrine you derive and supply precise language.</td></tr>
+    <tr><td class="k"><span class="badge b-ws">Workbook synthesis</span></td><td>Labels such as "pastoral burden," the proposition and aim worksheet, observation grids, application matrices and the numbered 20-step sequence are training devices that join the voices together.</td></tr>
+  </table>
+  <p class="small muted">Source badges at the top of each step mean the step is substantially informed by that voice's stated principles. "Workbook synthesis" means the exact exercise or terminology is a modern training tool built from those principles.</p>
+
+  <h2 style="margin-top:14pt">The 20-Step Preparation Map</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:44%">Steps 1–10: from the text to the burden</th><th style="width:6%">#</th><th>Steps 11–20: from the burden to the pulpit</th></tr>
+    <tr><td>1</td><td>Prepare the preacher</td><td>11</td><td>Interrogate the text deeply</td></tr>
+    <tr><td>2</td><td>Pray and settle the text</td><td>12</td><td>Form natural sermon divisions</td></tr>
+    <tr><td>3</td><td>Read repeatedly; establish boundaries</td><td>13</td><td>Develop each division in four directions</td></tr>
+    <tr><td>4</td><td>Observe the text</td><td>14</td><td>Apply as you expound: the uses</td></tr>
+    <tr><td>5</td><td>Establish the original meaning</td><td>15</td><td>Discriminate among hearers</td></tr>
+    <tr><td>6</td><td>Discover the main message / thrust</td><td>16</td><td>Carry the truth to Christ: law and gospel</td></tr>
+    <tr><td>7</td><td>State the doctrine of the text</td><td>17</td><td>Add illustrations that give light</td></tr>
+    <tr><td>8</td><td>Test by Scripture, theology and the confession</td><td>18</td><td>Build introduction, progression and climax</td></tr>
+    <tr><td>9</td><td>Meditate until the truth reaches you</td><td>19</td><td>Reduce to preaching notes</td></tr>
+    <tr><td>10</td><td>State burden, proposition and aim</td><td>20</td><td>Pray, preach, review</td></tr>
+  </table>
+  <div class="box">
+    <span class="label">The flow in one line</span>
+    <p class="flow">Meaning → thrust → doctrine → confession → meditation → burden → shape → explanation → uses → discrimination → Christ → delivery</p>
+  </div>
+</section>
+
+<!-- ============================== WORKED PASSAGE ============================== -->
+<section class="page">
+  <h1>Worked Passage: Romans 8:28</h1>
+  <div class="box doctrine">
+    <span class="label">Text (NASB 1995)</span>
+    <p>"And we know that God causes all things to work together for good to those who love God, to those who are called according to His purpose."</p>
+  </div>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R4</span>
+    <h4 style="margin-top:2pt">Textual and translation note (corrected)</h4>
+    <p>The earlier edition called the "all things work together" wording "an early manuscript form." That understates it. The situation is roughly this:</p>
+    <table>
+      <tr><th style="width:34%">Reading</th><th style="width:33%">Support</th><th>Followed by</th></tr>
+      <tr><td><b>"all things work together for good"</b> (<span class="greek">πάντα συνεργεῖ</span>, "all things" as subject)</td><td>Most manuscripts, including Codex Sinaiticus; printed in the standard critical Greek text (NA28/UBS5)</td><td>KJV, NKJV, ESV. Also Spurgeon's text and Watson's.</td></tr>
+      <tr><td><b>"God causes all things to work together"</b> (<span class="greek">ὁ θεός</span> added as subject)</td><td>A small group of important early witnesses (P46, Alexandrinus, Vaticanus)</td><td>NASB 1995</td></tr>
+      <tr><td><b>"He [the Spirit] works all things together"</b></td><td>An interpretation, not a variant: carries the subject over from the Spirit in vv. 26–27</td><td>Some commentators</td></tr>
+    </table>
+    <p><b>Why it doesn't change the sermon:</b> on every reading the "working together" happens inside God's purpose (v. 28b), which vv. 29–30 spell out as God's own acts. Things do not cooperate by themselves. But headings and wording should not <i>depend</i> on the NASB's explicit "God." Point II is now worded so that it can be preached from any of these Bibles.</p>
+  </div>
+
+  <h3>Why this verse is a good training text</h3>
+  <ul>
+    <li>It is often quoted apart from its context, so it forces disciplined contextual work.</li>
+    <li>Its key terms are easily flattened: "know," "all things," "good," "love God," "called," "purpose."</li>
+    <li>Romans 8:14–39 gives unusually rich surrounding material for defining its "good."</li>
+    <li>Two classic Reformed treatments exist for comparison <i>afterwards</i>: Spurgeon's sermon No. 159 and Watson's <i>All Things for Good</i>.</li>
+    <li>It tests whether doctrine becomes comfort without becoming sentimentality, and whether comfort is <i>given to those it belongs to</i>.</li>
+  </ul>
+
+  <h3>A preview of where the work will land</h3>
+  <div class="box">
+    <p><b>Main thrust:</b> Paul assures suffering believers that their present groaning and weakness do not frustrate God's saving purpose; God is at work through the whole of their circumstances for their true and final good.</p>
+    <p><b>Doctrine:</b> God sovereignly orders all things in the lives of His effectually called people toward their conformity to Christ and final glory, and the unbroken chain of His saving purpose guarantees the outcome.</p>
+    <p><b>Proposition:</b> Because God orders every circumstance of His called people toward their Christlike and final good, those who love God can trust Him when providence is painful and unclear, and those who do not yet love Him must not claim the promise without coming to Christ.</p>
+  </div>
+  <p class="small muted">Do not begin with these answers when you use the workbook on another text. The point of the next steps is to learn how to reach them.</p>
+</section>
+
+<!-- ============================== STEP 1 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 1</div>
+    <h2>Prepare the Preacher</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-pu">Puritan</span></div>
+    <div class="srcline">Spurgeon: "The Minister's Self-Watch"; "The Preacher's Private Prayer." Lloyd-Jones: "The Preparation of the Preacher." Beeke: <i>Reformed Preaching</i>, ch. 21, "Application Starts with the Preacher." Baxter, <i>The Reformed Pastor</i>.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Principle</h3>
+  <p>Sermon preparation is not merely producing correct material. The man who will address consciences must first stand under the Word himself. All these writers resist a professionalized preaching in which technique outruns holiness, prayer and personal submission to the truth. Baxter's charge to "take heed to yourselves" (Acts 20:28) is the Puritan form of the same conviction.</p>
+
+  <h3>Detailed procedure</h3>
+  <ol>
+    <li>Confess known sin and remove obvious obstacles of the heart: resentment, vanity, fear of man, self-pity, spiritual laziness.</li>
+    <li>Ask what the passage exposes in you before deciding what it exposes in the congregation.</li>
+    <li>Name your present pastoral temptation: to impress, to avoid offense, to overcorrect, to sound learned, to rush because you are tired.</li>
+    <li>Ask what tone the text itself requires: awe, tenderness, warning, consolation, urgency, patience, joy.</li>
+    <li>Pray for a heart that matches the doctrine. A preacher can state God's sovereignty accurately while sounding cold to sufferers.</li>
+  </ol>
+
+  <div class="box">
+    <span class="label">Romans 8:28: self-application before public application</span>
+    <p>I am tempted to use Romans 8:28 as an <i>explanation</i> of providence, when Paul uses it as an <i>anchor</i> in providence. I need to submit my own demand to understand "why" before I tell sufferers to trust God.</p>
+    <p>The text also asks me a question before I ask it of anyone else: <i>Do I love God?</i> Not my ministry, my study or my reputation for orthodoxy, but Him.</p>
+    <p><i>Possible prayer:</i> "Father, make me believe Your purpose more deeply than I believe my reading of the present moment. Keep me from using a true doctrine to speak cheaply about another person's pain."</p>
+  </div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">What is the text saying to me before I preach it to anyone else?</div><div class="lines l3"></div></div>
+    <div class="q"><div class="prompt">What pastoral tone must I carry into this sermon?</div><div class="lines l3"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 2 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 2</div>
+    <h2>Pray and Settle the Text</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Spurgeon: "On the Choice of a Text." Lloyd-Jones: "The Preparation of the Sermon."</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Principle</h3>
+  <p>Choosing a text is neither random nor mystical. Pray, know your flock, respect the course of your series, and settle on the passage that supplies the truth needed. Once it is settled, stop shopping for a more impressive sermon.</p>
+
+  <h3>Detailed procedure</h3>
+  <ol>
+    <li>If preaching consecutively, receive the next unit rather than hunting for a favourite theme.</li>
+    <li>If choosing freely, ask what portion of Scripture has taken hold of your mind and fits your people's present need.</li>
+    <li>Decide the preaching unit. A memorable verse may need its surrounding paragraph to control its meaning.</li>
+    <li>State in one sentence why this text, this week, for these people.</li>
+    <li>Ask whether the text has enough matter for the length you intend. Do not make a small phrase carry a theology lecture unrelated to its context.</li>
+  </ol>
+
+  <div class="box">
+    <span class="label">Romans 8:28: worked example</span>
+    <p><b>Pastoral reason:</b> A congregation facing suffering, uncertainty, disappointment or unanswered prayer needs more than "everything happens for a reason." Romans 8:28 gives certainty rooted in God's saving purpose. It also needs a promise that is <i>given to the right people</i>, because a mixed congregation will hear it.</p>
+    <p><b>Preaching unit:</b> v. 28 can be the focal text, but vv. 14–30 must govern its interpretation (see R7), and vv. 31–39 show the confidence toward which Paul is moving.</p>
+  </div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Why this text now?</div><div class="lines l3"></div></div>
+    <div class="q"><div class="prompt">What is the true preaching unit, and which surrounding verses must govern it?</div><div class="lines l3"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 3 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 3</div>
+    <h2>Read Repeatedly and Establish the Passage Boundaries</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Lloyd-Jones stresses finding the message of the text in its setting. Spurgeon repeatedly warns that the sermon's matter must fit the text.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Principle</h3>
+  <p>Before taking the verse apart, hear it as part of a living argument. Repeated reading protects against making one phrase carry a meaning the apostle is not giving it.</p>
+  <h3>A disciplined reading cycle</h3>
+  <ol>
+    <li>Read the verse aloud several times without notes.</li>
+    <li>Read the paragraph before and after it.</li>
+    <li>Read the whole chapter in one sitting.</li>
+    <li>Summarize the argument in your own words without commentary.</li>
+    <li>Only then begin marking repeated words, connectives, actors, reasons, promises, qualifications and contrasts.</li>
+  </ol>
+
+  <h3>Romans 8:28: context sweep</h3>
+  <table>
+    <tr><th style="width:18%">Context</th><th>Function</th></tr>
+    <tr style="background:var(--rev-soft)"><td><b>8:14–15</b> ✎</td><td>Those led by the Spirit are sons; they received "a spirit of adoption as sons by which we cry out, 'Abba! Father!'"</td></tr>
+    <tr style="background:var(--rev-soft)"><td><b>8:16</b> ✎</td><td>"The Spirit Himself testifies with our spirit that we are children of God." This is the Spirit's witness, a key text for assurance.</td></tr>
+    <tr style="background:var(--rev-soft)"><td><b>8:17</b> ✎</td><td>Heirs of God and fellow heirs with Christ, "if indeed we suffer with Him so that we may also be glorified with Him." Suffering is the path of sonship; glory is its goal.</td></tr>
+    <tr><td>8:18</td><td>Present sufferings are set beside future glory.</td></tr>
+    <tr><td>8:19–22</td><td>Creation waits and groans.</td></tr>
+    <tr><td>8:23–25</td><td>Believers also groan while waiting in hope for "our adoption as sons."</td></tr>
+    <tr><td>8:26–27</td><td>The Spirit helps believers in weakness, especially in prayer, and intercedes "according to the will of God."</td></tr>
+    <tr><td>8:28</td><td>"We know": God's purpose stands when sight and prayer are weak.</td></tr>
+    <tr><td>8:29–30</td><td>The "good" belongs to a saving purpose: conformity to the Son, and an unbroken chain from foreknowledge to glory.</td></tr>
+    <tr><td>8:31–39</td><td>Paul moves to triumphant confidence: nothing can separate believers from God's love in Christ.</td></tr>
+  </table>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R7</span>
+    <p>The earlier sweep began at v. 18. But v. 17's "suffer with Him … glorified with Him" is the hinge that vv. 18–30 unfold, and v. 28's "good" is the good of <i>sons</i>. The passage is also framed by two works of the Spirit: His <b>witness</b> (v. 16) and His <b>intercession</b> (vv. 26–27). That matters for experiential preaching. The believer's "we know" (v. 28) is not cold deduction; it lives within the Spirit's witness, even when feeling is low (1689 LBCF 18.2; 18.4).</p>
+  </div>
+
+  <div class="box guard">
+    <span class="label">Contextual control</span>
+    <p>Romans 8:28 is not mainly a proverb promising that unpleasant events will eventually feel pleasant. It is an assurance embedded in adoption, suffering, groaning, weakness, hope, predestination, conformity to Christ, justification, glorification and inseparable love.</p>
+  </div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Summarize the paragraph before your text.</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Summarize the paragraph after your text.</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">How does the chapter or book control the meaning of your verse?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 4 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 4</div>
+    <h2>Observe Before You Outline</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">The observation grid is a workbook tool. Its spirit reflects Spurgeon's insistence on turning the text over carefully before borrowing anyone's arrangement.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Principle</h3>
+  <p>Observation collects what is there. Interpretation explains what it means. An outline arranges what you will preach. Mixing up those stages makes a preacher see only what fits the outline he already wants.</p>
+  <h3>Six observation lenses</h3>
+  <table>
+    <tr><th style="width:22%">Lens</th><th>What to mark</th></tr>
+    <tr><td class="k2">Grammar</td><td>Subjects, verbs, objects, modifiers, tense, voice, relationships.</td></tr>
+    <tr><td class="k2">Logic</td><td>Therefore, for, because, but, so that, if, then; grounds and results.</td></tr>
+    <tr><td class="k2">Theology</td><td>What is asserted about God, man, salvation, sin, faith, hope, duty?</td></tr>
+    <tr><td class="k2">Pastoral</td><td>What fear, sin, confusion, wound, hope or temptation is being addressed?</td></tr>
+    <tr><td class="k2">Rhetoric</td><td>Repetition, contrast, climax, certainty, limitation, emphasis.</td></tr>
+    <tr><td class="k2">Context</td><td>How do nearby verses define ambiguous words or rule out possible meanings?</td></tr>
+  </table>
+
+  <h3>Romans 8:28: observations and key words</h3>
+  <ul>
+    <li>"And" (<span class="greek">δέ</span>) connects v. 28 to the groaning and Spirit-helped weakness just described.</li>
+    <li>"we know" contrasts with what believers do not see (vv. 24–25) and cannot put into words in prayer (v. 26).</li>
+    <li>"all things" is comprehensive but does not flatten moral distinctions; the context includes suffering and weakness.</li>
+    <li>"work together" points to a combined result, not the pleasantness of each event by itself. The verb is present tense: it is happening now.</li>
+    <li>"for good" gives direction or outcome, but needs the context to define "good."</li>
+    <li>"to those who love God" identifies the recipients in experiential language: a <i>mark</i>.</li>
+    <li>"called according to His purpose" identifies the same people from God's side and grounds the promise in His purpose: a <i>cause</i>.</li>
+  </ul>
+  <table class="small">
+    <tr><th style="width:20%">Word</th><th style="width:20%">Greek (Strong's)</th><th>Note for study</th></tr>
+    <tr><td>know</td><td><span class="greek">οἴδαμεν</span> (G1492)</td><td>Settled knowledge, the same verb as v. 22 ("we know that the whole creation groans"). Compare v. 26: "we do not know how to pray."</td></tr>
+    <tr><td>work together</td><td><span class="greek">συνεργεῖ</span> (G4903)</td><td>Present tense; "together" rather than one by one.</td></tr>
+    <tr><td>good</td><td><span class="greek">ἀγαθόν</span> (G18)</td><td>Defined by vv. 29–30, not by the dictionary.</td></tr>
+    <tr><td>love</td><td><span class="greek">ἀγαπῶσιν</span> (G25)</td><td>Paul rarely speaks of the believer's love for God; the phrase is weighty here.</td></tr>
+    <tr><td>called</td><td><span class="greek">κλητοῖς</span> (G2822)</td><td>In Paul, the effectual call (Rom 1:6–7; 1 Cor 1:24); compare v. 30.</td></tr>
+    <tr><td>purpose</td><td><span class="greek">πρόθεσιν</span> (G4286)</td><td>God's settled design (Rom 9:11; Eph 1:11; 2 Tim 1:9).</td></tr>
+    <tr><td>foreknew (v. 29)</td><td><span class="greek">προέγνω</span> (G4267)</td><td>Compare Rom 11:2; 1 Pet 1:20; and the Hebrew sense of "know" in Amos 3:2. See R6.</td></tr>
+  </table>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">List ten observations without turning them into sermon points yet.</div><div class="lines l6"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 5 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 5</div>
+    <h2>Establish the Original Meaning</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-pu">Puritan</span></div>
+    <div class="srcline">Lloyd-Jones: find what the passage is actually saying in its setting before preaching it. Spurgeon: do not put the text on the rack to make it say your idea. Perkins: give the sense of the text from the text itself, by its context and by comparing Scripture with Scripture (<i>Art of Prophesying</i>, chs. IV–V).</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Principle</h3>
+  <p>Ask first: what is the inspired author doing here? A sermon is not faithful merely because every sentence in it is orthodox. The orthodoxy must come from what the passage actually asserts and why.</p>
+  <h3>Procedure</h3>
+  <ol>
+    <li>Write the sentence in plain prose: subject, action, recipients, result, reason.</li>
+    <li>Define key terms from the immediate context before reaching for a systematic theology.</li>
+    <li>Identify the situation addressed. Is the author correcting, comforting, warning, explaining, commanding, promising?</li>
+    <li>Distinguish what the text explicitly says from what it legitimately implies.</li>
+    <li>Write a one- or two-sentence "original meaning" statement before asking how to preach it today.</li>
+  </ol>
+
+  <div class="box doctrine">
+    <span class="label">Original meaning statement</span>
+    <p>Amid present suffering, groaning, waiting and weakness, Paul assures God's adopted children that His saving purpose has not been interrupted. The whole of their circumstances is being ordered toward their good, a good the next verses identify with conformity to Christ and final glory, and secure because every link of that purpose, from foreknowledge to glorification, holds.</p>
+  </div>
+
+  <h3>What this rules out</h3>
+  <ul>
+    <li>"Everything that happens is itself good."</li>
+    <li>"If you love God, every painful circumstance will eventually become earthly success." (Spurgeon allows that God <i>sometimes</i> also works temporal good, as with Jacob and Joseph, but that is not the promise's measure.)</li>
+    <li>"The verse is a general promise to every person, whatever his relation to God."</li>
+    <li>"The believer must be able to identify the good result now for the promise to be true."</li>
+    <li>"Our love for God is the condition that earns the promise." (See Step 11.)</li>
+  </ul>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Write the original meaning of your text in one or two sentences.</div><div class="lines l3"></div></div>
+    <div class="q"><div class="prompt">What popular or easy interpretation does the context rule out?</div><div class="lines l3"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 6 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 6</div>
+    <h2>Discover the Main Message or Thrust</h2>
+    <div class="badges"><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Lloyd-Jones insists that a sermon has one message drawn from the text, which governs everything else. The "thrust sentence" exercise is a workbook way of practising that discipline.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Why this step matters</h3>
+  <p>A passage can contain many true doctrines, but a sermon needs to know what this passage is <i>principally</i> doing. The main thrust is not merely a topic ("providence") but the dominant assertion, made with pastoral force.</p>
+  <h3>How to find it</h3>
+  <ol>
+    <li>Ask: if the first hearers remembered only one assertion, what did the author mean to lodge in their minds?</li>
+    <li>Identify the dominant verb or claim, and why it appears at this point in the argument.</li>
+    <li>Include the pastoral situation where needed. "God is sovereign" may be true but too broad for a text spoken into suffering.</li>
+    <li>Remove secondary implications until one controlling assertion remains.</li>
+    <li>Test it: does every major clause of the verse support, qualify, explain or apply that assertion?</li>
+  </ol>
+
+  <h3>Romans 8:28: candidate thrusts</h3>
+  <table>
+    <tr><th style="width:22%">Attempt</th><th>Assessment</th></tr>
+    <tr><td class="k2">Too broad</td><td>God is sovereign.</td></tr>
+    <tr><td class="k2">Too narrow</td><td>Bad things can eventually have benefits.</td></tr>
+    <tr><td class="k2">Closer</td><td>God works all things for the good of believers.</td></tr>
+    <tr><td class="k2">Best for the context</td><td>Paul assures suffering believers that their present groaning and weakness do not frustrate God's saving purpose; God is at work through the whole of their circumstances for their true and final good.</td></tr>
+  </table>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Write three candidate thrust sentences.</div><div class="lines l4"></div></div>
+    <div class="q"><div class="prompt">Which one best explains why the text is here?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 7 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 7</div>
+    <h2>State the Doctrine of the Text</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-pu">Puritan</span></div>
+    <div class="srcline">Spurgeon demands substantial doctrine that fits the text. Lloyd-Jones insists preaching be theological: find the doctrine and preach it as a message. Beeke insists preaching be doctrinal without stopping at information. Perkins: "rightly collect" the doctrines from the text before applying them.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R10</span>
+    <p>The earlier edition titled this step "Extract the abiding doctrine or principle" and credited the "original meaning → abiding principle" move to Lloyd-Jones. That vocabulary belongs more to modern evangelical homiletics (Robinson's "big idea," Kaiser's "principlizing"). Lloyd-Jones's own word is <b>doctrine</b>. So is the Puritan "doctrine and use" method behind Beeke. The method here is unchanged; the language now matches the sources.</p>
+  </div>
+
+  <h3>Thrust and doctrine are related but not identical</h3>
+  <p>The thrust states what the author is doing in this passage. The doctrine states the enduring theological truth in that message. It should be broad enough to remain true beyond the first audience, but narrow enough to remain recognizably this text.</p>
+  <h3>Doctrine-collection sequence</h3>
+  <ol>
+    <li>List the explicit theological assertions in the text.</li>
+    <li>Use the context to define their scope and purpose.</li>
+    <li>Name the theological category only after you have the assertion: providence, calling, sanctification, perseverance, assurance.</li>
+    <li>Write a broad, a narrow and a precise candidate.</li>
+    <li>Test every major word: can you point back to the text or its controlling context?</li>
+    <li>Keep the doctrine in proportion. Do not make a secondary doctrine the headline because it is your favourite.</li>
+  </ol>
+
+  <h3>Romans 8:28: doctrine collection</h3>
+  <table>
+    <tr><th style="width:28%">Textual feature</th><th>Doctrinal yield</th></tr>
+    <tr><td class="k">Divine action</td><td>God's purpose governs the believer's circumstances.</td></tr>
+    <tr><td class="k">Scope</td><td>The whole: "all things."</td></tr>
+    <tr><td class="k">Direction</td><td>Toward "good."</td></tr>
+    <tr><td class="k">Definition of good</td><td>v. 29: conformity to the image of the Son; v. 30: final glorification.</td></tr>
+    <tr><td class="k">Recipients</td><td>Those who love God (the mark) / those called according to His purpose (the cause).</td></tr>
+    <tr style="background:var(--rev-soft)"><td class="k">Ground of certainty ✎ R6</td><td>The <b>golden chain</b> of vv. 29–30: "whom He foreknew … predestined … called … justified … glorified." The same people pass through every link; none drop out between calling and glory. "Glorified" is stated as already done because God's purpose makes it certain.</td></tr>
+    <tr><td class="k">Doctrinal categories</td><td>Providence; election and effectual calling; sanctification; perseverance; assurance.</td></tr>
+  </table>
+
+  <div class="box doctrine">
+    <span class="label">Doctrine</span>
+    <p>God sovereignly orders all things in the lives of His effectually called people toward their conformity to Christ and final glory, and the unbroken chain of His saving purpose guarantees the outcome.</p>
+  </div>
+  <p class="small"><b>Why this is better than "God makes bad things good":</b> it keeps God's sovereignty, the full scope, the defined recipients and the contextual definition of good, without calling evil itself morally good, and it rests certainty where Paul rests it.</p>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">List the explicit theological assertions.</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Write your doctrine sentence.</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Which secondary doctrines must remain secondary?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 8 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 8</div>
+    <h2>Test the Doctrine by Scripture, Theology and the Confession</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-cf">Confessional</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Lloyd-Jones insists theological preaching needs biblical and systematic theology. Spurgeon warns about proportion. Beeke's Reformed framework is explicitly confessional.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>The doctrine must survive seven tests</h3>
+  <table>
+    <tr><th style="width:24%">Test</th><th>Question</th></tr>
+    <tr><td class="k2">1. Text</td><td>Can every major word be shown from the passage?</td></tr>
+    <tr><td class="k2">2. Context</td><td>Do nearby verses sharpen it rather than contradict it?</td></tr>
+    <tr><td class="k2">3. Whole Bible</td><td>Does clear Scripture confirm the doctrine?</td></tr>
+    <tr><td class="k2">4. Proportion</td><td>Have I made an implication more central than the author does?</td></tr>
+    <tr style="background:var(--rev-soft)"><td class="k2">5. Confession ✎ R1</td><td>How do our confessional standards state this doctrine? Does my wording agree, and does their precision guard me from an error I had not seen?</td></tr>
+    <tr><td class="k2">6. Pastoral</td><td>Can this truth actually instruct, warn, comfort or correct?</td></tr>
+    <tr><td class="k2">7. Christ and gospel</td><td>Does it belong coherently within God's saving work in Christ?</td></tr>
+  </table>
+
+  <h3>Romans 8:28: Scripture reinforcement</h3>
+  <ul>
+    <li><b>Genesis 50:20</b> distinguishes evil human intention from God's good sovereign intention, without making the evil good.</li>
+    <li><b>Romans 5:3–5</b> shows suffering producing perseverance, proven character and hope.</li>
+    <li><b>2 Corinthians 4:17–18</b> shows affliction producing an eternal weight of glory while believers look beyond what is seen.</li>
+    <li><b>2 Corinthians 12:7–10</b>: the thorn in the flesh, given "to keep me from exalting myself," shows the good God intends inside an affliction He does not remove.</li>
+    <li><b>Philippians 1:6</b> supports confidence that the God who begins His saving work completes it.</li>
+    <li><b>Romans 8 itself</b> is the strongest control: vv. 29–30 define the purpose and its end.</li>
+  </ul>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R1 · Confessional test, worked</span>
+    <p>A Reformed workbook that never consults the Reformed confessions leaves its strongest guardrail unused. The confessions name this very verse. 1689 LBCF 5.5 cites Romans 8:28 as its proof text.</p>
+    <table class="small">
+      <tr><th style="width:26%">Doctrine in the text</th><th style="width:36%">1689 LBCF (our standard)</th><th>Parallels</th></tr>
+      <tr><td>God orders "all things," including evil, without being its author</td><td>3.1; 5.4: "neither is nor can be the author or approver of sin"</td><td>WCF 3.1, 5.4; Belgic Conf. Art. 13</td></tr>
+      <tr><td>All that befalls the elect serves their good</td><td>5.5; 5.7 (special care of His church)</td><td>WCF 5.5, 5.7; Heidelberg Q1, Q26–28</td></tr>
+      <tr><td>"Called according to His purpose"</td><td>10.1–2: the effectual call is "not from anything at all foreseen in man"</td><td>WCF 10.1–2; Canons of Dort, Heads 1 and 3/4</td></tr>
+      <tr><td>The chain cannot break</td><td>17 (Perseverance of the Saints)</td><td>WCF 17; Canons of Dort, Head 5</td></tr>
+      <tr><td>"We know": assurance, its grounds and its trials</td><td>18.1–4</td><td>WCF 18; Heidelberg Q1</td></tr>
+    </table>
+  </div>
+
+  <div class="conf">
+    <span class="src">1689 LBCF 5.5 (proof text: Romans 8:28)</span>
+    <blockquote>"The most wise, righteous, and gracious God does often times leave for a season His own children to manifold temptations and the corruptions of their own hearts, to chastise them for their former sins, or to discover unto them the hidden strength of corruption and deceitfulness of their hearts, that they may be humbled; and to raise them to a more close and constant dependence for their support upon Himself; and to make them more watchful against all future occasions of sin, and for other just and holy ends. So that whatsoever befalls any of His elect is by His appointment, for His glory, and their good."</blockquote>
+    <span class="src" style="margin-top:6pt">Heidelberg Catechism Q28</span>
+    <blockquote>"That we may be patient in adversity; thankful in prosperity; and that in all things, which may hereafter befall us, we place our firm trust in our faithful God and Father, that nothing shall separate us from his love."</blockquote>
+  </div>
+  <p class="small"><b>What the confession adds to the sermon:</b> (1) 5.5 names <i>specific</i> goods God intends in His children's trials: humbling, dependence, watchfulness. That is ready-made application. (2) 5.4 supplies precise words for the hardest question in the sermon. (3) Heidelberg Q28 shows that the doctrine is meant to produce patience in adversity <i>and thankfulness in prosperity</i>, so the prosperous hearer is addressed as well (Step 15).</p>
+
+  <div class="box guard">
+    <span class="label">Guardrail</span>
+    <p>Cross-references and confessions are witnesses, not replacements. They should reinforce the doctrine you have already drawn from Romans 8:28, not become an excuse to leave Romans. Quote a confession when its precision serves the hearer, not to show your orthodoxy.</p>
+  </div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Which Scriptures reinforce the doctrine?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Where do the confession and catechisms state it? What precision do they add?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">What theological error or imbalance must you guard against?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 9 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 9</div>
+    <h2>Meditate Until the Truth Reaches the Preacher</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-pu">Puritan</span></div>
+    <div class="srcline">Beeke's distinctive emphasis is preaching from heart to heart; application begins with the preacher. Spurgeon and Lloyd-Jones likewise resist detached professionalism. Flavel urges the saints to meditate on God's providences in their own lives (<i>Mystery of Providence</i>, third and fourth heads).</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Principle</h3>
+  <p>Exegesis asks, "What does this mean?" Meditation asks, "What does this truth do to a believing, fearing, sinning, suffering human heart, beginning with mine?" This does not add subjectivity to Scripture; it brings the objective truth into lived spiritual experience.</p>
+  <h3>Meditate in six directions</h3>
+  <ol>
+    <li><b>Adoration:</b> What does this reveal in God that is worthy of worship?</li>
+    <li><b>Repentance:</b> What unbelief, idolatry or disordered affection does it expose?</li>
+    <li><b>Comfort:</b> What fear or wound does the truth answer?</li>
+    <li><b>Obedience:</b> What changes in conduct if I truly believe it?</li>
+    <li><b>Experience:</b> What does believing or disbelieving this doctrine feel like in an ordinary week?</li>
+    <li><b>Remembrance</b> (Flavel; Ps 77:11–12): Where has God already worked "all things together" in my own history, though I could not see it at the time?</li>
+  </ol>
+
+  <h3>Romans 8:28: worked meditation</h3>
+  <table>
+    <tr><th style="width:22%">Direction</th><th>Romans 8:28</th></tr>
+    <tr><td class="k2">Adoration</td><td>God's purpose is wiser and larger than my immediate reading of events.</td></tr>
+    <tr><td class="k2">Repentance</td><td>I often demand sight before trust, and call providence "bad" simply because it hurts.</td></tr>
+    <tr><td class="k2">Comfort</td><td>A painful event may be bewildering without being wasted or outside God's purpose.</td></tr>
+    <tr><td class="k2">Obedience</td><td>Pray, wait, obey and refuse bitterness, even when the "good" cannot yet be seen.</td></tr>
+    <tr><td class="k2">Experience</td><td>Faith says "we know" while tears, groaning and weak prayer remain.</td></tr>
+    <tr><td class="k2">Remembrance</td><td>Name one providence from years ago that I resented then and now see as mercy.</td></tr>
+  </table>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Where does this doctrine correct me?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Where does it comfort me?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">What obedience should it produce in me before I call for it in others?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 10 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 10</div>
+    <h2>State the Pastoral Burden, Proposition and Aim</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">The exact three-part framework is a workbook synthesis. It joins Spurgeon's pastoral directness, Lloyd-Jones's controlling message and Beeke's concern for a response of heart and life.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Keep these three distinct</h3>
+  <table>
+    <tr><th style="width:22%">Term</th><th>Function</th></tr>
+    <tr><td class="k2">Pastoral burden</td><td>The human problem or need that makes this truth urgent.</td></tr>
+    <tr><td class="k2">Proposition</td><td>The controlling claim you will establish from the text.</td></tr>
+    <tr><td class="k2">Aim</td><td>The response you seek in the hearer through that truth.</td></tr>
+  </table>
+
+  <div class="box"><span class="label">Pastoral burden</span>
+    <p>Suffering believers are tempted to interpret God's character and purpose by what they can presently see, especially when providence feels painful, delayed or inexplicable. Meanwhile, careless hearers quote the verse as a charm while having no love for God at all.</p></div>
+  <div class="box doctrine"><span class="label">Proposition</span>
+    <p>Because God orders every circumstance of His called people toward their Christlike and final good, those who love God can trust Him when providence is painful and unclear, and those who do not yet love Him must not claim the promise without coming to Christ.</p></div>
+  <div class="box"><span class="label">Aim</span>
+    <p>To move suffering and anxious believers from interpreting God by their circumstances to interpreting their circumstances by God's revealed saving purpose; to help the weak test themselves honestly by the marks of love to God; and to refuse false comfort to those who want the promise without the God who calls, while freely inviting them to Christ.</p></div>
+
+  <h3>Aim test</h3>
+  <ul>
+    <li>Can I tell whether the sermon succeeded without asking whether people liked it?</li>
+    <li>Does the aim require the doctrine, rather than generic encouragement?</li>
+    <li>Does it address mind, affections, conscience and conduct?</li>
+    <li>Does it leave room for both comfort and searching application?</li>
+    <li>Does it give each kind of hearer his portion (Step 15)?</li>
+  </ul>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Pastoral burden:</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Proposition:</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Aim:</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 11 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 11</div>
+    <h2>Interrogate the Text Deeply</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-pu">Puritan</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Spurgeon's strength here is turning a text over from many angles. Lloyd-Jones adds logical and theological control. Watson shows how the Puritans answered the hard questions this verse raises. The question grid is a workbook tool.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Ask questions before hunting for answers in commentaries</h3>
+  <table>
+    <tr><th style="width:20%">Question type</th><th>Ask</th></tr>
+    <tr><td class="k2">Definition</td><td>What exactly does each key term mean here?</td></tr>
+    <tr><td class="k2">Reason</td><td>Why does the author say this now? Why this word?</td></tr>
+    <tr><td class="k2">Extent</td><td>How far does the statement go? Where are its limits?</td></tr>
+    <tr><td class="k2">Objection</td><td>What would a thoughtful hearer resist or misunderstand?</td></tr>
+    <tr><td class="k2">Contrast</td><td>What rival belief does the text displace?</td></tr>
+    <tr><td class="k2">Implication</td><td>If this is true, what else necessarily follows?</td></tr>
+    <tr><td class="k2">Experience</td><td>How is this doctrine tested in actual Christian life?</td></tr>
+    <tr><td class="k2">Gospel</td><td>How does this truth depend on, or lead into, God's saving work in Christ?</td></tr>
+  </table>
+
+  <h3>Romans 8:28: interrogation, with answers</h3>
+  <ul>
+    <li><b>Why "we know" when vv. 23–26 stress groaning, waiting and weakness?</b> Because the knowledge rests on God's purpose (vv. 29–30), not on our reading of events, and the Spirit who witnesses (v. 16) and intercedes (v. 26) is at work in the very weakness.</li>
+    <li><b>Does "work together" mean we will see how the pieces fit in this life?</b> No. Sometimes we will; the promise does not depend on it.</li>
+    <li><b>Who defines "good": my comfort, or God's purpose in vv. 29–30?</b> God's purpose.</li>
+    <li><b>Are "those who love God" and "those called according to His purpose" two groups?</b> No. Paul describes the same people from the experiential side (the mark) and from God's side (the cause).</li>
+    <li><b>Is our love for God the cause that earns the promise?</b> No. The wording and vv. 29–30 direct us behind our love to God's call and purpose. Love is the evidence; the call is the ground. (See R2.)</li>
+    <li style="background:var(--rev-soft)"><b>Does "foreknew" (v. 29) mean God foresaw who would believe? ✎ R6</b> In Scripture, God's "knowing" people often means His setting His love on them (Amos 3:2; Rom 11:2; 1 Pet 1:20). Paul says God foreknew <i>persons</i> ("those whom"), not their faith. And the call that follows is "not from anything at all foreseen in man" (1689 LBCF 10.2; cf. 3.2). This is what makes the chain unbreakable: it begins in God, not in us.</li>
+    <li><b>How can God order evil for good without becoming the author of sin?</b> Distinguish the moral character of an event from God's sovereign ordering and intention (Gen 50:20; Acts 2:23; 1689 LBCF 5.4).</li>
+  </ul>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R5 · Does "all things" include sin, even my own?</span>
+    <p>The earlier edition raised this question and left it open. The Reformed tradition answers it, carefully. Watson (<i>All Things for Good</i>, "The worst things work for good," §4) distinguishes:</p>
+    <ul>
+      <li><b>Sin is never good in itself.</b> "Sin in its own nature is damnable, but God in His infinite wisdom overrules it." What works for good is not the sin but God's overruling of it.</li>
+      <li><b>Sins committed against us</b> are overruled to produce holy sorrow, prayer and a stronger love of holiness. That does not excuse the one who sinned (Gen 50:20 still calls Joseph's brothers' intent "evil"), and it does not require the victim to call the wrong good. Justice, protection and lament remain right.</li>
+      <li><b>Our own sins</b>, through God's chastening, drive believers to self-searching, humility, hatred of sin, watchfulness and a higher value on Christ. 1689 LBCF 5.5 names these same ends.</li>
+      <li><b>The boundary:</b> "Let none abuse this doctrine. I do not say that sin works for good to an impenitent person. No, it works for his damnation." Watson's distinction between <i>falling</i> into temptation and <i>running</i> into it, together with Romans 6:1–2, closes the door to presumption.</li>
+    </ul>
+    <p><b>How to preach it:</b> say it once, clearly, in Point II, and say both halves together: hope for the fallen believer and a warning to the presumptuous.</p>
+  </div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Write at least eight questions the text raises before consulting secondary sources.</div><div class="lines l5"></div></div>
+    <div class="q"><div class="prompt">Which question is hardest? How does the confession or a Puritan treatment answer it?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 12 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 12</div>
+    <h2>Form Natural Sermon Divisions</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span></div>
+    <div class="srcline">Lloyd-Jones ("The Shape of the Sermon"): headings must arise from the message, not from cleverness. Spurgeon: arrangement serves substantial matter and helps hearers follow.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Rules for sermon shape</h3>
+  <ol>
+    <li>Divisions must arise from the text's logic or from the controlling proposition.</li>
+    <li>Each division must do distinct work. Avoid three headings that restate the same truth.</li>
+    <li>The sermon should progress. Later points should deepen, qualify or press what came before.</li>
+    <li>Prefer language people can hear over literary cleverness. Alliteration is optional; inevitability is not.</li>
+    <li>Do not force three points. Use the number the material actually needs.</li>
+    <li>Word headings so they hold true in the translations your hearers have open.</li>
+  </ol>
+
+  <h3>Romans 8:28: deriving the outline</h3>
+  <p>There are four major movements in the text: certainty ("we know"), providential activity ("all things work together"), a defined end ("for good"), and qualified recipients ("those who love God … called according to His purpose"). These naturally serve the proposition.</p>
+
+  <div class="box outline">
+    <span class="label">Outline (revised)</span>
+    I. A certainty stronger than sight: "we know"<br>
+    II. A providence larger than any one event: "all things work together" <span class="small" style="color:var(--rev)">✎ R4</span><br>
+    III. A good defined by God's saving purpose: "for good" (v. 29)<br>
+    IV. A promise bounded and secured by grace: "to those who love God … called according to His purpose" (vv. 28b–30) <span class="small" style="color:var(--rev)">✎ R2, R6</span>
+  </div>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R4</span>
+    <p>Point II previously quoted the NASB's "God causes all things to work together." Most of your hearers may have a KJV or ESV, which read "all things work together." The new heading quotes words common to every version; the <i>explanation</i> of Point II then shows from v. 28b and vv. 29–30 that the working is God's.</p>
+  </div>
+
+  <h3>Why this is not copied from Spurgeon</h3>
+  <p>It was built from the grammar, context, proposition and pastoral burden before reading his sermon. Spurgeon's own arrangement (Appendix B) is quite different: (I) a description of the true Christian, then (II) the words of the promise, taken one by one. Comparing the two is instructive.</p>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">List the natural movements of your text.</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Write tentative divisions.</div><div class="lines l3"></div></div>
+    <div class="q"><div class="prompt">For each division, explain how it advances the proposition.</div><div class="lines l3"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 13 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 13</div>
+    <h2>Develop Every Division: Biblical → Doctrinal → Experiential → Practical</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-pu">Puritan</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Beeke's "biblical, doctrinal, experiential, practical" balance supplies the four-direction development. Spurgeon and Lloyd-Jones reinforce explanation, doctrine and direct address. Watson supplies the marks of love to God.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>The engine of the workbook</h3>
+  <p>For every significant point, resist stopping after exegesis or doctrine. Move the truth through the whole person. "Experiential" does not mean telling stories about yourself. It means showing how biblical truth is known, felt, tested, resisted, enjoyed and lived in the soul: in Beeke's terms, how matters <i>ought</i> to go in the Christian life and how they <i>do</i> go.</p>
+  <table>
+    <tr><th style="width:18%">Direction</th><th>Question</th></tr>
+    <tr><td class="k2">Biblical</td><td>What does the text say, and how do its words and logic prove this point?</td></tr>
+    <tr><td class="k2">Doctrinal</td><td>What truth about God, man, salvation, providence or faith is being taught?</td></tr>
+    <tr><td class="k2">Experiential</td><td>What does believing, or disbelieving, this truth look and feel like in the heart? How does a true believer differ here from a mere professor?</td></tr>
+    <tr><td class="k2">Practical</td><td>What must the hearer do, stop, trust, confess, seek, endure or change?</td></tr>
+  </table>
+
+  <div class="point">
+    <h4>I. A certainty stronger than sight: "we know"</h4>
+    <p><b class="dir">BIBLICAL</b> Paul places knowledge beside groaning, waiting and weak prayer. Faith can know what providence has not yet explained.</p>
+    <p><b class="dir">DOCTRINAL</b> Christian assurance rests on God's revelation and purpose, not on exhaustive understanding of events. Its ground is the unbreakable chain of vv. 29–30 <span class="small" style="color:var(--rev)">✎ R6</span>: if God foreknew, predestined and called you, He has bound Himself to justify and glorify you.</p>
+    <p><b class="dir">EXPERIENTIAL</b> The afflicted believer often says, "Because I cannot see what God is doing, I cannot be sure He is doing good." Paul separates certainty from sight. Tears and knowledge can coexist. A true believer may have this knowledge shaken and dimmed for a season (1689 LBCF 18.4) without losing "the seed of God and life of faith."</p>
+    <p><b class="dir">PRACTICAL</b> Stop making explanation the price of trust. When you cannot answer "Why did God allow this?", rehearse what He has revealed about His purpose.</p>
+  </div>
+
+  <div class="point">
+    <h4>II. A providence larger than any one event: "all things work together"</h4>
+    <p><b class="dir">BIBLICAL</b> "All things" and "work together" push the hearer beyond an isolated event to the whole of providence. The present tense means it is happening <i>now</i>, not only someday. v. 28b and vv. 29–30 show whose working it is.</p>
+    <p><b class="dir">DOCTRINAL</b> Providence is comprehensive. God is not merely reacting to events after they occur; His purpose takes in the believer's whole path. Yet evil remains evil, and God's holy sovereignty must never be described as approval of sin (1689 LBCF 5.4).</p>
+    <p><b class="dir">EXPERIENTIAL</b> We freeze one frame of the story (the diagnosis, the betrayal, the loss, the delay) and pronounce the whole work ruined. Faith remembers that the frame is not the film. <span class="small" style="color:var(--rev)">✎ R5</span> The same is true of a believer's falls: God's overruling of our sin to humble us and endear Christ to us is real mercy. It is never a licence.</p>
+    <p><b class="dir">PRACTICAL</b> Refuse final verdicts on unfinished providence. Lament honestly, obey what is clear, and leave the unseen coordination of events to God. If you have fallen, do not despair; if you are planning to sin and trust God to bring good from it, you have misread the promise.</p>
+  </div>
+</section>
+
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 13 continued</div>
+    <h2>Romans 8:28 Development, Points III–IV</h2>
+  </div>
+
+  <div class="point">
+    <h4>III. A good defined by God's saving purpose: "for good"</h4>
+    <p><b class="dir">BIBLICAL</b> v. 29 immediately speaks of being "conformed to the image of His Son"; v. 30 moves through calling and justification to glorification.</p>
+    <p><b class="dir">DOCTRINAL</b> The believer's highest good is not uninterrupted ease but likeness to Christ and final glory. Providence therefore serves sanctification and the completion of salvation. The confession names particular goods: being humbled, a closer dependence on God, and watchfulness (1689 LBCF 5.5).</p>
+    <p><b class="dir">EXPERIENTIAL</b> Our hearts often define "good" as relief, success, vindication, health or restored plans. We can be disappointed with God because we quietly changed the definition.</p>
+    <p><b class="dir">PRACTICAL</b> Ask not only "How can I get out of this?" but "How is God making me more like Christ in this?" Seek faith, patience, holiness, humility and hope. In prosperity, give thanks, and do not let ease redefine "good" (Heidelberg Q28).</p>
+  </div>
+
+  <div class="point">
+    <h4>IV. A promise bounded and secured by grace: "to those who love God … called according to His purpose"</h4>
+    <p><b class="dir">BIBLICAL</b> Paul describes the recipients as those who love God and those called according to His purpose. vv. 29–30 trace salvation back into God's foreknowing love and forward to glory, in a chain where the same "these" pass through every link.</p>
+    <p><b class="dir">DOCTRINAL</b> The promise belongs to God's saving people. Their love is real fruit; God's call and purpose are the deeper ground of security. Assurance rests first on Christ's blood and righteousness revealed in the gospel, then on the inward evidence of graces, and on the Spirit's witness (1689 LBCF 18.2; Rom 8:16).</p>
+    <p><b class="dir">EXPERIENTIAL</b> A weak believer may look only at the weakness of his love and fear he is shut out. A presumptuous hearer may claim the promise while resisting God Himself. The text addresses both.</p>
+    <p><b class="dir">PRACTICAL</b> Weak saint, look behind your imperfect love to the God who calls and keeps. Careless hearer, do not take covenant comfort while refusing Christ; come to the God of the promise. And all of us, <i>examine</i>: Do I love God?</p>
+  </div>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R2 · The use of trial in Point IV</span>
+    <p>The earlier edition used "those who love God" only for comfort ("look behind your love"). That is good counsel, but the tradition holds two things together. <b>The ground</b> of assurance is God's call and Christ's work. <b>The evidence</b> of being among the called is love to God. Spurgeon himself, in his sermon on this verse, calls the two phrases "the great distinguishing marks whereby we are able to separate the precious from the vile," and stops to say: "let the question go round. Do I love God?"</p>
+    <h4>Marks of love to God (condensed from Watson, "The tests of love to God")</h4>
+    <div class="cols small">
+      <div><ul>
+        <li>The mind turns to God often and gladly.</li>
+        <li>A desire for communion with Him; His absence is felt.</li>
+        <li>Grief for sin <i>because</i> it wrongs Him.</li>
+        <li>Hatred of sin, especially one's own.</li>
+        <li>Being dead to the world's hold.</li>
+        <li>A fear of displeasing Him.</li>
+        <li>Pain when God is dishonoured.</li>
+      </ul></div>
+      <div><ul>
+        <li>Loving what He loves: His Word, His day, His law, His people (even the poor, flawed and persecuted).</li>
+        <li>Good thoughts of God under His hard providences.</li>
+        <li>Obedience in things difficult and costly.</li>
+        <li>Longing to make Him seen as glorious.</li>
+        <li>Longing for Christ's appearing.</li>
+        <li>Willingness to stoop to the lowest service.</li>
+      </ul></div>
+    </div>
+    <p><b>How to use the marks without crushing the weak</b> (Sibbes, <i>The Bruised Reed</i>; 1689 LBCF 18.3–4):</p>
+    <ul>
+      <li>Ask about the <b>truth</b> of grace, not its <b>measure</b>. "God requires the truth of Grace, not any certaine measure, and a sparke of fire is fire" (Sibbes).</li>
+      <li>Ask about the direction of the heart, not perfection of performance. Does he want God, grieve over his coldness, and turn again?</li>
+      <li>Send those who find the marks faint back to Christ, not into themselves. Marks are evidence to be found, not a price to be paid.</li>
+      <li>Say plainly what it means to find <i>no</i> marks at all: the promise is not yet yours, but Christ is offered to you today (Step 16).</li>
+    </ul>
+  </div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Choose one division. Biblical explanation:</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Doctrine:</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Experiential reality (including how true and false profession differ here):</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Practical response:</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 14 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 14</div>
+    <h2>Apply as You Expound: The Uses</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-pu">Puritan</span></div>
+    <div class="srcline">Beeke urges application after each significant doctrinal point rather than saving it all for the end. Lloyd-Jones warns against imbalance between exposition and exhortation. Spurgeon habitually turns explanation directly on his hearers. The Westminster Directory (1645) and Perkins supply the "uses."</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Principle</h3>
+  <p>Application should grow directly out of the truth just explained. The rhythm is not "thirty minutes of lecture, five minutes of use," but explanation and address woven together, so the sermon lives in the hearer as it goes. The Westminster Directory puts it this way: the preacher "is not to rest in general doctrine, although never so much cleared and confirmed, but to bring it home to special use, by application to his hearers."</p>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R8 · The six uses (Westminster Directory, "Of the Preaching of the Word")</span>
+    <table class="small">
+      <tr><th style="width:20%">Use</th><th style="width:38%">What it does</th><th>Romans 8:28</th></tr>
+      <tr><td class="k2">Instruction</td><td>Draws a further truth from the doctrine, to inform the mind.</td><td>Providence is personal and purposeful, not chance or fate.</td></tr>
+      <tr><td class="k2">Confutation</td><td>Refutes the errors that trouble <i>this</i> church (Perkins: only those).</td><td>"The universe works things out"; "God only permits and then improvises"; "God foresaw who would choose Him."</td></tr>
+      <tr><td class="k2">Exhortation</td><td>Presses duties, with the means to perform them.</td><td>Wait, pray, obey; give thanks in prosperity; remember past providences.</td></tr>
+      <tr><td class="k2">Dehortation / reproof</td><td>Exposes and forbids particular sins.</td><td>Bitterness against God; murmuring; presuming on grace to sin.</td></tr>
+      <tr><td class="k2">Comfort</td><td>Applies the consolation to those it belongs to, answering their objections.</td><td>To the afflicted, the fallen and the darkened believer: the chain holds.</td></tr>
+      <tr><td class="k2">Trial</td><td>Gives "notes of trial" by which hearers can examine whether they have the grace described.</td><td>The marks of love to God (Step 13, Point IV).</td></tr>
+    </table>
+    <p>The Directory does not require every use in every sermon. The preacher is to "make choice of such uses as … he findeth most needful and seasonable." Perkins likewise warns that the applications be "choice ones, but also few, lest the hearers bee overcharged."</p>
+  </div>
+
+  <h3>An application ladder (for each use you choose)</h3>
+  <ol>
+    <li>Restate the truth personally: "This means …"</li>
+    <li>Expose the rival belief: "We are tempted to think …"</li>
+    <li>Locate it in life: grief, family, money, work, secret thoughts, success, delay, temptation.</li>
+    <li>Call for a response: believe, repent, wait, obey, pray, confess, come to Christ.</li>
+    <li>Supply gospel strength: show why grace, not bare willpower, makes the response possible.</li>
+  </ol>
+
+  <h3>Romans 8:28: application after each point</h3>
+  <table>
+    <tr><th style="width:26%">Point</th><th style="width:16%">Use</th><th>Immediate application</th></tr>
+    <tr><td>I. We know</td><td>Comfort; reproof</td><td>When you cannot see the purpose, do not say "there is no purpose." Confess the difference between not knowing and being abandoned.</td></tr>
+    <tr><td>II. All things work together</td><td>Confutation; dehortation</td><td>Do not judge God by one isolated providence. And do not turn God's overruling of sin into permission to sin.</td></tr>
+    <tr><td>III. For good</td><td>Exhortation; instruction</td><td>Repent of defining good only as comfort. Ask what Christlike grace God is growing in you; in prosperity, give thanks and watch.</td></tr>
+    <tr><td>IV. Called according to purpose</td><td>Trial; comfort; warning</td><td>Do I love God? Weak believer: ground assurance in God's call, and find the faint marks honestly. Unconverted hearer: do not take a promise whose God you reject; come to Christ.</td></tr>
+  </table>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Which two or three uses does your text most naturally yield? Under each division, write one application immediately after the doctrine.</div><div class="lines l5"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 15 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 15</div>
+    <h2>Discriminate Among Hearers</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-pu">Puritan</span></div>
+    <div class="srcline">Beeke: discriminating application, addressed to different spiritual conditions. Perkins: "The waies of Application are chieflie seven, according to the divers condition of men and people" (<i>Art of Prophesying</i>, ch. VII). Lloyd-Jones: "The Congregation." Spurgeon frequently addresses distinct classes of hearers.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Why discriminating application matters</h3>
+  <p>The same doctrine lands differently on the careless, the anxious, the mature, the grieving, the hypocritical, the prosperous, the tempted and the unbelieving. "Everyone should trust God more" is true but pastorally thin. Worse, a promise given to everyone indiscriminately is a promise misapplied. Reformed experiential preaching "puts a difference" (Jude 22–23), so that each hearer receives his own portion.</p>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R3 · First layer: spiritual condition (after Perkins)</span>
+    <p>The earlier matrix sorted hearers by feeling and circumstance. The tradition sorts first by <b>where the soul stands before God</b>. Circumstances come second.</p>
+    <table class="small">
+      <tr><th style="width:27%">Condition</th><th>Romans 8:28 addressed to this hearer</th></tr>
+      <tr><td><b>Ignorant and careless</b><br><span class="muted">Perkins I–II</span></td><td>"You quote this verse, but do you know who it is for? Not for everyone. For those who love God." Teach plainly who God is and what His purpose is. Do not assume knowledge.</td></tr>
+      <tr><td><b>Informed but unhumbled</b> (the moral, the formal, the nominal)<br><span class="muted">Perkins III</span></td><td>Law first. You may confess providence in your creed while having no love for God in your heart. Outside Christ, providence is not working toward your good: "the complacency of fools will destroy them" (Prov 1:32). Then the gospel at once, as soon as conviction begins.</td></tr>
+      <tr><td><b>Awakened and seeking</b><br><span class="muted">Perkins IV</span></td><td>You fear you are not among "the called." Do not try to read God's secret purpose; obey His revealed call. Christ receives all who come (John 6:37). The call reaches you in this very sermon.</td></tr>
+      <tr><td><b>Believers growing in grace</b><br><span class="muted">Perkins V</span></td><td>Full comfort: the chain holds. Then the law as a rule without its curse: let this truth make you patient, thankful and watchful.</td></tr>
+      <tr><td><b>The weak believer / little faith</b></td><td>Your love may feel painfully small. Look first to God's call and Christ's work, then for the <i>truth</i>, not the measure, of the marks. A spark is fire.</td></tr>
+      <tr><td><b>The darkened or "deserted" believer</b><br><span class="muted">Isa 50:10; 1689 LBCF 18.4</span></td><td>You fear the LORD and walk in darkness with no light: "trust in the name of the LORD and rely on his God." God's withdrawal of felt comfort is itself among the "all things" (Watson: desertion works for good). Your feelings are not the measure of His purpose.</td></tr>
+      <tr><td><b>The fallen / backsliding</b><br><span class="muted">Perkins VI</span></td><td>Law mixed with gospel. God's overruling of your fall is real mercy, but return now. Do not use v. 28 as a pillow. A new act of sin calls for a new act of faith and repentance.</td></tr>
+      <tr><td><b>The mixed congregation</b><br><span class="muted">Perkins VII</span></td><td>"Any doctrine may be propounded … if the limitation and circumscription of the doctrine be made to those persons, for whom it is convenient." Say clearly whom each word is for.</td></tr>
+    </table>
+  </div>
+
+  <h3>Second layer: circumstance (within each condition above)</h3>
+  <table>
+    <tr><th style="width:24%">Hearer</th><th>Targeted address</th></tr>
+    <tr><td class="k2">Grieving believer</td><td>Do not call the loss itself good. Say instead that the loss does not rule, and God's saving purpose has not been defeated.</td></tr>
+    <tr><td class="k2">Anxious planner</td><td>Your inability to control the next event does not mean the next event is out of control.</td></tr>
+    <tr><td class="k2">Bitter Christian</td><td>You may confess providence in your creed while accusing God of mismanagement in your heart.</td></tr>
+    <tr><td class="k2">Prosperous Christian</td><td>Ease also must serve likeness to Christ. Be "thankful in prosperity" (Heidelberg Q28), and beware of letting comfort become your definition of good.</td></tr>
+    <tr><td class="k2">Wronged / sinned against</td><td>God's overruling does not make the wrong right or excuse the wrongdoer. You may seek justice and lament, and still trust Him.</td></tr>
+  </table>
+
+  <h3>Four faculties to address</h3>
+  <ul>
+    <li><b>Mind:</b> what must be understood?</li>
+    <li><b>Affections:</b> what should be loved, feared, desired, hated or hoped for?</li>
+    <li><b>Conscience:</b> what sin, unbelief, presumption or duty must be exposed?</li>
+    <li><b>Conduct:</b> what concrete obedience should follow?</li>
+  </ul>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Which spiritual conditions are likely to be present this Lord's Day? What word does each need from this text?</div><div class="lines l5"></div></div>
+    <div class="q"><div class="prompt">Which circumstances weigh most on the congregation right now?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 16 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 16</div>
+    <h2>Carry the Truth to Christ: Law and Gospel</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-pu">Puritan</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Spurgeon: "On Conversion as Our Aim." Beeke: "Preaching the Gospel to the Heart." Lloyd-Jones: "The Character of the Message"; "Calling for Decisions." Perkins: "The foundation of Application is to know whether the place propounded be a sentence of the Law, or of the Gospell."</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Avoid two errors</h3>
+  <ul>
+    <li><b>Christless moralism:</b> "Try harder to trust providence."</li>
+    <li><b>Artificial Christ insertion:</b> attaching Jesus by a cross-reference that does not arise from the text's redemptive setting.</li>
+  </ul>
+  <h3>Four honest paths to Christ</h3>
+  <ol>
+    <li><b>Text path:</b> Is Christ explicit in the immediate context?</li>
+    <li><b>Doctrinal path:</b> Is this promise true for believers because of union with Christ and saving grace?</li>
+    <li><b>Canonical path:</b> Where does this doctrine sit in the Bible's story of redemption?</li>
+    <li><b>Hearer path:</b> What must the unbeliever hear, so that application becomes a gospel invitation rather than self-help?</li>
+  </ol>
+
+  <h3>Romans 8:28: Christ is already in the context</h3>
+  <ul>
+    <li>v. 29 defines the goal as conformity to the image of God's Son, "the firstborn among many brethren."</li>
+    <li>v. 32 grounds confidence in the Father's giving of His own Son.</li>
+    <li>v. 34 points to Christ who died, was raised, and intercedes.</li>
+    <li>vv. 35–39 end in inseparable love "in Christ Jesus our Lord."</li>
+    <li>So the promise about providence is not generic optimism. It is one feature of God's saving purpose in Christ.</li>
+  </ul>
+
+  <div class="box doctrine"><span class="label">Gospel turn</span>
+    <p>The Christian does not trust an abstract "universe" to make things work out. He trusts the Father who did not spare His own Son, and who is bringing His people into the likeness and glory of that Son.</p></div>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R9 · Law and gospel in this text</span>
+    <p><b>Romans 8:28 is a gospel promise with a boundary.</b> Its comfort belongs to "those who love God." Preaching it to everyone without distinction makes it law to no one and gospel to no one. Preach both sides:</p>
+    <ul>
+      <li><b>The law side, plainly:</b> to the impenitent, "all things" are not working for good. Watson: sin "works for his damnation." 1689 LBCF 5.6 describes how the wicked "harden themselves, under those means which God uses for the softening of others." Prosperity without Christ ripens judgment (Prov 1:32).</li>
+      <li><b>The gospel side, freely:</b> the boundary is not a wall. The call of v. 30 comes through the preaching of the gospel (Rom 10:14–17; 2 Thess 2:14). Spurgeon closes his sermon this way: "believe on Christ, who came to save sinners, and that done, all things shall work for thee."</li>
+      <li><b>Lloyd-Jones's caution</b> ("Calling for Decisions"): press the call to Christ with urgency, but do not manufacture a response with techniques. The Spirit applies the call; the preacher's work is to make it plain and earnest.</li>
+    </ul>
+  </div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">How does your text honestly lead to Christ?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">What is the law word in your text, and to whom? What is the gospel word, and how is it offered?</div><div class="lines l3"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 17 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 17</div>
+    <h2>Add Illustrations That Give Light</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-pu">Puritan</span></div>
+    <div class="srcline">Spurgeon (<i>The Art of Illustration</i>): illustrations are windows that let in light. Lloyd-Jones ("Illustrations, Eloquence and Humour"): illustration must stay subordinate to truth. Flavel: providences are to be meditated on, but are "no stable rule of duty."</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Four tests</h3>
+  <ul>
+    <li>Does it clarify something genuinely difficult?</li>
+    <li>Is it brief enough to stay subordinate?</li>
+    <li>Is the comparison accurate at the exact point being illustrated?</li>
+    <li>Does it send the mind back to Scripture, rather than becoming the thing remembered?</li>
+  </ul>
+
+  <div class="box"><span class="label">Worked illustration: the tapestry from the back</span>
+    <p>Standing behind a tapestry, one sees knots, loose ends, crossings and colours that look disordered. The disorder is partly a matter of where you stand: we are looking at the unfinished reverse. The analogy is limited, since providence is infinitely more personal and morally complex, but it can show why one isolated thread cannot reveal the design of the whole.</p></div>
+  <p><b>How to preach it carefully:</b> do not say, "Your suffering only looks bad." It may be truly grievous. Say instead, "You do not yet see the whole design, and Paul does not require you to see it before you trust the Designer's revealed purpose."</p>
+
+  <div class="box"><span class="label">A Scripture illustration (often stronger)</span>
+    <p><b>Jacob:</b> "Joseph is no more, and Simeon is no more, and you would take Benjamin; all these things are against me" (Gen 42:36). Every one of those things was, in fact, working for him. Spurgeon uses this example in his sermon on this verse. A biblical example carries its own authority and returns the mind to Scripture.</p></div>
+
+  <div class="box guard"><span class="label">Flavel's caution</span>
+    <p>Do not teach people to read God's <i>will</i> from their circumstances ("the door closed, so God must mean …"). Providences are to be remembered and meditated on, but in themselves are "no stable rule of duty." Romans 8:28 tells us the <i>direction</i> of providence, not how to decode each event.</p></div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">What truth needs a window?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Write one brief illustration (consider a biblical one first).</div><div class="lines l3"></div></div>
+    <div class="q"><div class="prompt">Where could the analogy break down, and how will you avoid claiming too much?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 18 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 18</div>
+    <h2>Build the Introduction, Progression and Climax</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Lloyd-Jones gives special attention to "The Form of the Sermon" and "The Shape of the Sermon." Spurgeon ("Attention!") stresses holding attention and clear arrangement.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Introduction: enter the actual problem</h3>
+  <p>Do not begin Romans 8:28 with a dictionary definition of providence. Begin where Paul's hearers live: there are moments when a Christian can affirm God's sovereignty and still stare at one event that seems impossible to reconcile with His goodness. And there are hearers who quote this verse who have never loved God at all.</p>
+
+  <h3>Progression: make every point advance</h3>
+  <table>
+    <tr><th style="width:20%">Movement</th><th>Function</th></tr>
+    <tr><td class="k2">Problem</td><td>We cannot see how this can be good.</td></tr>
+    <tr><td class="k2">Certainty</td><td>Yet Paul says "we know."</td></tr>
+    <tr><td class="k2">Providence</td><td>Because one event is not the whole work.</td></tr>
+    <tr><td class="k2">Purpose</td><td>And "good" is defined by likeness to Christ and glory.</td></tr>
+    <tr><td class="k2">People</td><td>The promise belongs to those called according to God's purpose. Do you love Him?</td></tr>
+    <tr style="background:var(--rev-soft)"><td class="k2">Climax ✎ R6</td><td>The chain of vv. 29–30 and the confidence of vv. 31–39: whom He called, He glorified. If God is for us in Christ, no providence can sever us from His saving love.</td></tr>
+  </table>
+
+  <h3>Conclusion: gather, do not merely stop</h3>
+  <div class="box doctrine"><span class="label">Possible landing</span>
+    <p>You may leave this service still unable to explain the providence that hurts you. Romans 8:28 does not promise an explanation tonight. It gives something sturdier: the God who called you has not lost the thread, has not changed the goal, and has not stopped working toward the likeness and glory of His Son. Not one link of His chain has ever broken. So trust Him in the middle. And if you cannot say you love Him, do not leave without coming to the Son He did not spare.</p></div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">What concrete problem will your introduction expose?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">What is the sermon's logical progression?</div><div class="lines l3"></div></div>
+    <div class="q"><div class="prompt">What truth should the conclusion leave ringing in the hearer?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 19 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 19</div>
+    <h2>Reduce the Sermon to Preaching Notes</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-pu">Puritan</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">Spurgeon valued a full mind and freer speech ("The Faculty of Impromptu Speech"). Lloyd-Jones favoured a prepared outline over bondage to a manuscript or unprepared rambling. Perkins: "Of Memorie in Preaching." The one-page skeleton is a workbook tool.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Principle</h3>
+  <p>Preparation should make you freer, not more dependent on pages. Reduce only after the argument is clear enough that brief cues can recover it.</p>
+  <h3>Reduction procedure</h3>
+  <ol>
+    <li>Keep the text, proposition and aim at the top.</li>
+    <li>For each heading keep: the textual phrase, a doctrinal sentence, one key explanation, one illustration if needed, and one or two targeted applications (noting the use and the hearer).</li>
+    <li>Write out only sentences that need precision: delicate theological distinctions, quotations, and the final appeal.</li>
+    <li>Practise aloud. If a cue cannot recover the argument, you do not yet own that section.</li>
+    <li>Remove material that is true but does not advance the proposition.</li>
+  </ol>
+
+  <div class="box outline"><span class="label">Romans 8:28: one-page skeleton</span>
+    <b>TEXT / PROPOSITION</b>: Rom 8:28 (vv. 14–39). Because God orders every circumstance of His called people toward their Christlike and final good, those who love God can trust Him when providence is painful and unclear, and those who do not must come to Christ.<br><br>
+    <b>I. WE KNOW</b>: Groaning ≠ ignorance of everything. Revelation &gt; sight. Ground = chain vv. 29–30. <i>Comfort:</i> explanation is not the price of trust.<br><br>
+    <b>II. ALL THINGS WORK TOGETHER</b>: Whole, not one frame; present tense. Evil remains evil (1689 5.4); God overrules even falls, but this is never a licence (Rom 6:1). <i>Reproof:</i> no final verdicts on unfinished providence.<br><br>
+    <b>III. FOR GOOD</b>: v. 29 likeness to the Son; v. 30 glory; 1689 5.5: humbled, dependent, watchful. <i>Exhortation:</i> stop defining good as relief; give thanks in prosperity.<br><br>
+    <b>IV. CALLED ACCORDING TO PURPOSE</b>: Same people: love God (mark) / called (cause). <i>Trial:</i> Do I love God? (3–4 marks). <i>Comfort</i> the weak (truth, not measure). <i>Warn</i> the presumptuous; <i>invite</i> to Christ.<br><br>
+    <b>CLIMAX</b>: Whom He called … He glorified. v. 32. Nothing separates (vv. 38–39).
+  </div>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">Reduce your entire sermon to one page of cues.</div><div class="lines l8"></div></div>
+  </div>
+</section>
+
+<!-- ============================== STEP 20 ============================== -->
+<section class="page">
+  <div class="step-head">
+    <div class="step-no">Step 20</div>
+    <h2>Pray, Preach and Review</h2>
+    <div class="badges"><span class="badge b-sp">Spurgeon</span><span class="badge b-lj">Lloyd-Jones</span><span class="badge b-bk">Beeke</span><span class="badge b-ws">Workbook synthesis</span></div>
+    <div class="srcline">All insist that preaching cannot be reduced to method. Lloyd-Jones: "Demonstration of the Spirit and of the Power." Spurgeon: "The Holy Spirit in Connection with Our Ministry." Beeke: preaching from heart to heart in dependence on the Spirit.</div>
+  </div>
+  <div class="paper"><span>Done on paper</span><span>Skipped</span><span class="date">Date ________</span></div>
+
+  <h3>Before preaching</h3>
+  <ul>
+    <li>Pray over actual kinds of hearers: the suffering, careless, awakened, doubting, darkened, fallen, mature, young and unbelieving.</li>
+    <li>Ask for clarity, affection, authority without harshness, tenderness without vagueness, and freedom from self-conscious performance.</li>
+    <li>Read the text aloud again. Let Scripture, not the outline, have the last word in the study.</li>
+    <li>Review the proposition and aim, not every detail. Avoid last-minute stuffing.</li>
+    <li>Ask specifically for the Holy Spirit to make the truth living in both preacher and hearers.</li>
+  </ul>
+
+  <h3>After preaching: review for growth, not self-torment</h3>
+  <table>
+    <tr><th style="width:20%">Area</th><th>Review question</th></tr>
+    <tr><td class="k2">Text</td><td>Did the sermon stay visibly tied to the passage?</td></tr>
+    <tr><td class="k2">Thrust</td><td>Could a hearer state the main message?</td></tr>
+    <tr><td class="k2">Doctrine</td><td>Was it accurate, substantial, proportionate and confessionally sound?</td></tr>
+    <tr><td class="k2">Experience</td><td>Did truth reach the heart rather than stay abstract?</td></tr>
+    <tr><td class="k2">Application</td><td>Was application woven throughout? Which uses did I make?</td></tr>
+    <tr><td class="k2">Discrimination</td><td>Did each kind of hearer receive his portion? Did I comfort anyone the text does not comfort, or wound anyone it does not wound?</td></tr>
+    <tr><td class="k2">Christ</td><td>Was the connection to Christ and the gospel natural and necessary? Was the call plain?</td></tr>
+    <tr><td class="k2">Shape</td><td>Did the sermon progress and reach a climax, or merely end?</td></tr>
+    <tr><td class="k2">Delivery</td><td>Did my notes serve address, or did I read at people?</td></tr>
+    <tr><td class="k2">Dependence</td><td>Did I pray and preach as one dependent, rather than self-sufficient?</td></tr>
+  </table>
+
+  <div class="work"><span class="label">YOUR WORK</span>
+    <div class="q"><div class="prompt">What was clearest and most useful?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">Where did hearers seem to lose the thread?</div><div class="lines l2"></div></div>
+    <div class="q"><div class="prompt">What will I change in preparation next time?</div><div class="lines l2"></div></div>
+  </div>
+</section>
+
+<!-- ============================== APPENDIX A ============================== -->
+<section class="page">
+  <h1>Appendix A: Completed Romans 8:28 Preparation Sheet</h1>
+  <p class="muted">Use this as a one-glance model after studying the full worked steps.</p>
+  <table>
+    <tr><th style="width:22%">Field</th><th>Romans 8:28</th></tr>
+    <tr><td class="k2">Text</td><td>Romans 8:28, governed by 8:14–39; especially vv. 29–30.</td></tr>
+    <tr><td class="k2">Original situation</td><td>Adopted children of God, suffering, groaning, waiting and weak in prayer, yet held inside God's saving purpose and helped by the Spirit's witness and intercession.</td></tr>
+    <tr><td class="k2">Main thrust</td><td>Paul assures suffering believers that present groaning and weakness do not frustrate God's saving purpose; He works through the whole of their circumstances for their true and final good.</td></tr>
+    <tr><td class="k2">Doctrine</td><td>God sovereignly orders all things in the lives of His effectually called people toward their conformity to Christ and final glory, and the unbroken chain of His saving purpose guarantees the outcome.</td></tr>
+    <tr><td class="k2">Confession</td><td>1689 LBCF 3.1; 5.4–5.7; 10.1–2; 17; 18.1–4 · WCF same chapters · Heidelberg Q1, Q26–28 · Belgic Art. 13 · Dort Head 5.</td></tr>
+    <tr><td class="k2">Pastoral burden</td><td>We interpret God by what we can presently see; meanwhile some claim the promise with no love for God.</td></tr>
+    <tr><td class="k2">Proposition</td><td>Because God orders every circumstance of His called people toward their Christlike and final good, those who love God can trust Him when providence is painful and unclear, and those who do not must come to Christ.</td></tr>
+    <tr><td class="k2">Aim</td><td>Move sufferers from reading God through circumstances to reading circumstances through God's revealed purpose; help the weak examine themselves honestly; refuse false comfort to the presumptuous and invite them to Christ.</td></tr>
+    <tr><td class="k2">Outline</td><td>I. A certainty stronger than sight; II. A providence larger than one event; III. A good defined by saving purpose; IV. A promise bounded and secured by grace.</td></tr>
+    <tr><td class="k2">Main uses</td><td>Comfort (I, IV); confutation and dehortation (II); exhortation (III); trial (IV).</td></tr>
+    <tr><td class="k2">Hearers</td><td>Weak, darkened, fallen and growing believers; awakened seekers; informed-but-unhumbled; careless. Circumstances: grief, anxiety, bitterness, prosperity, being wronged.</td></tr>
+    <tr><td class="k2">Christ</td><td>The goal is likeness to the Son; confidence rests in the Father who gave the Son; the chapter ends in inseparable love in Christ.</td></tr>
+    <tr><td class="k2">Law and gospel</td><td>The promise does not belong to the impenitent; Christ is freely offered to all who hear.</td></tr>
+    <tr><td class="k2">Climax</td><td>Whom He called, He glorified. Unexplained providence does not mean abandoned providence: the God who called has not changed the goal or lost the thread.</td></tr>
+  </table>
+</section>
+
+<!-- ============================== APPENDIX B ============================== -->
+<section class="page">
+  <h1>Appendix B: Compare with Spurgeon and Watson, Only Afterwards</h1>
+  <p>Read these only after independent work. Reading them too early makes it nearly impossible to know whether you found the structure or merely remembered theirs.</p>
+
+  <div class="rev">
+    <span class="revtag">✎ REVISED — R10</span>
+    <p>The earlier summary of Spurgeon was accurate but too soft. It also offered only one comparison. Watson's treatise is the classic Reformed experiential treatment of this verse and is now included.</p>
+  </div>
+
+  <h3>Spurgeon, "The True Christian's Blessedness" (No. 159)</h3>
+  <p class="small muted">Preached Sabbath morning, October 18, 1857, at the Music Hall, Royal Surrey Gardens. <i>New Park Street Pulpit</i>, vol. 3. Text: Romans 8:28, KJV.</p>
+  <ul>
+    <li><b>Structure:</b> (I) a description of the true Christian, from the two phrases "them that love God" and "the called according to his purpose," which he calls "the great distinguishing marks whereby we are able to separate the precious from the vile." (II) The words of the promise taken one by one: <i>work</i> (as opposed to idleness, play and rest), <i>together</i> (against the apparent conflict of things, and none working alone), <i>good</i> (not the worldling's good but spiritual and eternal good, and "sometimes" temporal good too, as with Jacob), the <i>present tense</i> of "work," and the <i>confidence</i> of "we know."</li>
+    <li><b>Election pressed hard:</b> he calls Romans 8 and 9 "the very pillars of that Gospel which men now call Calvinism," and argues from the experience of every converted person that love to God is the fruit of grace, not free will.</li>
+    <li><b>Self-examination in the middle:</b> "let the question go round. Do I love God? Have I any reason to believe that I have been called according to his purpose?"</li>
+    <li><b>Concrete providence:</b> he addresses the merchant "sore pressed this week" and the believer cast down by "a little capful of wind."</li>
+    <li><b>Ends with the unconverted:</b> "believe on Christ, who came to save sinners, and that done, all things shall work for thee."</li>
+  </ul>
+
+  <h3>Thomas Watson, <i>All Things for Good</i> (1663)</h3>
+  <ul>
+    <li><b>Structure:</b> the best things work for good (God's attributes, promises, mercies, the graces of the Spirit, the angels, the communion of saints, Christ's intercession); the worst things work for good (affliction, temptation, desertion, sin); why all things work for good; love to God and its <b>tests</b>; an exhortation to love God; effectual calling; God's purpose.</li>
+    <li><b>Note his balance:</b> about a third of the treatise is about the <i>recipients</i> (love and calling) and how to know whether you are one of them. That is the experiential tradition in its native form.</li>
+    <li><b>Note his guardrails:</b> "I do not say that of their own nature the worst things are good"; "Let none abuse this doctrine."</li>
+  </ul>
+
+  <h3>What to compare</h3>
+  <ul>
+    <li>Which words of the text did they dwell on that you passed over quickly?</li>
+    <li>Which doctrines did they make more prominent, and did the text and context justify it?</li>
+    <li>How much of their sermon dealt with <i>who</i> the promise is for? How much of yours?</li>
+    <li>How did they move from doctrine to concrete providences?</li>
+    <li>Which hearers did they address most directly?</li>
+    <li>Where does their outline differ from yours, and what does that teach you about legitimate freedom in arrangement?</li>
+    <li>What should you learn from their method without importing their headings?</li>
+  </ul>
+  <div class="box"><span class="label">Comparison rule</span>
+    <p>Do not ask, "Which outline is the right one?" Ask, "Which outline most faithfully and pastorally carries the text's main message to this congregation?" Different faithful arrangements can arise from the same passage.</p></div>
+
+  <div class="work"><span class="label">YOUR COMPARISON NOTES</span><div class="lines l6"></div></div>
+</section>
+
+<!-- ============================== APPENDIX C: WORKSHEETS ============================== -->
+<section class="page">
+  <h1>Appendix C: Reusable Blank Worksheets</h1>
+  <p class="muted small">Print as many copies as you need. Each sheet matches one or more steps; skip any you have done on paper.</p>
+  <h3>Sheet 1: Text and meaning (Steps 2–5)</h3>
+  <div class="q"><div class="prompt">Text / preaching unit</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Pastoral reason for this text</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Context before / after / chapter argument</div><div class="lines l4"></div></div>
+  <div class="q"><div class="prompt">Ten observations before outlining</div><div class="lines l6"></div></div>
+  <div class="q"><div class="prompt">Key words (word, original, Strong's no., note)</div><div class="lines l4"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 2: Original meaning and main thrust (Steps 5–6)</h3>
+  <div class="q"><div class="prompt">Original meaning statement</div><div class="lines l4"></div></div>
+  <div class="q"><div class="prompt">What easy or popular misreading does the context rule out?</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Three candidate thrust sentences</div><div class="lines l5"></div></div>
+  <div class="q"><div class="prompt">Final main thrust</div><div class="lines l3"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 3: Doctrine and testing (Steps 7–8) <span class="small" style="color:var(--rev)">✎ R1</span></h3>
+  <div class="q"><div class="prompt">Explicit theological assertions</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Contextual definition of key terms</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Candidate doctrine sentences (broad / narrow / precise)</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Final doctrine</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Scripture confirmation</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Confessional test: 1689 LBCF ch./para. · WCF · Heidelberg / Belgic / Dort. What precision do they add?</div><div class="lines l3"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 4: Meditation, burden, proposition, aim (Steps 9–10)</h3>
+  <div class="q"><div class="prompt">Adoration</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Repentance</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Comfort</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Obedience</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Experience</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Remembrance: where has God already done this in my life?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Pastoral burden</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Proposition</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Aim</div><div class="lines l2"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 5: Interrogation and natural divisions (Steps 11–12)</h3>
+  <div class="q"><div class="prompt">Questions the text raises</div><div class="lines l6"></div></div>
+  <div class="q"><div class="prompt">The hardest question, and how the confession or a Puritan answers it</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Natural movements / joints in the text</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Tentative divisions</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Progression test: how does each division advance the proposition?</div><div class="lines l3"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 6: Develop each division (Step 13)</h3>
+  <div class="cols">
+    <div>
+      <div class="prompt"><b>Division 1:</b> ______________________</div>
+      <div class="q"><div class="prompt">Biblical</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Doctrinal</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Experiential</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Practical</div><div class="lines l2"></div></div>
+      <div class="prompt"><b>Division 3:</b> ______________________</div>
+      <div class="q"><div class="prompt">Biblical</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Doctrinal</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Experiential</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Practical</div><div class="lines l2"></div></div>
+    </div>
+    <div>
+      <div class="prompt"><b>Division 2:</b> ______________________</div>
+      <div class="q"><div class="prompt">Biblical</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Doctrinal</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Experiential</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Practical</div><div class="lines l2"></div></div>
+      <div class="prompt"><b>Division 4:</b> ______________________</div>
+      <div class="q"><div class="prompt">Biblical</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Doctrinal</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Experiential</div><div class="lines l2"></div></div>
+      <div class="q"><div class="prompt">Practical</div><div class="lines l2"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h3>Sheet 7: Uses and trial (Step 14) <span class="small" style="color:var(--rev)">✎ R2, R8</span></h3>
+  <table>
+    <tr><th style="width:22%">Use</th><th style="width:20%">Under which point?</th><th>Application</th></tr>
+    <tr><td class="k2">Instruction</td><td class="blank"></td><td></td></tr>
+    <tr><td class="k2">Confutation</td><td class="blank"></td><td></td></tr>
+    <tr><td class="k2">Exhortation</td><td class="blank"></td><td></td></tr>
+    <tr><td class="k2">Dehortation / reproof</td><td class="blank"></td><td></td></tr>
+    <tr><td class="k2">Comfort</td><td class="blank"></td><td></td></tr>
+    <tr><td class="k2">Trial</td><td class="blank"></td><td></td></tr>
+  </table>
+  <div class="q"><div class="prompt">Notes of trial: what marks of grace does the text describe? How will you keep them from crushing the weak (truth, not measure; Christ first)?</div><div class="lines l5"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 8: Discriminating application (Step 15) <span class="small" style="color:var(--rev)">✎ R3</span></h3>
+  <table>
+    <tr><th style="width:30%">Spiritual condition</th><th>How this truth addresses this person</th></tr>
+    <tr><td class="k2">Ignorant / careless</td><td class="blank"></td></tr>
+    <tr><td class="k2">Informed but unhumbled</td><td class="blank"></td></tr>
+    <tr><td class="k2">Awakened / seeking</td><td class="blank"></td></tr>
+    <tr><td class="k2">Believer growing in grace</td><td class="blank"></td></tr>
+    <tr><td class="k2">Weak believer / little faith</td><td class="blank"></td></tr>
+    <tr><td class="k2">Darkened believer</td><td class="blank"></td></tr>
+    <tr><td class="k2">Fallen / backsliding</td><td class="blank"></td></tr>
+  </table>
+  <div class="q"><div class="prompt">Circumstances to address (grief, anxiety, bitterness, prosperity, being wronged …)</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Mind / affections / conscience / conduct</div><div class="lines l3"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 9: Christ, illustration, shape (Steps 16–18) <span class="small" style="color:var(--rev)">✎ R9</span></h3>
+  <div class="q"><div class="prompt">Path to Christ (text / doctrine / canon / hearer)</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Law word, and to whom</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Gospel word, and how it is offered</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Illustration(s), and the truth each clarifies</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Introduction problem</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Sermon progression</div><div class="lines l3"></div></div>
+  <div class="q"><div class="prompt">Climax / final landing</div><div class="lines l3"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 10: One-page preaching notes (Step 19)</h3>
+  <div class="q"><div class="prompt">Text</div><div class="lines l1"></div></div>
+  <div class="q"><div class="prompt">Proposition</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Aim</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">I. Heading · phrase · doctrine · use · hearer</div><div class="lines l4"></div></div>
+  <div class="q"><div class="prompt">II. Heading · phrase · doctrine · use · hearer</div><div class="lines l4"></div></div>
+  <div class="q"><div class="prompt">III. Heading · phrase · doctrine · use · hearer</div><div class="lines l4"></div></div>
+  <div class="q"><div class="prompt">IV. Heading · phrase · doctrine · use · hearer</div><div class="lines l4"></div></div>
+  <div class="q"><div class="prompt">Climax / appeal (write out)</div><div class="lines l3"></div></div>
+</section>
+
+<section class="page">
+  <h3>Sheet 11: Post-sermon review (Step 20)</h3>
+  <div class="q"><div class="prompt">Did the sermon stay visibly tied to the text?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Could a hearer state the main message?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Was the doctrine substantial, proportionate and confessionally sound?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Where did truth reach heart and experience?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Which uses did I make? Was application woven through and discriminating?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Was the connection to Christ natural, and the call plain?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Did the sermon have movement and climax?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">Did my notes serve living address?</div><div class="lines l2"></div></div>
+  <div class="q"><div class="prompt">What one change will improve next week's preparation?</div><div class="lines l2"></div></div>
+</section>
+
+<!-- ============================== APPENDIX D ============================== -->
+<section class="page">
+  <h1>Appendix D: A Sustainable Weekly Rhythm</h1>
+  <p>Spurgeon's own schedule was unusually compressed and shaped by a massive ministry. Lloyd-Jones stressed that the preacher is always preparing. The rhythm below is not attributed to any one man; it is a sustainable synthesis for regular pastoral use.</p>
+  <table>
+    <tr><th style="width:15%">Day</th><th style="width:16%">Steps</th><th>Primary work</th></tr>
+    <tr><td class="k2">Monday</td><td>1–4</td><td>Read the next text repeatedly. Establish boundaries and broad context. Pray. Record first observations; do not outline.</td></tr>
+    <tr><td class="k2">Tuesday</td><td>4–6, 11</td><td>Close observation, original meaning, key words, main thrust. Write your own questions; consult language helps and commentaries only after that.</td></tr>
+    <tr><td class="k2">Wednesday</td><td>7–10</td><td>State and test the doctrine, including the confessional test. Cross-reference Scripture. Meditate personally. Begin burden, proposition and aim.</td></tr>
+    <tr><td class="k2">Thursday</td><td>12–13</td><td>Form natural divisions. Develop each point: biblical → doctrinal → experiential → practical.</td></tr>
+    <tr><td class="k2">Friday</td><td>14–18</td><td>Choose the uses; write discriminating applications; law and gospel; illustrations; introduction, transitions and climax. Remove excess.</td></tr>
+    <tr><td class="k2">Saturday</td><td>19–20</td><td>Reduce to preaching notes. Practise aloud. Re-read the text. Pray over hearers. Avoid major new construction unless necessary.</td></tr>
+    <tr><td class="k2">Lord's Day</td><td>20</td><td>Preach in dependence on the Spirit. Afterwards make only brief notes; the fuller review can wait until emotions have settled.</td></tr>
+  </table>
+  <div class="box guard"><span class="label">When time collapses</span>
+    <p>Keep the order even if you must shorten the stages: <b>context → thrust → doctrine → burden → natural divisions → explanation and uses → who it is for → Christ → notes</b>. Do not save time by skipping meaning and jumping straight to an outline. Every other step may be done briefly, on paper, or skipped.</p></div>
+</section>
+
+<!-- ============================== APPENDIX E ============================== -->
+<section class="page">
+  <h1>Appendix E: Sources and Historical Honesty</h1>
+
+  <h3>Teachers of preaching</h3>
+  <p><b>C. H. Spurgeon</b>, <i>Lectures to My Students</i>: especially "The Minister's Self-Watch," "The Preacher's Private Prayer," "Sermons: Their Matter," "On the Choice of a Text," "On Spiritualizing," "Attention!," "The Faculty of Impromptu Speech," "The Holy Spirit in Connection with Our Ministry," and "On Conversion as Our Aim." Also <i>The Art of Illustration</i> (third series).</p>
+  <p><b>D. Martyn Lloyd-Jones</b>, <i>Preaching and Preachers</i> (1971; lectures at Westminster Theological Seminary, 1969): especially "The Form of the Sermon," "The Congregation," "The Character of the Message," "The Preparation of the Preacher," "The Preparation of the Sermon," "The Shape of the Sermon," "Illustrations, Eloquence and Humour," "What to Avoid," "Calling for Decisions," and "Demonstration of the Spirit and of the Power." <span class="small" style="color:var(--rev)">✎ R10: titles corrected; "The Congregation," "The Character of the Message" and "Calling for Decisions" added.</span></p>
+  <p><b>Joel R. Beeke</b>, <i>Reformed Preaching: Proclaiming God's Word from the Heart of the Preacher to the Heart of His People</i> (Crossway, 2018): especially Part 3, "Preaching Experientially Today": "Preaching with Balance," "Application Starts with the Preacher" (ch. 21), "Effective Preaching about God and Man," "Preaching the Gospel to the Heart," and "Preaching for Holiness." Also the Crossway articles "4 Essential Ingredients of Reformed Preaching" and "Pastor: Expound, Apply, Repeat."</p>
+
+  <h3>The tradition behind them <span class="small" style="color:var(--rev)">✎ R10 (new)</span></h3>
+  <p><b>William Perkins</b>, <i>The Art of Prophesying</i> (1592; English 1607): ch. VII, the seven conditions of hearers and law and gospel as the foundation of application; ch. VIII, the kinds of application. Also <i>A Golden Chain</i> (1590).</p>
+  <p><b>The Westminster Assembly</b>, <i>The Directory for the Public Worship of God</i> (1645), "Of the Preaching of the Word": doctrine brought "home to special use"; the six uses, including "notes of trial."</p>
+  <p><b>Thomas Watson</b>, <i>All Things for Good</i> (first published 1663 as <i>A Divine Cordial</i>). <b>John Flavel</b>, <i>The Mystery of Providence</i> (1678). <b>Richard Sibbes</b>, <i>The Bruised Reed</i> (1630). <b>Thomas Manton</b>, sermons on Romans 8 (two sermons on v. 28). <b>Richard Baxter</b>, <i>The Reformed Pastor</i> (1656).</p>
+
+  <h3>Confessional standards <span class="small" style="color:var(--rev)">✎ R1 (new)</span></h3>
+  <p>The Second London Baptist Confession (1677/1689): chs. 1.10; 3; 5; 10; 17; 18. The Westminster Confession of Faith (1646): the same chapters. The Heidelberg Catechism (1563): Q1, Q26–28. The Belgic Confession (1561): Art. 13. The Canons of Dort (1619): Heads 1, 3/4 and 5.</p>
+
+  <h3>Comparison sermons</h3>
+  <p>Spurgeon, "The True Christian's Blessedness," No. 159 (October 18, 1857), <i>New Park Street Pulpit</i> vol. 3; Watson, <i>All Things for Good</i>. Use both only after independent work.</p>
+
+  <h3>Where to find these in the Grace Covenant app</h3>
+  <table class="small">
+    <tr><th style="width:40%">Source</th><th>In the app</th></tr>
+    <tr><td>Romans 8:28 commentary</td><td>Bible → Romans 8:28 → <b>Study → Commentary</b> (Matthew Henry, Poole, Calvin, Gill)</td></tr>
+    <tr><td>Greek words and Strong's numbers</td><td><b>Study → Words</b></td></tr>
+    <tr><td>Confessions and catechisms citing the verse</td><td><b>Study → More</b> (1689 ch. 5; WCF chs. 3, 5; Heidelberg Q1, Q26; Ursinus on Lord's Day 10)</td></tr>
+    <tr><td>Spurgeon No. 159</td><td>Library → Spurgeon, <i>Sermons</i> vol. 3</td></tr>
+    <tr><td>Watson, Flavel, Sibbes, Manton (Rom 8), Perkins, Baxter, Spurgeon's <i>Lectures</i></td><td>Library (search by author)</td></tr>
+    <tr><td>Spurgeon's devotional on the verse</td><td><i>Morning and Evening</i>, August 5, morning</td></tr>
+  </table>
+
+  <h3>What is synthesis rather than direct attribution</h3>
+  <p>The exact 20-step sequence; the terms "pastoral burden" and "thrust sentence"; the formal proposition and aim boxes; the six-lens observation grid; the seven doctrine tests; the two-layer hearer matrix; and many worksheet prompts are teaching tools created for this workbook. They are designed to embody the authors' principles without pretending those men published identical worksheets. Quotations from Perkins, Watson, Sibbes, Spurgeon and the confessions are taken from the editions in the church app's library; Perkins and Sibbes are in original spelling.</p>
+
+  <div class="box doctrine"><span class="label">Bottom line</span>
+    <p>Use Spurgeon to keep the sermon rich, textual, Christ-centred, vivid and direct. Use Lloyd-Jones to make the sermon a true sermon: one controlling message shaped into inevitable movement. Use Beeke and the Puritans to make sure the truth travels through the preacher into the mind, heart, conscience and life of distinct hearers, comforting those the text comforts and searching those it searches. Use the confession to guard the doctrine. Use none of them to replace the hard work of hearing Scripture itself.</p></div>
+</section>
+
+</body>
+</html>
