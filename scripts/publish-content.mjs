@@ -33,6 +33,11 @@ const FOLDER = new URL(BASE).pathname.replace(/^\/+|\/+$/g, ''); // e.g. "app-co
 
 const files = JSON.parse(fs.readFileSync(path.join(C, 'remote-files.json'), 'utf8'));
 fs.rmSync(OUT, { recursive: true, force: true });
+const missing = files.filter((f) => !fs.existsSync(path.join(C, f.from)));
+if (missing.length) {
+  // content/study/ (the Sermon Workshop's indexes) isn't kept in git: it is rebuilt by content:index.
+  throw new Error(`${missing.length} files are missing (e.g. content/${missing[0].from}). Run \`npm run content:index\` first.`);
+}
 for (const f of files) {
   const dest = path.join(OUT, f.to);
   fs.mkdirSync(path.dirname(dest), { recursive: true });

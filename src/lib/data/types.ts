@@ -105,6 +105,29 @@ export type NoteRecord = {
   updated_at: string;
 };
 
+/** A pastor's sermon preparation in the Sermon Workshop, as stored on the server (only its author can read it). */
+export type PrepRecord = {
+  id: string;
+  title: string;
+  passage: string;
+  unit: string;
+  preach_on: string | null;
+  quick: boolean;
+  /** step number → that step's status, fields, clips and photos (src/lib/workshop/preps.ts) */
+  steps: Record<string, unknown>;
+  insights: unknown | null;
+  sermon_id: string | null;
+  deleted: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+/** A request to the Sermon Workshop's Claude assistant (supabase/functions/sermon-assist). */
+export type AssistRequest =
+  | { action: 'passage'; ref: string; reference: string; text: string; unit?: string; refresh?: boolean }
+  | { action: 'step'; step: number; stepTitle: string; reference: string; text: string; work: Record<string, string>; request?: string }
+  | { action: 'transcribe'; image: string; mediaType: string };
+
 export type Resource = { id: string; title: string; description?: string | null; url: string; category: string; sort?: number };
 
 export type NewEvent = Omit<ChurchEvent, 'id' | 'signup_count' | 'my_signup'>;
@@ -181,6 +204,17 @@ export interface Backend {
   // personal notes (synced; the app keeps its own copy on the device)
   pullNotes(sinceISO: string | null): Promise<NoteRecord[]>;
   pushNotes(notes: NoteRecord[]): Promise<void>;
+
+  // Sermon Workshop (pastors only; synced like notes, private to their author)
+  pullPreps(sinceISO: string | null): Promise<PrepRecord[]>;
+  pushPreps(preps: PrepRecord[]): Promise<void>;
+  /** Save a photo of a handwritten page; returns where it is kept. */
+  uploadPrepPhoto(prepId: string, file: { uri: string; base64?: string | null; mimeType?: string | null }): Promise<string>;
+  /** A link to show a saved photo (short-lived for private files). */
+  prepPhotoUrl(path: string): Promise<string>;
+  removePrepPhotos(paths: string[]): Promise<void>;
+  /** Ask Claude (the sermon-assist function). */
+  assist<T = any>(req: AssistRequest): Promise<T>;
 
   // push notifications
   registerPushToken(token: string, platform: string): Promise<void>;

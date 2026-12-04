@@ -1010,3 +1010,6 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
     },
   },
 };
+
+// The Sermon Workshop's indexes (content/study-sources.ts), loaded only when it is opened.
+export const studySources: Loader | null = () => import('./study-sources');

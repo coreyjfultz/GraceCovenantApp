@@ -134,6 +134,29 @@ await expectFail('two records for one website sermon', () => as('admin', `insert
 await as('admin', `delete from sermons where id = $1`, [sermonId]);
 ok('deleting a sermon keeps member notes', (await q(`select sermon_id from notes where id = $1`, [noteId])).rows[0].sermon_id === null);
 
+// sermon workshop: each pastor's preparations are private, and only pastors use it
+await db.exec(`grant usage on schema storage to authenticated; grant all on storage.objects to authenticated; grant usage, select on all sequences in schema storage to authenticated;`);
+const prepId = '55555555-5555-4555-8555-555555555555';
+await as('pastor', `insert into sermon_preps (id, title, passage, steps) values ($1, 'All Things for Good', 'Romans 8:28', '{"7":{"status":"paper"}}')`, [prepId]);
+ok('pastor reads own preparation', (await as('pastor', `select * from sermon_preps`)).rows.length === 1);
+ok('member cannot read a preparation', (await as('alice', `select * from sermon_preps`)).rows.length === 0);
+await expectFail('member starting a preparation', () => as('alice', `insert into sermon_preps (id, title) values ('66666666-6666-4666-8666-666666666666', 'x')`));
+await as('pastor', `update profiles set role = 'pastor' where id = $1`, [U.admin]);
+ok('another pastor cannot read it', (await as('admin', `select * from sermon_preps`)).rows.length === 0);
+await as('admin', `update sermon_preps set title = 'hijack' where id = $1`, [prepId]);
+ok("another pastor's update has no effect", (await q(`select title from sermon_preps where id = $1`, [prepId])).rows[0].title === 'All Things for Good');
+await expectFail('another pastor taking over a prep via upsert', () => as('admin', `insert into sermon_preps (id, title) values ($1, 'mine') on conflict (id) do update set title = excluded.title`, [prepId]));
+await as('admin', `update profiles set role = 'admin' where id = $1`, [U.admin]);
+await q(`insert into passage_insights (ref_key, data) values ('ROM.8.28', '{"doctrines":["providence"]}')`);
+ok('pastor reads shared passage insights', (await as('pastor', `select * from passage_insights`)).rows.length === 1);
+ok('member cannot read passage insights', (await as('alice', `select * from passage_insights`)).rows.length === 0);
+await expectFail('pastor writing insights directly (only the function may)', () => as('pastor', `insert into passage_insights (ref_key, data) values ('ROM.8.29', '{}')`));
+await as('pastor', `insert into storage.objects (bucket_id, name) values ('sermon-prep', $1)`, [`${U.pastor}/${prepId}/page1.jpg`]);
+ok('pastor reads own prep photo', (await as('pastor', `select * from storage.objects where bucket_id = 'sermon-prep'`)).rows.length === 1);
+ok("admin cannot see the pastor's photos", (await as('admin', `select * from storage.objects where bucket_id = 'sermon-prep'`)).rows.length === 0);
+await expectFail('pastor uploading into another folder', () => as('pastor', `insert into storage.objects (bucket_id, name) values ('sermon-prep', $1)`, [`${U.alice}/x.jpg`]));
+await expectFail('member uploading a prep photo', () => as('alice', `insert into storage.objects (bucket_id, name) values ('sermon-prep', $1)`, [`${U.alice}/x.jpg`]));
+
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
 await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));

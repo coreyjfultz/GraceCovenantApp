@@ -6,6 +6,8 @@ import { Platform } from 'react-native';
 
 import type { Backend, ChurchEvent, Conversation, Message, PrayerRequest, Profile, VolunteerOpportunity } from './types';
 
+const PREP_BUCKET = 'sermon-prep';
+
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -255,6 +257,45 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async pushNotes(notes) {
       if (!notes.length) return;
       check(await sb.from('notes').upsert(notes, { onConflict: 'id' }));
+    },
+
+    async pullPreps(since) {
+      const me = await uid();
+      if (!me) return [];
+      let q = sb.from('sermon_preps').select('*').order('updated_at').limit(500);
+      if (since) q = q.gt('updated_at', since);
+      return check(await q);
+    },
+    async pushPreps(preps) {
+      if (!preps.length) return;
+      check(await sb.from('sermon_preps').upsert(preps, { onConflict: 'id' }));
+    },
+    async uploadPrepPhoto(prepId, file) {
+      const me = await requireUid();
+      const type = file.mimeType || 'image/jpeg';
+      const ext = type.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+      const path = `${me}/${prepId}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      // Phones give a file path; read it as bytes. (A fetch of a file:// path works on iOS, Android and web.)
+      const body = file.base64 ? Uint8Array.from(atob(file.base64), (c) => c.charCodeAt(0)) : await (await fetch(file.uri)).arrayBuffer();
+      check(await sb.storage.from(PREP_BUCKET).upload(path, body, { contentType: type, upsert: false }));
+      return path;
+    },
+    async prepPhotoUrl(path) {
+      const data = check(await sb.storage.from(PREP_BUCKET).createSignedUrl(path, 3600));
+      return data.signedUrl;
+    },
+    async removePrepPhotos(paths) {
+      if (paths.length) check(await sb.storage.from(PREP_BUCKET).remove(paths));
+    },
+    async assist(req) {
+      const { data, error } = await sb.functions.invoke('sermon-assist', { body: req });
+      if (error) {
+        // The function's own message ("daily limit", "not set up") is in the response body.
+        const ctx = (error as { context?: Response }).context;
+        const msg = ctx && typeof ctx.json === 'function' ? await ctx.json().then((b: { error?: string }) => b?.error, () => null) : null;
+        throw new Error(msg || error.message);
+      }
+      return data;
     },
 
     async registerPushToken(token, platform) {

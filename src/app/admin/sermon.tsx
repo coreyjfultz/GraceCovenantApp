@@ -14,9 +14,10 @@ import { space } from '@/lib/theme';
 import { invalidate } from '@/lib/useAsync';
 
 export default function SermonForm() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  // A new sermon can arrive prefilled from the Sermon Workshop (title, scripture, outline, date).
+  const { id, ...pre } = useLocalSearchParams<{ id?: string; title?: string; scripture?: string; outline?: string; preached_on?: string }>();
   const fromWebsite = !!id && isWebsiteSermonId(id);
-  const [f, setF] = useState({ title: '', preacher: '', preached_on: toYMD(new Date()), series: '', scripture: '', description: '', audio_url: '', video_url: '', notes: '', outline: '' });
+  const [f, setF] = useState({ title: pre.title ?? '', preacher: '', preached_on: pre.preached_on || toYMD(new Date()), series: '', scripture: pre.scripture ?? '', description: '', audio_url: '', video_url: '', notes: '', outline: pre.outline ?? '' });
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
 
   useEffect(() => {

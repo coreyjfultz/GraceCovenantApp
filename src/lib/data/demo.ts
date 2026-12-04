@@ -462,6 +462,22 @@ export function createDemoBackend(): Backend {
     },
     async pushNotes() {},
 
+    // Sermon Workshop: in the demo, preparations and photos stay on this device.
+    async pullPreps() {
+      return [];
+    },
+    async pushPreps() {},
+    async uploadPrepPhoto(_prepId, file) {
+      return file.uri;
+    },
+    async prepPhotoUrl(path) {
+      return path;
+    },
+    async removePrepPhotos() {},
+    async assist() {
+      throw new Error('Claude works in the live app, once Supabase and the sermon-assist function are set up (see docs/SERMON_WORKSHOP.md).');
+    },
+
     async registerPushToken() {},
   };
 }

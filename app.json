@@ -60,7 +60,14 @@
       ],
       "expo-sharing",
       "expo-web-browser",
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Attach photos of your handwritten sermon notes to a preparation.",
+          "cameraPermission": "Photograph your handwritten sermon notes to attach them to a preparation."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

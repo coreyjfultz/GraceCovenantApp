@@ -1,0 +1,126 @@
+# Sermon Workshop
+
+A place for pastors to prepare a sermon step by step, following the *Reformed Sermon
+Preparation Workbook* (`docs/sermon-workbook/`). It is under **More → Administration → Sermon
+Workshop**, and only members with the **pastor** role can see it.
+
+## What it does
+
+- **Preparations.** Each sermon is a preparation with a text, a preaching unit, a working
+  title and a date. The overview shows the workbook's 20 steps in five phases, each with its
+  status.
+- **Steps.** A step has the workbook's guidance (which you can collapse), its questions as
+  fields to fill in, the clips you have gathered for it, and photos of handwritten pages.
+  Each step's status can be *Not started*, *In progress*, *Done*, *Done on paper* or
+  *Skipped*. Nothing is locked, so you can skip any step or do it on paper.
+- **Quick mode** shows only the steps the workbook says never to skip when time is short
+  (Appendix D). The other steps stay one tap away.
+- **Tools beside your work.** On a computer or tablet in landscape, the tools sit next to
+  your fields. On a phone, switch between "Your work" and "Tools". Each step opens the
+  tools the workbook suggests for it first. The tools are:
+
+  | Tool | What it shows |
+  |---|---|
+  | Passage | The text (KJV, or the version you have chosen). |
+  | Context | The whole chapter, with the text and the unit marked. |
+  | Words | Original-language word study (Strong's). |
+  | Cross references | Cross references for the text. |
+  | Doctrines | Doctrines tied to the text, from confession proof texts and from what the library's writers discuss when they cite it. |
+  | Confessions | Every confession and catechism that cites the text as a proof. |
+  | Commentaries | The commentaries on the verse. |
+  | Sermons on it | Every sermon or exposition in the library whose text is the passage. |
+  | In the library | Every other place in a book, commentary, confession or devotional that cites the passage. |
+  | Devotionals | Devotional readings on the text. |
+  | Claude | Claude's study of the passage, and help with the step you are on. |
+
+  On steps before 11, Commentaries and Sermons carry a gentle note that the workbook
+  suggests asking your own questions first. They are never hidden.
+- **Clip** anything from the tools into the step you are on. Clips keep a link back to
+  where they came from. In the library, devotional and commentary readers, pastors can tap
+  a paragraph and choose **Add to a sermon preparation**.
+- **Handwritten notes.** Attach photos of your pages to any step. **Turn the handwriting
+  into text** has Claude transcribe a page and list the Scripture references on it.
+- **Compile** gathers every field, clip and transcription in the workbook's order. From
+  there you can print it (on the web), share it or copy it. **Post with the sermon** opens
+  the sermon form with the title, text and an outline for members already filled in. The
+  outline is built from Step 10's proposition and Step 13's headings, or Step 12's
+  divisions if Step 13 is empty.
+- **Step 19** can build a first draft of your one page of notes from Steps 6 to 18.
+- **Doctrines** (from the Workshop, or `/doctrine`) lists 74 doctrines by topic. Each
+  doctrine shows:
+  - its confessional statement, with links to the confession chapters;
+  - the library chapters that treat it;
+  - the chapters that discuss it most, with a sample paragraph;
+  - the verses most often cited with it.
+
+## Privacy
+
+- Preparations are stored in the `sermon_preps` table. Row-level security lets only their
+  owner read or change them, and only while the owner is a pastor. Other pastors and
+  admins cannot see them.
+- Photos go in the private `sermon-prep` storage bucket, in a folder named for their owner.
+  The app shows them through links that expire after an hour.
+- Work is saved on the device first and synced when online, like notes.
+- **Claude's study of a passage is shared among pastors.** It is about the text, not about
+  you, and it is cached in `passage_insights` so the same passage isn't studied twice.
+  Help on a step and transcriptions are never stored on the server, except in your own
+  preparation.
+- Your notes and photos are sent to Anthropic's API only when you press a Claude button.
+
+## Setting up Claude
+
+Claude runs in the `sermon-assist` Supabase edge function, so the API key never reaches
+the app.
+
+1. Get an API key from the Claude Console (console.anthropic.com → API keys).
+2. Store the key and deploy the function:
+
+   ```sh
+   supabase db push                       # creates the Workshop tables and bucket
+   supabase secrets set ANTHROPIC_API_KEY=sk-ant-...
+   supabase functions deploy sermon-assist
+   ```
+
+3. Optional settings:
+
+   ```sh
+   supabase secrets set SERMON_ASSIST_MODEL=claude-opus-5-5   # the default
+   supabase secrets set SERMON_ASSIST_DAILY_LIMIT=60          # requests per pastor per day
+   ```
+
+Notes on how the function calls Claude:
+
+- It uses server-side fallbacks. If the chosen model is overloaded, the request moves to
+  another model instead of failing.
+- Each request is logged in `sermon_assist_log`, with token counts, so you can see usage.
+- Without a key the app still works. Only the Claude buttons explain that Claude isn't set
+  up.
+
+Claude is told to work within the Reformed experiential tradition (1689 and Westminster), to
+quote the KJV, and never to make up quotations or attributions. Check what it says
+against the text and the library, as you would any helper.
+
+## Building the indexes
+
+The Sermons, In the library and Doctrines tools read indexes built from the library,
+commentaries and devotionals:
+
+```sh
+npm run content:index     # about 2 minutes; writes content/study/ (not in git)
+npm run content:publish   # uploads the new files with the rest of the library
+```
+
+Rebuild after adding books or commentaries. The doctrines themselves (names, definitions,
+the words that identify them, and confession references) are in `content/doctrines.json`.
+To change or add a doctrine, edit that file and rebuild.
+
+How the indexes are built (`scripts/index-study.mjs`):
+
+1. **Find references.** Every Scripture reference in every paragraph is found, including
+   older forms like "Rom. viii. 28" and "ch. v. 21". References that don't exist in the
+   KJV are dropped.
+2. **Mark sermons.** A chapter counts as a sermon on its text when its title or opening
+   names the text.
+3. **Tie doctrines to verses.** A verse is tied to a doctrine when the paragraphs that cite
+   the verse discuss that doctrine more often than paragraphs in general do. Confession
+   proof texts count extra.

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Share, StyleSheet, Text, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 
 import { notesByBlock, useNotes, type NoteLocation } from '@/lib/notes';
+import { useSession } from '@/lib/session';
 import { radius, space, useTheme } from '@/lib/theme';
 
 import { NotesSheet, paragraphSheetItems } from '../VerseNotes';
@@ -33,6 +34,7 @@ type Options = {
 export function useParagraphNotes({ blocks, textOf, match, locate, citation, scrollRef, initialBlock }: Options) {
   const { colors } = useTheme();
   const { notes } = useNotes();
+  const { isPastor } = useSession();
   const [selected, setSelected] = useState<number | null>(null);
   const [sheetBlock, setSheetBlock] = useState<number | null>(null);
   const [flash, setFlash] = useState<number | null>(null);
@@ -62,6 +64,12 @@ export function useParagraphNotes({ blocks, textOf, match, locate, citation, scr
     router.push({ pathname: '/notes/[id]', params: { id: 'new', location: JSON.stringify(locate(i, quote.length > 400 ? quote.slice(0, 400) + '…' : quote)) } });
   };
 
+  /** Pastors can clip a paragraph into a sermon preparation. */
+  const clip = (i: number) => {
+    const quote = quoteOf(i);
+    router.push({ pathname: '/workshop/clip', params: { text: quote, source: citation.replace(/^—\s*/, ''), from: JSON.stringify(locate(i, quote.length > 400 ? quote.slice(0, 400) + '…' : quote)) } });
+  };
+
   const blockProps = {
     selected,
     flash,
@@ -84,6 +92,7 @@ export function useParagraphNotes({ blocks, textOf, match, locate, citation, scr
         <View style={[styles.bar, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={{ color: colors.text, fontWeight: '700', flex: 1 }}>Paragraph</Text>
           <IconButton name="create-outline" label="Write a note on this paragraph" onPress={() => { write(selected); setSelected(null); }} />
+          {isPastor ? <IconButton name="document-attach-outline" label="Add to a sermon preparation" onPress={() => { clip(selected); setSelected(null); }} /> : null}
           <IconButton name="copy-outline" label="Copy" onPress={async () => { await Clipboard.setStringAsync(`“${quoteOf(selected)}”\n${citation}`); setSelected(null); }} />
           <IconButton name="share-outline" label="Share" onPress={() => { Share.share({ message: `“${quoteOf(selected)}”\n${citation}` }).catch(() => {}); setSelected(null); }} />
           <IconButton name="close" label="Cancel" onPress={() => setSelected(null)} />
