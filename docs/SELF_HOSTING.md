@@ -377,7 +377,8 @@ step 1. The server-side parts of that step were done by `install-app.sh`.
 
 Useful commands, run in `/opt/supabase-project`:
 - `docker compose ps`: the health of each service.
-- `sh run.sh logs auth`: the logs of one service, here sign-in.
+- `docker compose logs --tail 60 auth`: the last lines of one service's log, here sign-in.
+  (`sh run.sh logs auth` follows the log live and never finishes; stop it with Ctrl+C.)
 - `sh run.sh restart`: restart everything.
 - `df -h`: disk space.
 
