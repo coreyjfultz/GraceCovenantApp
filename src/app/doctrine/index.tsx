@@ -1,19 +1,16 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 
-import { PastorOnly } from '@/components/workshop/parts';
 import { ErrorNote, Field, Group, ListItem, Loading, Screen, Section, Txt } from '@/components/ui';
 import { useAsync } from '@/lib/useAsync';
 import { doctrineList } from '@/lib/workshop/study';
 
-/** The Workshop's doctrine resource, by locus. */
+/** The doctrine resource (the Workshop's, and anyone's Bible study), by locus. */
 export default function Doctrines() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Doctrines' }} />
-      <PastorOnly>
-        <List />
-      </PastorOnly>
+      <List />
     </Screen>
   );
 }

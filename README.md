@@ -24,6 +24,10 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   Scripture Knowledge*), Strong's Hebrew/Greek word study with a full concordance, and where the
   1689 Confession and catechisms cite it. Scripture references in every book are tappable.
   See `docs/STUDY.md`.
+- **Bible study in depth**: study a passage with the Bible and a commentary side by side, guided
+  questions (What does this teach me about God? About man? A sin to forsake? What does God
+  require of me here?), and clips from the commentaries and the library. Private, and synced.
+  See `docs/STUDY.md`.
 - **Hymnal**: words with accompaniment, where the current line highlights and scrolls as the
   music plays. Practice speeds, and a tap-to-sync tool for the hymnal editor.
 - **Verse of the day**: on the Home screen, by optional daily reminder, and by server push.

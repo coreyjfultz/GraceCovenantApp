@@ -18,6 +18,7 @@ const CHURCH: Item[] = [
   { title: 'Giving', icon: 'heart-outline', href: '/giving' },
 ];
 const STUDY: Item[] = [
+  { title: 'Bible study', subtitle: 'Study a passage in depth, with a commentary beside it', icon: 'school-outline', href: '/study' },
   { title: 'Hymnal', subtitle: 'With accompaniment', icon: 'musical-notes-outline', href: '/hymnal' },
   { title: 'M’Cheyne Reading Plan', icon: 'list-outline', href: { pathname: '/plan/[id]', params: { id: 'mcheyne' } } },
   { title: 'Bookmarks & Highlights', icon: 'bookmarks-outline', href: '/bible/bookmarks' },

@@ -7,6 +7,7 @@ import { formatReference } from '@/lib/bible/books';
 import { api, type Sermon } from '@/lib/data';
 import { formatDate, parseLocalDate, timeAgo } from '@/lib/format';
 import { describeLocation, locationHref, noteKind, useNotes, type Note } from '@/lib/notes';
+import { useStudies } from '@/lib/studies';
 import { fonts, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
@@ -66,6 +67,7 @@ function NoteCard({ n, sermon }: { n: Note; sermon?: Sermon | null }) {
 export default function NotesTab() {
   const { colors } = useTheme();
   const { notes } = useNotes();
+  const { studies } = useStudies();
   const sermons = useAsync(() => api.listSermons(), [], ['sermons']);
   const sermonById = useMemo(() => new Map((sermons.data ?? []).map((s) => [s.id, s])), [sermons.data]);
   const [section, setSection] = useState<Kind>('all');
@@ -106,6 +108,7 @@ export default function NotesTab() {
     <Screen>
       <Row>
         <Button title="New note" icon="create-outline" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/notes/[id]', params: { id: 'new' } })} />
+        <Button title={studies.length ? `Bible studies ${studies.length}` : 'Bible study'} icon="school-outline" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/study')} />
       </Row>
       <View style={{ marginTop: space.lg }}>
         <Field value={q} onChangeText={setQ} placeholder="Search all my notes" autoCorrect={false} />

@@ -2,7 +2,6 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { PastorOnly } from '@/components/workshop/parts';
 import { MentionRow } from '@/components/workshop/ToolsPanel';
 import { Button, Card, Chip, Empty, ErrorNote, Group, IconButton, ListItem, Loading, Note, Row, Screen, Section, ToggleRow, Txt } from '@/components/ui';
 import { formatReference } from '@/lib/bible/books';
@@ -10,16 +9,14 @@ import { openBible } from '@/lib/bible/state';
 import { getCatalogEntry } from '@/lib/library';
 import { space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
-import { openClipSheet, useClipSource } from '@/lib/workshop/clipping';
+import { openClipSheet, useClipLabel, useClipSource } from '@/lib/workshop/clipping';
 import { passageRef } from '@/lib/workshop/preps';
 import { confessionHref, doctrineDetail, doctrineInPassage, getDoctrine, placeHref, sourceInfo } from '@/lib/workshop/study';
 
 export default function DoctrineScreen() {
   return (
     <Screen>
-      <PastorOnly>
-        <Detail />
-      </PastorOnly>
+      <Detail />
     </Screen>
   );
 }
@@ -35,6 +32,7 @@ function Detail() {
   const { colors } = useTheme();
   const [shown, setShown] = useState(PAGE);
   const [everything, setEverything] = useState(false);
+  const clipLabel = useClipLabel();
   const { data, error, reload } = useAsync(async () => {
     const ref = passageRef(passage);
     const [d, detail, here] = await Promise.all([getDoctrine(id), doctrineDetail(id), ref ? doctrineInPassage(ref, id).catch(() => null) : null]);
@@ -61,7 +59,7 @@ function Detail() {
       <Txt variant="title">{d.name}</Txt>
       <Card style={{ marginTop: space.md }}>
         <Txt variant="serif" selectable>{d.def}</Txt>
-        <Button small variant="ghost" icon="document-attach-outline" title="Clip into my sermon preparation" style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => openClipSheet({ text: `${d.name}: ${d.def}`, source: `Doctrine: ${d.name}`, from: { type: 'doctrine', id } })} />
+        {clipLabel ? <Button small variant="ghost" icon="document-attach-outline" title={clipLabel} style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => openClipSheet({ text: `${d.name}: ${d.def}`, source: `Doctrine: ${d.name}`, from: { type: 'doctrine', id } })} /> : null}
       </Card>
       {d.see.length ? (
         <Row wrap gap={6} style={{ marginTop: space.md }}>
@@ -84,7 +82,7 @@ function Detail() {
           </Group>
           <View style={{ gap: space.sm }}>
             {here.map((m, i) => (
-              <MentionRow key={`${m.src}:${m.loc.join('.')}:${i}`} m={m} onClip={(text, source, from) => openClipSheet({ text, source, from })} />
+              <MentionRow key={`${m.src}:${m.loc.join('.')}:${i}`} m={m} onClip={clipLabel ? (text, source, from) => openClipSheet({ text, source, from }) : undefined} />
             ))}
           </View>
         </Section>
@@ -135,13 +133,15 @@ function Detail() {
                     <Txt variant="small">{[info.author, chapterTitle(src, loc[0]), `${n} paragraph${n === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}</Txt>
                     <Txt variant="small" color={colors.text} numberOfLines={4} style={{ marginTop: 6 }}>{snip}</Txt>
                   </Pressable>
-                  <IconButton
-                    name="document-attach-outline"
-                    size={20}
-                    color={colors.primary}
-                    label="Clip into my sermon preparation"
-                    onPress={() => openClipSheet({ text: snip.replace(/^…|…$/g, ''), source: [info.author, info.title, chapterTitle(src, loc[0])].filter(Boolean).join(', ') })}
-                  />
+                  {clipLabel ? (
+                    <IconButton
+                      name="document-attach-outline"
+                      size={20}
+                      color={colors.primary}
+                      label={clipLabel}
+                      onPress={() => openClipSheet({ text: snip.replace(/^…|…$/g, ''), source: [info.author, info.title, chapterTitle(src, loc[0])].filter(Boolean).join(', ') })}
+                    />
+                  ) : null}
                 </Card>
               );
             })}

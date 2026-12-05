@@ -48,12 +48,15 @@ type Props = {
   onInsights?: (i: PassageInsights) => void;
   onSuggestions?: (s: NonNullable<StepWork['suggestions']>) => void;
   onClip?: OnClip;
+  /** Tools to leave out (a Bible study shows the text and the commentaries in panes of their own). */
+  exclude?: ToolId[];
 };
 
 /** The research tools for a passage, one at a time, chosen from a row of tabs. */
-export function ToolsPanel({ passage, unit, initial, step, work, insights, onInsights, onSuggestions, onClip }: Props) {
+export function ToolsPanel({ passage, unit, initial, step, work, insights, onInsights, onSuggestions, onClip, exclude = [] }: Props) {
   const { colors } = useTheme();
-  const first = initial && initial !== 'notes' ? initial : 'text';
+  const tools = TOOLS.filter((t) => !exclude.includes(t.id));
+  const first = initial && initial !== 'notes' && !exclude.includes(initial) ? initial : tools[0].id;
   const [tool, setTool] = useState<Exclude<ToolId, 'notes'>>(first);
   useEffect(() => setTool(first), [first]);
   const label = formatReference(passage);
@@ -61,7 +64,7 @@ export function ToolsPanel({ passage, unit, initial, step, work, insights, onIns
   return (
     <View style={{ gap: space.md }}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
-        {TOOLS.map((t) => {
+        {tools.map((t) => {
           const on = t.id === tool;
           const suggested = step?.tools.includes(t.id);
           return (
@@ -81,7 +84,7 @@ export function ToolsPanel({ passage, unit, initial, step, work, insights, onIns
       {tool === 'context' ? <PassageText passage={{ book: passage.book, chapter: passage.chapter }} focus={passage} unit={unit} label={label} onClip={onClip} /> : null}
       {tool === 'words' ? <Words passage={passage} /> : null}
       {tool === 'xrefs' ? <CrossRefs passage={passage} onClip={onClip} /> : null}
-      {tool === 'doctrines' ? <Doctrines passage={passage} insights={insights} onClip={onClip} /> : null}
+      {tool === 'doctrines' ? <Doctrines passage={passage} insights={insights} onClip={onClip} claude={!exclude.includes('claude')} /> : null}
       {tool === 'confessions' ? <Confessions passage={passage} onClip={onClip} /> : null}
       {tool === 'commentary' ? <Commentaries passage={passage} step={step} onClip={onClip} /> : null}
       {tool === 'sermons' ? <Mentions passage={passage} kinds={['s']} step={step} onClip={onClip} /> : null}
@@ -108,7 +111,7 @@ function Item({ icon, title, right, onPress, onClip, children }: { icon?: IconNa
         </View>
         {children}
       </Pressable>
-      {onClip ? <IconButton name="add-circle-outline" size={20} color={colors.primary} label="Clip into this step" onPress={onClip} /> : null}
+      {onClip ? <IconButton name="add-circle-outline" size={20} color={colors.primary} label="Clip" onPress={onClip} /> : null}
     </View>
   );
 }
@@ -225,7 +228,7 @@ function XrefRow({ r, onClip, why }: { r: BibleRef; onClip?: OnClip; why?: strin
   );
 }
 
-function Doctrines({ passage, insights, onClip }: { passage: BibleRef; insights?: PassageInsights | null; onClip?: OnClip }) {
+function Doctrines({ passage, insights, onClip, claude }: { passage: BibleRef; insights?: PassageInsights | null; onClip?: OnClip; claude?: boolean }) {
   const { colors } = useTheme();
   const { data, error } = useAsync(async () => {
     const [list, tied] = await Promise.all([doctrineList(), doctrinesFor(passage)]);
@@ -236,7 +239,7 @@ function Doctrines({ passage, insights, onClip }: { passage: BibleRef; insights?
   const byId = new Map(data.list.doctrines.map((d) => [d.id, d]));
   const fromClaude = new Map((insights?.doctrines ?? []).map((d) => [d.id, d]));
   const ids = Array.from(new Set([...(insights?.doctrines ?? []).filter((d) => d.weight === 'central').map((d) => d.id), ...data.tied.doctrines.slice(0, 12).map((d) => d.id), ...(insights?.doctrines ?? []).map((d) => d.id)]));
-  if (!ids.length) return <Problem message="No doctrines are tied to this passage in the library yet. Ask Claude (the last tab) to study it." />;
+  if (!ids.length) return <Problem message={`No doctrines are tied to this passage in the library yet.${claude ? ' Ask Claude (the last tab) to study it.' : ''}`} />;
   return (
     <View style={{ gap: space.sm }}>
       <Txt variant="small">
@@ -581,7 +584,7 @@ function Bullets({ title, items, onClip }: { title: string; items: string[]; onC
       {items.map((t, i) => (
         <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
           <Txt variant="small" style={{ flex: 1 }}>• {t}</Txt>
-          {onClip ? <IconButton name="add-circle-outline" size={18} color={colors.primary} label="Clip into this step" onPress={() => onClip(t)} /> : null}
+          {onClip ? <IconButton name="add-circle-outline" size={18} color={colors.primary} label="Clip" onPress={() => onClip(t)} /> : null}
         </View>
       ))}
     </View>

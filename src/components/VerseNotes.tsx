@@ -74,13 +74,15 @@ export const paragraphSheetItems = (notes: Note[]): SheetItem[] =>
 
 /** Top-of-chapter links: notes on the whole chapter and sermons preached from it. */
 export function ChapterBanner({
-  notes, sermons, onShowNotes, commentaries = [], onOpenCommentary,
+  notes, sermons, onShowNotes, commentaries = [], onOpenCommentary, studies = [],
 }: {
   notes: VerseNote[]; sermons: Sermon[]; onShowNotes: () => void;
   commentaries?: { id: string; name: string }[]; onOpenCommentary?: (id: string) => void;
+  /** Your Bible studies of passages in this chapter. */
+  studies?: { id: string; label: string; passage: string }[];
 }) {
   const { colors } = useTheme();
-  if (!notes.length && !sermons.length && !commentaries.length) return null;
+  if (!notes.length && !sermons.length && !commentaries.length && !studies.length) return null;
   return (
     <View style={{ gap: 6, marginBottom: space.lg }}>
       {commentaries.length ? (
@@ -99,6 +101,15 @@ export function ChapterBanner({
           <Icon name="headset-outline" size={16} color={colors.accent} />
           <Txt variant="small" color={colors.text} style={{ flex: 1 }} numberOfLines={1}>
             Preached here: <Txt variant="small" color={colors.text} style={{ fontWeight: '700' }}>{s.title}</Txt> ({s.scripture})
+          </Txt>
+          <Icon name="chevron-forward" size={14} color={colors.textMuted} />
+        </Pressable>
+      ))}
+      {studies.map((s) => (
+        <Pressable key={s.id} onPress={() => router.push({ pathname: '/study/[id]', params: { id: s.id } })} style={[styles.banner, { borderColor: colors.border, backgroundColor: colors.accent + '14' }]}>
+          <Icon name="school-outline" size={16} color={colors.accent} />
+          <Txt variant="small" color={colors.text} style={{ flex: 1 }} numberOfLines={1}>
+            My study: <Txt variant="small" color={colors.text} style={{ fontWeight: '700' }}>{s.label}</Txt>{s.label.includes(s.passage) ? '' : ` (${s.passage})`}
           </Txt>
           <Icon name="chevron-forward" size={14} color={colors.textMuted} />
         </Pressable>

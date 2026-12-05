@@ -6,9 +6,8 @@ import { Button, Card, Empty, Loading, Row, Screen, Section, Txt } from '@/compo
 import { formatReference } from '@/lib/bible/books';
 import { openBible } from '@/lib/bible/state';
 import { lexiconEntry, occurrences, parseKey, taggedVerse, type LexEntry, type Segment } from '@/lib/study';
-import { useSession } from '@/lib/session';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
-import { openClipSheet, useClipSource } from '@/lib/workshop/clipping';
+import { openClipSheet, useClipLabel, useClipSource } from '@/lib/workshop/clipping';
 
 /** Text where Strong's numbers like "H433" or "G25" are links to their own entries. */
 function Linked({ text, style }: { text: string; style?: object }) {
@@ -74,9 +73,9 @@ export default function WordStudy() {
 
   const hebrew = num.startsWith('H');
   const from = ref ? parseKey(ref) : null;
-  const { isPastor } = useSession();
+  const clipLabel = useClipLabel();
   const source = `Strong’s ${num}${entry?.lemma ? ` · ${entry.lemma}` : ''}${entry?.translit ? ` (${entry.translit})` : ''}`;
-  useClipSource(isPastor ? source : null);
+  useClipSource(clipLabel ? source : null);
   const clipAll = () =>
     entry &&
     openClipSheet({
@@ -108,7 +107,7 @@ export default function WordStudy() {
               <Card>
                 <Linked text={entry.def} style={{ fontFamily: fonts.serif, fontSize: 17, lineHeight: 26, color: colors.text }} />
               </Card>
-              {isPastor ? <Button small variant="ghost" icon="document-attach-outline" title="Clip into my sermon preparation" onPress={clipAll} style={{ alignSelf: 'flex-start', marginTop: space.sm }} /> : null}
+              {clipLabel ? <Button small variant="ghost" icon="document-attach-outline" title={clipLabel} onPress={clipAll} style={{ alignSelf: 'flex-start', marginTop: space.sm }} /> : null}
             </Section>
           ) : null}
           {entry.kjv ? (

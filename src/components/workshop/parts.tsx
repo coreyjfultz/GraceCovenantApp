@@ -4,6 +4,7 @@ import { router, type Href } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { openBible } from '@/lib/bible/state';
 import { api } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
 import { locationHref, newId } from '@/lib/notes';
@@ -76,15 +77,32 @@ export function ClipList({ clips, onRemove }: { clips: Clip[]; onRemove: (id: st
                 : null;
         return (
           <View key={c.id} style={[styles.clip, { borderLeftColor: from?.type === 'claude' ? colors.primary : colors.accent, backgroundColor: colors.card }]}>
-            <Pressable style={{ flex: 1, gap: 4 }} disabled={!href} onPress={() => href && router.push(href)}>
-              <Txt variant="body" style={{ fontSize: 15 }} selectable>“{c.text}”</Txt>
-              <Txt variant="small">— {c.source}{href ? '  ›' : ''}</Txt>
+            <Pressable style={{ flex: 1, gap: 4 }} disabled={!href && from?.type !== 'bible'} onPress={() => (from?.type === 'bible' ? openBible(from.ref) : href && router.push(href))}>
+              <ClipText text={c.text} />
+              <Txt variant="small">— {c.source}{href || from?.type === 'bible' ? '  ›' : ''}</Txt>
             </Pressable>
             <IconButton name="close" size={18} label="Remove this clip" color={colors.textMuted} onPress={async () => (await confirm('Remove this clip?')) && onRemove(c.id)} />
           </View>
         );
       })}
     </View>
+  );
+}
+
+/** A clip's words; a long one folds to a few lines until tapped open. */
+function ClipText({ text }: { text: string }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const long = text.length > 420;
+  return (
+    <>
+      <Txt variant="body" style={{ fontSize: 15 }} numberOfLines={long && !open ? 6 : undefined} selectable>“{text}”</Txt>
+      {long ? (
+        <Pressable onPress={() => setOpen((o) => !o)} hitSlop={6} accessibilityRole="button">
+          <Txt variant="small" color={colors.primary} style={{ fontWeight: '600' }}>{open ? 'Show less' : 'Show all'}</Txt>
+        </Pressable>
+      ) : null}
+    </>
   );
 }
 

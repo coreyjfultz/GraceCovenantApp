@@ -5,10 +5,11 @@ import { useEffect } from 'react';
 import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { StepNotesBeside } from '@/components/workshop/NotesBeside';
+import { NotesBeside } from '@/components/workshop/NotesBeside';
 import { NotesSync } from '@/lib/notes';
 import { setupNotifications } from '@/lib/notifications';
 import { PastoralAlerts } from '@/lib/pastoral/alerts';
+import { StudiesSync } from '@/lib/studies';
 import { ClipHost } from '@/lib/workshop/clipping';
 import { SessionProvider } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
@@ -31,11 +32,12 @@ export default function RootLayout() {
         <SessionProvider>
           <StatusBar style={isDark ? 'light' : 'dark'} />
           <NotesSync />
+          <StudiesSync />
           <PastoralAlerts />
           {/* The step you're working on stays beside what you read (wide screens). The tree is
               always the same, so the navigator is never remounted when the notes appear. */}
           <View style={{ flex: 1, flexDirection: 'row' }}>
-            <StepNotesBeside />
+            <NotesBeside />
             <View style={{ flex: 1 }}>
               <Stack
                 screenOptions={{

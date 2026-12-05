@@ -1,6 +1,8 @@
 /**
- * Clipping into a sermon preparation from anywhere in the app.
+ * Clipping into a sermon preparation, or into your own Bible study, from anywhere in the app.
  *
+ * - Whichever was opened last, a Workshop step (pastors) or a Bible study (anyone), is where
+ *   clips go. In a study they go under the question last written in; the sheet can change it.
  * - The step a pastor last opened in the Workshop is "the step you're working on". Clips go
  *   there, even after following a doctrine, a commentary or a Strong's number to its own page.
  * - Every clip opens the clip sheet. It shows the text so the pastor can highlight just the words
@@ -15,10 +17,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { StudyPane } from '@/components/study/StudyPane';
 import { StepWorkPane } from '@/components/workshop/StepWork';
 import { WorkedExample } from '@/components/workshop/WorkedExample';
 import { Button, Icon, IconButton, Row, Txt } from '@/components/ui';
 
+import { getQuestion, QUESTIONS, useActiveStudy, useStudies, type StudyTarget } from '../studies';
 import { useSession } from '../session';
 import { useStoredState } from '../storage';
 import { radius, space, useTheme } from '../theme';
@@ -27,7 +31,7 @@ import { newClip, stepWork, type ClipSource, usePreps } from './preps';
 import { getStep } from './workbook';
 
 export type ClipTarget = { prepId: string; step: number; label: string };
-export type ClipRequest = { text: string; source: string; from?: ClipSource; target?: ClipTarget };
+export type ClipRequest = { text: string; source: string; from?: ClipSource; target?: ClipTarget; study?: StudyTarget };
 
 // ─────────────── the step you're working on ───────────────
 
@@ -35,16 +39,65 @@ export function useActiveStep() {
   return useStoredState<ClipTarget | null>('workshop-active-step', null);
 }
 
+/** Which was opened last: a Workshop step or a Bible study. Clips go there. */
+export function useClipFocus() {
+  return useStoredState<'step' | 'study'>('clip-focus', 'step');
+}
+
 /** Call on the step screen: clips from anywhere go to this step until another is opened. */
 export function useWorkOnStep(target: ClipTarget | null) {
   const [, setActive] = useActiveStep();
+  const [, setFocus] = useClipFocus();
   const key = target ? `${target.prepId}:${target.step}:${target.label}` : '';
   useFocusEffect(
     useCallback(() => {
-      if (target) setActive(target);
+      if (!target) return;
+      setActive(target);
+      setFocus('step');
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key]),
   );
+}
+
+/** Call on the study screen: clips from anywhere go to this study until another is opened. */
+export function useWorkOnStudy(studyId: string | null, label: string) {
+  const [active, setActive] = useActiveStudy();
+  const [, setFocus] = useClipFocus();
+  useFocusEffect(
+    useCallback(() => {
+      if (!studyId) return;
+      // Keep the question last written in, if it was this study.
+      setActive((cur) => ({ studyId, label, q: cur?.studyId === studyId ? cur.q : 'notes' }));
+      setFocus('study');
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [studyId, label]),
+  );
+  return active?.studyId === studyId ? active : null;
+}
+
+export type ClipTo = { kind: 'step'; step: ClipTarget; short: string } | { kind: 'study'; study: StudyTarget; short: string };
+
+/** Where a clip would go now, or null if there is nowhere (no study open, and not a pastor). */
+export function useClipTarget(): ClipTo | null {
+  const { isPastor } = useSession();
+  const [focus] = useClipFocus();
+  const [step] = useActiveStep();
+  const [study] = useActiveStudy();
+  const { byId: preps } = usePreps();
+  const { byId: studies } = useStudies();
+  const stepOk = isPastor && step && preps[step.prepId] && !preps[step.prepId].deleted ? step : null;
+  const studyOk = study && studies[study.studyId] && !studies[study.studyId].deleted ? study : null;
+  const asStep = stepOk ? ({ kind: 'step', step: stepOk, short: `Step ${stepOk.step}` } as const) : null;
+  const asStudy = studyOk ? ({ kind: 'study', study: studyOk, short: 'my study' } as const) : null;
+  return focus === 'study' ? (asStudy ?? asStep) : (asStep ?? asStudy);
+}
+
+/** "Clip into my study" or "Clip into my sermon preparation"; null when there's nowhere to clip. */
+export function useClipLabel() {
+  const { isPastor } = useSession();
+  const to = useClipTarget();
+  if (to?.kind === 'study') return 'Clip into my study';
+  return isPastor ? 'Clip into my sermon preparation' : null;
 }
 
 // ─────────────── where the page's text comes from ───────────────
@@ -92,10 +145,11 @@ function useRequest() {
   return request;
 }
 
-/** Mounted once in the root layout; only pastors see any of it. */
+/** Mounted once in the root layout: for pastors (sermon preparations) and anyone with a Bible study. */
 export function ClipHost() {
   const { isPastor } = useSession();
-  if (!isPastor) return null;
+  const [study] = useActiveStudy();
+  if (!isPastor && !study) return null;
   return <Host />;
 }
 
@@ -119,6 +173,98 @@ function Host() {
 }
 
 function Sheet({ r, onDone }: { r: ClipRequest; onDone: (msg: string) => void }) {
+  const to = useClipTarget();
+  const study = r.study ?? (!r.target && to?.kind === 'study' ? to.study : null);
+  if (study) return <StudySheet r={r} target={study} onDone={onDone} />;
+  return <StepSheet r={r} onDone={onDone} />;
+}
+
+/** Clip into a Bible study, under one of its questions. */
+function StudySheet({ r, target, onDone }: { r: ClipRequest; target: StudyTarget; onDone: (msg: string) => void }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [, setActive] = useActiveStudy();
+  const { byId, update } = useStudies();
+  const s = byId[target.studyId];
+  const [q, setQ] = useState(target.q);
+  const [text, setText] = useState(r.text);
+  const [source, setSource] = useState(r.source);
+  const [sel, setSel] = useState({ start: 0, end: 0 });
+  const picked = text.slice(Math.min(sel.start, sel.end), Math.max(sel.start, sel.end)).trim();
+
+  const save = async (t: string) => {
+    if (!t.trim() || !s) return;
+    await update(s.id, (x) => ({ ...x, clips: [...x.clips, { ...newClip(t, source.trim() || 'Clipped', r.from), q }] }));
+    setActive({ ...target, q });
+    closeClipSheet();
+    onDone(`Clipped to “${getQuestion(q).title}”`);
+  };
+
+  return (
+    <Modal visible transparent animationType="slide" onRequestClose={closeClipSheet}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={closeClipSheet} accessibilityLabel="Close" />
+        <View style={[styles.sheet, { backgroundColor: colors.card, borderColor: colors.border, paddingBottom: space.lg + insets.bottom }]}>
+          <Row>
+            <Icon name="document-attach-outline" size={20} color={colors.accent} />
+            <View style={{ flex: 1 }}>
+              <Txt variant="h3">Clip into my study</Txt>
+              <Txt variant="small" numberOfLines={1}>{s ? target.label : ''}</Txt>
+            </View>
+            <IconButton name="close" label="Close" onPress={closeClipSheet} />
+          </Row>
+          <Txt variant="small" style={{ marginTop: space.sm }}>
+            {text ? 'Highlight the words you want (press and hold, then drag), or delete what you don’t need.' : 'Highlight text on the page and choose Copy, then tap Clip again. Or type or paste it here.'}
+          </Txt>
+          <ScrollView style={{ maxHeight: 260, marginTop: space.sm }} keyboardShouldPersistTaps="handled">
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              onSelectionChange={(e) => setSel(e.nativeEvent.selection)}
+              multiline
+              scrollEnabled={false}
+              placeholder="The words to clip"
+              placeholderTextColor={colors.textMuted}
+              style={[styles.text, { color: colors.text, borderColor: colors.border, backgroundColor: colors.background }]}
+              accessibilityLabel="Text to clip"
+            />
+          </ScrollView>
+          <TextInput
+            value={source}
+            onChangeText={setSource}
+            placeholder="Where it’s from"
+            placeholderTextColor={colors.textMuted}
+            style={[styles.source, { color: colors.text, borderColor: colors.border }]}
+            accessibilityLabel="Where it’s from"
+          />
+          <Txt variant="label" style={{ marginTop: space.md }}>Under which question?</Txt>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 6 }} keyboardShouldPersistTaps="handled">
+            {QUESTIONS.map((x) => {
+              const on = x.id === q;
+              return (
+                <Pressable
+                  key={x.id}
+                  onPress={() => setQ(x.id)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: on }}
+                  style={[styles.question, { backgroundColor: on ? colors.primary : colors.background, borderColor: on ? colors.primary : colors.border }]}>
+                  <Txt variant="small" color={on ? colors.primaryText : colors.text} style={{ fontWeight: on ? '700' : '500' }}>{x.title}</Txt>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+          <Row wrap style={{ marginTop: space.sm }}>
+            {picked ? <Button icon="cut-outline" title="Clip the highlighted words" onPress={() => save(picked)} /> : null}
+            <Button icon="document-attach-outline" variant={picked ? 'secondary' : 'primary'} title={picked ? 'Clip it all' : 'Clip'} disabled={!text.trim() || !s} onPress={() => save(text)} />
+          </Row>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+/** Clip into a sermon preparation's step. */
+function StepSheet({ r, onDone }: { r: ClipRequest; onDone: (msg: string) => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [active] = useActiveStep();
@@ -200,12 +346,13 @@ function Sheet({ r, onDone }: { r: ClipRequest; onDone: (msg: string) => void })
 export const NOTES_BESIDE_WIDTH = 900;
 
 export const STUDY = /^\/(bible|library|commentary|devotional|doctrine|word|topics|sermons|plan|hymnal|workshop\/[^/]+\/study)(\/|$)/;
-const STEP = /^\/workshop\/[^/]+\/\d+$/;
+/** Screens with their own notes beside the text (a Workshop step, a Bible study). */
+const WORK = /^\/(workshop\/[^/]+\/\d+|study\/[^/]+)$/;
 
-/** Clip what was copied (phones and tablets: highlight, Copy, then this) to the step. */
-export async function clipCopiedText(target: ClipTarget) {
+/** Clip what was copied (phones and tablets: highlight, Copy, then this) to the step or study. */
+export async function clipCopiedText(to: ClipTo) {
   const text = await Clipboard.getStringAsync().catch(() => '');
-  openClipSheet({ text: text ?? '', source: pageSource?.source ?? '', from: pageSource?.from, target });
+  openClipSheet({ text: text ?? '', source: pageSource?.source ?? '', from: pageSource?.from, ...(to.kind === 'step' ? { target: to.step } : { study: to.study }) });
 }
 
 function ClipButton({ hidden, onNotes }: { hidden: boolean; onNotes: () => void }) {
@@ -213,18 +360,17 @@ function ClipButton({ hidden, onNotes }: { hidden: boolean; onNotes: () => void 
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
-  const [active] = useActiveStep();
-  const { byId } = usePreps();
+  const to = useClipTarget();
   const web = Platform.OS === 'web';
   const selection = useWebSelection(web);
   const [copied, forgetCopy] = useCopiedHere(!web, pathname);
-  const valid = active && byId[active.prepId] && !byId[active.prepId].deleted ? active : null;
   const onStudy = STUDY.test(pathname);
-  const onStep = STEP.test(pathname);
-  if (hidden || !valid) return null;
+  const onWork = WORK.test(pathname);
+  if (hidden || !to) return null;
+  const where = to.kind === 'step' ? `Step ${to.step.step}` : 'my study';
   // Nothing sits over the page for good: on a computer the button appears while text is
   // highlighted; on a phone or tablet, once something has been copied on this page.
-  const pill = web ? !!selection && (onStudy || onStep) : copied && onStudy;
+  const pill = web ? !!selection && (onStudy || onWork) : copied && (onStudy || (to.kind === 'study' && onWork));
   // Narrow phones and tablets have no room for the notes beside the page: a small button opens them over it.
   const notes = !web && onStudy && width < NOTES_BESIDE_WIDTH;
   if (!pill && !notes) return null;
@@ -233,9 +379,9 @@ function ClipButton({ hidden, onNotes }: { hidden: boolean; onNotes: () => void 
   const clip = async () => {
     if (!web) {
       forgetCopy();
-      return clipCopiedText(valid);
+      return clipCopiedText(to);
     }
-    openClipSheet({ text: selection, source: pageSource?.source ?? '', from: pageSource?.from, target: valid });
+    openClipSheet({ text: selection, source: pageSource?.source ?? '', from: pageSource?.from, ...(to.kind === 'step' ? { target: to.step } : { study: to.study }) });
   };
 
   return (
@@ -249,10 +395,10 @@ function ClipButton({ hidden, onNotes }: { hidden: boolean; onNotes: () => void 
               {...(web ? ({ onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } as object) : {})}
               style={styles.pillMain}
               accessibilityRole="button"
-              accessibilityLabel={`Clip to ${valid.label}`}>
+              accessibilityLabel={`Clip to ${to.kind === 'step' ? to.step.label : 'my study'}`}>
               <Icon name="document-attach-outline" size={18} color={colors.primaryText} />
               <Txt variant="small" color={colors.primaryText} style={{ fontWeight: '700' }}>
-                {web ? `Clip highlighted text to Step ${valid.step}` : `Clip what you copied to Step ${valid.step}`}
+                {web ? `Clip highlighted text to ${where}` : `Clip what you copied to ${where}`}
               </Txt>
             </Pressable>
             {!web ? <IconButton name="close" size={16} color={colors.primaryText} label="Not now" onPress={forgetCopy} /> : null}
@@ -261,7 +407,7 @@ function ClipButton({ hidden, onNotes }: { hidden: boolean; onNotes: () => void 
       ) : null}
       {notes ? (
         <View style={[styles.notesButton, { bottom, backgroundColor: colors.primary }]}>
-          <IconButton name="create-outline" size={22} color={colors.primaryText} label={`My notes for Step ${valid.step}`} onPress={onNotes} />
+          <IconButton name="create-outline" size={22} color={colors.primaryText} label={to.kind === 'step' ? `My notes for Step ${to.step.step}` : 'My study'} onPress={onNotes} />
         </View>
       ) : null}
     </>
@@ -283,8 +429,39 @@ function useCopiedHere(on: boolean, pathname: string) {
   return [copiedOn === pathname, () => setCopiedOn(null)] as const;
 }
 
-/** The step's notes over the page, on screens too narrow to show them beside it. */
+/** The step's notes, or the study, over the page, on screens too narrow to show them beside it. */
 function NotesSheet({ onClose }: { onClose: () => void }) {
+  const to = useClipTarget();
+  if (to?.kind === 'study') return <StudyNotesSheet target={to.study} onClose={onClose} />;
+  return <StepNotesSheet onClose={onClose} />;
+}
+
+function StudyNotesSheet({ target, onClose }: { target: StudyTarget; onClose: () => void }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
+        <View style={[styles.sheet, { height: '85%', backgroundColor: colors.background, borderColor: colors.border, paddingBottom: 0 }]}>
+          <Row gap={space.sm} style={{ alignItems: 'center', marginBottom: space.sm }}>
+            <View style={{ flex: 1 }}>
+              <Txt variant="label" color={colors.accent} numberOfLines={1}>My study</Txt>
+              <Txt variant="h3" numberOfLines={1}>{target.label}</Txt>
+            </View>
+            <IconButton name="open-outline" label="Open the study" onPress={() => { onClose(); router.navigate({ pathname: '/study/[id]', params: { id: target.studyId } }); }} />
+            <IconButton name="close" label="Close" onPress={onClose} />
+          </Row>
+          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space.xl }} keyboardShouldPersistTaps="handled">
+            <StudyPane studyId={target.studyId} compact />
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+function StepNotesSheet({ onClose }: { onClose: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [example, setExample] = useState(false);
@@ -360,5 +537,6 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.pill, paddingLeft: 14, paddingRight: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
   pillMain: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingRight: 8 },
   notesButton: { position: 'absolute', right: space.lg, borderRadius: radius.pill, padding: 4, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
+  question: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 10 },
 });

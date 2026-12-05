@@ -469,6 +469,12 @@ export function createDemoBackend(): Backend {
     },
     async pushNotes() {},
 
+    // Bible studies stay on this device in the demo.
+    async pullStudies() {
+      return [];
+    },
+    async pushStudies() {},
+
     // Sermon Workshop: in the demo, preparations and photos stay on this device.
     async pullPreps() {
       return [];

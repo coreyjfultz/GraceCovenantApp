@@ -9,6 +9,7 @@ import { openBible } from '@/lib/bible/state';
 import { bestEntryFor, commentariesFor, devotionalsFor, loadCommentaryBook, type CommentaryEntry, type DevotionalRef } from '@/lib/commentaries';
 import { getDevotionalMeta } from '@/lib/devotionals';
 import { MONTHS } from '@/lib/format';
+import { useStudies } from '@/lib/studies';
 import type { VerseNote } from '@/lib/notes';
 import { citationsFor, crossRefs, hasCrossRefs, hasStrongs, studyNumbers, taggedVerse, type Citation, type Segment } from '@/lib/study';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
@@ -83,6 +84,7 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
   const [words, setWords] = useState<{ verse: number; segs: Segment[] }[] | null>(null);
   const [cites, setCites] = useState<Citation[] | null>(null);
   const [topics, setTopics] = useState<string[]>([]);
+  const { start } = useStudies();
 
   useEffect(() => {
     if (!passage) return;
@@ -140,6 +142,17 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
           </View>
           <IconButton name="close" label="Close" onPress={onClose} />
         </View>
+        <Pressable
+          onPress={() => go(() => start({ book: passage.book, chapter: passage.chapter, verse: passage.verse, endVerse: passage.endVerse }))}
+          style={({ pressed }) => [styles.deep, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
+          accessibilityRole="button">
+          <Icon name="school-outline" size={20} color={colors.primaryText} />
+          <View style={{ flex: 1 }}>
+            <Txt color={colors.primaryText} style={{ fontWeight: '700' }}>Study in depth</Txt>
+            <Txt variant="small" color={colors.primaryText}>Questions, notes and clips, with the Bible and a commentary side by side</Txt>
+          </View>
+          <Icon name="chevron-forward" size={18} color={colors.primaryText} />
+        </Pressable>
         <Segmented value={tab} onChange={setTab} options={tabs} style={{ marginBottom: space.md }} />
         <ScrollView style={{ maxHeight: 480 }} contentContainerStyle={{ gap: space.sm, paddingBottom: space.sm }}>
           {tab === 'commentary' ? (
@@ -280,6 +293,7 @@ export function StudySheet({ passage, notes, onClose }: { passage: Passage | nul
 }
 
 const styles = StyleSheet.create({
+  deep: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.md, padding: space.md, marginBottom: space.md },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' },
   sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: space.lg, width: '100%', maxWidth: 640, alignSelf: 'center' },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: space.sm },

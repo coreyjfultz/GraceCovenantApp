@@ -266,6 +266,18 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       check(await sb.from('notes').upsert(notes, { onConflict: 'id' }));
     },
 
+    async pullStudies(since) {
+      const me = await uid();
+      if (!me) return [];
+      let q = sb.from('bible_studies').select('id, title, passage, answers, clips, deleted, created_at, updated_at').order('updated_at').limit(1000);
+      if (since) q = q.gt('updated_at', since);
+      return check(await q);
+    },
+    async pushStudies(studies) {
+      if (!studies.length) return;
+      check(await sb.from('bible_studies').upsert(studies, { onConflict: 'id' }));
+    },
+
     async pullPreps(since) {
       const me = await uid();
       if (!me) return [];

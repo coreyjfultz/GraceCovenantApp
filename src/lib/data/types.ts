@@ -122,6 +122,19 @@ export type PrepRecord = {
   updated_at: string;
 };
 
+/** A member's own study of a passage (src/lib/studies.ts), as stored on the server (only its author can read it). */
+export type StudyRecord = {
+  id: string;
+  title: string;
+  passage: string;
+  /** question id → the member's answer */
+  answers: Record<string, string>;
+  clips: unknown[];
+  deleted: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 /** Something on the Pastor's Desk (a person on the prayer list, a reminder, or the pastor's rhythm), as stored on the server (only its author can read it). */
 export type PastoralRecord = {
   id: string;
@@ -218,6 +231,10 @@ export interface Backend {
   // personal notes (synced; the app keeps its own copy on the device)
   pullNotes(sinceISO: string | null): Promise<NoteRecord[]>;
   pushNotes(notes: NoteRecord[]): Promise<void>;
+
+  // Bible studies (anyone's own; synced like notes, private to their author)
+  pullStudies(sinceISO: string | null): Promise<StudyRecord[]>;
+  pushStudies(studies: StudyRecord[]): Promise<void>;
 
   // Sermon Workshop (pastors only; synced like notes, private to their author)
   pullPreps(sinceISO: string | null): Promise<PrepRecord[]>;
