@@ -2,7 +2,7 @@
   "expo": {
     "name": "Grace Covenant",
     "slug": "grace-covenant-app",
-    "version": "0.5.4",
+    "version": "0.5.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gracecovenant",
@@ -13,7 +13,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "9"
+      "buildNumber": "10"
     },
     "android": {
       "adaptiveIcon": {
@@ -24,7 +24,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.gracecovenantchurch.app",
-      "versionCode": 9
+      "versionCode": 10
     },
     "web": {
       "output": "single",
