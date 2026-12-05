@@ -7,3 +7,15 @@ services:
     # NASB key) from .env.functions in the Supabase project folder. Never commit that file.
     env_file:
       - .env.functions
+
+  auth:
+    # The church's wording for the sign-in emails, served by the email-templates function on the
+    # internal network (supabase/functions/email-templates). Password resets and invitations
+    # carry a 6-digit code to type into the app.
+    environment:
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://functions:9000/email-templates/confirmation
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://functions:9000/email-templates/recovery
+      GOTRUE_MAILER_TEMPLATES_INVITE: http://functions:9000/email-templates/invite
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Confirm your email for the Grace Covenant app
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Your Grace Covenant password code
+      GOTRUE_MAILER_SUBJECTS_INVITE: You're invited to the Grace Covenant app

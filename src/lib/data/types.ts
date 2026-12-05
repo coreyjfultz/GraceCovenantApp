@@ -152,6 +152,10 @@ export interface Backend {
   signIn(email: string, password: string): Promise<void>;
   signUp(email: string, password: string, fullName: string): Promise<{ needsConfirmation: boolean }>;
   signOut(): Promise<void>;
+  /** Forgotten password, step 1: email a 6-digit code to this address (if it has an account). */
+  sendPasswordCode(email: string): Promise<void>;
+  /** Step 2: check the code and set the new password. Signs the member in. */
+  resetPassword(email: string, code: string, newPassword: string): Promise<void>;
   /** Permanently delete the signed-in member's account and everything stored with it, then sign out. */
   deleteMyAccount(): Promise<void>;
   onAuthChange(cb: () => void): () => void;

@@ -8,7 +8,8 @@
 #   1. creates .env.functions (the functions' secrets) if it doesn't exist yet,
 #   2. copies the app's server functions into Supabase and enables the church override,
 #   3. applies any database migrations not applied before,
-#   4. (re)creates the prayer/message notification hooks and the daily-verse schedule.
+#   4. (re)creates the prayer/message notification hooks and the daily-verse schedule,
+#   5. restarts sign-in, so it picks up the church's email wording (docker-compose.church.yml).
 set -euo pipefail
 
 PROJECT=${1:?usage: install-app.sh <supabase-project-folder>}
@@ -84,6 +85,9 @@ select cron.unschedule(jobid) from cron.job where jobname = 'daily-verse';
 select cron.schedule('daily-verse', '30 10 * * *',
   \$\$ select net.http_post(url := '$FN/daily-verse', headers := '{"x-cron-secret":"$CRON_SECRET"}'::jsonb) \$\$);
 SQL
+
+# ── 5. Sign-in, with the church's email templates ──────────────────────────────────────────
+sh run.sh recreate auth
 
 echo
 echo "Done. App server installed into $PROJECT."

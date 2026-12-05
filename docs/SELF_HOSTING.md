@@ -157,6 +157,12 @@ ENABLE_EMAIL_AUTOCONFIRM=false
 
 then `sh run.sh recreate auth`.
 
+The emails use the church's own wording (`supabase/functions/email-templates`, enabled by
+`install-app.sh`). A forgotten password is reset with a 6-digit code typed into the app (Sign in →
+**Forgot your password?**). An invitation sent from the dashboard tells the person to do the same
+to choose their password. Check the "from" address carefully: Brevo rejects mail from any
+address it hasn't verified, and shows the reason in **Transactional → Logs**.
+
 The dashboard (Supabase Studio) is at `http://192.168.1.50:8000` from any computer on the church
 network. It asks for the `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD` from `.env`.
 

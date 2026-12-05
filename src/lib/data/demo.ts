@@ -164,6 +164,13 @@ export function createDemoBackend(): Backend {
       authListeners.forEach((l) => l());
       return { needsConfirmation: false };
     },
+    async sendPasswordCode() {},
+    async resetPassword() {
+      await load();
+      signedIn = true;
+      setJSON('demo-signed-in', true);
+      authListeners.forEach((l) => l());
+    },
     async signOut() {
       signedIn = false;
       setJSON('demo-signed-in', false);
