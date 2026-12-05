@@ -1,0 +1,82 @@
+# Builds an Android .apk to install directly on a phone or tablet (no Play Store, no Expo account).
+#
+# Run it from GitHub: Actions → "Android app" → Run workflow. The .apk appears under the run's
+# Artifacts. Pushing a tag like v0.5.0 also builds it and attaches it to a GitHub release.
+#
+# The server's address and key come from .env.production in the repository, as for the other
+# apps. The .apk is signed with a test key. It installs and updates fine from a file, but a
+# Play Store version later will need this one uninstalled first. See docs/ANDROID_APK.md.
+name: Android app
+
+on:
+  workflow_dispatch:
+    inputs:
+      demo:
+        description: Build a demo version (no server)
+        type: boolean
+        default: false
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install
+        run: npm ci
+
+      # Empty values win over .env.production, so the app runs in demo mode.
+      - name: Demo mode
+        if: inputs.demo
+        run: |
+          echo "EXPO_PUBLIC_SUPABASE_URL=" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=" >> "$GITHUB_ENV"
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+        env:
+          CI: 1
+
+      - name: Build
+        working-directory: android
+        env:
+          NODE_ENV: production
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Name and check it
+        run: |
+          version=$(node -p "require('./app.json').expo.version")
+          suffix=${{ inputs.demo && '-demo' || '' }}
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk "out/Grace-Covenant-$version$suffix.apk"
+          url=$(sed -n 's/^EXPO_PUBLIC_SUPABASE_URL=//p' .env.production)
+          if unzip -p out/*.apk assets/index.android.bundle | grep -aq "$url"; then echo "Server: $url"; else echo "Server: none (demo mode)"; fi
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: grace-covenant-android${{ inputs.demo && '-demo' || '' }}
+          path: out/*.apk
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/*.apk --title "Grace Covenant $GITHUB_REF_NAME" --generate-notes || gh release upload "$GITHUB_REF_NAME" out/*.apk --clobber

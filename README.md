@@ -50,6 +50,7 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   for the sermon, with one morning note. See `docs/PASTORS_DESK.md`.
 
 **Windows**: the same app as a Windows program (installer or portable .exe). See `docs/DESKTOP.md`.
+**Android test build**: an .apk to install directly on a phone or tablet. See `docs/ANDROID_APK.md`.
 
 ## Try it
 

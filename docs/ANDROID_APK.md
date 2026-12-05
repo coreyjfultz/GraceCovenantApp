@@ -1,0 +1,36 @@
+# Android .apk (for testing on a phone or tablet)
+
+An `.apk` installs the Android app straight from a file, without the Play Store or an Expo
+account. Use it to try the app on your own devices before it is in the store.
+
+## Get it
+
+1. On GitHub: **Actions → Android app → Run workflow**. Tick **demo** only for a version with
+   no server.
+2. When the run finishes (about 15–20 minutes), download **grace-covenant-android** under
+   **Artifacts**, and unzip it to get `Grace-Covenant-x.y.z.apk`.
+
+The server address and key come from `.env.production`, as for the other apps. The build log
+prints the server it was built with.
+
+## Install it
+
+1. Copy the `.apk` to the tablet, or download it there, and open it from **Files** or
+   **Downloads**.
+2. Android asks to allow installing apps from that source (the browser or Files). Allow it
+   once.
+3. To update, install a newer `.apk` over it. Your data is kept.
+
+The `.apk` is signed with a test key. When the app goes to the Play Store, uninstall this
+version first, because Android won't update an app signed with a different key.
+
+## What works without the rest of the setup
+
+- **Library books, commentaries and the study indexes** (Sermons on it, In the library,
+  Doctrines) are downloaded from the church website. They appear once the library is published
+  (`npm run content:publish`). Built in: the Bible, confessions, catechisms, devotionals and a
+  few books.
+- **Claude** works once the API key is on the server.
+- **Push notifications** (new prayer requests, messages) need an Expo project ID (`eas init`).
+  The Pastor's Desk morning note and reminders work without it, because they're scheduled
+  on the device.
