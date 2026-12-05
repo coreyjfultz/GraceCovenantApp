@@ -6,7 +6,7 @@
  * The root layout renders it beside the whole navigator, so it stays put as you follow links.
  */
 import { router, usePathname } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { StepWorkPane } from '@/components/workshop/StepWork';
@@ -14,7 +14,7 @@ import { IconButton, Txt } from '@/components/ui';
 import { useSession } from '@/lib/session';
 import { useStoredState } from '@/lib/storage';
 import { space, useTheme } from '@/lib/theme';
-import { NOTES_BESIDE_WIDTH, STUDY, useActiveStep } from '@/lib/workshop/clipping';
+import { clipCopiedText, NOTES_BESIDE_WIDTH, STUDY, useActiveStep } from '@/lib/workshop/clipping';
 import { notesSkeleton } from '@/lib/workshop/compile';
 import { stepWork, usePreps } from '@/lib/workshop/preps';
 import { getStep } from '@/lib/workshop/workbook';
@@ -38,6 +38,8 @@ function Beside({ width }: { width: number }) {
   if (!active || !p || p.deleted || !step) return null;
 
   const frame = { borderRightWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.card };
+  // On a phone or tablet: highlight words on the page, Copy, then this. (A computer clips the highlighted text with the button that appears.)
+  const clip = Platform.OS === 'web' ? null : () => clipCopiedText(active);
   const openStep = () => router.navigate({ pathname: '/workshop/[id]/[step]', params: { id: p.id, step: String(step.n) } });
 
   if (!open) {
@@ -45,6 +47,7 @@ function Beside({ width }: { width: number }) {
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Show my notes for Step ${step.n}`} style={[styles.rail, frame, { paddingTop: insets.top + space.md }]}>
         <IconButton name="create-outline" size={20} color={colors.primary} label={`Show my notes for Step ${step.n}`} onPress={() => setOpen(true)} />
         <Txt variant="small" color={colors.primary} style={styles.railText}>Step {step.n}</Txt>
+        {clip ? <IconButton name="document-attach-outline" size={20} color={colors.primary} label={`Clip what you copied to Step ${step.n}`} onPress={clip} /> : null}
       </Pressable>
     );
   }
@@ -57,6 +60,7 @@ function Beside({ width }: { width: number }) {
           <Txt variant="label" color={colors.accent} numberOfLines={1}>{active.label}</Txt>
           <Txt variant="h3" numberOfLines={2}>{step.title}</Txt>
         </Pressable>
+        {clip ? <IconButton name="document-attach-outline" size={20} color={colors.primary} label={`Clip what you copied to Step ${step.n}`} onPress={clip} /> : null}
         <IconButton name="open-outline" size={20} color={colors.primary} label={`Open Step ${step.n}`} onPress={openStep} />
         <IconButton name="chevron-back" size={20} color={colors.textMuted} label="Hide my notes" onPress={() => setOpen(false)} />
       </View>

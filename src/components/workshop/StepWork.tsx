@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ClipList, Photos, StatusPicker } from '@/components/workshop/parts';
 import { Button, Card, Icon, Note, Row, Txt } from '@/components/ui';
@@ -143,7 +143,7 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact }: { prep
           <ClipList clips={work.clips} onRemove={(cid) => updateStep(prepId, n, (w) => ({ ...w, clips: w.clips.filter((c) => c.id !== cid) }))} />
         </View>
       ) : (
-        <Txt variant="small">{compact ? 'Highlight words on the page and clip them; they collect here.' : 'Clip anything from the tools (a verse, a commentary, a sermon, Claude’s suggestions) and it collects here.'}</Txt>
+        <Txt variant="small">{compact ? (Platform.OS === 'web' ? 'Highlight words on the page and click the Clip button that appears. Clips collect here.' : 'To clip: highlight words on the page, choose Copy, then tap the clip button at the top of these notes. Clips collect here.') : 'Clip anything from the tools (a verse, a commentary, a sermon, Claude’s suggestions) and it collects here.'}</Txt>
       )}
 
       {compact ? null : (

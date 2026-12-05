@@ -49,9 +49,9 @@ Workshop**, and only members with the **pastor** role can see it.
     - The clip buttons on doctrine pages and Strong's word pages.
     - The clip icon in the Bible's verse bar.
   - **On a computer**, highlight text anywhere and click **Clip highlighted text to Step N**.
-  - **On a phone or tablet**, highlight text anywhere, choose **Copy**, then tap **Clip to
-    Step N** at the bottom of the screen. The × beside it puts it away until you open a step
-    again.
+  - **On a phone or tablet**, highlight text anywhere and choose **Copy**. A **Clip what you
+    copied to Step N** button appears at the bottom; tap it, or × to put it away. With the notes
+    beside the page, the clip button at their top does the same.
 - **Handwritten notes.** Attach photos of your pages to any step. **Turn the handwriting
   into text** has Claude transcribe a page and list the Scripture references on it.
 - **Compile** gathers every field, clip and transcription in the workbook's order. From
@@ -76,8 +76,8 @@ Workshop**, and only members with the **pastor** role can see it.
   Bible. Type in it as you read; it saves as you go.
   - The arrow folds it to a thin strip and the strip opens it again. The ↗ button goes back to
     the step itself.
-  - On a phone, or a tablet held upright, the **Clip to Step N** button has a ✎ that opens the
-    notes over the page.
+  - On a phone, or a tablet held upright, a small ✎ button in the corner opens the notes over
+    the page.
 
 ## Privacy
 

@@ -5,8 +5,9 @@
  *   there, even after following a doctrine, a commentary or a Strong's number to its own page.
  * - Every clip opens the clip sheet. It shows the text so the pastor can highlight just the words
  *   he wants (or trim it), then clip it to that step, or choose another.
- * - The "Clip to Step n" button floats over the study screens. On a computer it clips whatever is
- *   highlighted on the page. On a phone or tablet, highlight the text, choose Copy, then tap it.
+ * - A "Clip to Step n" button appears over the study screens only when there is something to
+ *   clip: on a computer while text is highlighted; on a phone or tablet once text has been copied
+ *   (highlight, Copy, then tap it). Beside the notes pane (NotesBeside) there is also one at its top.
  */
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect, usePathname } from 'expo-router';
@@ -200,49 +201,85 @@ export const NOTES_BESIDE_WIDTH = 900;
 export const STUDY = /^\/(bible|library|commentary|devotional|doctrine|word|topics|sermons|plan|hymnal|workshop\/[^/]+\/study)(\/|$)/;
 const STEP = /^\/workshop\/[^/]+\/\d+$/;
 
+/** Clip what was copied (phones and tablets: highlight, Copy, then this) to the step. */
+export async function clipCopiedText(target: ClipTarget) {
+  const text = await Clipboard.getStringAsync().catch(() => '');
+  openClipSheet({ text: text ?? '', source: pageSource?.source ?? '', from: pageSource?.from, target });
+}
+
 function ClipButton({ hidden, onNotes }: { hidden: boolean; onNotes: () => void }) {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
-  const [active, setActive] = useActiveStep();
+  const [active] = useActiveStep();
   const { byId } = usePreps();
   const web = Platform.OS === 'web';
   const selection = useWebSelection(web);
+  const [copied, forgetCopy] = useCopiedHere(!web, pathname);
   const valid = active && byId[active.prepId] && !byId[active.prepId].deleted ? active : null;
   const onStudy = STUDY.test(pathname);
   const onStep = STEP.test(pathname);
-  // On a computer it appears when text is highlighted; on a phone or tablet it stays on the study screens.
-  const show = !hidden && valid && (web ? !!selection && (onStudy || onStep) : onStudy);
-  if (!show) return null;
+  if (hidden || !valid) return null;
+  // Nothing sits over the page for good: on a computer the button appears while text is
+  // highlighted; on a phone or tablet, once something has been copied on this page.
+  const pill = web ? !!selection && (onStudy || onStep) : copied && onStudy;
+  // Narrow phones and tablets have no room for the notes beside the page: a small button opens them over it.
+  const notes = !web && onStudy && width < NOTES_BESIDE_WIDTH;
+  if (!pill && !notes) return null;
+  const bottom = (web ? 24 : 64) + insets.bottom;
 
   const clip = async () => {
-    const text = web ? selection : await Clipboard.getStringAsync().catch(() => '');
-    const src = pageSource;
-    openClipSheet({ text: text ?? '', source: src?.source ?? '', from: src?.from, target: valid });
+    if (!web) {
+      forgetCopy();
+      return clipCopiedText(valid);
+    }
+    openClipSheet({ text: selection, source: pageSource?.source ?? '', from: pageSource?.from, target: valid });
   };
 
   return (
-    <View pointerEvents="box-none" style={[styles.pillWrap, { bottom: (web ? 24 : 150) + insets.bottom }]}>
-      <View style={[styles.pill, { backgroundColor: colors.primary }]}>
-        <Pressable
-          onPress={clip}
-          // Keep the highlighted text highlighted while clicking (web).
-          {...(web ? ({ onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } as object) : {})}
-          style={styles.pillMain}
-          accessibilityRole="button"
-          accessibilityLabel={`Clip to ${valid.label}`}>
-          <Icon name="document-attach-outline" size={18} color={colors.primaryText} />
-          <Txt variant="small" color={colors.primaryText} style={{ fontWeight: '700' }}>
-            {web ? `Clip highlighted text to Step ${valid.step}` : `Clip to Step ${valid.step}`}
-          </Txt>
-        </Pressable>
-        {/* Narrow screens have no room for the notes beside the page: open them over it. */}
-        {!web && width < NOTES_BESIDE_WIDTH ? <IconButton name="create-outline" size={18} color={colors.primaryText} label={`My notes for Step ${valid.step}`} onPress={onNotes} /> : null}
-        {!web ? <IconButton name="close" size={16} color={colors.primaryText} label="Stop clipping to this step" onPress={() => setActive(null)} /> : null}
-      </View>
-    </View>
+    <>
+      {pill ? (
+        <View pointerEvents="box-none" style={[styles.pillWrap, { bottom }]}>
+          <View style={[styles.pill, { backgroundColor: colors.primary }]}>
+            <Pressable
+              onPress={clip}
+              // Keep the highlighted text highlighted while clicking (web).
+              {...(web ? ({ onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() } as object) : {})}
+              style={styles.pillMain}
+              accessibilityRole="button"
+              accessibilityLabel={`Clip to ${valid.label}`}>
+              <Icon name="document-attach-outline" size={18} color={colors.primaryText} />
+              <Txt variant="small" color={colors.primaryText} style={{ fontWeight: '700' }}>
+                {web ? `Clip highlighted text to Step ${valid.step}` : `Clip what you copied to Step ${valid.step}`}
+              </Txt>
+            </Pressable>
+            {!web ? <IconButton name="close" size={16} color={colors.primaryText} label="Not now" onPress={forgetCopy} /> : null}
+          </View>
+        </View>
+      ) : null}
+      {notes ? (
+        <View style={[styles.notesButton, { bottom, backgroundColor: colors.primary }]}>
+          <IconButton name="create-outline" size={22} color={colors.primaryText} label={`My notes for Step ${valid.step}`} onPress={onNotes} />
+        </View>
+      ) : null}
+    </>
   );
+}
+
+/** Has text been copied on this page (phones and tablets)? Forgotten on leaving the page. */
+function useCopiedHere(on: boolean, pathname: string) {
+  const [copiedOn, setCopiedOn] = useState<string | null>(null);
+  const path = useRef(pathname);
+  useEffect(() => {
+    path.current = pathname;
+  }, [pathname]);
+  useEffect(() => {
+    if (!on) return;
+    const sub = Clipboard.addClipboardListener(() => setCopiedOn(path.current));
+    return () => sub.remove();
+  }, [on]);
+  return [copiedOn === pathname, () => setCopiedOn(null)] as const;
 }
 
 /** The step's notes over the page, on screens too narrow to show them beside it. */
@@ -316,5 +353,6 @@ const styles = StyleSheet.create({
   pillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   pill: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.pill, paddingLeft: 14, paddingRight: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
   pillMain: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingRight: 8 },
+  notesButton: { position: 'absolute', right: space.lg, borderRadius: radius.pill, padding: 4, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 10 },
 });
