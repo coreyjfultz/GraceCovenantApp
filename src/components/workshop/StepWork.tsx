@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { ClipList, Photos, StatusPicker } from '@/components/workshop/parts';
+import { hasExample } from '@/components/workshop/WorkedExample';
 import { Button, Card, Icon, Note, Row, Txt } from '@/components/ui';
 import { confirm } from '@/lib/dialogs';
 import { radius, space, useTheme } from '@/lib/theme';
@@ -10,8 +11,11 @@ import { usePreps, type StepWork } from '@/lib/workshop/preps';
 import { PHASES, STEPS, type StepDef, type StepField } from '@/lib/workshop/workbook';
 
 /** The pastor's own side of a step: status, guidance, the workbook's questions, clips and photos. */
-/** compact: beside a book or another page (no photos, no step-to-step buttons). */
-export function StepWorkPane({ prepId, step, work, onSkeleton, compact }: { prepId: string; step: StepDef; work: StepWork; onSkeleton: () => string; compact?: boolean }) {
+/**
+ * compact: beside a book or another page (no photos, no step-to-step buttons).
+ * onExample: show the workbook's worked example (where it opens is up to the screen); exampleOpen: it is showing.
+ */
+export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExample, exampleOpen }: { prepId: string; step: StepDef; work: StepWork; onSkeleton: () => string; compact?: boolean; onExample?: () => void; exampleOpen?: boolean }) {
   const { updateStep, byId } = usePreps();
   const { colors } = useTheme();
   const [guide, setGuide] = useState(false);
@@ -69,6 +73,17 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact }: { prep
           </Row>
         </View>
       )}
+
+      {onExample && hasExample(n) ? (
+        <Button
+          small
+          variant={exampleOpen ? 'primary' : 'secondary'}
+          icon="school-outline"
+          title={exampleOpen ? 'Hide the worked example' : 'Worked example: Romans 8:28'}
+          onPress={onExample}
+          style={{ alignSelf: 'flex-start' }}
+        />
+      ) : null}
 
       <StatusPicker value={work.status} onChange={(s) => updateStep(prepId, n, (w) => ({ ...w, status: s }))} />
       {work.status === 'paper' || work.status === 'skipped' ? (

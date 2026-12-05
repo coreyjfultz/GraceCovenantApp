@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { PastorOnly } from '@/components/workshop/parts';
 import { StepWorkPane } from '@/components/workshop/StepWork';
 import { ToolsPanel, type OnClip } from '@/components/workshop/ToolsPanel';
+import { hasExample, WorkedExample } from '@/components/workshop/WorkedExample';
 import { Button, Empty, Loading, Segmented } from '@/components/ui';
 import { space, useTheme } from '@/lib/theme';
 import { openClipSheet, useWorkOnStep } from '@/lib/workshop/clipping';
@@ -34,7 +35,9 @@ function StepView() {
   const { byId, updateStep, update, ready } = usePreps();
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
-  const [pane, setPane] = useState<'work' | 'tools'>('work');
+  const [pane, setPane] = useState<'work' | 'tools' | 'example'>('work');
+  // On a wide screen the worked example takes the tools' place beside your work.
+  const [example, setExample] = useState(false);
   // Notes typed beside a book (the pane in the app's layout) are saved to the step; coming back,
   // start the step's own fields afresh from what is saved.
   const [visit, setVisit] = useState(0);
@@ -74,7 +77,18 @@ function StepView() {
       onClip={onClip}
     />
   );
-  const mine = <StepWorkPane key={`${p.id}:${n}:${visit}`} prepId={p.id} step={step} work={work} onSkeleton={() => notesSkeleton(p)} />;
+  const mine = (
+    <StepWorkPane
+      key={`${p.id}:${n}:${visit}`}
+      prepId={p.id}
+      step={step}
+      work={work}
+      onSkeleton={() => notesSkeleton(p)}
+      onExample={() => (wide ? setExample((x) => !x) : setPane('example'))}
+      exampleOpen={wide && example}
+    />
+  );
+  const exampleView = <WorkedExample key={n} n={n} onClose={() => (wide ? setExample(false) : setPane('work'))} />;
 
   return (
     <>
@@ -86,7 +100,7 @@ function StepView() {
           </ScrollView>
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <ScrollView style={{ flex: 9 }} contentContainerStyle={styles.col} keyboardShouldPersistTaps="handled">
-            {tools}
+            {example ? exampleView : tools}
           </ScrollView>
         </View>
       ) : (
@@ -97,12 +111,13 @@ function StepView() {
               onChange={setPane}
               options={[
                 { value: 'work', label: 'Your work' },
+                ...(hasExample(n) ? [{ value: 'example' as const, label: 'Example' }] : []),
                 { value: 'tools', label: 'Tools' },
               ]}
             />
           </View>
           <ScrollView contentContainerStyle={[styles.col, { maxWidth: 760, alignSelf: 'center', width: '100%' }]} keyboardShouldPersistTaps="handled">
-            {pane === 'work' ? mine : tools}
+            {pane === 'work' ? mine : pane === 'example' ? exampleView : tools}
           </ScrollView>
         </View>
       )}

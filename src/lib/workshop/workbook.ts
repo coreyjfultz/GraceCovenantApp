@@ -3,7 +3,7 @@
  * as the Sermon Workshop shows them: each step's guidance, the prompts of its worksheet, the
  * research tools that suit it, and whether it is one of the steps never to skip.
  *
- * Guidance is taken from the workbook (its Romans 8:28 worked examples are left out); the prompts
+ * Guidance is taken from the workbook (its Romans 8:28 worked examples are in examples.ts); the prompts
  * combine each step's "Your work" with the fuller worksheets (Sheets 1–11).
  */
 export type PhaseId = 'text' | 'doctrine' | 'shape' | 'application' | 'pulpit';

@@ -71,6 +71,14 @@ Workshop**, and only members with the **pastor** role can see it.
   text). That section lists the places where the confessions prove the doctrine from your text,
   or a writer citing your text speaks of it, up to 25 for each verse. **Show everything on this
   doctrine** adds the rest of the page.
+- **Worked example.** Steps 1 to 19 have a **Worked example: Romans 8:28** button at the top.
+  It shows the workbook's own example for that step, taken from
+  `docs/sermon-workbook/workbook.html`.
+  - On a computer or a tablet held sideways, it opens beside your work, in place of the tools.
+  - On a phone it is the **Example** tab.
+  - Beside a book, it opens over the page.
+  - After editing the workbook, run `node docs/sermon-workbook/build-examples.mjs` to refresh
+    them.
 - **Your notes beside what you read.** On a computer, or a tablet held sideways, the step
   you're working on stays open on the left while you read a book, a doctrine, Strong's or the
   Bible. Type in it as you read; it saves as you go.

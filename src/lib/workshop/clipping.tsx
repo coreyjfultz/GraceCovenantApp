@@ -16,6 +16,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { StepWorkPane } from '@/components/workshop/StepWork';
+import { WorkedExample } from '@/components/workshop/WorkedExample';
 import { Button, Icon, IconButton, Row, Txt } from '@/components/ui';
 
 import { useSession } from '../session';
@@ -286,6 +287,7 @@ function useCopiedHere(on: boolean, pathname: string) {
 function NotesSheet({ onClose }: { onClose: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const [example, setExample] = useState(false);
   const [active] = useActiveStep();
   const { byId } = usePreps();
   const p = active ? byId[active.prepId] : null;
@@ -304,7 +306,11 @@ function NotesSheet({ onClose }: { onClose: () => void }) {
             <IconButton name="close" label="Close" onPress={onClose} />
           </Row>
           <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space.xl }} keyboardShouldPersistTaps="handled">
-            <StepWorkPane key={`${p.id}:${step.n}`} compact prepId={p.id} step={step} work={stepWork(p, step.n)} onSkeleton={() => notesSkeleton(p)} />
+            {example ? (
+              <WorkedExample n={step.n} onClose={() => setExample(false)} />
+            ) : (
+              <StepWorkPane key={`${p.id}:${step.n}`} compact prepId={p.id} step={step} work={stepWork(p, step.n)} onSkeleton={() => notesSkeleton(p)} onExample={() => setExample(true)} />
+            )}
           </ScrollView>
         </View>
       </KeyboardAvoidingView>

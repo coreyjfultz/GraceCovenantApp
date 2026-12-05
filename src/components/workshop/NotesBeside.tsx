@@ -6,10 +6,12 @@
  * The root layout renders it beside the whole navigator, so it stays put as you follow links.
  */
 import { router, usePathname } from 'expo-router';
+import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { StepWorkPane } from '@/components/workshop/StepWork';
+import { WorkedExampleModal } from '@/components/workshop/WorkedExample';
 import { IconButton, Txt } from '@/components/ui';
 import { useSession } from '@/lib/session';
 import { useStoredState } from '@/lib/storage';
@@ -32,6 +34,7 @@ function Beside({ width }: { width: number }) {
   const insets = useSafeAreaInsets();
   const [active] = useActiveStep();
   const [open, setOpen] = useStoredState('workshop-notes-beside', true);
+  const [example, setExample] = useState(false);
   const { byId } = usePreps();
   const p = active ? byId[active.prepId] : null;
   const step = active ? getStep(active.step) : null;
@@ -65,8 +68,9 @@ function Beside({ width }: { width: number }) {
         <IconButton name="chevron-back" size={20} color={colors.textMuted} label="Hide my notes" onPress={() => setOpen(false)} />
       </View>
       <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled">
-        <StepWorkPane key={`${p.id}:${step.n}`} compact prepId={p.id} step={step} work={stepWork(p, step.n)} onSkeleton={() => notesSkeleton(p)} />
+        <StepWorkPane key={`${p.id}:${step.n}`} compact prepId={p.id} step={step} work={stepWork(p, step.n)} onSkeleton={() => notesSkeleton(p)} onExample={() => setExample(true)} />
       </ScrollView>
+      {example ? <WorkedExampleModal n={step.n} onClose={() => setExample(false)} /> : null}
     </View>
   );
 }
