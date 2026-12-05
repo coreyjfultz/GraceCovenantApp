@@ -5,6 +5,7 @@ import { Share, StyleSheet, Text, View, type LayoutChangeEvent, type ScrollViewI
 
 import { notesByBlock, useNotes, type NoteLocation } from '@/lib/notes';
 import { useSession } from '@/lib/session';
+import { openClipSheet, useClipSource } from '@/lib/workshop/clipping';
 import { radius, space, useTheme } from '@/lib/theme';
 
 import { NotesSheet, paragraphSheetItems } from '../VerseNotes';
@@ -42,6 +43,9 @@ export function useParagraphNotes({ blocks, textOf, match, locate, citation, scr
   const blockY = useRef<Record<number, number>>({});
   const scrolled = useRef(false);
 
+  // Text copied from this page is clipped with this source.
+  useClipSource(isPastor ? citation.replace(/^—\s*/, '') : null);
+
   const byBlock = useMemo(() => notesByBlock(notes, match), [notes, match]);
   const marks = useMemo(() => new Map([...byBlock].map(([k, v]) => [k, v.length])), [byBlock]);
 
@@ -67,7 +71,7 @@ export function useParagraphNotes({ blocks, textOf, match, locate, citation, scr
   /** Pastors can clip a paragraph into a sermon preparation. */
   const clip = (i: number) => {
     const quote = quoteOf(i);
-    router.push({ pathname: '/workshop/clip', params: { text: quote, source: citation.replace(/^—\s*/, ''), from: JSON.stringify(locate(i, quote.length > 400 ? quote.slice(0, 400) + '…' : quote)) } });
+    openClipSheet({ text: quote, source: citation.replace(/^—\s*/, ''), from: locate(i, quote.length > 400 ? quote.slice(0, 400) + '…' : quote) });
   };
 
   const blockProps = {

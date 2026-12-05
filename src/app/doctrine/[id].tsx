@@ -3,12 +3,13 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { PastorOnly } from '@/components/workshop/parts';
-import { Button, Card, Chip, Empty, ErrorNote, Group, ListItem, Loading, Row, Screen, Section, Txt } from '@/components/ui';
+import { Button, Card, Chip, Empty, ErrorNote, Group, IconButton, ListItem, Loading, Row, Screen, Section, Txt } from '@/components/ui';
 import { formatReference } from '@/lib/bible/books';
 import { openBible } from '@/lib/bible/state';
 import { getCatalogEntry } from '@/lib/library';
 import { space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
+import { openClipSheet, useClipSource } from '@/lib/workshop/clipping';
 import { confessionHref, doctrineDetail, getDoctrine, placeHref, sourceInfo } from '@/lib/workshop/study';
 
 export default function DoctrineScreen() {
@@ -31,6 +32,7 @@ function Detail() {
     const [d, detail] = await Promise.all([getDoctrine(id), doctrineDetail(id)]);
     return { d, detail };
   }, [id]);
+  useClipSource(data?.d ? `Doctrine: ${data.d.name}` : null, data?.d ? { type: 'doctrine', id } : undefined);
   if (error) return <ErrorNote message={error} onRetry={reload} />;
   if (!data) return <Loading />;
   const { d, detail } = data;
@@ -48,6 +50,7 @@ function Detail() {
       <Txt variant="title">{d.name}</Txt>
       <Card style={{ marginTop: space.md }}>
         <Txt variant="serif" selectable>{d.def}</Txt>
+        <Button small variant="ghost" icon="document-attach-outline" title="Clip into my sermon preparation" style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => openClipSheet({ text: `${d.name}: ${d.def}`, source: `Doctrine: ${d.name}`, from: { type: 'doctrine', id } })} />
       </Card>
       {d.see.length ? (
         <Row wrap gap={6} style={{ marginTop: space.md }}>
@@ -95,13 +98,20 @@ function Detail() {
             {detail.chapters.slice(0, shown).map(([src, loc, n, snip]) => {
               const info = sourceInfo(src);
               return (
-                <Pressable key={`${src}:${loc.join('.')}`} onPress={() => router.push(placeHref(src, loc))}>
-                  <Card>
+                <Card key={`${src}:${loc.join('.')}`} style={{ flexDirection: 'row', gap: space.sm }}>
+                  <Pressable style={{ flex: 1 }} onPress={() => router.push(placeHref(src, loc))}>
                     <Txt variant="h3">{info.title}</Txt>
                     <Txt variant="small">{[info.author, chapterTitle(src, loc[0]), `${n} paragraph${n === 1 ? '' : 's'}`].filter(Boolean).join(' · ')}</Txt>
                     <Txt variant="small" color={colors.text} numberOfLines={4} style={{ marginTop: 6 }}>{snip}</Txt>
-                  </Card>
-                </Pressable>
+                  </Pressable>
+                  <IconButton
+                    name="document-attach-outline"
+                    size={20}
+                    color={colors.primary}
+                    label="Clip into my sermon preparation"
+                    onPress={() => openClipSheet({ text: snip.replace(/^…|…$/g, ''), source: [info.author, info.title, chapterTitle(src, loc[0])].filter(Boolean).join(', ') })}
+                  />
+                </Card>
               );
             })}
           </View>

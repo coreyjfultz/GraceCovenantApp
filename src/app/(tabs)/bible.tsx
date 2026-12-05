@@ -16,6 +16,8 @@ import { commentariesFor } from '@/lib/commentaries';
 import { api } from '@/lib/data';
 import { chapterNotes, uniqueNotes, useNotes, type VerseNote } from '@/lib/notes';
 import { usePrefs } from '@/lib/prefs';
+import { useSession } from '@/lib/session';
+import { openClipSheet } from '@/lib/workshop/clipping';
 import { useAsync } from '@/lib/useAsync';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
 
@@ -88,6 +90,7 @@ export default function BibleScreen() {
   const focusRange = pos.verse ? [pos.verse, pos.endVerse ?? pos.verse] : null;
   const abbrev = TRANSLATIONS.find((t) => t.id === translation)!.abbreviation;
 
+  const { isPastor } = useSession();
   const selectionText = useMemo(() => {
     if (!chapter || !selected.length) return '';
     const ranges: string[] = [];
@@ -287,6 +290,18 @@ export default function BibleScreen() {
               }}
             />
             <IconButton name="bookmark-outline" label="Bookmark" onPress={bookmark} />
+            {isPastor ? (
+              <IconButton
+                name="document-attach-outline"
+                label="Clip into my sermon preparation"
+                onPress={() => {
+                  const m = /^“([\s\S]*)”\n— (.*)$/.exec(selectionText);
+                  const ref = { book: pos.book, chapter: pos.chapter, verse: selected[0], endVerse: selected.length > 1 ? selected[selected.length - 1] : undefined };
+                  openClipSheet({ text: m?.[1] ?? selectionText, source: m?.[2] ?? '', from: { type: 'bible', ref } });
+                  setSelected([]);
+                }}
+              />
+            ) : null}
             <IconButton name="copy-outline" label="Copy" onPress={async () => { await Clipboard.setStringAsync(selectionText); setSelected([]); }} />
             <IconButton
               name={Platform.OS === 'ios' ? 'share-outline' : 'share-social-outline'}

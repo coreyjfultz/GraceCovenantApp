@@ -1,11 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import { PastorOnly } from '@/components/workshop/parts';
 import { ToolsPanel, type OnClip } from '@/components/workshop/ToolsPanel';
 import { Button, Empty, Loading, Note, Screen } from '@/components/ui';
-import { newClip, passageRef, usePrepSync, usePreps } from '@/lib/workshop/preps';
-import { getStep } from '@/lib/workshop/workbook';
+import { openClipSheet } from '@/lib/workshop/clipping';
+import { passageRef, usePrepSync, usePreps } from '@/lib/workshop/preps';
 
 /** All the research tools for the passage, without a step. Clips go to the step chosen below. */
 export default function StudyScreen() {
@@ -21,8 +21,7 @@ export default function StudyScreen() {
 function Study() {
   usePrepSync();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { byId, update, updateStep, ready } = usePreps();
-  const [last, setLast] = useState<string | null>(null);
+  const { byId, update, ready } = usePreps();
   const p = byId[id];
   const onClip: OnClip = useCallback(
     (text, source, from) => {
@@ -32,10 +31,9 @@ function Study() {
         Object.entries(p.steps)
           .filter(([, w]) => w.status === 'in-progress')
           .sort(([, a], [, b]) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))[0]?.[0] ?? '19';
-      updateStep(p.id, Number(n), (w) => ({ ...w, clips: [...w.clips, newClip(text, source, from)] }));
-      setLast(`Clipped to Step ${n}, ${getStep(Number(n))?.title}.`);
+      openClipSheet({ text, source, from, target: { prepId: p.id, step: Number(n), label: `Step ${n} · ${p.passage}` } });
     },
-    [p, updateStep],
+    [p],
   );
   if (!ready) return <Loading />;
   const passage = passageRef(p?.passage);
@@ -43,7 +41,7 @@ function Study() {
   return (
     <>
       <Stack.Screen options={{ title: `Study ${p.passage}` }} />
-      <Note icon="bookmark-outline">{last ?? 'Clips from here go to the step you last worked on that is marked “in progress”, or to Step 19’s notes.'}</Note>
+      <Note icon="bookmark-outline">Clips from here go to the step you last worked on that is marked “in progress”, or to Step 19’s notes. You can choose another step as you clip.</Note>
       <ToolsPanel passage={passage} unit={passageRef(p.unit)} insights={p.insights} onInsights={(i) => update(p.id, (x) => ({ ...x, insights: i }))} onClip={onClip} />
     </>
   );

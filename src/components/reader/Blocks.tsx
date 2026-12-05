@@ -1,6 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { useMemo } from 'react';
-import { Text, View, type TextStyle } from 'react-native';
+import { Platform, Text, View, type TextStyle } from 'react-native';
 
 import { cleanRef, findReferences } from '@/lib/bible/refs';
 import { openBible } from '@/lib/bible/state';
@@ -112,8 +112,10 @@ export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onB
         return (
           <View key={i} onLayout={onBlockLayout ? (e) => onBlockLayout(i, e.nativeEvent.layout.y) : undefined}>
             <Text
-              selectable={!onPressBlock}
-              onPress={onPressBlock ? () => onPressBlock(i) : undefined}
+              // On a computer the text can always be highlighted; a click that ends a highlight
+              // doesn't open the paragraph's menu.
+              selectable={Platform.OS === 'web' || !onPressBlock}
+              onPress={onPressBlock ? () => (Platform.OS === 'web' && window.getSelection()?.toString().trim() ? undefined : onPressBlock(i)) : undefined}
               style={[
                 style(b),
                 on && { backgroundColor: colors.selection, borderRadius: 4 },

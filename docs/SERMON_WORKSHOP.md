@@ -35,9 +35,23 @@ Workshop**, and only members with the **pastor** role can see it.
 
   On steps before 11, Commentaries and Sermons carry a gentle note that the workbook
   suggests asking your own questions first. They are never hidden.
-- **Clip** anything from the tools into the step you are on. Clips keep a link back to
-  where they came from. In the library, devotional and commentary readers, pastors can tap
-  a paragraph and choose **Add to a sermon preparation**.
+- **Clip** anything into the step you are on. Clips keep a link back to where they came
+  from.
+  - The step you last opened stays "the step you're working on". Clips from anywhere in the
+    app go to it, until you open another one.
+  - Every clip opens a small sheet with the words. Highlight just the part you want and
+    choose **Clip the highlighted words**, or **Clip it all**. **Another step…** sends it
+    elsewhere.
+  - Where you can clip:
+    - The ⊕ beside anything in the tools.
+    - In the library, devotional and commentary readers, tap a paragraph, then the clip
+      icon.
+    - The clip buttons on doctrine pages and Strong's word pages.
+    - The clip icon in the Bible's verse bar.
+  - **On a computer**, highlight text anywhere and click **Clip highlighted text to Step N**.
+  - **On a phone or tablet**, highlight text anywhere, choose **Copy**, then tap **Clip to
+    Step N** at the bottom of the screen. The × beside it puts it away until you open a step
+    again.
 - **Handwritten notes.** Attach photos of your pages to any step. **Turn the handwriting
   into text** has Claude transcribe a page and list the Scripture references on it.
 - **Compile** gathers every field, clip and transcription in the workbook's order. From

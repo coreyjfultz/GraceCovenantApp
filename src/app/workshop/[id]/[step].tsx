@@ -7,8 +7,9 @@ import { ToolsPanel, type OnClip } from '@/components/workshop/ToolsPanel';
 import { Button, Card, Empty, Icon, Loading, Note, Row, Segmented, Txt } from '@/components/ui';
 import { confirm } from '@/lib/dialogs';
 import { radius, space, useTheme } from '@/lib/theme';
+import { openClipSheet, useWorkOnStep } from '@/lib/workshop/clipping';
 import { notesSkeleton } from '@/lib/workshop/compile';
-import { newClip, passageRef, stepWork, usePrepSync, usePreps, type StepWork } from '@/lib/workshop/preps';
+import { passageRef, stepWork, usePrepSync, usePreps, type StepWork } from '@/lib/workshop/preps';
 import { getStep, PHASES, STEPS, type StepDef, type StepField } from '@/lib/workshop/workbook';
 
 const WIDE = 900;
@@ -36,12 +37,16 @@ function StepView() {
   const [pane, setPane] = useState<'work' | 'tools'>('work');
   const p = byId[id];
 
+  const target = p && !p.deleted && step ? { prepId: p.id, step: n, label: `Step ${n} · ${p.passage}` } : null;
+  // Clips from anywhere in the app (a doctrine, a book, Strong's) come to this step.
+  useWorkOnStep(target);
+  // Every clip opens the clip sheet, to highlight just the words wanted.
   const onClip: OnClip = useCallback(
     (text, source, from) => {
-      if (!p) return;
-      updateStep(p.id, n, (w) => ({ ...w, clips: [...w.clips, newClip(text, source, from)], status: w.status === 'not-started' ? 'in-progress' : w.status }));
+      if (target) openClipSheet({ text, source, from, target });
     },
-    [p, n, updateStep],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [target?.prepId, target?.step, target?.label],
   );
 
   if (!ready) return <Loading />;

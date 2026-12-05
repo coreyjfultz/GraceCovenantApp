@@ -309,7 +309,7 @@ function Commentaries({ passage, step, onClip }: { passage: BibleRef; step?: Ste
         const isOpen = open === c.id;
         const where = formatReference({ book: passage.book, chapter: c.entry.chapter, verse: c.entry.verse || undefined, endVerse: c.entry.endChapter ? undefined : c.entry.endVerse });
         return (
-          <Item key={c.id} icon="library-outline" title={c.name} right={where} onPress={() => setOpen(isOpen ? null : c.id)} onClip={onClip ? () => onClip(text.slice(0, 1500), `${c.name}, ${c.title}, on ${where}`, { type: 'commentary-verse', commentaryId: c.id, book: passage.book, chapter: c.entry!.chapter, verse: c.entry!.verse }) : undefined}>
+          <Item key={c.id} icon="library-outline" title={c.name} right={where} onPress={() => setOpen(isOpen ? null : c.id)} onClip={onClip ? () => onClip(text, `${c.name}, ${c.title}, on ${where}`, { type: 'commentary-verse', commentaryId: c.id, book: passage.book, chapter: c.entry!.chapter, verse: c.entry!.verse }) : undefined}>
             <Serif lines={isOpen ? undefined : 4}>{text}</Serif>
             {isOpen ? (
               <Button small variant="ghost" icon="open-outline" title="Read in full" onPress={() => router.push({ pathname: '/commentary/[id]', params: { id: c.id, book: passage.book, chapter: String(passage.chapter), verse: String(v) } })} />

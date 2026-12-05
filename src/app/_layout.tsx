@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { NotesSync } from '@/lib/notes';
 import { setupNotifications } from '@/lib/notifications';
 import { PastoralAlerts } from '@/lib/pastoral/alerts';
+import { ClipHost } from '@/lib/workshop/clipping';
 import { SessionProvider } from '@/lib/session';
 import { useTheme } from '@/lib/theme';
 
@@ -43,6 +44,7 @@ export default function RootLayout() {
             <Stack.Screen name="hymnal" options={{ headerShown: false }} />
             <Stack.Screen name="notes/[id]" options={{ title: 'Note' }} />
           </Stack>
+          <ClipHost />
         </SessionProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
