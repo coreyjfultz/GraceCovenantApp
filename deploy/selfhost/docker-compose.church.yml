@@ -16,6 +16,6 @@ services:
       GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://functions:9000/email-templates/confirmation
       GOTRUE_MAILER_TEMPLATES_RECOVERY: http://functions:9000/email-templates/recovery
       GOTRUE_MAILER_TEMPLATES_INVITE: http://functions:9000/email-templates/invite
-      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Confirm your email for the Grace Covenant app
-      GOTRUE_MAILER_SUBJECTS_RECOVERY: Your Grace Covenant password code
-      GOTRUE_MAILER_SUBJECTS_INVITE: You're invited to the Grace Covenant app
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Welcome to Grace Covenant Church – please confirm your email
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Your Grace Covenant password reset code
+      GOTRUE_MAILER_SUBJECTS_INVITE: You're invited to the Grace Covenant Church app
