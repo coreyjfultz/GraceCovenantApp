@@ -269,7 +269,11 @@ for (const d of devotionals) {
 // web host (npm run content:publish) and downloaded the first time it is opened. Remote files
 // carry a content hash in their name, so an updated book is fetched afresh.
 const bundledFile = path.join(C, 'bundled.txt');
-const bundledRules = exists(bundledFile) ? fs.readFileSync(bundledFile, 'utf8').split('\n').map((l) => l.replace(/#.*/, '').trim()).filter(Boolean) : null;
+// CONTENT_BUNDLE=all builds everything into the app, for a version that works fully offline
+// (a much larger app; see docs/ANDROID_APK.md).
+const bundleAll = process.env.CONTENT_BUNDLE === 'all';
+if (bundleAll) console.log('CONTENT_BUNDLE=all: building every book, commentary and study index into the app');
+const bundledRules = !bundleAll && exists(bundledFile) ? fs.readFileSync(bundledFile, 'utf8').split('\n').map((l) => l.replace(/#.*/, '').trim()).filter(Boolean) : null;
 const isBundled = (b) => !bundledRules || bundledRules.some((r) => (r.startsWith('category:') ? b.category === r.slice(9) : b.id === r));
 const remoteOf = (rel) => {
   const buf = fs.readFileSync(path.join(C, rel));

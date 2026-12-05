@@ -5,8 +5,13 @@ account. Use it to try the app on your own devices before it is in the store.
 
 ## Get it
 
-1. On GitHub: **Actions → Android app → Run workflow**. Tick **demo** only for a version with
-   no server.
+1. On GitHub: **Actions → Android app → Run workflow**.
+   - **demo**: no server and no sign-in. Everything you write stays on that device. It
+     installs as a separate app, "Grace Covenant (Demo)", beside the real one.
+   - **full_library**: every library book, commentary and Sermon Workshop index is built in,
+     so nothing has to be downloaded (about 250 MB instead of 85 MB). Normally they come from
+     the church website the first time they're opened.
+   - Tick both for a version that works completely offline.
 2. When the run finishes (about 15–20 minutes), download **grace-covenant-android** under
    **Artifacts**, and unzip it to get `Grace-Covenant-x.y.z.apk`.
 
