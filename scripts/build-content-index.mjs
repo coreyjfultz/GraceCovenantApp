@@ -333,6 +333,8 @@ if (exists(path.join(C, 'doctrines.json'))) {
     st += `export const mentionSources: Record<string, ContentSource> = {\n${entries(study.files.mentions, (k) => `mentions/${k.replace('.', '/')}.dat`)}};\n\n`;
     st += `// Doctrines tied to each verse, one file per Bible book.\n`;
     st += `export const verseDoctrineSources: Record<string, ContentSource> = {\n${entries(study.files.byVerse, (k) => `doctrines-by-verse/${k}.dat`)}};\n\n`;
+    st += `// For each verse and doctrine tied to it, the paragraphs behind the tie, one file per Bible chapter ("ROM.8").\n`;
+    st += `export const doctrinePlaceSources: Record<string, ContentSource> = {\n${entries(study.files.places, (k) => `doctrine-places/${k.replace('.', '/')}.dat`)}};\n\n`;
     st += `// For each doctrine: where the library treats and discusses it.\n`;
     st += `export const doctrineSources: Record<string, ContentSource> = {\n${entries(study.files.doctrines, (k) => `doctrines/${k}.dat`)}};\n`;
     fs.writeFileSync(path.join(C, 'study-sources.ts'), st);

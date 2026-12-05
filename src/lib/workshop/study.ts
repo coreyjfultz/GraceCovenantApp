@@ -18,6 +18,8 @@ type Sources = {
   mentionSources: Record<string, ContentSource>;
   verseDoctrineSources: Record<string, ContentSource>;
   doctrineSources: Record<string, ContentSource>;
+  /** Missing from indexes built before it was added. */
+  doctrinePlaceSources?: Record<string, ContentSource>;
 };
 export const hasStudyIndexes = () => studySources != null;
 const sources = () => {
@@ -74,6 +76,43 @@ export async function doctrinesFor(r: BibleRef): Promise<{ cited: number; doctri
     }
   }
   return { cited, doctrines: [...merged.values()].sort((a, b) => b.score - a.score) };
+}
+
+/** A place behind a verse's tie to a doctrine: [source, location], with a snippet for a commentary's note on the verse. */
+type DoctrinePlace = [string, (number | string)[], string?];
+
+/**
+ * Where a doctrine meets a passage: the confession paragraphs that prove it from the passage, and
+ * the paragraphs that cite the passage and speak of it. null when the index doesn't record them
+ * (built before it did).
+ */
+export async function doctrineInPassage(r: BibleRef, id: string): Promise<Mention[] | null> {
+  const s = await sources();
+  if (!s.doctrinePlaceSources) return null;
+  const places: DoctrinePlace[] = [];
+  const seen = new Set<string>();
+  const lastChapter = r.endChapter ?? r.chapter;
+  for (let c = r.chapter; c <= lastChapter; c++) {
+    const src = s.doctrinePlaceSources[`${r.book}.${c}`];
+    if (src == null) continue;
+    const verses = await loadOnce<Record<string, Record<string, DoctrinePlace[]>>>(`doctrine-places:${r.book}.${c}`, () => readContentJSON(src));
+    const from = c === r.chapter ? (r.verse ?? 0) : 0;
+    const to = r.endChapter ? (c === lastChapter ? (r.endVerse ?? 999) : 999) : r.verse ? (r.endVerse ?? r.verse) : 999;
+    for (const [v, docs] of Object.entries(verses)) {
+      if (Number(v) < from || Number(v) > to) continue;
+      for (const place of docs[id] ?? []) {
+        const key = `${place[0]}|${place[1].join(',')}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          places.push(place);
+        }
+      }
+    }
+  }
+  if (!places.length) return [];
+  // The passage's own mentions carry the snippets (and say which verse each cites).
+  const byPlace = new Map((await mentionsFor(r)).map((m) => [`${m.src}|${m.loc.join(',')}`, m]));
+  return places.map(([src, loc, snip]) => byPlace.get(`${src}|${loc.join(',')}`) ?? { v: Number(loc[2]) || 0, e: 0, kind: src[0] === 'c' ? 'c' : src[0] === 'd' ? 'd' : 'm', src, loc, snip: snip ?? '' });
 }
 
 // ─────────── mentions ───────────

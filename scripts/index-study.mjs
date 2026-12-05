@@ -17,6 +17,12 @@
  * the verse as a proof text, or (b) the writers in the library, citing the verse, keep talking about
  * that doctrine more than they usually do (the paragraph uses its terms), or a commentary on the
  * verse does.
+ *
+ *   content/study/doctrine-places/<BOOK>/<ch>.dat  for each verse and doctrine, the places behind the tie:
+ *                                               { verse: { doctrine: [[source, location, snippet?], …] } }
+ *                                               (a snippet only for a commentary's note on the verse, which
+ *                                               isn't among the verse's mentions), so a doctrine opened from
+ *                                               a passage can show just the paragraphs where the two meet
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +32,7 @@ const SNIP_BEFORE = 90;
 const SNIP_AFTER = 150;
 const MAX_RANGE = 12; // a reference to more verses than this counts toward doctrine for none of them
 const KEEP_DOCTRINES = 10;
+const KEEP_PLACES = 25; // places kept for each verse and doctrine
 
 const textOf = (bl) => (typeof bl === 'string' ? bl : bl.text ?? '');
 const clean = (s) => s.replace(/\s+/g, ' ').trim();
@@ -59,8 +66,8 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
 
   const mentions = {}; // BOOK → chapter → entries
   const seen = new Set();
-  const cooc = {}; // BOOK → "c:v" → { n, d: { id: count } }  paragraphs citing the verse, and those also on a doctrine
-  const proof = {}; // BOOK → "c:v" → Set(doctrine)
+  const cooc = {}; // BOOK → "c:v" → { n, d: { id: count }, p: { id: places } }  paragraphs citing the verse, and those also on a doctrine
+  const proof = {}; // BOOK → "c:v" → Map(doctrine → places)
   const docFreq = Object.fromEntries(D.map((d) => [d.id, 0])); // paragraphs with a reference that use the doctrine
   let refParagraphs = 0;
   const treat = Object.fromEntries(D.map((d) => [d.id, []])); // [src, loc, title]
@@ -103,8 +110,11 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
     return Array.from({ length: last - r.verse + 1 }, (_, i) => `${r.chapter}:${r.verse + i}`);
   };
   const doctrinesIn = (text) => D.filter((d) => d.terms.test(text));
-  /** A paragraph's references and its doctrines, for the verse ↔ doctrine counts. */
-  const tally = (found, docs) => {
+  const addPlace = (list, place) => {
+    if (list.length < KEEP_PLACES && !list.some((x) => x[0] === place[0] && x[1].join() === place[1].join())) list.push(place);
+  };
+  /** A paragraph's references and its doctrines, for the verse ↔ doctrine counts. placeFor(d): where it is. */
+  const tally = (found, docs, placeFor) => {
     let refs = found;
     if (!refs.length) return;
     refParagraphs++;
@@ -114,9 +124,12 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
     for (const r of refs) for (const k of versesOf(r)) keys.add(`${r.book}|${k}`);
     for (const bk of keys) {
       const [book, k] = bk.split('|');
-      const cell = ((cooc[book] ??= {})[k] ??= { n: 0, d: {} });
+      const cell = ((cooc[book] ??= {})[k] ??= { n: 0, d: {}, p: {} });
       cell.n++;
-      for (const d of docs) cell.d[d.id] = (cell.d[d.id] ?? 0) + 1;
+      for (const d of docs) {
+        cell.d[d.id] = (cell.d[d.id] ?? 0) + 1;
+        addPlace((cell.p[d.id] ??= []), placeFor(d));
+      }
     }
     for (const d of docs) {
       for (const r of refs) {
@@ -184,9 +197,17 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
         if (confessional && refs.length) {
           // The doctrine a proof text proves: the statement it is under, its heading and chapter.
           const about = doctrinesIn([ch.title, heading, proofLine ? statement : text].join(' \n '));
-          for (const r of refs.filter(valid)) for (const k of versesOf(r)) for (const d of about) ((proof[r.book] ??= {})[k] ??= new Set()).add(d.id);
+          for (const r of refs.filter(valid)) {
+            for (const k of versesOf(r)) {
+              const m = ((proof[r.book] ??= {})[k] ??= new Map());
+              for (const d of about) {
+                if (!m.has(d.id)) m.set(d.id, []);
+                addPlace(m.get(d.id), [src, [ci, bi]]);
+              }
+            }
+          }
         }
-        if (!confessional) tally(refs, docs);
+        if (!confessional) tally(refs, docs, () => [src, [ci, bi]]);
         if (docs.length && b.category !== 'hymns') noteDiscussion(docs, text, src, [ci, bi]);
       });
     });
@@ -209,12 +230,12 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
         byChapter.set(e.chapter, list);
         const place = list.indexOf(e);
         const self = e.verse > 0 ? { book: bookCode, chapter: e.chapter, verse: e.verse, endVerse: e.endChapter ? undefined : e.endVerse } : null;
-        const entryDocs = new Set();
+        const entryDocs = new Map(); // doctrine → [block, text] where the note first speaks of it
         (e.blocks ?? []).forEach((bl, bi) => {
           const text = textOf(bl);
           if (!text) return;
           const docs = doctrinesIn(text);
-          docs.forEach((d) => entryDocs.add(d.id));
+          docs.forEach((d) => entryDocs.has(d.id) || entryDocs.set(d.id, [bi, text]));
           const refs = findReferences(text, self ?? { book: bookCode, chapter: e.chapter });
           const loc = [bookCode, e.chapter, e.verse, place * 10000 + bi];
           for (const r of refs) {
@@ -226,7 +247,12 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
         // What a commentary on this verse talks about counts toward the verse's doctrines.
         if (self && entryDocs.size) {
           const docs = D.filter((d) => entryDocs.has(d.id));
-          tally([{ ...self, index: 0, text: '' }], docs);
+          tally([{ ...self, index: 0, text: '' }], docs, (d) => {
+            const [bi, text] = entryDocs.get(d.id);
+            d.termsG.lastIndex = 0;
+            const m = d.termsG.exec(text);
+            return [src, [bookCode, e.chapter, e.verse, place * 10000 + bi], snippet(text, m?.index ?? 0, m?.[0].length ?? 0)];
+          });
         }
       }
     }
@@ -244,7 +270,7 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
           const refs = findReferences(text, textRef);
           const docs = doctrinesIn(text);
           for (const r of refs) addMention(r, 'd', `d:${d.id}`, [e.month, e.day, Math.max(0, periods.indexOf(e.period)), bi], snippet(text, r.index, r.text.length));
-          tally(refs, docs);
+          tally(refs, docs, () => [`d:${d.id}`, [e.month, e.day, Math.max(0, periods.indexOf(e.period)), bi]]);
         });
       }
     }
@@ -257,7 +283,7 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
   };
   const rank = { s: 0, p: 1, c: 2, d: 3, m: 4 };
   // One file per chapter: a sermon on Psalm 23 downloads Psalm 23's mentions, not all 150 psalms'.
-  const files = { mentions: [], byVerse: [], doctrines: [] };
+  const files = { mentions: [], byVerse: [], places: [], doctrines: [] };
   for (const [book, chapters] of Object.entries(mentions)) {
     for (const [c, list] of Object.entries(chapters)) {
       list.sort((a, b) => a[0] - b[0] || rank[a[2]] - rank[b[2]]);
@@ -273,10 +299,11 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
   const books = new Set([...Object.keys(cooc), ...Object.keys(proof)]);
   for (const book of books) {
     const map = {};
+    const placeMap = {}; // chapter → verse → doctrine → places
     const keys = new Set([...Object.keys(cooc[book] ?? {}), ...Object.keys(proof[book] ?? {})]);
     for (const k of keys) {
-      const cell = cooc[book]?.[k] ?? { n: 0, d: {} };
-      const conf = proof[book]?.[k] ?? new Set();
+      const cell = cooc[book]?.[k] ?? { n: 0, d: {}, p: {} };
+      const conf = proof[book]?.[k] ?? new Map();
       const scored = [];
       for (const d of D) {
         const n = cell.d[d.id] ?? 0;
@@ -284,7 +311,13 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
         const lift = cell.n ? n / (cell.n * prior[d.id]) : 0;
         if (!inConf && (n < 2 || lift < 1.6)) continue;
         const score = (inConf ? 6 : 0) + (n ? n * Math.log2(Math.max(lift, 1)) : 0);
+        const places = [...(conf.get(d.id) ?? [])];
+        for (const x of cell.p[d.id] ?? []) addPlace(places, x);
         scored.push([d.id, Math.round(score * 10) / 10, n, inConf ? 1 : 0]);
+        if (places.length) {
+          const [c, v] = k.split(':');
+          (((placeMap[c] ??= {})[v] ??= {})[d.id] = places);
+        }
       }
       scored.sort((a, b) => b[1] - a[1]);
       if (scored.length) {
@@ -294,6 +327,10 @@ export function buildStudyIndexes({ C, catalog, commentaries, devotionals, findR
     }
     write(path.join(out, 'doctrines-by-verse'), `${book}.dat`, map);
     files.byVerse.push(book);
+    for (const [c, verses] of Object.entries(placeMap)) {
+      write(path.join(out, 'doctrine-places', book), `${c}.dat`, verses);
+      files.places.push(`${book}.${c}`);
+    }
   }
 
   // ── write: each doctrine ──

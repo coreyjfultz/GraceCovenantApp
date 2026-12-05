@@ -67,6 +67,18 @@ Workshop**, and only members with the **pastor** role can see it.
   - the chapters that discuss it most, with a sample paragraph;
   - the verses most often cited with it.
 
+  Opened from the Workshop's Doctrines tool, the page starts with **With Romans 8:28** (your
+  text). That section lists the places where the confessions prove the doctrine from your text,
+  or a writer citing your text speaks of it, up to 25 for each verse. **Show everything on this
+  doctrine** adds the rest of the page.
+- **Your notes beside what you read.** On a computer, or a tablet held sideways, the step
+  you're working on stays open on the left while you read a book, a doctrine, Strong's or the
+  Bible. Type in it as you read; it saves as you go.
+  - The arrow folds it to a thin strip and the strip opens it again. The ↗ button goes back to
+    the step itself.
+  - On a phone, or a tablet held upright, the **Clip to Step N** button has a ✎ that opens the
+    notes over the page.
+
 ## Privacy
 
 - Preparations are stored in the `sermon_preps` table. Row-level security lets only their
@@ -141,4 +153,6 @@ How the indexes are built (`scripts/index-study.mjs`):
    names the text.
 3. **Tie doctrines to verses.** A verse is tied to a doctrine when the paragraphs that cite
    the verse discuss that doctrine more often than paragraphs in general do. Confession
-   proof texts count extra.
+   proof texts count extra. The places behind each tie (up to 25 for each verse and doctrine)
+   are kept in `study/doctrine-places/<BOOK>/<chapter>.dat`, so a doctrine opened from a passage
+   can list them.

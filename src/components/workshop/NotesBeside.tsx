@@ -1,0 +1,74 @@
+/**
+ * The step you're working on, beside whatever you are reading (a book, a doctrine, Strong's, the
+ * Bible), so you can keep writing as you read. On a wide screen (a computer, a tablet held
+ * sideways) it sits on the left of the study screens, and folds away to a thin strip.
+ *
+ * The root layout renders it beside the whole navigator, so it stays put as you follow links.
+ */
+import { router, usePathname } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { StepWorkPane } from '@/components/workshop/StepWork';
+import { IconButton, Txt } from '@/components/ui';
+import { useSession } from '@/lib/session';
+import { useStoredState } from '@/lib/storage';
+import { space, useTheme } from '@/lib/theme';
+import { NOTES_BESIDE_WIDTH, STUDY, useActiveStep } from '@/lib/workshop/clipping';
+import { notesSkeleton } from '@/lib/workshop/compile';
+import { stepWork, usePreps } from '@/lib/workshop/preps';
+import { getStep } from '@/lib/workshop/workbook';
+
+export function StepNotesBeside() {
+  const { isPastor } = useSession();
+  const { width } = useWindowDimensions();
+  const pathname = usePathname();
+  if (!isPastor || width < NOTES_BESIDE_WIDTH || !STUDY.test(pathname)) return null;
+  return <Beside width={width} />;
+}
+
+function Beside({ width }: { width: number }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [active] = useActiveStep();
+  const [open, setOpen] = useStoredState('workshop-notes-beside', true);
+  const { byId } = usePreps();
+  const p = active ? byId[active.prepId] : null;
+  const step = active ? getStep(active.step) : null;
+  if (!active || !p || p.deleted || !step) return null;
+
+  const frame = { borderRightWidth: StyleSheet.hairlineWidth, borderColor: colors.border, backgroundColor: colors.card };
+  const openStep = () => router.navigate({ pathname: '/workshop/[id]/[step]', params: { id: p.id, step: String(step.n) } });
+
+  if (!open) {
+    return (
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`Show my notes for Step ${step.n}`} style={[styles.rail, frame, { paddingTop: insets.top + space.md }]}>
+        <IconButton name="create-outline" size={20} color={colors.primary} label={`Show my notes for Step ${step.n}`} onPress={() => setOpen(true)} />
+        <Txt variant="small" color={colors.primary} style={styles.railText}>Step {step.n}</Txt>
+      </Pressable>
+    );
+  }
+
+  const w = Math.round(Math.min(480, Math.max(320, width * 0.34)));
+  return (
+    <View style={[{ width: w }, frame]}>
+      <View style={[styles.head, { paddingTop: insets.top + space.sm, borderColor: colors.border }]}>
+        <Pressable onPress={openStep} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`Open Step ${step.n}`}>
+          <Txt variant="label" color={colors.accent} numberOfLines={1}>{active.label}</Txt>
+          <Txt variant="h3" numberOfLines={2}>{step.title}</Txt>
+        </Pressable>
+        <IconButton name="open-outline" size={20} color={colors.primary} label={`Open Step ${step.n}`} onPress={openStep} />
+        <IconButton name="chevron-back" size={20} color={colors.textMuted} label="Hide my notes" onPress={() => setOpen(false)} />
+      </View>
+      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled">
+        <StepWorkPane key={`${p.id}:${step.n}`} compact prepId={p.id} step={step} work={stepWork(p, step.n)} onSkeleton={() => notesSkeleton(p)} />
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: space.lg, paddingRight: space.sm, paddingBottom: space.sm, borderBottomWidth: StyleSheet.hairlineWidth },
+  rail: { width: 48, alignItems: 'center', gap: 4 },
+  railText: { fontWeight: '700', fontSize: 11 },
+});

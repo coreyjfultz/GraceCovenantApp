@@ -1,16 +1,16 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { ClipList, PastorOnly, Photos, StatusPicker } from '@/components/workshop/parts';
+import { PastorOnly } from '@/components/workshop/parts';
+import { StepWorkPane } from '@/components/workshop/StepWork';
 import { ToolsPanel, type OnClip } from '@/components/workshop/ToolsPanel';
-import { Button, Card, Empty, Icon, Loading, Note, Row, Segmented, Txt } from '@/components/ui';
-import { confirm } from '@/lib/dialogs';
-import { radius, space, useTheme } from '@/lib/theme';
+import { Button, Empty, Loading, Segmented } from '@/components/ui';
+import { space, useTheme } from '@/lib/theme';
 import { openClipSheet, useWorkOnStep } from '@/lib/workshop/clipping';
 import { notesSkeleton } from '@/lib/workshop/compile';
-import { passageRef, stepWork, usePrepSync, usePreps, type StepWork } from '@/lib/workshop/preps';
-import { getStep, PHASES, STEPS, type StepDef, type StepField } from '@/lib/workshop/workbook';
+import { passageRef, stepWork, usePrepSync, usePreps } from '@/lib/workshop/preps';
+import { getStep } from '@/lib/workshop/workbook';
 
 const WIDE = 900;
 
@@ -35,6 +35,10 @@ function StepView() {
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const [pane, setPane] = useState<'work' | 'tools'>('work');
+  // Notes typed beside a book (the pane in the app's layout) are saved to the step; coming back,
+  // start the step's own fields afresh from what is saved.
+  const [visit, setVisit] = useState(0);
+  useFocusEffect(useCallback(() => setVisit((v) => v + 1), []));
   const p = byId[id];
 
   const target = p && !p.deleted && step ? { prepId: p.id, step: n, label: `Step ${n} · ${p.passage}` } : null;
@@ -70,7 +74,7 @@ function StepView() {
       onClip={onClip}
     />
   );
-  const mine = <StepWorkPane key={`${p.id}:${n}`} prepId={p.id} step={step} work={work} onSkeleton={() => notesSkeleton(p)} />;
+  const mine = <StepWorkPane key={`${p.id}:${n}:${visit}`} prepId={p.id} step={step} work={work} onSkeleton={() => notesSkeleton(p)} />;
 
   return (
     <>
@@ -106,162 +110,8 @@ function StepView() {
   );
 }
 
-/** The pastor's own side of a step: status, guidance, the workbook's questions, clips and photos. */
-function StepWorkPane({ prepId, step, work, onSkeleton }: { prepId: string; step: StepDef; work: StepWork; onSkeleton: () => string }) {
-  const { updateStep, byId } = usePreps();
-  const { colors } = useTheme();
-  const [guide, setGuide] = useState(false);
-  const [fields, setFields] = useState<Record<string, string>>(work.fields);
-  const pending = useRef<Record<string, string> | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const n = step.n;
-
-  const flush = useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    const changed = pending.current;
-    pending.current = null;
-    if (!changed) return;
-    updateStep(prepId, n, (w) => ({ ...w, fields: { ...w.fields, ...changed }, status: w.status === 'not-started' ? 'in-progress' : w.status }));
-  }, [prepId, n, updateStep]);
-
-  // Save on leaving the step.
-  useEffect(() => flush, [flush]);
-
-  const edit = (fid: string, v: string) => {
-    setFields((cur) => ({ ...cur, [fid]: v }));
-    pending.current = { ...(pending.current ?? {}), [fid]: v };
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(flush, 700);
-  };
-
-  const phase = PHASES.find((ph) => ph.id === step.phase);
-  const visible = STEPS.filter((s) => !byId[prepId]?.quick || s.quick || s.n === n);
-  const idx = visible.findIndex((s) => s.n === n);
-  const prev = visible[idx - 1];
-  const next = visible[idx + 1];
-  const go = (s: StepDef) => {
-    flush();
-    router.replace({ pathname: '/workshop/[id]/[step]', params: { id: prepId, step: String(s.n) } });
-  };
-
-  const fieldGroups: { title?: string; fields: StepField[] }[] =
-    n === 13
-      ? [1, 2, 3, 4].map((i) => ({ title: `Division ${['I', 'II', 'III', 'IV'][i - 1]}`, fields: step.fields.filter((f) => f.id.startsWith(`d${i}`)) }))
-      : [{ fields: step.fields }];
-
-  return (
-    <View style={{ gap: space.lg }}>
-      <View style={{ gap: 4 }}>
-        <Txt variant="label" color={colors.accent}>{phase?.title} · Step {n}{step.quick ? ' · never skip' : ''}</Txt>
-        <Txt variant="title">{step.title}</Txt>
-        <Row wrap gap={6}>
-          {step.badges.map((b) => (
-            <View key={b} style={[styles.badge, { borderColor: colors.border }]}>
-              <Txt variant="small">{b}</Txt>
-            </View>
-          ))}
-        </Row>
-      </View>
-
-      <StatusPicker value={work.status} onChange={(s) => updateStep(prepId, n, (w) => ({ ...w, status: s }))} />
-      {work.status === 'paper' || work.status === 'skipped' ? (
-        <Note icon={work.status === 'paper' ? 'document-text-outline' : 'play-skip-forward-outline'}>
-          {work.status === 'paper' ? 'Done on paper. Attach a photo of the page below if you want it with the rest of your preparation.' : 'Skipped. The step stays here if you come back to it.'}
-        </Note>
-      ) : null}
-
-      <Card>
-        <Pressable onPress={() => setGuide((g) => !g)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }} accessibilityRole="button">
-          <Icon name="book-outline" size={18} color={colors.primary} />
-          <Txt variant="h3" style={{ flex: 1 }}>The workbook’s guidance</Txt>
-          <Icon name={guide ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted} />
-        </Pressable>
-        {guide ? (
-          <View style={{ gap: space.md, marginTop: space.md }}>
-            {step.guide.map((g) => (
-              <View key={g.h} style={{ gap: 4 }}>
-                <Txt variant="label">{g.h}</Txt>
-                {g.t.map((t, i) => (
-                  <Txt key={i} style={{ fontSize: 15 }}>{t}</Txt>
-                ))}
-              </View>
-            ))}
-            <Txt variant="small">Sources: {step.sources}</Txt>
-          </View>
-        ) : null}
-      </Card>
-
-      {n === 19 ? (
-        <Button
-          small
-          variant="secondary"
-          icon="construct-outline"
-          title="Build a first draft from my work"
-          onPress={async () => {
-            flush();
-            const cur = fields.notes?.trim();
-            if (cur && !(await confirm('Replace your notes?', 'The draft is built from Steps 6–18 and will replace what is in the box.', 'Replace', true))) return;
-            edit('notes', onSkeleton());
-          }}
-        />
-      ) : null}
-
-      {fieldGroups.map((g, gi) => (
-        <View key={gi} style={{ gap: space.md }}>
-          {g.title ? <Txt variant="h3" style={{ marginTop: gi ? space.md : 0 }}>{g.title}</Txt> : null}
-          {g.fields.map((f) => (
-            <View key={f.id} style={{ gap: 6 }}>
-              <Txt variant="label" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 14 }}>{n === 13 ? f.label.replace(/^Division \d+:\s*/, '') : f.label}</Txt>
-              <TextInput
-                value={fields[f.id] ?? ''}
-                onChangeText={(v) => edit(f.id, v)}
-                onBlur={flush}
-                multiline={f.lines > 1}
-                placeholderTextColor={colors.textMuted}
-                style={[
-                  styles.input,
-                  { color: colors.text, backgroundColor: colors.card, borderColor: colors.border, minHeight: f.lines > 1 ? Math.min(24 + f.lines * 22, 340) : 44 },
-                  f.lines > 1 && { textAlignVertical: 'top' },
-                ]}
-                accessibilityLabel={f.label}
-              />
-            </View>
-          ))}
-        </View>
-      ))}
-
-      {work.clips.length ? (
-        <View style={{ gap: space.sm }}>
-          <Txt variant="h3">Clipped for this step</Txt>
-          <ClipList clips={work.clips} onRemove={(cid) => updateStep(prepId, n, (w) => ({ ...w, clips: w.clips.filter((c) => c.id !== cid) }))} />
-        </View>
-      ) : (
-        <Txt variant="small">Clip anything from the tools (a verse, a commentary, a sermon, Claude’s suggestions) and it collects here.</Txt>
-      )}
-
-      <View style={{ gap: space.sm }}>
-        <Txt variant="h3">Handwritten pages</Txt>
-        <Photos prepId={prepId} photos={work.photos} onChange={(change) => updateStep(prepId, n, (w) => ({ ...w, photos: change(w.photos), status: w.status === 'not-started' ? 'paper' : w.status }))} />
-      </View>
-
-      <Row style={{ justifyContent: 'space-between', marginTop: space.lg }}>
-        {prev ? <Button small variant="ghost" icon="arrow-back" title={`Step ${prev.n}`} onPress={() => go(prev)} /> : <View />}
-        <Button small variant="ghost" icon="list-outline" title="Overview" onPress={() => { flush(); router.back(); }} />
-        {next ? (
-          <Button small icon="arrow-forward" title={`Step ${next.n}`} onPress={() => go(next)} />
-        ) : (
-          <Button small icon="print-outline" title="Compile" onPress={() => { flush(); router.push({ pathname: '/workshop/[id]/compile', params: { id: prepId } }); }} />
-        )}
-      </Row>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   wide: { flex: 1, flexDirection: 'row', width: '100%', maxWidth: 1500, alignSelf: 'center' },
   col: { padding: space.lg, paddingBottom: space.xxl * 2 },
   divider: { width: StyleSheet.hairlineWidth },
-  badge: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 10, fontSize: 16, lineHeight: 22 },
 });

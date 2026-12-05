@@ -7145,7 +7145,7 @@
  },
  {
   "from": "study/doctrines-by-verse/PRO.dat",
-  "to": "study/doctrines-by-verse/PRO.9756893696.dat"
+  "to": "study/doctrines-by-verse/PRO.64a6b77ebe.dat"
  },
  {
   "from": "study/doctrines-by-verse/NEH.dat",
@@ -7306,6 +7306,4658 @@
  {
   "from": "study/doctrines-by-verse/3JN.dat",
   "to": "study/doctrines-by-verse/3JN.d7c0e19cf9.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/1.dat",
+  "to": "study/doctrine-places/ROM/1.a66015a32f.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/2.dat",
+  "to": "study/doctrine-places/ROM/2.fb8d9d4955.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/3.dat",
+  "to": "study/doctrine-places/ROM/3.364971ecd6.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/4.dat",
+  "to": "study/doctrine-places/ROM/4.9e0fb4bd41.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/5.dat",
+  "to": "study/doctrine-places/ROM/5.a5ee2094ff.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/6.dat",
+  "to": "study/doctrine-places/ROM/6.c936df3515.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/7.dat",
+  "to": "study/doctrine-places/ROM/7.8d2aa400a9.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/8.dat",
+  "to": "study/doctrine-places/ROM/8.1dd7801d94.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/9.dat",
+  "to": "study/doctrine-places/ROM/9.e16484bc51.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/10.dat",
+  "to": "study/doctrine-places/ROM/10.4995f3787b.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/11.dat",
+  "to": "study/doctrine-places/ROM/11.85c41f1e5f.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/12.dat",
+  "to": "study/doctrine-places/ROM/12.1b7abdf631.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/13.dat",
+  "to": "study/doctrine-places/ROM/13.40d536000d.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/14.dat",
+  "to": "study/doctrine-places/ROM/14.8efb5e9926.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/15.dat",
+  "to": "study/doctrine-places/ROM/15.30e33421d1.dat"
+ },
+ {
+  "from": "study/doctrine-places/ROM/16.dat",
+  "to": "study/doctrine-places/ROM/16.0debdaf9f7.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/1.dat",
+  "to": "study/doctrine-places/1CO/1.a111ee6804.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/2.dat",
+  "to": "study/doctrine-places/1CO/2.f55e96f42b.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/3.dat",
+  "to": "study/doctrine-places/1CO/3.f60d825f97.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/4.dat",
+  "to": "study/doctrine-places/1CO/4.7521153cca.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/5.dat",
+  "to": "study/doctrine-places/1CO/5.716b7f2286.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/6.dat",
+  "to": "study/doctrine-places/1CO/6.aa46aea873.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/7.dat",
+  "to": "study/doctrine-places/1CO/7.c1e2622b4b.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/8.dat",
+  "to": "study/doctrine-places/1CO/8.05d0496517.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/9.dat",
+  "to": "study/doctrine-places/1CO/9.1d5938b8a1.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/10.dat",
+  "to": "study/doctrine-places/1CO/10.a7eb5a6f4b.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/11.dat",
+  "to": "study/doctrine-places/1CO/11.7716824ee7.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/12.dat",
+  "to": "study/doctrine-places/1CO/12.8333578c4d.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/13.dat",
+  "to": "study/doctrine-places/1CO/13.f344c8742b.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/14.dat",
+  "to": "study/doctrine-places/1CO/14.d7284f9ecd.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/15.dat",
+  "to": "study/doctrine-places/1CO/15.cfd73907e3.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CO/16.dat",
+  "to": "study/doctrine-places/1CO/16.8b77688a22.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/1.dat",
+  "to": "study/doctrine-places/MRK/1.1f9b579f3a.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/2.dat",
+  "to": "study/doctrine-places/MRK/2.45465e832e.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/3.dat",
+  "to": "study/doctrine-places/MRK/3.7f22092f85.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/4.dat",
+  "to": "study/doctrine-places/MRK/4.f850c3bf73.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/5.dat",
+  "to": "study/doctrine-places/MRK/5.efbb725aef.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/6.dat",
+  "to": "study/doctrine-places/MRK/6.7385864162.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/7.dat",
+  "to": "study/doctrine-places/MRK/7.fa0e596bc2.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/8.dat",
+  "to": "study/doctrine-places/MRK/8.f9e715df48.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/9.dat",
+  "to": "study/doctrine-places/MRK/9.6783570285.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/10.dat",
+  "to": "study/doctrine-places/MRK/10.ca30cc8391.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/11.dat",
+  "to": "study/doctrine-places/MRK/11.6e94a59505.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/12.dat",
+  "to": "study/doctrine-places/MRK/12.d1f14c739f.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/13.dat",
+  "to": "study/doctrine-places/MRK/13.6bf128d715.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/14.dat",
+  "to": "study/doctrine-places/MRK/14.beb384595a.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/15.dat",
+  "to": "study/doctrine-places/MRK/15.a75bfb0949.dat"
+ },
+ {
+  "from": "study/doctrine-places/MRK/16.dat",
+  "to": "study/doctrine-places/MRK/16.b23368131c.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/1.dat",
+  "to": "study/doctrine-places/LUK/1.6e42deeb11.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/2.dat",
+  "to": "study/doctrine-places/LUK/2.f2c9a61c19.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/3.dat",
+  "to": "study/doctrine-places/LUK/3.5c7f467e32.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/4.dat",
+  "to": "study/doctrine-places/LUK/4.fb2460c917.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/5.dat",
+  "to": "study/doctrine-places/LUK/5.5d06eaa036.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/6.dat",
+  "to": "study/doctrine-places/LUK/6.02a6ce9fa6.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/7.dat",
+  "to": "study/doctrine-places/LUK/7.858ac1be40.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/8.dat",
+  "to": "study/doctrine-places/LUK/8.58f99f8b56.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/9.dat",
+  "to": "study/doctrine-places/LUK/9.10e848e9ec.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/10.dat",
+  "to": "study/doctrine-places/LUK/10.3ea7e05612.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/11.dat",
+  "to": "study/doctrine-places/LUK/11.17794ce3cb.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/12.dat",
+  "to": "study/doctrine-places/LUK/12.70fae1dbd2.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/13.dat",
+  "to": "study/doctrine-places/LUK/13.3596475e78.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/14.dat",
+  "to": "study/doctrine-places/LUK/14.abc38b88e7.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/15.dat",
+  "to": "study/doctrine-places/LUK/15.4146d36134.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/16.dat",
+  "to": "study/doctrine-places/LUK/16.cf8c54a5d2.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/17.dat",
+  "to": "study/doctrine-places/LUK/17.83c1760502.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/18.dat",
+  "to": "study/doctrine-places/LUK/18.08824747b3.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/19.dat",
+  "to": "study/doctrine-places/LUK/19.d5e87631e9.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/20.dat",
+  "to": "study/doctrine-places/LUK/20.ea7fe5f7df.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/21.dat",
+  "to": "study/doctrine-places/LUK/21.da3fae1a07.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/22.dat",
+  "to": "study/doctrine-places/LUK/22.83a8e634a6.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/23.dat",
+  "to": "study/doctrine-places/LUK/23.acb9bc4d3b.dat"
+ },
+ {
+  "from": "study/doctrine-places/LUK/24.dat",
+  "to": "study/doctrine-places/LUK/24.1fff7130bc.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/1.dat",
+  "to": "study/doctrine-places/JHN/1.702fcbb3b7.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/2.dat",
+  "to": "study/doctrine-places/JHN/2.b2af999431.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/3.dat",
+  "to": "study/doctrine-places/JHN/3.0f2c2f8e01.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/4.dat",
+  "to": "study/doctrine-places/JHN/4.0f493f41b3.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/5.dat",
+  "to": "study/doctrine-places/JHN/5.eaea50ea96.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/6.dat",
+  "to": "study/doctrine-places/JHN/6.835816b6e5.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/7.dat",
+  "to": "study/doctrine-places/JHN/7.7a243e2874.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/8.dat",
+  "to": "study/doctrine-places/JHN/8.8c2bc61976.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/9.dat",
+  "to": "study/doctrine-places/JHN/9.70196d2392.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/10.dat",
+  "to": "study/doctrine-places/JHN/10.3af4e87583.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/11.dat",
+  "to": "study/doctrine-places/JHN/11.1bf8611daa.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/12.dat",
+  "to": "study/doctrine-places/JHN/12.787b63591e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/13.dat",
+  "to": "study/doctrine-places/JHN/13.b82ce3e091.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/14.dat",
+  "to": "study/doctrine-places/JHN/14.20aed53837.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/15.dat",
+  "to": "study/doctrine-places/JHN/15.e19082c40b.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/16.dat",
+  "to": "study/doctrine-places/JHN/16.7d3dd2e4ab.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/17.dat",
+  "to": "study/doctrine-places/JHN/17.a301897db4.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/18.dat",
+  "to": "study/doctrine-places/JHN/18.ead5aad8df.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/19.dat",
+  "to": "study/doctrine-places/JHN/19.cf6b6aabe9.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/20.dat",
+  "to": "study/doctrine-places/JHN/20.108475d1dc.dat"
+ },
+ {
+  "from": "study/doctrine-places/JHN/21.dat",
+  "to": "study/doctrine-places/JHN/21.0a50704be6.dat"
+ },
+ {
+  "from": "study/doctrine-places/2TI/1.dat",
+  "to": "study/doctrine-places/2TI/1.e05d8e31e3.dat"
+ },
+ {
+  "from": "study/doctrine-places/2TI/2.dat",
+  "to": "study/doctrine-places/2TI/2.c5d7f66266.dat"
+ },
+ {
+  "from": "study/doctrine-places/2TI/3.dat",
+  "to": "study/doctrine-places/2TI/3.bca26aa874.dat"
+ },
+ {
+  "from": "study/doctrine-places/2TI/4.dat",
+  "to": "study/doctrine-places/2TI/4.b59129f364.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/1.dat",
+  "to": "study/doctrine-places/ACT/1.784a5dfe05.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/2.dat",
+  "to": "study/doctrine-places/ACT/2.346d5e2c5c.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/3.dat",
+  "to": "study/doctrine-places/ACT/3.ae1baf1bcb.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/4.dat",
+  "to": "study/doctrine-places/ACT/4.569358afb6.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/5.dat",
+  "to": "study/doctrine-places/ACT/5.37af981757.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/6.dat",
+  "to": "study/doctrine-places/ACT/6.43bb1cfb6d.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/7.dat",
+  "to": "study/doctrine-places/ACT/7.ec0a69b118.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/8.dat",
+  "to": "study/doctrine-places/ACT/8.e45bfd526f.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/9.dat",
+  "to": "study/doctrine-places/ACT/9.1faef75b83.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/10.dat",
+  "to": "study/doctrine-places/ACT/10.f3730adbe2.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/11.dat",
+  "to": "study/doctrine-places/ACT/11.320e870add.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/12.dat",
+  "to": "study/doctrine-places/ACT/12.0fca741e27.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/13.dat",
+  "to": "study/doctrine-places/ACT/13.1ec6114d76.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/14.dat",
+  "to": "study/doctrine-places/ACT/14.0b1e94d45e.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/15.dat",
+  "to": "study/doctrine-places/ACT/15.6969b2b767.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/16.dat",
+  "to": "study/doctrine-places/ACT/16.8b95f53578.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/17.dat",
+  "to": "study/doctrine-places/ACT/17.e31a21bdd2.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/18.dat",
+  "to": "study/doctrine-places/ACT/18.01050167ff.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/19.dat",
+  "to": "study/doctrine-places/ACT/19.8cd4692d04.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/20.dat",
+  "to": "study/doctrine-places/ACT/20.db69f3b2c3.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/21.dat",
+  "to": "study/doctrine-places/ACT/21.ef76eea53b.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/22.dat",
+  "to": "study/doctrine-places/ACT/22.278ce36fcb.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/23.dat",
+  "to": "study/doctrine-places/ACT/23.a70e90b5d4.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/24.dat",
+  "to": "study/doctrine-places/ACT/24.ad695c2cca.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/25.dat",
+  "to": "study/doctrine-places/ACT/25.fa79bed804.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/26.dat",
+  "to": "study/doctrine-places/ACT/26.4c058b5083.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/27.dat",
+  "to": "study/doctrine-places/ACT/27.eb6f6bc155.dat"
+ },
+ {
+  "from": "study/doctrine-places/ACT/28.dat",
+  "to": "study/doctrine-places/ACT/28.2e9d9de618.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/1.dat",
+  "to": "study/doctrine-places/MAT/1.5fdc7e8838.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/2.dat",
+  "to": "study/doctrine-places/MAT/2.4018c16b1e.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/3.dat",
+  "to": "study/doctrine-places/MAT/3.b114306e50.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/4.dat",
+  "to": "study/doctrine-places/MAT/4.942cd59b6c.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/5.dat",
+  "to": "study/doctrine-places/MAT/5.740ab38c8c.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/6.dat",
+  "to": "study/doctrine-places/MAT/6.4cdee7f78f.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/7.dat",
+  "to": "study/doctrine-places/MAT/7.716845cb60.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/8.dat",
+  "to": "study/doctrine-places/MAT/8.18676024e1.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/9.dat",
+  "to": "study/doctrine-places/MAT/9.008860944f.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/10.dat",
+  "to": "study/doctrine-places/MAT/10.636e8e3b61.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/11.dat",
+  "to": "study/doctrine-places/MAT/11.cae3795006.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/12.dat",
+  "to": "study/doctrine-places/MAT/12.e3bfecc0b1.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/13.dat",
+  "to": "study/doctrine-places/MAT/13.cfe089985b.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/14.dat",
+  "to": "study/doctrine-places/MAT/14.ee29619810.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/15.dat",
+  "to": "study/doctrine-places/MAT/15.54cdeace78.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/16.dat",
+  "to": "study/doctrine-places/MAT/16.e1bf0a6604.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/17.dat",
+  "to": "study/doctrine-places/MAT/17.443f4b4889.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/18.dat",
+  "to": "study/doctrine-places/MAT/18.5a9d964a11.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/19.dat",
+  "to": "study/doctrine-places/MAT/19.5f4a384daa.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/20.dat",
+  "to": "study/doctrine-places/MAT/20.a38ca40c30.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/21.dat",
+  "to": "study/doctrine-places/MAT/21.98ab6d7b61.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/22.dat",
+  "to": "study/doctrine-places/MAT/22.4e64b349e7.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/23.dat",
+  "to": "study/doctrine-places/MAT/23.04fc1f84a1.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/24.dat",
+  "to": "study/doctrine-places/MAT/24.314e955e1e.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/25.dat",
+  "to": "study/doctrine-places/MAT/25.b8365b472e.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/26.dat",
+  "to": "study/doctrine-places/MAT/26.ea2d1a6796.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/27.dat",
+  "to": "study/doctrine-places/MAT/27.08e4cbfaa4.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAT/28.dat",
+  "to": "study/doctrine-places/MAT/28.f76de69955.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/1.dat",
+  "to": "study/doctrine-places/HEB/1.c849420f46.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/2.dat",
+  "to": "study/doctrine-places/HEB/2.2a3281c961.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/3.dat",
+  "to": "study/doctrine-places/HEB/3.bf31ee278a.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/4.dat",
+  "to": "study/doctrine-places/HEB/4.bf8b81ee55.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/5.dat",
+  "to": "study/doctrine-places/HEB/5.b18da99831.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/6.dat",
+  "to": "study/doctrine-places/HEB/6.9eaa941fbd.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/7.dat",
+  "to": "study/doctrine-places/HEB/7.4dade8f241.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/8.dat",
+  "to": "study/doctrine-places/HEB/8.6acab559d7.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/9.dat",
+  "to": "study/doctrine-places/HEB/9.efb5578542.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/10.dat",
+  "to": "study/doctrine-places/HEB/10.5fb8b0d487.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/11.dat",
+  "to": "study/doctrine-places/HEB/11.5ba07b80b0.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/12.dat",
+  "to": "study/doctrine-places/HEB/12.6cb7a40e98.dat"
+ },
+ {
+  "from": "study/doctrine-places/HEB/13.dat",
+  "to": "study/doctrine-places/HEB/13.9d2b8c138c.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/1.dat",
+  "to": "study/doctrine-places/DEU/1.9739c3de7e.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/2.dat",
+  "to": "study/doctrine-places/DEU/2.83eec2fabd.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/3.dat",
+  "to": "study/doctrine-places/DEU/3.780c13c98e.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/4.dat",
+  "to": "study/doctrine-places/DEU/4.0c106ece3c.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/5.dat",
+  "to": "study/doctrine-places/DEU/5.7716036ae6.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/6.dat",
+  "to": "study/doctrine-places/DEU/6.2ff539cebb.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/7.dat",
+  "to": "study/doctrine-places/DEU/7.d6a7336185.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/8.dat",
+  "to": "study/doctrine-places/DEU/8.807e45a698.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/9.dat",
+  "to": "study/doctrine-places/DEU/9.0e2b0db85e.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/10.dat",
+  "to": "study/doctrine-places/DEU/10.c26da3e628.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/11.dat",
+  "to": "study/doctrine-places/DEU/11.84ebf1eb82.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/12.dat",
+  "to": "study/doctrine-places/DEU/12.930b2bf490.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/13.dat",
+  "to": "study/doctrine-places/DEU/13.6126ad67e3.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/14.dat",
+  "to": "study/doctrine-places/DEU/14.fa2e79e085.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/15.dat",
+  "to": "study/doctrine-places/DEU/15.05dc7e6365.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/16.dat",
+  "to": "study/doctrine-places/DEU/16.0c54c6970a.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/17.dat",
+  "to": "study/doctrine-places/DEU/17.714d54f0a8.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/18.dat",
+  "to": "study/doctrine-places/DEU/18.169833bc88.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/19.dat",
+  "to": "study/doctrine-places/DEU/19.23d5cb2fda.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/20.dat",
+  "to": "study/doctrine-places/DEU/20.63d7ae8b50.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/21.dat",
+  "to": "study/doctrine-places/DEU/21.09a83011c6.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/22.dat",
+  "to": "study/doctrine-places/DEU/22.f58f50e2cc.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/23.dat",
+  "to": "study/doctrine-places/DEU/23.518a98c3e2.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/24.dat",
+  "to": "study/doctrine-places/DEU/24.33f2eab5bd.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/25.dat",
+  "to": "study/doctrine-places/DEU/25.9e8f75c75f.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/26.dat",
+  "to": "study/doctrine-places/DEU/26.25e2f99fad.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/27.dat",
+  "to": "study/doctrine-places/DEU/27.f349d3ec4b.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/28.dat",
+  "to": "study/doctrine-places/DEU/28.12d87cdb48.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/29.dat",
+  "to": "study/doctrine-places/DEU/29.73735e867c.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/30.dat",
+  "to": "study/doctrine-places/DEU/30.7ae42e74db.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/31.dat",
+  "to": "study/doctrine-places/DEU/31.2655140615.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/32.dat",
+  "to": "study/doctrine-places/DEU/32.7748a69cba.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/33.dat",
+  "to": "study/doctrine-places/DEU/33.f5869caca4.dat"
+ },
+ {
+  "from": "study/doctrine-places/DEU/34.dat",
+  "to": "study/doctrine-places/DEU/34.67a64afd20.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/1.dat",
+  "to": "study/doctrine-places/NUM/1.531be68614.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/3.dat",
+  "to": "study/doctrine-places/NUM/3.8ab925239d.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/5.dat",
+  "to": "study/doctrine-places/NUM/5.b27fdf8253.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/6.dat",
+  "to": "study/doctrine-places/NUM/6.8f2b7a510c.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/7.dat",
+  "to": "study/doctrine-places/NUM/7.af7b09239a.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/8.dat",
+  "to": "study/doctrine-places/NUM/8.3a7c1e769b.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/9.dat",
+  "to": "study/doctrine-places/NUM/9.42b415a076.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/10.dat",
+  "to": "study/doctrine-places/NUM/10.ccbac94038.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/11.dat",
+  "to": "study/doctrine-places/NUM/11.bd594c0f11.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/12.dat",
+  "to": "study/doctrine-places/NUM/12.847dff4fc3.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/13.dat",
+  "to": "study/doctrine-places/NUM/13.a9267a5875.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/14.dat",
+  "to": "study/doctrine-places/NUM/14.cc5c9d4bf2.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/15.dat",
+  "to": "study/doctrine-places/NUM/15.ea463bd4dd.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/16.dat",
+  "to": "study/doctrine-places/NUM/16.5acf7919d2.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/17.dat",
+  "to": "study/doctrine-places/NUM/17.63af6a2943.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/18.dat",
+  "to": "study/doctrine-places/NUM/18.9726a33b9f.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/19.dat",
+  "to": "study/doctrine-places/NUM/19.6acdf5e159.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/20.dat",
+  "to": "study/doctrine-places/NUM/20.7ce9991649.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/21.dat",
+  "to": "study/doctrine-places/NUM/21.facd072a12.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/22.dat",
+  "to": "study/doctrine-places/NUM/22.31e24ec6d4.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/23.dat",
+  "to": "study/doctrine-places/NUM/23.65e65edec9.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/24.dat",
+  "to": "study/doctrine-places/NUM/24.2c515cbb87.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/25.dat",
+  "to": "study/doctrine-places/NUM/25.97a0decce9.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/26.dat",
+  "to": "study/doctrine-places/NUM/26.c107005a15.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/27.dat",
+  "to": "study/doctrine-places/NUM/27.8bac844fed.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/28.dat",
+  "to": "study/doctrine-places/NUM/28.554cdc0046.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/29.dat",
+  "to": "study/doctrine-places/NUM/29.3383fc34d7.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/30.dat",
+  "to": "study/doctrine-places/NUM/30.09046fb636.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/31.dat",
+  "to": "study/doctrine-places/NUM/31.139f2bfb52.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/32.dat",
+  "to": "study/doctrine-places/NUM/32.04768a31dc.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/33.dat",
+  "to": "study/doctrine-places/NUM/33.ba55afe034.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/34.dat",
+  "to": "study/doctrine-places/NUM/34.e8444b72f6.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/35.dat",
+  "to": "study/doctrine-places/NUM/35.499f0411da.dat"
+ },
+ {
+  "from": "study/doctrine-places/NUM/36.dat",
+  "to": "study/doctrine-places/NUM/36.8a7e768317.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/1.dat",
+  "to": "study/doctrine-places/2SA/1.bc81a56284.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/2.dat",
+  "to": "study/doctrine-places/2SA/2.f29d72685a.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/3.dat",
+  "to": "study/doctrine-places/2SA/3.8af3ab4535.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/5.dat",
+  "to": "study/doctrine-places/2SA/5.5ed580f444.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/6.dat",
+  "to": "study/doctrine-places/2SA/6.04543c46c1.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/7.dat",
+  "to": "study/doctrine-places/2SA/7.daa9ec2982.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/8.dat",
+  "to": "study/doctrine-places/2SA/8.34833b77b3.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/9.dat",
+  "to": "study/doctrine-places/2SA/9.4e0d1f32b4.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/10.dat",
+  "to": "study/doctrine-places/2SA/10.a9f1b36b28.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/11.dat",
+  "to": "study/doctrine-places/2SA/11.2c07e1249e.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/12.dat",
+  "to": "study/doctrine-places/2SA/12.6a2730e441.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/13.dat",
+  "to": "study/doctrine-places/2SA/13.c78e789d8b.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/14.dat",
+  "to": "study/doctrine-places/2SA/14.0849fb8478.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/15.dat",
+  "to": "study/doctrine-places/2SA/15.59b04248ae.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/16.dat",
+  "to": "study/doctrine-places/2SA/16.723af96b3a.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/17.dat",
+  "to": "study/doctrine-places/2SA/17.008e35a338.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/18.dat",
+  "to": "study/doctrine-places/2SA/18.64dd482b4b.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/19.dat",
+  "to": "study/doctrine-places/2SA/19.d2e8fdf120.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/20.dat",
+  "to": "study/doctrine-places/2SA/20.64d8949eb7.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/21.dat",
+  "to": "study/doctrine-places/2SA/21.34b5409b94.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/22.dat",
+  "to": "study/doctrine-places/2SA/22.4e0d893cc0.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/23.dat",
+  "to": "study/doctrine-places/2SA/23.7d8f56bd84.dat"
+ },
+ {
+  "from": "study/doctrine-places/2SA/24.dat",
+  "to": "study/doctrine-places/2SA/24.81565740ee.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/1.dat",
+  "to": "study/doctrine-places/1KI/1.91d374076e.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/2.dat",
+  "to": "study/doctrine-places/1KI/2.e69ed2e06f.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/3.dat",
+  "to": "study/doctrine-places/1KI/3.ecd0d53854.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/4.dat",
+  "to": "study/doctrine-places/1KI/4.f9969bb040.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/5.dat",
+  "to": "study/doctrine-places/1KI/5.7f2c94dce6.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/6.dat",
+  "to": "study/doctrine-places/1KI/6.bcccad4162.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/7.dat",
+  "to": "study/doctrine-places/1KI/7.5ddd77f877.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/8.dat",
+  "to": "study/doctrine-places/1KI/8.aff8ecc638.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/9.dat",
+  "to": "study/doctrine-places/1KI/9.31fe1220dd.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/10.dat",
+  "to": "study/doctrine-places/1KI/10.c920f32542.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/11.dat",
+  "to": "study/doctrine-places/1KI/11.98760c858d.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/12.dat",
+  "to": "study/doctrine-places/1KI/12.95cf2b8c20.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/13.dat",
+  "to": "study/doctrine-places/1KI/13.692bcb24b9.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/14.dat",
+  "to": "study/doctrine-places/1KI/14.fe5bd2cf57.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/15.dat",
+  "to": "study/doctrine-places/1KI/15.391389b2df.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/16.dat",
+  "to": "study/doctrine-places/1KI/16.073d8c9dbd.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/17.dat",
+  "to": "study/doctrine-places/1KI/17.13c1c57171.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/18.dat",
+  "to": "study/doctrine-places/1KI/18.f5bbb31303.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/19.dat",
+  "to": "study/doctrine-places/1KI/19.64a87f7de5.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/20.dat",
+  "to": "study/doctrine-places/1KI/20.d8a648de0c.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/21.dat",
+  "to": "study/doctrine-places/1KI/21.3b839b1fa6.dat"
+ },
+ {
+  "from": "study/doctrine-places/1KI/22.dat",
+  "to": "study/doctrine-places/1KI/22.61a16da0d6.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/1.dat",
+  "to": "study/doctrine-places/JER/1.44744ca7ba.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/2.dat",
+  "to": "study/doctrine-places/JER/2.e399237a4c.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/3.dat",
+  "to": "study/doctrine-places/JER/3.2818e27fb4.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/4.dat",
+  "to": "study/doctrine-places/JER/4.991a216f8b.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/5.dat",
+  "to": "study/doctrine-places/JER/5.033b7bff15.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/6.dat",
+  "to": "study/doctrine-places/JER/6.ce983599ef.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/7.dat",
+  "to": "study/doctrine-places/JER/7.f26904ae95.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/8.dat",
+  "to": "study/doctrine-places/JER/8.f11edb2a00.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/9.dat",
+  "to": "study/doctrine-places/JER/9.90cd1e8e9a.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/10.dat",
+  "to": "study/doctrine-places/JER/10.606fd2dd22.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/11.dat",
+  "to": "study/doctrine-places/JER/11.e1ed11d9ab.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/12.dat",
+  "to": "study/doctrine-places/JER/12.c4d98cd0ad.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/13.dat",
+  "to": "study/doctrine-places/JER/13.79f05fdc9e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/14.dat",
+  "to": "study/doctrine-places/JER/14.a77c256a83.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/15.dat",
+  "to": "study/doctrine-places/JER/15.c9de03768a.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/16.dat",
+  "to": "study/doctrine-places/JER/16.52dd7e4e8b.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/17.dat",
+  "to": "study/doctrine-places/JER/17.ead4ac55eb.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/18.dat",
+  "to": "study/doctrine-places/JER/18.d4db8f615b.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/19.dat",
+  "to": "study/doctrine-places/JER/19.183f951ffb.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/20.dat",
+  "to": "study/doctrine-places/JER/20.eaba567c57.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/21.dat",
+  "to": "study/doctrine-places/JER/21.ec01124246.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/22.dat",
+  "to": "study/doctrine-places/JER/22.8284c75723.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/23.dat",
+  "to": "study/doctrine-places/JER/23.590503fdd1.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/24.dat",
+  "to": "study/doctrine-places/JER/24.f9f2e142f3.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/25.dat",
+  "to": "study/doctrine-places/JER/25.102b743eeb.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/26.dat",
+  "to": "study/doctrine-places/JER/26.cded495cbf.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/27.dat",
+  "to": "study/doctrine-places/JER/27.c1ee1064ac.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/28.dat",
+  "to": "study/doctrine-places/JER/28.0bfcc73f2a.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/29.dat",
+  "to": "study/doctrine-places/JER/29.a6aab85f5c.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/30.dat",
+  "to": "study/doctrine-places/JER/30.07771f663d.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/31.dat",
+  "to": "study/doctrine-places/JER/31.4ccaf81cb8.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/32.dat",
+  "to": "study/doctrine-places/JER/32.9123dbf43c.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/33.dat",
+  "to": "study/doctrine-places/JER/33.7d0287e752.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/34.dat",
+  "to": "study/doctrine-places/JER/34.dfc40b0aaf.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/35.dat",
+  "to": "study/doctrine-places/JER/35.5926d6e78f.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/36.dat",
+  "to": "study/doctrine-places/JER/36.832bda8016.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/37.dat",
+  "to": "study/doctrine-places/JER/37.542f5e128f.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/38.dat",
+  "to": "study/doctrine-places/JER/38.5cfefa29db.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/39.dat",
+  "to": "study/doctrine-places/JER/39.22a654f168.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/40.dat",
+  "to": "study/doctrine-places/JER/40.4c7546a6ef.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/41.dat",
+  "to": "study/doctrine-places/JER/41.ce5af3275a.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/42.dat",
+  "to": "study/doctrine-places/JER/42.32c9b5af6a.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/43.dat",
+  "to": "study/doctrine-places/JER/43.b28784fc01.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/44.dat",
+  "to": "study/doctrine-places/JER/44.2dd70f737b.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/45.dat",
+  "to": "study/doctrine-places/JER/45.ab8bf4bf07.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/46.dat",
+  "to": "study/doctrine-places/JER/46.af2b0500b2.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/48.dat",
+  "to": "study/doctrine-places/JER/48.523f27f442.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/49.dat",
+  "to": "study/doctrine-places/JER/49.89621161bf.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/50.dat",
+  "to": "study/doctrine-places/JER/50.906bc61a3f.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/51.dat",
+  "to": "study/doctrine-places/JER/51.be753c119c.dat"
+ },
+ {
+  "from": "study/doctrine-places/JER/52.dat",
+  "to": "study/doctrine-places/JER/52.b5d200d422.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TH/1.dat",
+  "to": "study/doctrine-places/1TH/1.433868189e.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TH/2.dat",
+  "to": "study/doctrine-places/1TH/2.52baee8fe8.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TH/3.dat",
+  "to": "study/doctrine-places/1TH/3.208564880d.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TH/4.dat",
+  "to": "study/doctrine-places/1TH/4.2f2e365293.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TH/5.dat",
+  "to": "study/doctrine-places/1TH/5.d0e5aae01d.dat"
+ },
+ {
+  "from": "study/doctrine-places/1JN/1.dat",
+  "to": "study/doctrine-places/1JN/1.978856602c.dat"
+ },
+ {
+  "from": "study/doctrine-places/1JN/2.dat",
+  "to": "study/doctrine-places/1JN/2.5ce19a0746.dat"
+ },
+ {
+  "from": "study/doctrine-places/1JN/3.dat",
+  "to": "study/doctrine-places/1JN/3.8fa7a2a33a.dat"
+ },
+ {
+  "from": "study/doctrine-places/1JN/4.dat",
+  "to": "study/doctrine-places/1JN/4.a9e2908fa6.dat"
+ },
+ {
+  "from": "study/doctrine-places/1JN/5.dat",
+  "to": "study/doctrine-places/1JN/5.afb59e71a3.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/1.dat",
+  "to": "study/doctrine-places/ISA/1.39a48bf1d6.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/2.dat",
+  "to": "study/doctrine-places/ISA/2.5f215145bf.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/3.dat",
+  "to": "study/doctrine-places/ISA/3.6a1b7af072.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/4.dat",
+  "to": "study/doctrine-places/ISA/4.aa148aa6e0.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/5.dat",
+  "to": "study/doctrine-places/ISA/5.0ceacedbbc.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/6.dat",
+  "to": "study/doctrine-places/ISA/6.a982ba77d6.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/7.dat",
+  "to": "study/doctrine-places/ISA/7.ead5cdf2a8.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/8.dat",
+  "to": "study/doctrine-places/ISA/8.323f15f05e.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/9.dat",
+  "to": "study/doctrine-places/ISA/9.d605540069.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/10.dat",
+  "to": "study/doctrine-places/ISA/10.baf69d260d.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/11.dat",
+  "to": "study/doctrine-places/ISA/11.6ec4e56047.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/12.dat",
+  "to": "study/doctrine-places/ISA/12.532cbf70bd.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/13.dat",
+  "to": "study/doctrine-places/ISA/13.8be12b5335.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/14.dat",
+  "to": "study/doctrine-places/ISA/14.dad195e340.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/15.dat",
+  "to": "study/doctrine-places/ISA/15.04bd43a008.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/16.dat",
+  "to": "study/doctrine-places/ISA/16.3e2b5a6329.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/17.dat",
+  "to": "study/doctrine-places/ISA/17.de9ce53d64.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/18.dat",
+  "to": "study/doctrine-places/ISA/18.6817a54682.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/19.dat",
+  "to": "study/doctrine-places/ISA/19.b084ffd5e6.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/20.dat",
+  "to": "study/doctrine-places/ISA/20.4bf8a1a7a3.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/21.dat",
+  "to": "study/doctrine-places/ISA/21.97f5f65f62.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/22.dat",
+  "to": "study/doctrine-places/ISA/22.54772364c5.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/23.dat",
+  "to": "study/doctrine-places/ISA/23.cfc0079570.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/24.dat",
+  "to": "study/doctrine-places/ISA/24.6dd851575d.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/25.dat",
+  "to": "study/doctrine-places/ISA/25.454ffd22bd.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/26.dat",
+  "to": "study/doctrine-places/ISA/26.612ab41495.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/27.dat",
+  "to": "study/doctrine-places/ISA/27.f28e29834e.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/28.dat",
+  "to": "study/doctrine-places/ISA/28.a87a25e935.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/29.dat",
+  "to": "study/doctrine-places/ISA/29.43a6ae59a0.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/30.dat",
+  "to": "study/doctrine-places/ISA/30.a0dc161e8e.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/31.dat",
+  "to": "study/doctrine-places/ISA/31.00e76325b2.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/32.dat",
+  "to": "study/doctrine-places/ISA/32.07a1e40370.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/33.dat",
+  "to": "study/doctrine-places/ISA/33.3f24791180.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/34.dat",
+  "to": "study/doctrine-places/ISA/34.421946c0f3.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/35.dat",
+  "to": "study/doctrine-places/ISA/35.8a2e23e6b2.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/36.dat",
+  "to": "study/doctrine-places/ISA/36.fdc74acf5f.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/37.dat",
+  "to": "study/doctrine-places/ISA/37.ead3361a5a.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/38.dat",
+  "to": "study/doctrine-places/ISA/38.41bf2e1b76.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/39.dat",
+  "to": "study/doctrine-places/ISA/39.05d1b2cb36.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/40.dat",
+  "to": "study/doctrine-places/ISA/40.f712997d2c.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/41.dat",
+  "to": "study/doctrine-places/ISA/41.b84ac773fd.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/42.dat",
+  "to": "study/doctrine-places/ISA/42.031fc2b892.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/43.dat",
+  "to": "study/doctrine-places/ISA/43.6ccd96b78c.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/44.dat",
+  "to": "study/doctrine-places/ISA/44.9d06704ea3.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/45.dat",
+  "to": "study/doctrine-places/ISA/45.e7825f367c.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/46.dat",
+  "to": "study/doctrine-places/ISA/46.68e23e7993.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/47.dat",
+  "to": "study/doctrine-places/ISA/47.4fc4b855ec.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/48.dat",
+  "to": "study/doctrine-places/ISA/48.7beabe01dd.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/49.dat",
+  "to": "study/doctrine-places/ISA/49.d1cfb29e21.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/50.dat",
+  "to": "study/doctrine-places/ISA/50.b61532d4a8.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/51.dat",
+  "to": "study/doctrine-places/ISA/51.0ce2fe3eff.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/52.dat",
+  "to": "study/doctrine-places/ISA/52.f41e5f3992.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/53.dat",
+  "to": "study/doctrine-places/ISA/53.a2c89be116.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/54.dat",
+  "to": "study/doctrine-places/ISA/54.fae1161f23.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/55.dat",
+  "to": "study/doctrine-places/ISA/55.2619a3c902.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/56.dat",
+  "to": "study/doctrine-places/ISA/56.1bd0f0a98c.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/57.dat",
+  "to": "study/doctrine-places/ISA/57.9949a85d77.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/58.dat",
+  "to": "study/doctrine-places/ISA/58.5d41cae827.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/59.dat",
+  "to": "study/doctrine-places/ISA/59.1d8bef2b91.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/60.dat",
+  "to": "study/doctrine-places/ISA/60.16080ae3eb.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/61.dat",
+  "to": "study/doctrine-places/ISA/61.bcb5e01aef.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/62.dat",
+  "to": "study/doctrine-places/ISA/62.7949b890ad.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/63.dat",
+  "to": "study/doctrine-places/ISA/63.707e8c96c7.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/64.dat",
+  "to": "study/doctrine-places/ISA/64.1c90c2ab1a.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/65.dat",
+  "to": "study/doctrine-places/ISA/65.ff2eb75f09.dat"
+ },
+ {
+  "from": "study/doctrine-places/ISA/66.dat",
+  "to": "study/doctrine-places/ISA/66.bf569c1e81.dat"
+ },
+ {
+  "from": "study/doctrine-places/2PE/1.dat",
+  "to": "study/doctrine-places/2PE/1.7ea077d7fc.dat"
+ },
+ {
+  "from": "study/doctrine-places/2PE/2.dat",
+  "to": "study/doctrine-places/2PE/2.41f28d43be.dat"
+ },
+ {
+  "from": "study/doctrine-places/2PE/3.dat",
+  "to": "study/doctrine-places/2PE/3.4d8a116dda.dat"
+ },
+ {
+  "from": "study/doctrine-places/COL/1.dat",
+  "to": "study/doctrine-places/COL/1.f6382bfd52.dat"
+ },
+ {
+  "from": "study/doctrine-places/COL/2.dat",
+  "to": "study/doctrine-places/COL/2.a96abba4a2.dat"
+ },
+ {
+  "from": "study/doctrine-places/COL/3.dat",
+  "to": "study/doctrine-places/COL/3.321156ef69.dat"
+ },
+ {
+  "from": "study/doctrine-places/COL/4.dat",
+  "to": "study/doctrine-places/COL/4.8962901658.dat"
+ },
+ {
+  "from": "study/doctrine-places/JAS/1.dat",
+  "to": "study/doctrine-places/JAS/1.515e096a21.dat"
+ },
+ {
+  "from": "study/doctrine-places/JAS/2.dat",
+  "to": "study/doctrine-places/JAS/2.ed7e34d2af.dat"
+ },
+ {
+  "from": "study/doctrine-places/JAS/3.dat",
+  "to": "study/doctrine-places/JAS/3.ecac03a256.dat"
+ },
+ {
+  "from": "study/doctrine-places/JAS/4.dat",
+  "to": "study/doctrine-places/JAS/4.7ac0e46e1f.dat"
+ },
+ {
+  "from": "study/doctrine-places/JAS/5.dat",
+  "to": "study/doctrine-places/JAS/5.8c6820caeb.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/1.dat",
+  "to": "study/doctrine-places/GEN/1.7ac2b23299.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/2.dat",
+  "to": "study/doctrine-places/GEN/2.5ce4db0e29.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/3.dat",
+  "to": "study/doctrine-places/GEN/3.ac94898990.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/4.dat",
+  "to": "study/doctrine-places/GEN/4.13af73768c.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/5.dat",
+  "to": "study/doctrine-places/GEN/5.e8ee95d79a.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/6.dat",
+  "to": "study/doctrine-places/GEN/6.c22e41b816.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/7.dat",
+  "to": "study/doctrine-places/GEN/7.a2562ba1e7.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/8.dat",
+  "to": "study/doctrine-places/GEN/8.c0387664a6.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/9.dat",
+  "to": "study/doctrine-places/GEN/9.d021dd3f22.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/10.dat",
+  "to": "study/doctrine-places/GEN/10.fbf643b241.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/11.dat",
+  "to": "study/doctrine-places/GEN/11.6a6fc036ea.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/12.dat",
+  "to": "study/doctrine-places/GEN/12.afe2c32531.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/13.dat",
+  "to": "study/doctrine-places/GEN/13.e4f023ac5c.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/14.dat",
+  "to": "study/doctrine-places/GEN/14.f9034eb7a6.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/15.dat",
+  "to": "study/doctrine-places/GEN/15.8896bb097a.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/16.dat",
+  "to": "study/doctrine-places/GEN/16.0b22b85ce6.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/17.dat",
+  "to": "study/doctrine-places/GEN/17.96f9abc076.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/18.dat",
+  "to": "study/doctrine-places/GEN/18.9fc6c074fe.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/19.dat",
+  "to": "study/doctrine-places/GEN/19.784129484f.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/20.dat",
+  "to": "study/doctrine-places/GEN/20.ea8a9f96b5.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/21.dat",
+  "to": "study/doctrine-places/GEN/21.dd01b86aa1.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/22.dat",
+  "to": "study/doctrine-places/GEN/22.50ca00a85c.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/23.dat",
+  "to": "study/doctrine-places/GEN/23.a1728b87c7.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/24.dat",
+  "to": "study/doctrine-places/GEN/24.bf320e770b.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/25.dat",
+  "to": "study/doctrine-places/GEN/25.358f2b7eb8.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/26.dat",
+  "to": "study/doctrine-places/GEN/26.95c3389859.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/27.dat",
+  "to": "study/doctrine-places/GEN/27.3c3264f367.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/28.dat",
+  "to": "study/doctrine-places/GEN/28.39f5a1c65c.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/29.dat",
+  "to": "study/doctrine-places/GEN/29.2fa06affbd.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/30.dat",
+  "to": "study/doctrine-places/GEN/30.9960700b1e.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/31.dat",
+  "to": "study/doctrine-places/GEN/31.77a2026b07.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/32.dat",
+  "to": "study/doctrine-places/GEN/32.b96c45e1fd.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/33.dat",
+  "to": "study/doctrine-places/GEN/33.cd877eaadb.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/34.dat",
+  "to": "study/doctrine-places/GEN/34.8076ef54e0.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/35.dat",
+  "to": "study/doctrine-places/GEN/35.007474a142.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/36.dat",
+  "to": "study/doctrine-places/GEN/36.27dfb6a24a.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/37.dat",
+  "to": "study/doctrine-places/GEN/37.292f3502f1.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/38.dat",
+  "to": "study/doctrine-places/GEN/38.9d2c5d1843.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/39.dat",
+  "to": "study/doctrine-places/GEN/39.aca22b6751.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/40.dat",
+  "to": "study/doctrine-places/GEN/40.e2a6b1eabf.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/41.dat",
+  "to": "study/doctrine-places/GEN/41.71228b6053.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/42.dat",
+  "to": "study/doctrine-places/GEN/42.d73d419a5c.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/43.dat",
+  "to": "study/doctrine-places/GEN/43.d89b925ea0.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/44.dat",
+  "to": "study/doctrine-places/GEN/44.57f4e68204.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/45.dat",
+  "to": "study/doctrine-places/GEN/45.b93f5cf675.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/46.dat",
+  "to": "study/doctrine-places/GEN/46.934a4fc660.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/47.dat",
+  "to": "study/doctrine-places/GEN/47.ca17c8a0f0.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/48.dat",
+  "to": "study/doctrine-places/GEN/48.da52bcd1f9.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/49.dat",
+  "to": "study/doctrine-places/GEN/49.070ccfcf97.dat"
+ },
+ {
+  "from": "study/doctrine-places/GEN/50.dat",
+  "to": "study/doctrine-places/GEN/50.324bd8325a.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/1.dat",
+  "to": "study/doctrine-places/REV/1.60cba18141.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/2.dat",
+  "to": "study/doctrine-places/REV/2.fd7bacda91.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/3.dat",
+  "to": "study/doctrine-places/REV/3.61a3d153eb.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/4.dat",
+  "to": "study/doctrine-places/REV/4.ce6e166b66.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/5.dat",
+  "to": "study/doctrine-places/REV/5.6f3c41f23f.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/6.dat",
+  "to": "study/doctrine-places/REV/6.abc1e18362.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/7.dat",
+  "to": "study/doctrine-places/REV/7.927667e38b.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/8.dat",
+  "to": "study/doctrine-places/REV/8.2604fc8e75.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/9.dat",
+  "to": "study/doctrine-places/REV/9.18492a28c8.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/10.dat",
+  "to": "study/doctrine-places/REV/10.5e67fcb0e1.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/11.dat",
+  "to": "study/doctrine-places/REV/11.28bc2732d8.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/12.dat",
+  "to": "study/doctrine-places/REV/12.3ad0f3c98d.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/13.dat",
+  "to": "study/doctrine-places/REV/13.a2aa6a142a.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/14.dat",
+  "to": "study/doctrine-places/REV/14.7b528affad.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/15.dat",
+  "to": "study/doctrine-places/REV/15.b20d9d81c4.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/16.dat",
+  "to": "study/doctrine-places/REV/16.0d48ff7d70.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/17.dat",
+  "to": "study/doctrine-places/REV/17.b6a1e5a9f1.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/18.dat",
+  "to": "study/doctrine-places/REV/18.dc77cd748e.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/19.dat",
+  "to": "study/doctrine-places/REV/19.a899a97999.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/20.dat",
+  "to": "study/doctrine-places/REV/20.93d1bd64ca.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/21.dat",
+  "to": "study/doctrine-places/REV/21.d3c81c4ba5.dat"
+ },
+ {
+  "from": "study/doctrine-places/REV/22.dat",
+  "to": "study/doctrine-places/REV/22.c2f79665f6.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/1.dat",
+  "to": "study/doctrine-places/PSA/1.6037219e87.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/2.dat",
+  "to": "study/doctrine-places/PSA/2.6039d16659.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/3.dat",
+  "to": "study/doctrine-places/PSA/3.7e0206e127.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/4.dat",
+  "to": "study/doctrine-places/PSA/4.a058573f7c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/5.dat",
+  "to": "study/doctrine-places/PSA/5.225eb8a129.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/6.dat",
+  "to": "study/doctrine-places/PSA/6.950c3d5084.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/7.dat",
+  "to": "study/doctrine-places/PSA/7.e719f84978.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/8.dat",
+  "to": "study/doctrine-places/PSA/8.aae1586758.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/9.dat",
+  "to": "study/doctrine-places/PSA/9.f2f982cb25.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/10.dat",
+  "to": "study/doctrine-places/PSA/10.16039f1b40.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/11.dat",
+  "to": "study/doctrine-places/PSA/11.f26e9b2ff5.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/12.dat",
+  "to": "study/doctrine-places/PSA/12.52dc2df6eb.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/13.dat",
+  "to": "study/doctrine-places/PSA/13.681ee1a29c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/14.dat",
+  "to": "study/doctrine-places/PSA/14.a043289b15.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/15.dat",
+  "to": "study/doctrine-places/PSA/15.11a49c2a3e.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/16.dat",
+  "to": "study/doctrine-places/PSA/16.0f1550f55a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/17.dat",
+  "to": "study/doctrine-places/PSA/17.19aeac7018.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/18.dat",
+  "to": "study/doctrine-places/PSA/18.cd77dde972.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/19.dat",
+  "to": "study/doctrine-places/PSA/19.7a4fdc8e3a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/20.dat",
+  "to": "study/doctrine-places/PSA/20.7537328e75.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/21.dat",
+  "to": "study/doctrine-places/PSA/21.593b175b83.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/22.dat",
+  "to": "study/doctrine-places/PSA/22.7f8041ebb1.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/23.dat",
+  "to": "study/doctrine-places/PSA/23.a3b48bc989.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/24.dat",
+  "to": "study/doctrine-places/PSA/24.883c2ac328.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/25.dat",
+  "to": "study/doctrine-places/PSA/25.7a083b47f6.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/26.dat",
+  "to": "study/doctrine-places/PSA/26.143b2e5299.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/27.dat",
+  "to": "study/doctrine-places/PSA/27.34085b0bc1.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/28.dat",
+  "to": "study/doctrine-places/PSA/28.0a5a73e066.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/29.dat",
+  "to": "study/doctrine-places/PSA/29.447700246e.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/30.dat",
+  "to": "study/doctrine-places/PSA/30.96eac34952.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/31.dat",
+  "to": "study/doctrine-places/PSA/31.1914aa79a4.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/32.dat",
+  "to": "study/doctrine-places/PSA/32.dc3452be08.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/33.dat",
+  "to": "study/doctrine-places/PSA/33.79a9bfb11e.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/34.dat",
+  "to": "study/doctrine-places/PSA/34.e75e3f572a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/35.dat",
+  "to": "study/doctrine-places/PSA/35.b106ddb0d2.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/36.dat",
+  "to": "study/doctrine-places/PSA/36.9b271a1443.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/37.dat",
+  "to": "study/doctrine-places/PSA/37.6bc7aebd7b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/38.dat",
+  "to": "study/doctrine-places/PSA/38.7071582076.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/39.dat",
+  "to": "study/doctrine-places/PSA/39.670c0ab28b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/40.dat",
+  "to": "study/doctrine-places/PSA/40.5be338c6c6.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/41.dat",
+  "to": "study/doctrine-places/PSA/41.7544619672.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/42.dat",
+  "to": "study/doctrine-places/PSA/42.aae08ff075.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/43.dat",
+  "to": "study/doctrine-places/PSA/43.8cb08703a0.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/44.dat",
+  "to": "study/doctrine-places/PSA/44.e70b8eed7a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/45.dat",
+  "to": "study/doctrine-places/PSA/45.fc2f483c41.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/46.dat",
+  "to": "study/doctrine-places/PSA/46.340f8a7b5f.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/47.dat",
+  "to": "study/doctrine-places/PSA/47.3214ce7775.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/48.dat",
+  "to": "study/doctrine-places/PSA/48.bcac4616a5.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/49.dat",
+  "to": "study/doctrine-places/PSA/49.0c3e277c9c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/50.dat",
+  "to": "study/doctrine-places/PSA/50.ac426eba9e.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/51.dat",
+  "to": "study/doctrine-places/PSA/51.3d807e9b4f.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/52.dat",
+  "to": "study/doctrine-places/PSA/52.6e7926c2f3.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/53.dat",
+  "to": "study/doctrine-places/PSA/53.630274e1ee.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/54.dat",
+  "to": "study/doctrine-places/PSA/54.e81be85507.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/55.dat",
+  "to": "study/doctrine-places/PSA/55.5442a27e0b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/56.dat",
+  "to": "study/doctrine-places/PSA/56.55718b39c4.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/57.dat",
+  "to": "study/doctrine-places/PSA/57.0e3c307b97.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/58.dat",
+  "to": "study/doctrine-places/PSA/58.5ebf500559.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/59.dat",
+  "to": "study/doctrine-places/PSA/59.a1b8fdf4f9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/60.dat",
+  "to": "study/doctrine-places/PSA/60.d78bebce2c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/61.dat",
+  "to": "study/doctrine-places/PSA/61.79668764c2.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/62.dat",
+  "to": "study/doctrine-places/PSA/62.d33f727b5e.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/63.dat",
+  "to": "study/doctrine-places/PSA/63.45c59a7a16.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/64.dat",
+  "to": "study/doctrine-places/PSA/64.117b84f79a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/65.dat",
+  "to": "study/doctrine-places/PSA/65.62954edc04.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/66.dat",
+  "to": "study/doctrine-places/PSA/66.ff1b6d0f71.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/67.dat",
+  "to": "study/doctrine-places/PSA/67.c3db817a54.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/68.dat",
+  "to": "study/doctrine-places/PSA/68.9c90f028fb.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/69.dat",
+  "to": "study/doctrine-places/PSA/69.a77d23854a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/70.dat",
+  "to": "study/doctrine-places/PSA/70.a3a224cfe1.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/71.dat",
+  "to": "study/doctrine-places/PSA/71.0a540fab91.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/72.dat",
+  "to": "study/doctrine-places/PSA/72.7e35923d9d.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/73.dat",
+  "to": "study/doctrine-places/PSA/73.d0bdf6b469.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/74.dat",
+  "to": "study/doctrine-places/PSA/74.7967e17bed.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/75.dat",
+  "to": "study/doctrine-places/PSA/75.a5feb43851.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/76.dat",
+  "to": "study/doctrine-places/PSA/76.1a12d4d02c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/77.dat",
+  "to": "study/doctrine-places/PSA/77.0bb8b98554.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/78.dat",
+  "to": "study/doctrine-places/PSA/78.1d6e2ff1ee.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/79.dat",
+  "to": "study/doctrine-places/PSA/79.75c3741c3f.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/80.dat",
+  "to": "study/doctrine-places/PSA/80.11abebed0d.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/81.dat",
+  "to": "study/doctrine-places/PSA/81.798bef2020.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/82.dat",
+  "to": "study/doctrine-places/PSA/82.d26ae8cd45.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/83.dat",
+  "to": "study/doctrine-places/PSA/83.9ff2ed731c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/84.dat",
+  "to": "study/doctrine-places/PSA/84.9e6f223c34.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/85.dat",
+  "to": "study/doctrine-places/PSA/85.f7c13a715d.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/86.dat",
+  "to": "study/doctrine-places/PSA/86.a53cf25ad9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/87.dat",
+  "to": "study/doctrine-places/PSA/87.b422a4443d.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/88.dat",
+  "to": "study/doctrine-places/PSA/88.21ce13efba.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/89.dat",
+  "to": "study/doctrine-places/PSA/89.5368b95ed9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/90.dat",
+  "to": "study/doctrine-places/PSA/90.f1d2d82648.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/91.dat",
+  "to": "study/doctrine-places/PSA/91.581c0bd0e8.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/92.dat",
+  "to": "study/doctrine-places/PSA/92.cc530a160d.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/93.dat",
+  "to": "study/doctrine-places/PSA/93.5c4bac7bd6.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/94.dat",
+  "to": "study/doctrine-places/PSA/94.72494cd7dc.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/95.dat",
+  "to": "study/doctrine-places/PSA/95.15f4b4359a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/96.dat",
+  "to": "study/doctrine-places/PSA/96.5bdcc07ff1.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/97.dat",
+  "to": "study/doctrine-places/PSA/97.9f5020d35c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/98.dat",
+  "to": "study/doctrine-places/PSA/98.31abfa2aa3.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/99.dat",
+  "to": "study/doctrine-places/PSA/99.996f18e2c0.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/100.dat",
+  "to": "study/doctrine-places/PSA/100.8c0a6b0732.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/101.dat",
+  "to": "study/doctrine-places/PSA/101.49329a7513.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/102.dat",
+  "to": "study/doctrine-places/PSA/102.a36d4f29f6.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/103.dat",
+  "to": "study/doctrine-places/PSA/103.049b8abfba.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/104.dat",
+  "to": "study/doctrine-places/PSA/104.fc9cd0c960.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/105.dat",
+  "to": "study/doctrine-places/PSA/105.bb63835cf6.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/106.dat",
+  "to": "study/doctrine-places/PSA/106.c7d645b7d9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/107.dat",
+  "to": "study/doctrine-places/PSA/107.99b6a261f9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/108.dat",
+  "to": "study/doctrine-places/PSA/108.f1698c038a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/109.dat",
+  "to": "study/doctrine-places/PSA/109.d2f888bc44.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/110.dat",
+  "to": "study/doctrine-places/PSA/110.660cf40402.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/111.dat",
+  "to": "study/doctrine-places/PSA/111.7e089ea2d0.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/112.dat",
+  "to": "study/doctrine-places/PSA/112.1d70e0b5ad.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/113.dat",
+  "to": "study/doctrine-places/PSA/113.33f2d715bb.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/114.dat",
+  "to": "study/doctrine-places/PSA/114.0e435ed84c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/115.dat",
+  "to": "study/doctrine-places/PSA/115.0609f6aee9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/116.dat",
+  "to": "study/doctrine-places/PSA/116.458b43684b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/117.dat",
+  "to": "study/doctrine-places/PSA/117.4fefe3ef09.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/118.dat",
+  "to": "study/doctrine-places/PSA/118.b1347275a4.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/119.dat",
+  "to": "study/doctrine-places/PSA/119.042ab09a5c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/120.dat",
+  "to": "study/doctrine-places/PSA/120.80ea377a71.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/121.dat",
+  "to": "study/doctrine-places/PSA/121.c15e9a6f82.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/122.dat",
+  "to": "study/doctrine-places/PSA/122.aed80f9ef4.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/123.dat",
+  "to": "study/doctrine-places/PSA/123.84a8a66004.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/124.dat",
+  "to": "study/doctrine-places/PSA/124.43c32f270b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/125.dat",
+  "to": "study/doctrine-places/PSA/125.1de62a0628.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/126.dat",
+  "to": "study/doctrine-places/PSA/126.aeafd80971.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/127.dat",
+  "to": "study/doctrine-places/PSA/127.9a89540164.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/128.dat",
+  "to": "study/doctrine-places/PSA/128.1e41311870.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/129.dat",
+  "to": "study/doctrine-places/PSA/129.cc9a5bb57b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/130.dat",
+  "to": "study/doctrine-places/PSA/130.4a1aaa4426.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/131.dat",
+  "to": "study/doctrine-places/PSA/131.af5af57b70.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/132.dat",
+  "to": "study/doctrine-places/PSA/132.dbe42d7aff.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/133.dat",
+  "to": "study/doctrine-places/PSA/133.2c7a114743.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/134.dat",
+  "to": "study/doctrine-places/PSA/134.933fb5fcdb.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/135.dat",
+  "to": "study/doctrine-places/PSA/135.9215adb307.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/136.dat",
+  "to": "study/doctrine-places/PSA/136.4feb240baa.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/137.dat",
+  "to": "study/doctrine-places/PSA/137.fffacd1a5c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/138.dat",
+  "to": "study/doctrine-places/PSA/138.02953b1a70.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/139.dat",
+  "to": "study/doctrine-places/PSA/139.389df256a8.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/140.dat",
+  "to": "study/doctrine-places/PSA/140.2da319f5e0.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/141.dat",
+  "to": "study/doctrine-places/PSA/141.00c57dc43a.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/142.dat",
+  "to": "study/doctrine-places/PSA/142.43d44cb743.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/143.dat",
+  "to": "study/doctrine-places/PSA/143.8d51e9fa74.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/144.dat",
+  "to": "study/doctrine-places/PSA/144.fc23b34154.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/145.dat",
+  "to": "study/doctrine-places/PSA/145.ef1bfa3aca.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/146.dat",
+  "to": "study/doctrine-places/PSA/146.b71fa0ac6b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/147.dat",
+  "to": "study/doctrine-places/PSA/147.85beeaffda.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/148.dat",
+  "to": "study/doctrine-places/PSA/148.f305487fd8.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/149.dat",
+  "to": "study/doctrine-places/PSA/149.bdddff506c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PSA/150.dat",
+  "to": "study/doctrine-places/PSA/150.fbd28b4e6a.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/1.dat",
+  "to": "study/doctrine-places/EXO/1.2690c02429.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/2.dat",
+  "to": "study/doctrine-places/EXO/2.502a0f2755.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/3.dat",
+  "to": "study/doctrine-places/EXO/3.e8448c399a.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/4.dat",
+  "to": "study/doctrine-places/EXO/4.7c2b977919.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/5.dat",
+  "to": "study/doctrine-places/EXO/5.146ba5b235.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/6.dat",
+  "to": "study/doctrine-places/EXO/6.d02b259f3d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/7.dat",
+  "to": "study/doctrine-places/EXO/7.62711e7b2d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/8.dat",
+  "to": "study/doctrine-places/EXO/8.7ca9a8f394.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/9.dat",
+  "to": "study/doctrine-places/EXO/9.f44e742a13.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/10.dat",
+  "to": "study/doctrine-places/EXO/10.864eb55516.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/11.dat",
+  "to": "study/doctrine-places/EXO/11.604779eff7.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/12.dat",
+  "to": "study/doctrine-places/EXO/12.f894de78a0.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/13.dat",
+  "to": "study/doctrine-places/EXO/13.eeae54581d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/14.dat",
+  "to": "study/doctrine-places/EXO/14.5923a5464c.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/15.dat",
+  "to": "study/doctrine-places/EXO/15.bca4d64301.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/16.dat",
+  "to": "study/doctrine-places/EXO/16.db11ad3404.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/17.dat",
+  "to": "study/doctrine-places/EXO/17.cf03b3ada7.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/18.dat",
+  "to": "study/doctrine-places/EXO/18.9fe49f29fa.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/19.dat",
+  "to": "study/doctrine-places/EXO/19.74ab564b93.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/20.dat",
+  "to": "study/doctrine-places/EXO/20.c1fb1e6d54.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/21.dat",
+  "to": "study/doctrine-places/EXO/21.9c760afdf6.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/22.dat",
+  "to": "study/doctrine-places/EXO/22.044127d5c6.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/23.dat",
+  "to": "study/doctrine-places/EXO/23.fac8ddf791.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/24.dat",
+  "to": "study/doctrine-places/EXO/24.f5fdff7b05.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/25.dat",
+  "to": "study/doctrine-places/EXO/25.7490e07604.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/26.dat",
+  "to": "study/doctrine-places/EXO/26.7f42215489.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/27.dat",
+  "to": "study/doctrine-places/EXO/27.188e821512.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/28.dat",
+  "to": "study/doctrine-places/EXO/28.4f117f95af.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/29.dat",
+  "to": "study/doctrine-places/EXO/29.d8b6da41d5.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/30.dat",
+  "to": "study/doctrine-places/EXO/30.7764e3298e.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/31.dat",
+  "to": "study/doctrine-places/EXO/31.40e9170b6d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/32.dat",
+  "to": "study/doctrine-places/EXO/32.de69841d91.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/33.dat",
+  "to": "study/doctrine-places/EXO/33.32e6a970e3.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/34.dat",
+  "to": "study/doctrine-places/EXO/34.70e134d3a9.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/35.dat",
+  "to": "study/doctrine-places/EXO/35.d033c3338d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/36.dat",
+  "to": "study/doctrine-places/EXO/36.23987d619a.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/37.dat",
+  "to": "study/doctrine-places/EXO/37.8bb72ffbfe.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/38.dat",
+  "to": "study/doctrine-places/EXO/38.be08ff6146.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/39.dat",
+  "to": "study/doctrine-places/EXO/39.8ee8977633.dat"
+ },
+ {
+  "from": "study/doctrine-places/EXO/40.dat",
+  "to": "study/doctrine-places/EXO/40.3bc8aaaf79.dat"
+ },
+ {
+  "from": "study/doctrine-places/EPH/1.dat",
+  "to": "study/doctrine-places/EPH/1.d7223208aa.dat"
+ },
+ {
+  "from": "study/doctrine-places/EPH/2.dat",
+  "to": "study/doctrine-places/EPH/2.5ecbddef21.dat"
+ },
+ {
+  "from": "study/doctrine-places/EPH/3.dat",
+  "to": "study/doctrine-places/EPH/3.85ea63de48.dat"
+ },
+ {
+  "from": "study/doctrine-places/EPH/4.dat",
+  "to": "study/doctrine-places/EPH/4.6f1f5c3319.dat"
+ },
+ {
+  "from": "study/doctrine-places/EPH/5.dat",
+  "to": "study/doctrine-places/EPH/5.d9f6260699.dat"
+ },
+ {
+  "from": "study/doctrine-places/EPH/6.dat",
+  "to": "study/doctrine-places/EPH/6.a30278f5d1.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/1.dat",
+  "to": "study/doctrine-places/PRO/1.275467f021.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/2.dat",
+  "to": "study/doctrine-places/PRO/2.7bc9fa9631.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/3.dat",
+  "to": "study/doctrine-places/PRO/3.5eef7a067b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/4.dat",
+  "to": "study/doctrine-places/PRO/4.f1fbd59a5c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/5.dat",
+  "to": "study/doctrine-places/PRO/5.0b658789d7.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/6.dat",
+  "to": "study/doctrine-places/PRO/6.a5d6c68d15.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/7.dat",
+  "to": "study/doctrine-places/PRO/7.cdb58e1773.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/8.dat",
+  "to": "study/doctrine-places/PRO/8.617afc360c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/9.dat",
+  "to": "study/doctrine-places/PRO/9.ac7a0dd517.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/10.dat",
+  "to": "study/doctrine-places/PRO/10.1fa5b6f339.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/11.dat",
+  "to": "study/doctrine-places/PRO/11.e4ed5b437c.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/12.dat",
+  "to": "study/doctrine-places/PRO/12.640707876f.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/13.dat",
+  "to": "study/doctrine-places/PRO/13.4eb97cc1b9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/14.dat",
+  "to": "study/doctrine-places/PRO/14.26297ae06e.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/15.dat",
+  "to": "study/doctrine-places/PRO/15.0d37c691a3.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/16.dat",
+  "to": "study/doctrine-places/PRO/16.ac8392c052.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/17.dat",
+  "to": "study/doctrine-places/PRO/17.b0f9e9acb8.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/18.dat",
+  "to": "study/doctrine-places/PRO/18.f22c27a787.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/19.dat",
+  "to": "study/doctrine-places/PRO/19.bbf26041e4.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/20.dat",
+  "to": "study/doctrine-places/PRO/20.5b92dea960.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/21.dat",
+  "to": "study/doctrine-places/PRO/21.f533638cd9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/22.dat",
+  "to": "study/doctrine-places/PRO/22.6c4ac7f6db.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/23.dat",
+  "to": "study/doctrine-places/PRO/23.762c003000.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/24.dat",
+  "to": "study/doctrine-places/PRO/24.28d5f342c0.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/25.dat",
+  "to": "study/doctrine-places/PRO/25.dfd0b38de2.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/26.dat",
+  "to": "study/doctrine-places/PRO/26.62486baf32.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/27.dat",
+  "to": "study/doctrine-places/PRO/27.6e433a1e5b.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/28.dat",
+  "to": "study/doctrine-places/PRO/28.b36edd5596.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/29.dat",
+  "to": "study/doctrine-places/PRO/29.b77d0e5c15.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/30.dat",
+  "to": "study/doctrine-places/PRO/30.55ac1e7f30.dat"
+ },
+ {
+  "from": "study/doctrine-places/PRO/31.dat",
+  "to": "study/doctrine-places/PRO/31.41a2a83a34.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/1.dat",
+  "to": "study/doctrine-places/NEH/1.7e1836ac40.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/2.dat",
+  "to": "study/doctrine-places/NEH/2.72d47a7dae.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/3.dat",
+  "to": "study/doctrine-places/NEH/3.0ec2e0f553.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/4.dat",
+  "to": "study/doctrine-places/NEH/4.867b2e7a93.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/5.dat",
+  "to": "study/doctrine-places/NEH/5.d7e145a5d1.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/6.dat",
+  "to": "study/doctrine-places/NEH/6.71197f48c4.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/7.dat",
+  "to": "study/doctrine-places/NEH/7.d8a55214a9.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/8.dat",
+  "to": "study/doctrine-places/NEH/8.e499e78bde.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/9.dat",
+  "to": "study/doctrine-places/NEH/9.cf749cc2bc.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/10.dat",
+  "to": "study/doctrine-places/NEH/10.c67863f702.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/11.dat",
+  "to": "study/doctrine-places/NEH/11.785593173b.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/12.dat",
+  "to": "study/doctrine-places/NEH/12.5d8cd336d7.dat"
+ },
+ {
+  "from": "study/doctrine-places/NEH/13.dat",
+  "to": "study/doctrine-places/NEH/13.ad3488036e.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/1.dat",
+  "to": "study/doctrine-places/EZK/1.4b39188e51.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/2.dat",
+  "to": "study/doctrine-places/EZK/2.fe76bcb9ae.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/3.dat",
+  "to": "study/doctrine-places/EZK/3.78f40b25de.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/4.dat",
+  "to": "study/doctrine-places/EZK/4.57b6a7c14f.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/5.dat",
+  "to": "study/doctrine-places/EZK/5.918f7f0762.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/6.dat",
+  "to": "study/doctrine-places/EZK/6.ad48f0d736.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/7.dat",
+  "to": "study/doctrine-places/EZK/7.359542a53a.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/8.dat",
+  "to": "study/doctrine-places/EZK/8.8e316bc04c.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/9.dat",
+  "to": "study/doctrine-places/EZK/9.042230e2e6.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/10.dat",
+  "to": "study/doctrine-places/EZK/10.48e849f37f.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/11.dat",
+  "to": "study/doctrine-places/EZK/11.07320c684a.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/12.dat",
+  "to": "study/doctrine-places/EZK/12.d79063792c.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/13.dat",
+  "to": "study/doctrine-places/EZK/13.88279dae03.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/14.dat",
+  "to": "study/doctrine-places/EZK/14.9af04a8f99.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/15.dat",
+  "to": "study/doctrine-places/EZK/15.26505f99bb.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/16.dat",
+  "to": "study/doctrine-places/EZK/16.69aea2ba0c.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/17.dat",
+  "to": "study/doctrine-places/EZK/17.37844a3de1.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/18.dat",
+  "to": "study/doctrine-places/EZK/18.3e58535dd4.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/19.dat",
+  "to": "study/doctrine-places/EZK/19.ae200fafb1.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/20.dat",
+  "to": "study/doctrine-places/EZK/20.b07681ef11.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/21.dat",
+  "to": "study/doctrine-places/EZK/21.442dbca02e.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/22.dat",
+  "to": "study/doctrine-places/EZK/22.2ca3ad3467.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/23.dat",
+  "to": "study/doctrine-places/EZK/23.ca6fa8753b.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/24.dat",
+  "to": "study/doctrine-places/EZK/24.21dcb7f4d7.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/25.dat",
+  "to": "study/doctrine-places/EZK/25.b9a46d5bf6.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/26.dat",
+  "to": "study/doctrine-places/EZK/26.dde2c96eff.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/27.dat",
+  "to": "study/doctrine-places/EZK/27.4f6711bf94.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/28.dat",
+  "to": "study/doctrine-places/EZK/28.f5f9025621.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/29.dat",
+  "to": "study/doctrine-places/EZK/29.1675192985.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/30.dat",
+  "to": "study/doctrine-places/EZK/30.e1c5ec9fab.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/31.dat",
+  "to": "study/doctrine-places/EZK/31.fac4004685.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/32.dat",
+  "to": "study/doctrine-places/EZK/32.5e65b06be4.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/33.dat",
+  "to": "study/doctrine-places/EZK/33.c575a04929.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/34.dat",
+  "to": "study/doctrine-places/EZK/34.b693ea0af8.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/35.dat",
+  "to": "study/doctrine-places/EZK/35.993a6e8fd9.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/36.dat",
+  "to": "study/doctrine-places/EZK/36.535e1fb606.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/37.dat",
+  "to": "study/doctrine-places/EZK/37.257e093635.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/38.dat",
+  "to": "study/doctrine-places/EZK/38.0ca4918ee4.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/39.dat",
+  "to": "study/doctrine-places/EZK/39.1fd53745aa.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/40.dat",
+  "to": "study/doctrine-places/EZK/40.4f71461702.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/41.dat",
+  "to": "study/doctrine-places/EZK/41.b9abd1dba0.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/42.dat",
+  "to": "study/doctrine-places/EZK/42.41381f604d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/43.dat",
+  "to": "study/doctrine-places/EZK/43.eefc53a770.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/44.dat",
+  "to": "study/doctrine-places/EZK/44.b7b2d5840d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/45.dat",
+  "to": "study/doctrine-places/EZK/45.1296b63167.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/46.dat",
+  "to": "study/doctrine-places/EZK/46.a9de1e79ce.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/47.dat",
+  "to": "study/doctrine-places/EZK/47.4a55f4e9b0.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZK/48.dat",
+  "to": "study/doctrine-places/EZK/48.1188b3ea93.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/1.dat",
+  "to": "study/doctrine-places/2CO/1.228c3fc25b.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/2.dat",
+  "to": "study/doctrine-places/2CO/2.b8f70993ad.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/3.dat",
+  "to": "study/doctrine-places/2CO/3.d5f4e8c71f.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/4.dat",
+  "to": "study/doctrine-places/2CO/4.7cdf5c3d36.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/5.dat",
+  "to": "study/doctrine-places/2CO/5.78dd1012da.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/6.dat",
+  "to": "study/doctrine-places/2CO/6.c6772b5e36.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/7.dat",
+  "to": "study/doctrine-places/2CO/7.50c08c4476.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/8.dat",
+  "to": "study/doctrine-places/2CO/8.c748794a48.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/9.dat",
+  "to": "study/doctrine-places/2CO/9.776b835c8f.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/10.dat",
+  "to": "study/doctrine-places/2CO/10.19384e426b.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/11.dat",
+  "to": "study/doctrine-places/2CO/11.16eb399556.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/12.dat",
+  "to": "study/doctrine-places/2CO/12.5d44e64daf.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CO/13.dat",
+  "to": "study/doctrine-places/2CO/13.fd2bda4c5d.dat"
+ },
+ {
+  "from": "study/doctrine-places/2TH/1.dat",
+  "to": "study/doctrine-places/2TH/1.6ed1125e8a.dat"
+ },
+ {
+  "from": "study/doctrine-places/2TH/2.dat",
+  "to": "study/doctrine-places/2TH/2.aa5ee2678d.dat"
+ },
+ {
+  "from": "study/doctrine-places/2TH/3.dat",
+  "to": "study/doctrine-places/2TH/3.8d8154ea54.dat"
+ },
+ {
+  "from": "study/doctrine-places/GAL/1.dat",
+  "to": "study/doctrine-places/GAL/1.df38636f00.dat"
+ },
+ {
+  "from": "study/doctrine-places/GAL/2.dat",
+  "to": "study/doctrine-places/GAL/2.7d57823371.dat"
+ },
+ {
+  "from": "study/doctrine-places/GAL/3.dat",
+  "to": "study/doctrine-places/GAL/3.fc4ad96e3d.dat"
+ },
+ {
+  "from": "study/doctrine-places/GAL/4.dat",
+  "to": "study/doctrine-places/GAL/4.33601d4e2d.dat"
+ },
+ {
+  "from": "study/doctrine-places/GAL/5.dat",
+  "to": "study/doctrine-places/GAL/5.1269eac09e.dat"
+ },
+ {
+  "from": "study/doctrine-places/GAL/6.dat",
+  "to": "study/doctrine-places/GAL/6.5fde639b7e.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/1.dat",
+  "to": "study/doctrine-places/LEV/1.d8bbc73da0.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/2.dat",
+  "to": "study/doctrine-places/LEV/2.be6a925553.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/3.dat",
+  "to": "study/doctrine-places/LEV/3.222872fbec.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/4.dat",
+  "to": "study/doctrine-places/LEV/4.5484098d3b.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/5.dat",
+  "to": "study/doctrine-places/LEV/5.7ceca49867.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/6.dat",
+  "to": "study/doctrine-places/LEV/6.c2207b525d.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/7.dat",
+  "to": "study/doctrine-places/LEV/7.906833cc12.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/8.dat",
+  "to": "study/doctrine-places/LEV/8.1de578d18f.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/9.dat",
+  "to": "study/doctrine-places/LEV/9.69e49b3942.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/10.dat",
+  "to": "study/doctrine-places/LEV/10.05c82bea73.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/11.dat",
+  "to": "study/doctrine-places/LEV/11.1d6fa2c800.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/12.dat",
+  "to": "study/doctrine-places/LEV/12.11bf91f983.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/13.dat",
+  "to": "study/doctrine-places/LEV/13.029cab8d86.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/14.dat",
+  "to": "study/doctrine-places/LEV/14.8b0b5533ba.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/15.dat",
+  "to": "study/doctrine-places/LEV/15.42e497cd32.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/16.dat",
+  "to": "study/doctrine-places/LEV/16.16410ac0c4.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/17.dat",
+  "to": "study/doctrine-places/LEV/17.73d692fb7f.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/18.dat",
+  "to": "study/doctrine-places/LEV/18.3686dcf104.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/19.dat",
+  "to": "study/doctrine-places/LEV/19.90c9f20210.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/20.dat",
+  "to": "study/doctrine-places/LEV/20.9793226569.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/21.dat",
+  "to": "study/doctrine-places/LEV/21.3435ce6fba.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/22.dat",
+  "to": "study/doctrine-places/LEV/22.af3bd0ed02.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/23.dat",
+  "to": "study/doctrine-places/LEV/23.9097fa923d.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/24.dat",
+  "to": "study/doctrine-places/LEV/24.c4b3b3b937.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/25.dat",
+  "to": "study/doctrine-places/LEV/25.79c87b320e.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/26.dat",
+  "to": "study/doctrine-places/LEV/26.4e85e723fe.dat"
+ },
+ {
+  "from": "study/doctrine-places/LEV/27.dat",
+  "to": "study/doctrine-places/LEV/27.10b149a6f7.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/1.dat",
+  "to": "study/doctrine-places/DAN/1.7f135fa4ff.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/2.dat",
+  "to": "study/doctrine-places/DAN/2.b5a3ff96ae.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/3.dat",
+  "to": "study/doctrine-places/DAN/3.a69206254b.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/4.dat",
+  "to": "study/doctrine-places/DAN/4.7c944f1a31.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/5.dat",
+  "to": "study/doctrine-places/DAN/5.255773efba.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/6.dat",
+  "to": "study/doctrine-places/DAN/6.82f0d19bbd.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/7.dat",
+  "to": "study/doctrine-places/DAN/7.87539cc546.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/8.dat",
+  "to": "study/doctrine-places/DAN/8.a313bd6214.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/9.dat",
+  "to": "study/doctrine-places/DAN/9.402d84010d.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/10.dat",
+  "to": "study/doctrine-places/DAN/10.ab2b2e4686.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/11.dat",
+  "to": "study/doctrine-places/DAN/11.4b300d30fc.dat"
+ },
+ {
+  "from": "study/doctrine-places/DAN/12.dat",
+  "to": "study/doctrine-places/DAN/12.355530a059.dat"
+ },
+ {
+  "from": "study/doctrine-places/PHP/1.dat",
+  "to": "study/doctrine-places/PHP/1.5e0b808199.dat"
+ },
+ {
+  "from": "study/doctrine-places/PHP/2.dat",
+  "to": "study/doctrine-places/PHP/2.39e7cd10d9.dat"
+ },
+ {
+  "from": "study/doctrine-places/PHP/3.dat",
+  "to": "study/doctrine-places/PHP/3.ecbda6b200.dat"
+ },
+ {
+  "from": "study/doctrine-places/PHP/4.dat",
+  "to": "study/doctrine-places/PHP/4.c7eedf632a.dat"
+ },
+ {
+  "from": "study/doctrine-places/TIT/1.dat",
+  "to": "study/doctrine-places/TIT/1.9e0a9fd4a5.dat"
+ },
+ {
+  "from": "study/doctrine-places/TIT/2.dat",
+  "to": "study/doctrine-places/TIT/2.c0c593a2ca.dat"
+ },
+ {
+  "from": "study/doctrine-places/TIT/3.dat",
+  "to": "study/doctrine-places/TIT/3.4270427695.dat"
+ },
+ {
+  "from": "study/doctrine-places/1PE/1.dat",
+  "to": "study/doctrine-places/1PE/1.a877905a54.dat"
+ },
+ {
+  "from": "study/doctrine-places/1PE/2.dat",
+  "to": "study/doctrine-places/1PE/2.0eb21ef231.dat"
+ },
+ {
+  "from": "study/doctrine-places/1PE/3.dat",
+  "to": "study/doctrine-places/1PE/3.13517b4b87.dat"
+ },
+ {
+  "from": "study/doctrine-places/1PE/4.dat",
+  "to": "study/doctrine-places/1PE/4.a7aa25d0b7.dat"
+ },
+ {
+  "from": "study/doctrine-places/1PE/5.dat",
+  "to": "study/doctrine-places/1PE/5.a6b6dd8457.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/1.dat",
+  "to": "study/doctrine-places/ECC/1.f88ab93412.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/2.dat",
+  "to": "study/doctrine-places/ECC/2.e09961c672.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/3.dat",
+  "to": "study/doctrine-places/ECC/3.2df4d1f16d.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/4.dat",
+  "to": "study/doctrine-places/ECC/4.8efd0b07d9.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/5.dat",
+  "to": "study/doctrine-places/ECC/5.487daac487.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/6.dat",
+  "to": "study/doctrine-places/ECC/6.27a461dd7d.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/7.dat",
+  "to": "study/doctrine-places/ECC/7.865e3d0321.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/8.dat",
+  "to": "study/doctrine-places/ECC/8.fd629830a7.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/9.dat",
+  "to": "study/doctrine-places/ECC/9.d89b0dfa18.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/10.dat",
+  "to": "study/doctrine-places/ECC/10.358bb3dd1f.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/11.dat",
+  "to": "study/doctrine-places/ECC/11.ef0c968814.dat"
+ },
+ {
+  "from": "study/doctrine-places/ECC/12.dat",
+  "to": "study/doctrine-places/ECC/12.5fd3119971.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/1.dat",
+  "to": "study/doctrine-places/JOB/1.5e9ce04523.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/2.dat",
+  "to": "study/doctrine-places/JOB/2.4c337dfb12.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/3.dat",
+  "to": "study/doctrine-places/JOB/3.dcc87dd2cb.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/4.dat",
+  "to": "study/doctrine-places/JOB/4.8830cd389e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/5.dat",
+  "to": "study/doctrine-places/JOB/5.dd6fdcbd27.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/6.dat",
+  "to": "study/doctrine-places/JOB/6.10cf12bef2.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/7.dat",
+  "to": "study/doctrine-places/JOB/7.f3d325b5e3.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/8.dat",
+  "to": "study/doctrine-places/JOB/8.48b606d086.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/9.dat",
+  "to": "study/doctrine-places/JOB/9.ef07134ee1.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/10.dat",
+  "to": "study/doctrine-places/JOB/10.eb7257761e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/11.dat",
+  "to": "study/doctrine-places/JOB/11.d53ad4ebf6.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/12.dat",
+  "to": "study/doctrine-places/JOB/12.c088fea7b0.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/13.dat",
+  "to": "study/doctrine-places/JOB/13.24bcb615d9.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/14.dat",
+  "to": "study/doctrine-places/JOB/14.0955a1d765.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/15.dat",
+  "to": "study/doctrine-places/JOB/15.980a4e3fcd.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/16.dat",
+  "to": "study/doctrine-places/JOB/16.96e60249fb.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/17.dat",
+  "to": "study/doctrine-places/JOB/17.03971a546b.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/18.dat",
+  "to": "study/doctrine-places/JOB/18.50e88dd03f.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/19.dat",
+  "to": "study/doctrine-places/JOB/19.03754c8e59.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/20.dat",
+  "to": "study/doctrine-places/JOB/20.4a0a27cca0.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/21.dat",
+  "to": "study/doctrine-places/JOB/21.2fb2b7e50d.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/22.dat",
+  "to": "study/doctrine-places/JOB/22.f65bc51c55.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/23.dat",
+  "to": "study/doctrine-places/JOB/23.a7b999bb30.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/24.dat",
+  "to": "study/doctrine-places/JOB/24.fa5468b94e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/25.dat",
+  "to": "study/doctrine-places/JOB/25.f5f987f69b.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/26.dat",
+  "to": "study/doctrine-places/JOB/26.0ab8faf9d8.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/27.dat",
+  "to": "study/doctrine-places/JOB/27.eae21012dc.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/28.dat",
+  "to": "study/doctrine-places/JOB/28.f521312452.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/29.dat",
+  "to": "study/doctrine-places/JOB/29.989689929a.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/30.dat",
+  "to": "study/doctrine-places/JOB/30.92191dd249.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/31.dat",
+  "to": "study/doctrine-places/JOB/31.8b89093c57.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/32.dat",
+  "to": "study/doctrine-places/JOB/32.b5ae26f708.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/33.dat",
+  "to": "study/doctrine-places/JOB/33.cc5d762761.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/34.dat",
+  "to": "study/doctrine-places/JOB/34.7764cc2f21.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/35.dat",
+  "to": "study/doctrine-places/JOB/35.f92c71d800.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/36.dat",
+  "to": "study/doctrine-places/JOB/36.f3f7e977d1.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/37.dat",
+  "to": "study/doctrine-places/JOB/37.4c26c26051.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/38.dat",
+  "to": "study/doctrine-places/JOB/38.0454441b95.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/39.dat",
+  "to": "study/doctrine-places/JOB/39.e5c4629e8e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/40.dat",
+  "to": "study/doctrine-places/JOB/40.4582614a24.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/41.dat",
+  "to": "study/doctrine-places/JOB/41.c954b245ac.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOB/42.dat",
+  "to": "study/doctrine-places/JOB/42.2efff49ee9.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/1.dat",
+  "to": "study/doctrine-places/2CH/1.4917aba1eb.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/2.dat",
+  "to": "study/doctrine-places/2CH/2.8c67d45d65.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/4.dat",
+  "to": "study/doctrine-places/2CH/4.e2d8c14f77.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/5.dat",
+  "to": "study/doctrine-places/2CH/5.0f7e9e394b.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/6.dat",
+  "to": "study/doctrine-places/2CH/6.1737d5c9b8.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/7.dat",
+  "to": "study/doctrine-places/2CH/7.f26164c593.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/8.dat",
+  "to": "study/doctrine-places/2CH/8.c4957f89e9.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/9.dat",
+  "to": "study/doctrine-places/2CH/9.d9e33e3a2f.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/11.dat",
+  "to": "study/doctrine-places/2CH/11.e6becde5f4.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/12.dat",
+  "to": "study/doctrine-places/2CH/12.78c45d5fb0.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/13.dat",
+  "to": "study/doctrine-places/2CH/13.42c281343a.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/14.dat",
+  "to": "study/doctrine-places/2CH/14.645013231c.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/15.dat",
+  "to": "study/doctrine-places/2CH/15.e0da37802c.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/16.dat",
+  "to": "study/doctrine-places/2CH/16.b8b1f32c76.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/17.dat",
+  "to": "study/doctrine-places/2CH/17.eaea798163.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/18.dat",
+  "to": "study/doctrine-places/2CH/18.6df400dbc8.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/19.dat",
+  "to": "study/doctrine-places/2CH/19.14a3cf7baf.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/20.dat",
+  "to": "study/doctrine-places/2CH/20.62341a45d0.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/21.dat",
+  "to": "study/doctrine-places/2CH/21.9d0360bc2a.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/22.dat",
+  "to": "study/doctrine-places/2CH/22.80812ebf4d.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/23.dat",
+  "to": "study/doctrine-places/2CH/23.a1f945f685.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/25.dat",
+  "to": "study/doctrine-places/2CH/25.c96869a31f.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/26.dat",
+  "to": "study/doctrine-places/2CH/26.6e115fd691.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/28.dat",
+  "to": "study/doctrine-places/2CH/28.0114a25a58.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/29.dat",
+  "to": "study/doctrine-places/2CH/29.822a2ada95.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/30.dat",
+  "to": "study/doctrine-places/2CH/30.a9792af8c5.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/31.dat",
+  "to": "study/doctrine-places/2CH/31.67238d803b.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/32.dat",
+  "to": "study/doctrine-places/2CH/32.70db676746.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/33.dat",
+  "to": "study/doctrine-places/2CH/33.38d9b8e750.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/34.dat",
+  "to": "study/doctrine-places/2CH/34.6cc5c18075.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/35.dat",
+  "to": "study/doctrine-places/2CH/35.2e6421d80e.dat"
+ },
+ {
+  "from": "study/doctrine-places/2CH/36.dat",
+  "to": "study/doctrine-places/2CH/36.61c8ddbfd2.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TI/1.dat",
+  "to": "study/doctrine-places/1TI/1.42563c6d7c.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TI/2.dat",
+  "to": "study/doctrine-places/1TI/2.bb2a646c62.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TI/3.dat",
+  "to": "study/doctrine-places/1TI/3.dd78426ba4.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TI/4.dat",
+  "to": "study/doctrine-places/1TI/4.127edf7bf4.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TI/5.dat",
+  "to": "study/doctrine-places/1TI/5.d3baf32f49.dat"
+ },
+ {
+  "from": "study/doctrine-places/1TI/6.dat",
+  "to": "study/doctrine-places/1TI/6.0928c3e226.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/1.dat",
+  "to": "study/doctrine-places/ZEC/1.022eca2039.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/2.dat",
+  "to": "study/doctrine-places/ZEC/2.586654c2c8.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/3.dat",
+  "to": "study/doctrine-places/ZEC/3.64874b7aa0.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/4.dat",
+  "to": "study/doctrine-places/ZEC/4.20deddf555.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/5.dat",
+  "to": "study/doctrine-places/ZEC/5.5cf8c39592.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/6.dat",
+  "to": "study/doctrine-places/ZEC/6.6277e10f4e.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/7.dat",
+  "to": "study/doctrine-places/ZEC/7.07403a223c.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/8.dat",
+  "to": "study/doctrine-places/ZEC/8.fd4c4d97ed.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/9.dat",
+  "to": "study/doctrine-places/ZEC/9.fbf578e4f7.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/10.dat",
+  "to": "study/doctrine-places/ZEC/10.41526902f1.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/11.dat",
+  "to": "study/doctrine-places/ZEC/11.fc3f96eb15.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/12.dat",
+  "to": "study/doctrine-places/ZEC/12.3e8511e3e7.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/13.dat",
+  "to": "study/doctrine-places/ZEC/13.8a62f1e8ae.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEC/14.dat",
+  "to": "study/doctrine-places/ZEC/14.9b4d90df27.dat"
+ },
+ {
+  "from": "study/doctrine-places/2JN/1.dat",
+  "to": "study/doctrine-places/2JN/1.35b914633c.dat"
+ },
+ {
+  "from": "study/doctrine-places/LAM/1.dat",
+  "to": "study/doctrine-places/LAM/1.457db831c2.dat"
+ },
+ {
+  "from": "study/doctrine-places/LAM/2.dat",
+  "to": "study/doctrine-places/LAM/2.34f7f66ffa.dat"
+ },
+ {
+  "from": "study/doctrine-places/LAM/3.dat",
+  "to": "study/doctrine-places/LAM/3.06f72729f6.dat"
+ },
+ {
+  "from": "study/doctrine-places/LAM/4.dat",
+  "to": "study/doctrine-places/LAM/4.32b6ee1875.dat"
+ },
+ {
+  "from": "study/doctrine-places/LAM/5.dat",
+  "to": "study/doctrine-places/LAM/5.38793d337a.dat"
+ },
+ {
+  "from": "study/doctrine-places/MIC/1.dat",
+  "to": "study/doctrine-places/MIC/1.a78b2f9d12.dat"
+ },
+ {
+  "from": "study/doctrine-places/MIC/2.dat",
+  "to": "study/doctrine-places/MIC/2.b01b3e0528.dat"
+ },
+ {
+  "from": "study/doctrine-places/MIC/3.dat",
+  "to": "study/doctrine-places/MIC/3.e601034e62.dat"
+ },
+ {
+  "from": "study/doctrine-places/MIC/4.dat",
+  "to": "study/doctrine-places/MIC/4.d1a49a0d23.dat"
+ },
+ {
+  "from": "study/doctrine-places/MIC/5.dat",
+  "to": "study/doctrine-places/MIC/5.423258ad51.dat"
+ },
+ {
+  "from": "study/doctrine-places/MIC/6.dat",
+  "to": "study/doctrine-places/MIC/6.8b42057906.dat"
+ },
+ {
+  "from": "study/doctrine-places/MIC/7.dat",
+  "to": "study/doctrine-places/MIC/7.e657d111c2.dat"
+ },
+ {
+  "from": "study/doctrine-places/JUD/1.dat",
+  "to": "study/doctrine-places/JUD/1.54258271ff.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/1.dat",
+  "to": "study/doctrine-places/EZR/1.c9870f560d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/2.dat",
+  "to": "study/doctrine-places/EZR/2.b1f4868827.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/3.dat",
+  "to": "study/doctrine-places/EZR/3.fa564bfd8b.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/4.dat",
+  "to": "study/doctrine-places/EZR/4.5de71d7bbe.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/5.dat",
+  "to": "study/doctrine-places/EZR/5.09f37831e0.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/6.dat",
+  "to": "study/doctrine-places/EZR/6.2cdeb35dcb.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/7.dat",
+  "to": "study/doctrine-places/EZR/7.ccfe3ccb8e.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/8.dat",
+  "to": "study/doctrine-places/EZR/8.c6ca2f0400.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/9.dat",
+  "to": "study/doctrine-places/EZR/9.c1462fedd5.dat"
+ },
+ {
+  "from": "study/doctrine-places/EZR/10.dat",
+  "to": "study/doctrine-places/EZR/10.fce3b614d0.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/1.dat",
+  "to": "study/doctrine-places/EST/1.fbdc08c106.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/2.dat",
+  "to": "study/doctrine-places/EST/2.a78a2aff86.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/3.dat",
+  "to": "study/doctrine-places/EST/3.e3c1bfe4de.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/4.dat",
+  "to": "study/doctrine-places/EST/4.2a384c97e8.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/5.dat",
+  "to": "study/doctrine-places/EST/5.b7c91228f5.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/6.dat",
+  "to": "study/doctrine-places/EST/6.f6059910f2.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/7.dat",
+  "to": "study/doctrine-places/EST/7.6c877a5e9d.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/8.dat",
+  "to": "study/doctrine-places/EST/8.414d16ccbc.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/9.dat",
+  "to": "study/doctrine-places/EST/9.b5541b73cb.dat"
+ },
+ {
+  "from": "study/doctrine-places/EST/10.dat",
+  "to": "study/doctrine-places/EST/10.1eaefc66a1.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/1.dat",
+  "to": "study/doctrine-places/1SA/1.0d495e32f7.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/2.dat",
+  "to": "study/doctrine-places/1SA/2.a16fd94448.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/3.dat",
+  "to": "study/doctrine-places/1SA/3.cbf1a539ad.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/4.dat",
+  "to": "study/doctrine-places/1SA/4.bee22e651e.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/5.dat",
+  "to": "study/doctrine-places/1SA/5.aa49ff1886.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/6.dat",
+  "to": "study/doctrine-places/1SA/6.b0e2349551.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/7.dat",
+  "to": "study/doctrine-places/1SA/7.ee4ba2743b.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/8.dat",
+  "to": "study/doctrine-places/1SA/8.8deeb34114.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/9.dat",
+  "to": "study/doctrine-places/1SA/9.f2df8a83f4.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/10.dat",
+  "to": "study/doctrine-places/1SA/10.275b03fd9d.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/11.dat",
+  "to": "study/doctrine-places/1SA/11.501c50b25c.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/12.dat",
+  "to": "study/doctrine-places/1SA/12.a6cf637300.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/13.dat",
+  "to": "study/doctrine-places/1SA/13.f485f3aac6.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/14.dat",
+  "to": "study/doctrine-places/1SA/14.983e60fbb4.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/15.dat",
+  "to": "study/doctrine-places/1SA/15.939b7d18cd.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/16.dat",
+  "to": "study/doctrine-places/1SA/16.0469f71e4f.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/17.dat",
+  "to": "study/doctrine-places/1SA/17.a0bd917ae9.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/18.dat",
+  "to": "study/doctrine-places/1SA/18.481037d6a4.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/19.dat",
+  "to": "study/doctrine-places/1SA/19.28bf7fb893.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/20.dat",
+  "to": "study/doctrine-places/1SA/20.c6da00374a.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/21.dat",
+  "to": "study/doctrine-places/1SA/21.f593b997af.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/22.dat",
+  "to": "study/doctrine-places/1SA/22.089925c5c2.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/23.dat",
+  "to": "study/doctrine-places/1SA/23.b3fccc2d2a.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/24.dat",
+  "to": "study/doctrine-places/1SA/24.26e3464622.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/25.dat",
+  "to": "study/doctrine-places/1SA/25.e5e5dbfa26.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/26.dat",
+  "to": "study/doctrine-places/1SA/26.872029dc7d.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/27.dat",
+  "to": "study/doctrine-places/1SA/27.468ed066d5.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/28.dat",
+  "to": "study/doctrine-places/1SA/28.33e111ca43.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/29.dat",
+  "to": "study/doctrine-places/1SA/29.5bb925f75b.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/30.dat",
+  "to": "study/doctrine-places/1SA/30.bfd7174662.dat"
+ },
+ {
+  "from": "study/doctrine-places/1SA/31.dat",
+  "to": "study/doctrine-places/1SA/31.0ad3106a24.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOL/1.dat",
+  "to": "study/doctrine-places/JOL/1.71ac906698.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOL/2.dat",
+  "to": "study/doctrine-places/JOL/2.536d979ae8.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOL/3.dat",
+  "to": "study/doctrine-places/JOL/3.28b8d34618.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAL/1.dat",
+  "to": "study/doctrine-places/MAL/1.8fd8b307d6.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAL/2.dat",
+  "to": "study/doctrine-places/MAL/2.2365be6c70.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAL/3.dat",
+  "to": "study/doctrine-places/MAL/3.757a28d3fc.dat"
+ },
+ {
+  "from": "study/doctrine-places/MAL/4.dat",
+  "to": "study/doctrine-places/MAL/4.53384d2abc.dat"
+ },
+ {
+  "from": "study/doctrine-places/RUT/1.dat",
+  "to": "study/doctrine-places/RUT/1.57c779a916.dat"
+ },
+ {
+  "from": "study/doctrine-places/RUT/2.dat",
+  "to": "study/doctrine-places/RUT/2.5a0f04b689.dat"
+ },
+ {
+  "from": "study/doctrine-places/RUT/3.dat",
+  "to": "study/doctrine-places/RUT/3.9acc1029f1.dat"
+ },
+ {
+  "from": "study/doctrine-places/RUT/4.dat",
+  "to": "study/doctrine-places/RUT/4.c3dcc534a0.dat"
+ },
+ {
+  "from": "study/doctrine-places/SNG/1.dat",
+  "to": "study/doctrine-places/SNG/1.c1f3174011.dat"
+ },
+ {
+  "from": "study/doctrine-places/SNG/2.dat",
+  "to": "study/doctrine-places/SNG/2.cd37ce4b86.dat"
+ },
+ {
+  "from": "study/doctrine-places/SNG/3.dat",
+  "to": "study/doctrine-places/SNG/3.3c57718419.dat"
+ },
+ {
+  "from": "study/doctrine-places/SNG/4.dat",
+  "to": "study/doctrine-places/SNG/4.5393614c7d.dat"
+ },
+ {
+  "from": "study/doctrine-places/SNG/5.dat",
+  "to": "study/doctrine-places/SNG/5.b4733274ed.dat"
+ },
+ {
+  "from": "study/doctrine-places/SNG/6.dat",
+  "to": "study/doctrine-places/SNG/6.6e100f9a0f.dat"
+ },
+ {
+  "from": "study/doctrine-places/SNG/7.dat",
+  "to": "study/doctrine-places/SNG/7.9b8ac6f4c0.dat"
+ },
+ {
+  "from": "study/doctrine-places/SNG/8.dat",
+  "to": "study/doctrine-places/SNG/8.900dbfe6ef.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/1.dat",
+  "to": "study/doctrine-places/HOS/1.c89c44a07b.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/2.dat",
+  "to": "study/doctrine-places/HOS/2.9419749bfd.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/3.dat",
+  "to": "study/doctrine-places/HOS/3.96aaf3b1ce.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/4.dat",
+  "to": "study/doctrine-places/HOS/4.691ec41f5a.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/5.dat",
+  "to": "study/doctrine-places/HOS/5.b277f755e0.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/6.dat",
+  "to": "study/doctrine-places/HOS/6.d95c74d4f6.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/7.dat",
+  "to": "study/doctrine-places/HOS/7.cc9d80f107.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/8.dat",
+  "to": "study/doctrine-places/HOS/8.4974d99203.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/9.dat",
+  "to": "study/doctrine-places/HOS/9.d557afe4b7.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/10.dat",
+  "to": "study/doctrine-places/HOS/10.d08c64d74b.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/11.dat",
+  "to": "study/doctrine-places/HOS/11.b133637c53.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/12.dat",
+  "to": "study/doctrine-places/HOS/12.9c4624a5ed.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/13.dat",
+  "to": "study/doctrine-places/HOS/13.da8166be94.dat"
+ },
+ {
+  "from": "study/doctrine-places/HOS/14.dat",
+  "to": "study/doctrine-places/HOS/14.9183d5d6c9.dat"
+ },
+ {
+  "from": "study/doctrine-places/HAG/1.dat",
+  "to": "study/doctrine-places/HAG/1.dcc1217710.dat"
+ },
+ {
+  "from": "study/doctrine-places/HAG/2.dat",
+  "to": "study/doctrine-places/HAG/2.59cccdf240.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/1.dat",
+  "to": "study/doctrine-places/JOS/1.8e677aabe9.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/2.dat",
+  "to": "study/doctrine-places/JOS/2.a3586edee5.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/3.dat",
+  "to": "study/doctrine-places/JOS/3.f2ba82e27c.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/4.dat",
+  "to": "study/doctrine-places/JOS/4.e67ca9bcb7.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/5.dat",
+  "to": "study/doctrine-places/JOS/5.6b2a2f8894.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/6.dat",
+  "to": "study/doctrine-places/JOS/6.4b2dda3195.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/7.dat",
+  "to": "study/doctrine-places/JOS/7.622f27ebc2.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/8.dat",
+  "to": "study/doctrine-places/JOS/8.1f42fa5ba9.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/9.dat",
+  "to": "study/doctrine-places/JOS/9.e620112b3e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/10.dat",
+  "to": "study/doctrine-places/JOS/10.df3324ac5c.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/11.dat",
+  "to": "study/doctrine-places/JOS/11.4ce0601f4a.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/12.dat",
+  "to": "study/doctrine-places/JOS/12.b2de95ae4e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/14.dat",
+  "to": "study/doctrine-places/JOS/14.4518bf7443.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/16.dat",
+  "to": "study/doctrine-places/JOS/16.823f3bd722.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/18.dat",
+  "to": "study/doctrine-places/JOS/18.db50f45c16.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/19.dat",
+  "to": "study/doctrine-places/JOS/19.b7fcd9a994.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/20.dat",
+  "to": "study/doctrine-places/JOS/20.db2ae09ba4.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/21.dat",
+  "to": "study/doctrine-places/JOS/21.34d4f6c99b.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/22.dat",
+  "to": "study/doctrine-places/JOS/22.9399fe3242.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/23.dat",
+  "to": "study/doctrine-places/JOS/23.42695bf828.dat"
+ },
+ {
+  "from": "study/doctrine-places/JOS/24.dat",
+  "to": "study/doctrine-places/JOS/24.1fdec17065.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/2.dat",
+  "to": "study/doctrine-places/1CH/2.6d6bb2f73e.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/4.dat",
+  "to": "study/doctrine-places/1CH/4.0f8477dd12.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/5.dat",
+  "to": "study/doctrine-places/1CH/5.4d869f2409.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/10.dat",
+  "to": "study/doctrine-places/1CH/10.d9252ab6f5.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/11.dat",
+  "to": "study/doctrine-places/1CH/11.4a0165f0d4.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/13.dat",
+  "to": "study/doctrine-places/1CH/13.90e272bdf9.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/14.dat",
+  "to": "study/doctrine-places/1CH/14.1333a909ba.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/15.dat",
+  "to": "study/doctrine-places/1CH/15.663cf11cad.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/16.dat",
+  "to": "study/doctrine-places/1CH/16.2f474ee59c.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/17.dat",
+  "to": "study/doctrine-places/1CH/17.5ab9c1693f.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/21.dat",
+  "to": "study/doctrine-places/1CH/21.a7ffbf8fe1.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/22.dat",
+  "to": "study/doctrine-places/1CH/22.8c51f7aecf.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/23.dat",
+  "to": "study/doctrine-places/1CH/23.d8e8570b8b.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/25.dat",
+  "to": "study/doctrine-places/1CH/25.bbcbd5d650.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/28.dat",
+  "to": "study/doctrine-places/1CH/28.aab9bdd35f.dat"
+ },
+ {
+  "from": "study/doctrine-places/1CH/29.dat",
+  "to": "study/doctrine-places/1CH/29.129a441201.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/1.dat",
+  "to": "study/doctrine-places/JDG/1.7914623820.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/2.dat",
+  "to": "study/doctrine-places/JDG/2.73f580b818.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/3.dat",
+  "to": "study/doctrine-places/JDG/3.f4d67e1962.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/4.dat",
+  "to": "study/doctrine-places/JDG/4.67c73d6133.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/5.dat",
+  "to": "study/doctrine-places/JDG/5.9510f93fff.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/6.dat",
+  "to": "study/doctrine-places/JDG/6.c918b33963.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/7.dat",
+  "to": "study/doctrine-places/JDG/7.b01edf92f0.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/8.dat",
+  "to": "study/doctrine-places/JDG/8.1e844a554d.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/9.dat",
+  "to": "study/doctrine-places/JDG/9.9127c57878.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/10.dat",
+  "to": "study/doctrine-places/JDG/10.2e50511f63.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/11.dat",
+  "to": "study/doctrine-places/JDG/11.29131a7ce2.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/12.dat",
+  "to": "study/doctrine-places/JDG/12.4d3df9a56e.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/13.dat",
+  "to": "study/doctrine-places/JDG/13.1c9feb2da1.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/14.dat",
+  "to": "study/doctrine-places/JDG/14.cbc11666c2.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/15.dat",
+  "to": "study/doctrine-places/JDG/15.0c145e0ba4.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/16.dat",
+  "to": "study/doctrine-places/JDG/16.92451887bc.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/17.dat",
+  "to": "study/doctrine-places/JDG/17.70cdf83780.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/18.dat",
+  "to": "study/doctrine-places/JDG/18.0832facd36.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/19.dat",
+  "to": "study/doctrine-places/JDG/19.8369fa7644.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/20.dat",
+  "to": "study/doctrine-places/JDG/20.da718040b2.dat"
+ },
+ {
+  "from": "study/doctrine-places/JDG/21.dat",
+  "to": "study/doctrine-places/JDG/21.4b98f3ac1c.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/1.dat",
+  "to": "study/doctrine-places/2KI/1.383bfbd5be.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/2.dat",
+  "to": "study/doctrine-places/2KI/2.69a2ae5575.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/3.dat",
+  "to": "study/doctrine-places/2KI/3.73a20e9ebf.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/4.dat",
+  "to": "study/doctrine-places/2KI/4.614628ba1f.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/5.dat",
+  "to": "study/doctrine-places/2KI/5.a7f73fa5c6.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/6.dat",
+  "to": "study/doctrine-places/2KI/6.4d7058f4bc.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/7.dat",
+  "to": "study/doctrine-places/2KI/7.7c3350c025.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/8.dat",
+  "to": "study/doctrine-places/2KI/8.48e841a424.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/9.dat",
+  "to": "study/doctrine-places/2KI/9.8b2fd1f751.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/10.dat",
+  "to": "study/doctrine-places/2KI/10.50abd72e60.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/11.dat",
+  "to": "study/doctrine-places/2KI/11.bf195b14de.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/13.dat",
+  "to": "study/doctrine-places/2KI/13.0a7dd63611.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/14.dat",
+  "to": "study/doctrine-places/2KI/14.6506ec7475.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/16.dat",
+  "to": "study/doctrine-places/2KI/16.51d029353f.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/17.dat",
+  "to": "study/doctrine-places/2KI/17.9f84ca867a.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/18.dat",
+  "to": "study/doctrine-places/2KI/18.888b9699fd.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/19.dat",
+  "to": "study/doctrine-places/2KI/19.112719e381.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/20.dat",
+  "to": "study/doctrine-places/2KI/20.ff7e2cbeef.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/21.dat",
+  "to": "study/doctrine-places/2KI/21.9541e5a3b7.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/22.dat",
+  "to": "study/doctrine-places/2KI/22.962187e48a.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/23.dat",
+  "to": "study/doctrine-places/2KI/23.486daad5bc.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/24.dat",
+  "to": "study/doctrine-places/2KI/24.557ee4e572.dat"
+ },
+ {
+  "from": "study/doctrine-places/2KI/25.dat",
+  "to": "study/doctrine-places/2KI/25.cce73e2628.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/1.dat",
+  "to": "study/doctrine-places/AMO/1.267903f0df.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/2.dat",
+  "to": "study/doctrine-places/AMO/2.84cba0aaea.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/3.dat",
+  "to": "study/doctrine-places/AMO/3.39804cb688.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/4.dat",
+  "to": "study/doctrine-places/AMO/4.f9fb7222d3.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/5.dat",
+  "to": "study/doctrine-places/AMO/5.429629e068.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/6.dat",
+  "to": "study/doctrine-places/AMO/6.9f417745ba.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/7.dat",
+  "to": "study/doctrine-places/AMO/7.5be9832848.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/8.dat",
+  "to": "study/doctrine-places/AMO/8.6a7b854c5f.dat"
+ },
+ {
+  "from": "study/doctrine-places/AMO/9.dat",
+  "to": "study/doctrine-places/AMO/9.2e253b7fe9.dat"
+ },
+ {
+  "from": "study/doctrine-places/HAB/1.dat",
+  "to": "study/doctrine-places/HAB/1.53a338b787.dat"
+ },
+ {
+  "from": "study/doctrine-places/HAB/2.dat",
+  "to": "study/doctrine-places/HAB/2.beb9ba1243.dat"
+ },
+ {
+  "from": "study/doctrine-places/HAB/3.dat",
+  "to": "study/doctrine-places/HAB/3.4efd7d8bca.dat"
+ },
+ {
+  "from": "study/doctrine-places/PHM/1.dat",
+  "to": "study/doctrine-places/PHM/1.7a5ea5f869.dat"
+ },
+ {
+  "from": "study/doctrine-places/JON/1.dat",
+  "to": "study/doctrine-places/JON/1.23134da1f6.dat"
+ },
+ {
+  "from": "study/doctrine-places/JON/2.dat",
+  "to": "study/doctrine-places/JON/2.7689572637.dat"
+ },
+ {
+  "from": "study/doctrine-places/JON/3.dat",
+  "to": "study/doctrine-places/JON/3.047dd81475.dat"
+ },
+ {
+  "from": "study/doctrine-places/JON/4.dat",
+  "to": "study/doctrine-places/JON/4.3c7c6c8629.dat"
+ },
+ {
+  "from": "study/doctrine-places/NAM/1.dat",
+  "to": "study/doctrine-places/NAM/1.82dc695c9c.dat"
+ },
+ {
+  "from": "study/doctrine-places/NAM/2.dat",
+  "to": "study/doctrine-places/NAM/2.9ed823cfa4.dat"
+ },
+ {
+  "from": "study/doctrine-places/NAM/3.dat",
+  "to": "study/doctrine-places/NAM/3.a046cfab3e.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEP/1.dat",
+  "to": "study/doctrine-places/ZEP/1.aca51c6a12.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEP/2.dat",
+  "to": "study/doctrine-places/ZEP/2.8700ab259e.dat"
+ },
+ {
+  "from": "study/doctrine-places/ZEP/3.dat",
+  "to": "study/doctrine-places/ZEP/3.465799884c.dat"
+ },
+ {
+  "from": "study/doctrine-places/OBA/1.dat",
+  "to": "study/doctrine-places/OBA/1.817d3196b8.dat"
+ },
+ {
+  "from": "study/doctrine-places/3JN/1.dat",
+  "to": "study/doctrine-places/3JN/1.0f47fd2e56.dat"
  },
  {
   "from": "study/doctrines/scripture.dat",

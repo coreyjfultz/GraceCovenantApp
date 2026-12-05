@@ -11,15 +11,17 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useFocusEffect, usePathname } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { StepWorkPane } from '@/components/workshop/StepWork';
 import { Button, Icon, IconButton, Row, Txt } from '@/components/ui';
 
 import { useSession } from '../session';
 import { useStoredState } from '../storage';
 import { radius, space, useTheme } from '../theme';
-import { newClip, type ClipSource, usePreps } from './preps';
+import { notesSkeleton } from './compile';
+import { newClip, stepWork, type ClipSource, usePreps } from './preps';
 import { getStep } from './workbook';
 
 export type ClipTarget = { prepId: string; step: number; label: string };
@@ -98,6 +100,7 @@ export function ClipHost() {
 function Host() {
   const r = useRequest();
   const [done, setDone] = useState<string | null>(null);
+  const [notes, setNotes] = useState(false);
   useEffect(() => {
     if (!done) return;
     const t = setTimeout(() => setDone(null), 2500);
@@ -105,7 +108,8 @@ function Host() {
   }, [done]);
   return (
     <>
-      <ClipButton hidden={!!r} />
+      <ClipButton hidden={!!r || notes} onNotes={() => setNotes(true)} />
+      {notes ? <NotesSheet onClose={() => setNotes(false)} /> : null}
       {r ? <Sheet key={`${r.text.length}:${r.source}`} r={r} onDone={setDone} /> : null}
       {done ? <Toast text={done} /> : null}
     </>
@@ -190,11 +194,15 @@ function Sheet({ r, onDone }: { r: ClipRequest; onDone: (msg: string) => void })
 // ─────────────── the floating button ───────────────
 
 /** Screens where a pastor reads and studies. */
-const STUDY = /^\/(bible|library|commentary|devotional|doctrine|word|topics|sermons|plan|hymnal|workshop\/[^/]+\/study)(\/|$)/;
+/** Below this width the step's notes open over the page instead of beside it (NotesBeside). */
+export const NOTES_BESIDE_WIDTH = 900;
+
+export const STUDY = /^\/(bible|library|commentary|devotional|doctrine|word|topics|sermons|plan|hymnal|workshop\/[^/]+\/study)(\/|$)/;
 const STEP = /^\/workshop\/[^/]+\/\d+$/;
 
-function ClipButton({ hidden }: { hidden: boolean }) {
+function ClipButton({ hidden, onNotes }: { hidden: boolean; onNotes: () => void }) {
   const { colors } = useTheme();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const [active, setActive] = useActiveStep();
@@ -229,9 +237,41 @@ function ClipButton({ hidden }: { hidden: boolean }) {
             {web ? `Clip highlighted text to Step ${valid.step}` : `Clip to Step ${valid.step}`}
           </Txt>
         </Pressable>
+        {/* Narrow screens have no room for the notes beside the page: open them over it. */}
+        {!web && width < NOTES_BESIDE_WIDTH ? <IconButton name="create-outline" size={18} color={colors.primaryText} label={`My notes for Step ${valid.step}`} onPress={onNotes} /> : null}
         {!web ? <IconButton name="close" size={16} color={colors.primaryText} label="Stop clipping to this step" onPress={() => setActive(null)} /> : null}
       </View>
     </View>
+  );
+}
+
+/** The step's notes over the page, on screens too narrow to show them beside it. */
+function NotesSheet({ onClose }: { onClose: () => void }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  const [active] = useActiveStep();
+  const { byId } = usePreps();
+  const p = active ? byId[active.prepId] : null;
+  const step = active ? getStep(active.step) : null;
+  if (!active || !p || p.deleted || !step) return null;
+  return (
+    <Modal transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.backdrop}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
+        <View style={[styles.sheet, { height: '85%', backgroundColor: colors.background, borderColor: colors.border, paddingBottom: 0 }]}>
+          <Row gap={space.sm} style={{ alignItems: 'center', marginBottom: space.sm }}>
+            <View style={{ flex: 1 }}>
+              <Txt variant="label" color={colors.accent} numberOfLines={1}>{active.label}</Txt>
+              <Txt variant="h3" numberOfLines={1}>{step.title}</Txt>
+            </View>
+            <IconButton name="close" label="Close" onPress={onClose} />
+          </Row>
+          <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + space.xl }} keyboardShouldPersistTaps="handled">
+            <StepWorkPane key={`${p.id}:${step.n}`} compact prepId={p.id} step={step} work={stepWork(p, step.n)} onSkeleton={() => notesSkeleton(p)} />
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
   );
 }
 

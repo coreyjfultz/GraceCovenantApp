@@ -241,7 +241,7 @@ function Doctrines({ passage, insights, onClip }: { passage: BibleRef; insights?
     <View style={{ gap: space.sm }}>
       <Txt variant="small">
         Doctrines the confessions prove from this text, and those the old writers discuss when they cite it{data.tied.cited ? ` (${data.tied.cited} paragraphs)` : ''}
-        {insights ? ', with Claude’s reading of the passage' : ''}. Tap one to see where the library treats it.
+        {insights ? ', with Claude’s reading of the passage' : ''}. Tap one to see where it meets this passage.
       </Txt>
       {ids.map((id) => {
         const d = byId.get(id);
@@ -250,7 +250,7 @@ function Doctrines({ passage, insights, onClip }: { passage: BibleRef; insights?
         const c = fromClaude.get(id);
         const tags = [tie?.confession ? 'in the confessions' : '', tie && tie.n ? `${tie.n} mentions` : '', c ? `Claude: ${c.weight}` : ''].filter(Boolean).join(' · ');
         return (
-          <Item key={id} icon="ribbon-outline" title={d.name} onPress={() => router.push({ pathname: '/doctrine/[id]', params: { id } })} onClip={onClip ? () => onClip(`${d.name}: ${c?.why ?? d.def}`, c ? 'Claude, on this passage' : 'Doctrine', { type: 'doctrine', id }) : undefined}>
+          <Item key={id} icon="ribbon-outline" title={d.name} onPress={() => router.push({ pathname: '/doctrine/[id]', params: { id, passage: formatReference(passage) } })} onClip={onClip ? () => onClip(`${d.name}: ${c?.why ?? d.def}`, c ? 'Claude, on this passage' : 'Doctrine', { type: 'doctrine', id }) : undefined}>
             {tags ? <Txt variant="small" color={colors.accent}>{tags}</Txt> : null}
             <Txt variant="small" numberOfLines={3}>{c?.why ?? d.def}</Txt>
           </Item>
@@ -371,7 +371,7 @@ function Mentions({ passage, kinds, step, onClip }: { passage: BibleRef; kinds: 
   );
 }
 
-function MentionRow({ m, onClip }: { m: Mention; onClip?: OnClip }) {
+export function MentionRow({ m, onClip }: { m: Mention; onClip?: OnClip }) {
   const info = sourceInfo(m.src);
   const place = mentionPlace(m);
   const href = mentionHref(m);
