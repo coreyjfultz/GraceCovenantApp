@@ -1,0 +1,79 @@
+# Privacy policy for the Grace Covenant Church app
+
+This is the text for the church website's privacy page, `https://gracecovenant-church.com/privacy`.
+Google sign-in, the App Store and Google Play all link to it. Copy everything below the line into a
+new page on the website. If the app starts keeping something new, update the page and its date.
+
+---
+
+# Grace Covenant Church app: privacy policy
+
+*Effective December 6, 2026*
+
+The Grace Covenant Church app is made by Grace Covenant Church, 520 King St, Pershing, IN 47370,
+for our congregation. This page explains what the app keeps about you, why, and how to have it
+deleted.
+
+## What the app keeps
+
+**Your account:** your name and email address, and your phone number and photo if you add them.
+If you sign in with Google or Microsoft, the app receives only your name and email address from
+that account. It never sees your Google or Microsoft password.
+
+**What you write in the app:** prayer requests, chat messages, notes, highlights, Bible studies,
+reading-plan progress, and sign-ups for events and volunteering. If you write these while signed
+in, they are saved to your church account so they appear on all your devices. If you use the app
+without an account, they stay only on your device.
+
+**For notifications:** if you allow notifications, a device code from Apple or Google so the app
+can send you church announcements and reminders.
+
+## Who can see it
+
+- **Only you** can see your notes, highlights, Bible studies and reading progress.
+- **Prayer requests and chat messages** are seen by the church members you share them with, as
+  shown in the app when you post them.
+- **The pastor and church administrators** can see members' names and contact details. They
+  approve new accounts and manage the church directory, events and sign-ups.
+
+## Where it is kept
+
+Everything is stored on the church's own server, which the church runs and controls. It is not
+stored with an app company. Copies are kept in encrypted backups so nothing is lost if the server
+fails. The church uses these services to run the app:
+
+- an email service, to send sign-in and account emails to your address;
+- Apple and Google, to deliver notifications;
+- Google and Microsoft, only if you choose to sign in with them;
+- Anthropic's Claude, only for the pastor's sermon-preparation assistant. The pastor's questions
+  and the Bible passages being studied are sent to it. Members' information is not.
+
+## What we don't do
+
+We don't sell or rent your information, show advertising, or track you across other apps or
+websites. We use your information only to run the app for the church.
+
+## Children
+
+The app is meant for adults in our congregation. We don't knowingly create accounts for children
+under 13.
+
+## Deleting your account
+
+**In the app:** tap **Profile**, then **Delete my account**. This permanently deletes your
+account, profile, notes, highlights, studies, prayer requests, chat messages and sign-ups. It
+can't be undone. Events or sermons you posted as an administrator stay, without your name. They
+are deleted from the backups as those expire, within 60 days.
+
+**Without the app:** email **info@gracecovenant-church.com** from the email address you signed up
+with and ask us to delete your account. We will delete it within 7 days and tell you when it's
+done.
+
+You can also ask us at any time what we have about you, or to correct it.
+
+## Questions
+
+Grace Covenant Church · 520 King St, Pershing, IN 47370 · (765) 334-4407 ·
+info@gracecovenant-church.com
+
+If this policy changes, we'll post the new version here with a new date.

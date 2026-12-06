@@ -112,7 +112,8 @@ Both stores need, for each app:
   their account until another member has been made pastor.
 
   Google Play also asks for a **web link** where people can request deletion without the app. Add
-  a short page to the church website (e.g. `gracecovenant-church.com/delete-account`) saying:
+  a short page to the church website (or link to the *Deleting your account* part of the privacy
+  page, `docs/PRIVACY_POLICY.md`), e.g. `gracecovenant-church.com/delete-account`, saying:
   *"To delete your Grace Covenant app account, open the app, tap Profile, then Delete my account.
   If you can't use the app, email office@… from the address you signed up with and we'll delete
   it within 7 days."* For such an email request, an admin deletes the account in Supabase Studio
