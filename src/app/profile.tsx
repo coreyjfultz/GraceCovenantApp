@@ -6,6 +6,7 @@ import { api, type Role } from '@/lib/data';
 import { attempt, confirm, notify } from '@/lib/dialogs';
 import { forgetNotesOnDevice } from '@/lib/notes';
 import { forgetStudiesOnDevice } from '@/lib/studies';
+import { forgetClosetOnDevice } from '@/lib/closet/store';
 import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
 
@@ -78,6 +79,7 @@ async function deleteAccount(uid: string, refresh: () => Promise<void>) {
   if (!done) return;
   forgetNotesOnDevice(uid);
   forgetStudiesOnDevice(uid);
+  forgetClosetOnDevice(uid);
   await refresh();
   router.replace('/');
   notify('Account deleted', 'Your account and everything saved with it have been deleted.');

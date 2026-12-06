@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 
+import { useCloset } from '@/lib/closet/store';
 import { api, type PrayerRequest } from '@/lib/data';
 import { attempt } from '@/lib/dialogs';
 import { timeAgo } from '@/lib/format';
@@ -10,6 +11,17 @@ import { Button, Card, Icon, Row, Txt } from './ui';
 
 export function PrayerCard({ p, mine, onChanged }: { p: PrayerRequest; mine?: boolean; onChanged?: () => void }) {
   const { colors } = useTheme();
+  const { entries, addEntry } = useCloset();
+  const onList = entries.find((e) => e.request_id === p.id);
+  const openEntry = (id: string) => router.push({ pathname: '/closet/entry/[id]', params: { id } });
+  const keep = async () => {
+    const who = p.author_name ?? '';
+    const line = p.body.trim().split('\n')[0];
+    const first = (line.match(/^.*?[.!?](\s|$)/)?.[0] ?? line).trim();
+    const title = who ? `${who}: ${first.length > 60 ? `${first.slice(0, 57)}…` : first}` : first.length > 70 ? `${first.slice(0, 67)}…` : first;
+    const e = await addEntry({ title, request_id: p.id, request_text: p.body, request_from: who, category: mine ? 'Myself' : '' });
+    openEntry(e.id);
+  };
   return (
     <Card style={{ marginBottom: space.md }}>
       <Row style={{ justifyContent: 'space-between' }}>
@@ -44,6 +56,13 @@ export function PrayerCard({ p, mine, onChanged }: { p: PrayerRequest; mine?: bo
           <Button small variant="ghost" icon="sparkles-outline" title="Mark answered" onPress={() => router.push({ pathname: '/prayer/answered', params: { id: p.id } })} />
         ) : null}
       </Row>
+      {p.status === 'open' ? (
+        onList ? (
+          <Button small variant="ghost" icon="lock-closed-outline" title="On my prayer list" style={{ alignSelf: 'flex-start', marginTop: space.xs }} onPress={() => openEntry(onList.id)} />
+        ) : (
+          <Button small variant="ghost" icon="add-circle-outline" title="Add to my prayer list" style={{ alignSelf: 'flex-start', marginTop: space.xs }} onPress={keep} />
+        )
+      ) : null}
     </Card>
   );
 }

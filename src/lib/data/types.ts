@@ -147,6 +147,16 @@ export type PastoralRecord = {
   updated_at: string;
 };
 
+/** Something in a member's prayer closet (an entry on their prayer list, a reminder, a journal entry, or their settings), as stored on the server (only its author can read it). */
+export type PrayerItemRecord = {
+  id: string;
+  kind: 'entry' | 'reminder' | 'journal' | 'settings';
+  data: Record<string, unknown>;
+  deleted: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
 /** A request to the Sermon Workshop's Claude assistant (supabase/functions/sermon-assist). */
 export type AssistRequest =
   | { action: 'passage'; ref: string; reference: string; text: string; unit?: string; refresh?: boolean }
@@ -259,6 +269,10 @@ export interface Backend {
   // Pastor's Desk (pastors only; synced like notes, private to their author)
   pullPastoral(sinceISO: string | null): Promise<PastoralRecord[]>;
   pushPastoral(items: PastoralRecord[]): Promise<void>;
+
+  // Prayer closet (anyone's own; synced like notes, private to their author)
+  pullPrayerItems(sinceISO: string | null): Promise<PrayerItemRecord[]>;
+  pushPrayerItems(items: PrayerItemRecord[]): Promise<void>;
 
   // push notifications
   registerPushToken(token: string, platform: string): Promise<void>;

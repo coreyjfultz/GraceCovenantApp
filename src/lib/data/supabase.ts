@@ -348,6 +348,17 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       if (!items.length) return;
       check(await sb.from('pastoral_items').upsert(items, { onConflict: 'id' }));
     },
+    async pullPrayerItems(since) {
+      const me = await uid();
+      if (!me) return [];
+      let q = sb.from('prayer_items').select('id, kind, data, deleted, created_at, updated_at').order('updated_at').limit(2000);
+      if (since) q = q.gt('updated_at', since);
+      return check(await q);
+    },
+    async pushPrayerItems(items) {
+      if (!items.length) return;
+      check(await sb.from('prayer_items').upsert(items, { onConflict: 'id' }));
+    },
     async uploadPrepPhoto(prepId, file) {
       const me = await requireUid();
       const type = file.mimeType || 'image/jpeg';

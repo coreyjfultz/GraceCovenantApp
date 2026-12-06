@@ -494,6 +494,11 @@ export function createDemoBackend(): Backend {
       return [];
     },
     async pushPastoral() {},
+    // Prayer closet: in the demo, it stays on this device.
+    async pullPrayerItems() {
+      return [];
+    },
+    async pushPrayerItems() {},
     async uploadPrepPhoto(_prepId, file) {
       return file.uri;
     },

@@ -14,10 +14,11 @@ const CHURCH: Item[] = [
   { title: 'Events & Sign-ups', icon: 'calendar-outline', href: '/events' },
   { title: 'Calendar', icon: 'today-outline', href: '/calendar' },
   { title: 'Volunteer', subtitle: 'Serve the body', icon: 'people-outline', href: '/volunteer' },
-  { title: 'Prayer Requests', icon: 'hand-left-outline', href: '/prayer' },
+  { title: 'Prayer Requests', subtitle: 'The church prayer list', icon: 'hand-left-outline', href: '/prayer' },
   { title: 'Giving', icon: 'heart-outline', href: '/giving' },
 ];
 const STUDY: Item[] = [
+  { title: 'Prayer closet', subtitle: 'Your own private prayer list, reminders and journal', icon: 'lock-closed-outline', href: '/closet' },
   { title: 'Bible study', subtitle: 'Study a passage in depth, with a commentary beside it', icon: 'school-outline', href: '/study' },
   { title: 'Hymnal', subtitle: 'With accompaniment', icon: 'musical-notes-outline', href: '/hymnal' },
   { title: 'M’Cheyne Reading Plan', icon: 'list-outline', href: { pathname: '/plan/[id]', params: { id: 'mcheyne' } } },

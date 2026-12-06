@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
 
 import { Pill } from '@/components/pastoral/parts';
@@ -21,47 +21,8 @@ import { useSession } from '@/lib/session';
 import { radius, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
-/** A text field that saves what is typed after a short pause (and when it loses focus), like the Workshop's. */
-export function LiveField({ value, onCommit, onBlur, ...props }: Omit<ComponentProps<typeof Field>, 'value' | 'onChangeText'> & { value: string; onCommit: (v: string) => void }) {
-  const [text, setText] = useState(value);
-  const pending = useRef<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const commit = useRef(onCommit);
-  useEffect(() => {
-    commit.current = onCommit;
-  });
-  // Changed elsewhere (another device, a chip): show it, unless something typed is waiting to save.
-  useEffect(() => {
-    if (pending.current === null) setText(value);
-  }, [value]);
-  const flush = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    if (pending.current === null) return;
-    const v = pending.current;
-    pending.current = null;
-    commit.current(v);
-  };
-  useEffect(() => flush, []);
-  return (
-    <Field
-      {...props}
-      value={text}
-      onChangeText={(t) => {
-        setText(t);
-        pending.current = t;
-        if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(flush, 600);
-      }}
-      onBlur={(e) => {
-        flush();
-        onBlur?.(e);
-      }}
-    />
-  );
-}
+export { LiveField } from '@/components/LiveField';
 
-/** A full-height sheet with a title and a close button. */
 export function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const { colors } = useTheme();
   return (

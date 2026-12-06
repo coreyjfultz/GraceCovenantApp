@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClosetCard } from '@/components/closet/parts';
 import { DeskCard } from '@/components/pastoral/parts';
 import { Card, Group, Icon, ListItem, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
@@ -83,6 +84,7 @@ export default function Home() {
         ) : null}
 
         {isPastor ? <DeskCard /> : null}
+        <ClosetCard />
 
         {services.length ? (
           <Card style={{ marginTop: space.md, flexDirection: 'row', gap: space.md, alignItems: 'center' }}>

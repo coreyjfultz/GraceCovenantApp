@@ -19,7 +19,8 @@ export default function Prayer() {
       <Stack.Screen options={{ title: 'Prayer Requests' }} />
       <MemberGate what="the prayer list">
         <Button title="Share a prayer request" icon="add" onPress={() => router.push('/prayer/new')} />
-        <Txt variant="small" style={{ marginTop: space.sm, marginBottom: space.lg, textAlign: 'center' }}>Every request is sent to the pastor. You choose whether the church family sees it too.</Txt>
+        <Txt variant="small" style={{ marginTop: space.sm, textAlign: 'center' }}>Requests are sent to the pastor. You choose whether the church family sees them too, or keep one just between you and the Lord.</Txt>
+        <Button small variant="ghost" icon="lock-closed-outline" title="My prayer closet" style={{ alignSelf: 'center', marginBottom: space.md }} onPress={() => router.push('/closet')} />
         <Segmented value={tab} onChange={setTab} options={[{ value: 'public', label: 'Church prayer list' }, { value: 'mine', label: 'My requests' }]} style={{ marginBottom: space.lg }} />
         {error ? <ErrorNote message={error} onRetry={reload} /> : null}
         {!data && loading ? <Loading /> : null}

@@ -42,7 +42,11 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 - **Events & calendar**: month calendar with weekly services, event details and RSVP with guests and capacity.
 - **Volunteer sign-up**, **giving**, **resources**.
 - **Prayer requests**: always sent to the pastor. The member chooses whether the church
-  prayer list sees it too, optionally anonymously. "I prayed" counts and answered-prayer reports.
+  prayer list sees it too, optionally anonymously, or keeps it to themselves in their prayer
+  closet. "I prayed" counts and answered-prayer reports.
+- **Prayer closet** (every member): a private prayer list with days for each name, reminders, a
+  daily time to pray, a prayer journal and a record of answered prayer. Only the member can read
+  it. See `docs/PRAYER_CLOSET.md`.
 - **Messages**: one-to-one chat between members, and groups (Men's, Women's, Choir, Deacons…)
   created by admins, open or invite-only. Live updates and push notifications.
 - **Admin tools**: approve members, assign roles, manage sermons, events, volunteer slots,
@@ -78,7 +82,7 @@ content/                 Bible text, reading plan, devotionals, library books, h
 scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
 desktop/                 The Windows app (Electron around the web build)
-docs/                    Guides: study tools, commentaries, notes & sermon outlines, the Sermon Workshop, the Pastor's Desk, the Windows app, adding books, the hymnal, the NASB, content format
+docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, the Sermon Workshop, the Pastor's Desk, services and the bulletin, the Windows app, adding books, the hymnal, the NASB, content format
 ```
 
 ## Useful commands
