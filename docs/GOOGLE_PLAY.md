@@ -51,7 +51,7 @@ Play Console → the app → **Dashboard** lists what's needed under *Set up you
 | Data safety | Collected: **name, email, phone (optional)**, **photos (optional, profile picture)**, **messages and other user content** (prayer requests, chat, notes, studies), **app activity** (sign-ups), **device ID** (for notifications). All *linked to the user*, *not shared* with third parties, *not used for ads or tracking*, encrypted in transit, and **users can request deletion** (in the app and at the privacy page). |
 | Account deletion | In the app: Profile → Delete my account. Web link: `https://gracecovenant-church.com/privacy/` (its *Deleting your account* section). |
 | Government app / financial features / health | No |
-| Store listing | Name *Grace Covenant Church*; short description (80 characters), full description, the app icon (512×512), a feature graphic (1024×500) and at least 2 phone screenshots. |
+| Store listing | Text and images ready in `store/google-play/` (`listing.md`, the 512×512 icon, the 1024×500 feature graphic and six phone screenshots). |
 
 A new **personal** developer account has to run a *closed test* with at least 12 testers for 14
 days before it can publish to Production; an **organization** account doesn't.
