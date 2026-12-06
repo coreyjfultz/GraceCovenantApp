@@ -6,6 +6,7 @@ it. On the website it's a plain page, not a WordPress page: the file
 `public_html/privacy/index.html` on Hostinger, kept here as `deploy/website/privacy/index.html`. If
 the app starts keeping something new, change the text below, change the page to match (and its
 date), and upload it again in Hostinger's File Manager.
+
 ---
 
 # Grace Covenant Church app: privacy policy
