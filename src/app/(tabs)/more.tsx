@@ -72,7 +72,8 @@ export default function More() {
       <Section title="App">
         <Group>
           <ListItem title="Settings" subtitle="Appearance, Bible translation, daily verse reminder" icon="settings-outline" onPress={() => router.push('/settings')} />
-          <ListItem title={`Contact ${church.shortName}`} subtitle={church.email} icon="mail-outline" onPress={() => Linking.openURL(`mailto:${church.email}`)} last />
+          <ListItem title={`Call ${church.shortName}`} subtitle={church.phone} icon="call-outline" onPress={() => Linking.openURL(`tel:${church.phone.replace(/[^\d+]/g, '')}`)} />
+          <ListItem title={`Email ${church.shortName}`} subtitle={church.email} icon="mail-outline" onPress={() => Linking.openURL(`mailto:${church.email}`)} last />
         </Group>
       </Section>
 

@@ -6,8 +6,8 @@ export const church = {
   name: 'Grace Covenant Church',
   shortName: 'Grace Covenant',
   tagline: 'To the praise of His glorious grace',
-  address: '123 Main Street, Your Town, ST 00000',
-  phone: '(555) 555-5555',
+  address: '520 King St, Pershing, IN 47370',
+  phone: '(765) 334-4407',
   email: 'office@example.org',
   website: 'https://gracecovenant-church.com',
 
@@ -45,7 +45,7 @@ export const church = {
     url: '',
     note: 'Thank you for supporting the ministry of the Word. Giving is an act of worship (2 Corinthians 9:7).',
     checksPayableTo: 'Grace Covenant Church',
-    mailingAddress: '123 Main Street, Your Town, ST 00000',
+    mailingAddress: '520 King St, Pershing, IN 47370',
   },
 
   bible: {

@@ -5,7 +5,7 @@
 // Written for email programs, not browsers: tables and inline styles only, no images (many
 // programs hide them), and nothing that needs scripts.
 
-export type Church = { name: string; tagline: string; website: string };
+export type Church = { name: string; tagline: string; website: string; address?: string; phone?: string };
 
 const BLUE = '#0071BC';
 const INK = '#1f2328';
@@ -62,6 +62,7 @@ ${body}
 </td></tr>
 <tr><td style="padding: 22px 24px; text-align: center; font-family: ${FONT}; font-size: 13px; line-height: 1.6; color: ${MUTED};">
 ${why}<br>
+${[church.name, church.address, church.phone].filter(Boolean).join(' · ')}<br>
 <a href="${church.website}" style="color: ${MUTED};">${site}</a>
 </td></tr>
 </table>

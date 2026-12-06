@@ -11,6 +11,8 @@ const TEMPLATES = emailTemplates({
   name: Deno.env.get('CHURCH_NAME') ?? 'Grace Covenant Church',
   tagline: Deno.env.get('CHURCH_TAGLINE') ?? 'To the praise of His glorious grace',
   website: Deno.env.get('CHURCH_WEBSITE') ?? 'https://gracecovenant-church.com',
+  address: Deno.env.get('CHURCH_ADDRESS') ?? '520 King St, Pershing, IN 47370',
+  phone: Deno.env.get('CHURCH_PHONE') ?? '(765) 334-4407',
 });
 
 Deno.serve((req) => {
