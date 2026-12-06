@@ -22,6 +22,7 @@ export const PART_KINDS: { kind: PartKind; label: string; icon: string }[] = [
   { kind: 'hymn', label: 'Hymn', icon: 'musical-notes-outline' },
   { kind: 'call', label: 'Call to worship', icon: 'megaphone-outline' },
   { kind: 'scripture', label: 'Scripture', icon: 'book-outline' },
+  { kind: 'confession', label: 'Confession reading', icon: 'library-outline' },
   { kind: 'prayer', label: 'Prayer (pastor)', icon: 'hand-left-outline' },
   { kind: 'assigned', label: 'A brother leads in prayer', icon: 'person-outline' },
   { kind: 'open', label: 'Open prayer', icon: 'people-outline' },
@@ -41,17 +42,17 @@ export const PRAYER_ORDER: OrderPart[] = [
   { kind: 'prayer', title: 'Pastor closes', minutes: 2, purpose: 'Gather remaining burdens, give thanks, and conclude the meeting.' },
 ];
 
-/** A starting point for the Lord's Day: the pastor changes it to the church's own order and keeps it. */
+/** The church's Lord's Day order, as in its weekly bulletin. */
 export const LORDS_DAY_ORDER: OrderPart[] = [
-  { kind: 'call', title: 'Call to worship', minutes: 2, purpose: 'God’s own Word summoning His gathered people to worship Him.' },
-  { kind: 'hymn', title: 'Hymn of praise', minutes: 4, purpose: '' },
-  { kind: 'prayer', title: 'Prayer of invocation', minutes: 3, purpose: 'Adoration, and asking for God’s presence and blessing on the worship.' },
-  { kind: 'scripture', title: 'Scripture reading', minutes: 4, purpose: '' },
+  { kind: 'call', title: 'Call to Worship', minutes: 2, purpose: 'God’s own Word summoning His gathered people to worship Him.' },
   { kind: 'hymn', title: 'Hymn', minutes: 4, purpose: '' },
-  { kind: 'prayer', title: 'Pastoral prayer', minutes: 7, purpose: 'Confession, thanksgiving, and intercession for the church, the sick, the lost and the world.' },
-  { kind: 'sermon', title: 'Sermon', minutes: 40, purpose: '' },
-  { kind: 'hymn', title: 'Hymn of response', minutes: 4, purpose: '' },
-  { kind: 'prayer', title: 'Benediction', minutes: 1, purpose: '' },
+  { kind: 'prayer', title: 'Pastoral Prayer', minutes: 7, purpose: '' },
+  { kind: 'scripture', title: 'Scripture Reading', minutes: 4, purpose: '' },
+  { kind: 'confession', title: 'London Baptist Confession', minutes: 3, purpose: '' },
+  { kind: 'hymn', title: 'Hymn', minutes: 4, purpose: '' },
+  { kind: 'hymn', title: 'Doxology', minutes: 1, purpose: '' },
+  { kind: 'sermon', title: 'Message', minutes: 40, purpose: '' },
+  { kind: 'hymn', title: 'Hymn', minutes: 4, purpose: '' },
 ];
 
 export const OTHER_ORDER: OrderPart[] = [
@@ -70,7 +71,7 @@ export const orderFor = (type: ServiceType, rhythm: Pick<Rhythm, 'orders'>) => r
 export const builtInOrder = (type: ServiceType) => BUILT_IN[type];
 export const toOrder = (parts: ServicePart[]): OrderPart[] => parts.map(({ kind, title, minutes, purpose }) => ({ kind, title, minutes, purpose }));
 
-export const blankPart = (p: OrderPart): ServicePart => ({ ...p, id: newId(), hymn: '', passage: '', leader: null, subject: '', notes: '', told_at: null });
+export const blankPart = (p: OrderPart): ServicePart => ({ ...p, id: newId(), hymn: '', passage: '', leader: null, subject: '', notes: '', told_at: null, reading: null });
 
 export const totalMinutes = (parts: Pick<ServicePart, 'minutes'>[]) => parts.reduce((n, p) => n + (Number(p.minutes) || 0), 0);
 
@@ -200,7 +201,8 @@ export function readiness(s: Service) {
     if (p.kind === 'assigned' && !p.leader) todo.push(`Choose who leads: ${p.subject || p.title}`);
     else if (p.kind === 'assigned' && p.leader && !p.told_at) todo.push(`Let ${p.leader.name} know`);
     if ((p.kind === 'scripture' || p.kind === 'call') && !p.passage) todo.push(`Choose the passage: ${p.title}`);
-    if (p.kind === 'hymn' && !p.hymn) todo.push(`Choose the hymn: ${p.title}`);
+    if (p.kind === 'hymn' && !p.hymn && p.title !== 'Doxology') todo.push(`Choose the hymn: ${p.title}`);
+    if (p.kind === 'confession' && !p.reading) todo.push('Choose the confession paragraph');
   }
   return todo;
 }
@@ -211,7 +213,7 @@ export function planText(s: Service, when: string) {
   if (s.theme) lines.push(`Theme: ${s.theme}${s.week ? ` (week ${s.week} of 52)` : ''}`, '');
   let t = 0;
   for (const p of s.parts) {
-    const bits = [p.hymn, p.passage, p.leader?.name, p.subject].filter(Boolean).join(' · ');
+    const bits = [p.hymn, p.passage, p.reading ? `Chapter ${p.reading.chapter}, paragraph ${p.reading.paragraph}` : '', p.leader?.name, p.subject].filter(Boolean).join(' · ');
     lines.push(`${String(Math.floor(t / 60)).padStart(1, '0')}:${String(t % 60).padStart(2, '0')}  ${p.title}${bits ? ` — ${bits}` : ''}`);
     t += Number(p.minutes) || 0;
   }

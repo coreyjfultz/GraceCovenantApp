@@ -30,6 +30,16 @@ export function usePlanService() {
   };
 }
 
+/** The bulletin for the coming Lord's Day, planning that service first if it isn't yet. */
+export function useOpenBulletin() {
+  const { services, rhythm, save } = usePastoral();
+  return async () => {
+    const { planned, next } = upcoming(services, 'lords-day');
+    const s = planned ?? (next ? await save(newService('lords-day', next, { services, rhythm })) : null);
+    if (s) router.push({ pathname: '/services/[id]/bulletin', params: { id: s.id } });
+  };
+}
+
 export function ServiceCard({ s, compact }: { s: Service; compact?: boolean }) {
   const { colors } = useTheme();
   const todo = readiness(s);

@@ -11,8 +11,9 @@ import { isTranslationAvailable } from '@/lib/bible/source';
 import { api, type Profile } from '@/lib/data';
 import { attempt, notify } from '@/lib/dialogs';
 import { formatDate, parseLocalDate } from '@/lib/format';
-import type { Leader, Service, ServicePart } from '@/lib/pastoral/types';
+import type { ConfessionReading, Leader, Service, ServicePart } from '@/lib/pastoral/types';
 import { usePrefs } from '@/lib/prefs';
+import { followingParagraph, loadConfession, readingFrom } from '@/lib/services/bulletin';
 import { CALLS_TO_WORSHIP, PASSAGE_BANK, ROTATION, WORSHIP_PASSAGES } from '@/lib/services/banks';
 import { passageRefs, passageVerses } from '@/lib/services/passages';
 import { askText, suggestMen } from '@/lib/services/plan';
@@ -337,6 +338,65 @@ export function AskSheet({ visible, service, part, onSent, onClose }: { visible:
         <Button icon="share-outline" variant={part.leader.member_id ? 'secondary' : 'primary'} title="Send by text or email" onPress={share} />
       </Row>
       <Button small variant="ghost" icon="checkmark" title="I told him myself" style={{ alignSelf: 'flex-start', marginTop: space.md }} onPress={done} />
+    </Sheet>
+  );
+}
+
+/**
+ * Choose the paragraph of the 1689 Confession read in the service: by chapter, or simply the one
+ * after the paragraph read last time.
+ */
+export function ConfessionPicker({ visible, value, last, onPick, onClose }: { visible: boolean; value: ConfessionReading | null; last: ConfessionReading | null; onPick: (r: ConfessionReading) => void; onClose: () => void }) {
+  const { colors } = useTheme();
+  const book = useAsync(() => (visible ? loadConfession() : Promise.resolve(null)), [visible]);
+  const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => {
+    if (visible) setOpen(value?.chapter ?? last?.chapter ?? null);
+  }, [visible, value?.chapter, last?.chapter]);
+  const chapters = book.data ?? [];
+  const next = followingParagraph(chapters, last);
+  const pick = (r: ConfessionReading) => {
+    onPick(r);
+    onClose();
+  };
+  return (
+    <Sheet visible={visible} title="The 1689 Confession" onClose={onClose}>
+      {book.loading && !book.data ? <Loading /> : null}
+      {book.error ? <Txt color={colors.danger}>{book.error}</Txt> : null}
+      {next ? (
+        <Card style={{ marginBottom: space.lg }}>
+          <Txt variant="label" color={colors.accent}>{last ? `Next after chapter ${last.chapter}, paragraph ${last.paragraph}` : 'From the beginning'}</Txt>
+          <Txt variant="h3" style={{ marginTop: 2 }}>Chapter {next.ch.n}: {next.ch.title} · Paragraph {next.p.n}</Txt>
+          <Txt variant="small" numberOfLines={3} style={{ marginTop: 2 }}>{next.p.text}</Txt>
+          <Button small icon="checkmark" title="Read this one" style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => pick(readingFrom(next.ch, next.p))} />
+        </Card>
+      ) : null}
+      {chapters.length ? (
+        <View style={[styles.group, { borderColor: colors.border, backgroundColor: colors.card }]}>
+          {chapters.map((ch) => (
+            <View key={ch.n}>
+              <Pressable onPress={() => setOpen(open === ch.n ? null : ch.n)} style={({ pressed }) => [styles.pickRow, { borderBottomColor: colors.border, opacity: pressed ? 0.6 : 1, flexDirection: 'row', alignItems: 'center', gap: space.sm }]}>
+                <Txt variant="h3" style={{ flex: 1 }}>{ch.n}. {ch.title}</Txt>
+                <Txt variant="small">{ch.paragraphs.length} ¶</Txt>
+                <Icon name={open === ch.n ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textMuted} />
+              </Pressable>
+              {open === ch.n
+                ? ch.paragraphs.map((p) => {
+                    const on = value?.chapter === ch.n && value.paragraph === p.n;
+                    return (
+                      <Pressable key={p.n} onPress={() => pick(readingFrom(ch, p))} style={({ pressed }) => [styles.pickRow, { borderBottomColor: colors.border, paddingLeft: space.xl, opacity: pressed ? 0.6 : 1, backgroundColor: on ? colors.background : undefined }]}>
+                        <Txt variant="small" color={on ? colors.primary : colors.text} numberOfLines={3}>
+                          <Txt variant="small" color={colors.accent} style={{ fontWeight: '700' }}>{p.n}. </Txt>
+                          {p.text}
+                        </Txt>
+                      </Pressable>
+                    );
+                  })
+                : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
     </Sheet>
   );
 }

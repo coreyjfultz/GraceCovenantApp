@@ -1,0 +1,289 @@
+/**
+ * The weekly bulletin, laid out like the church's own: a letter sheet printed on both sides and
+ * folded in half.
+ *
+ *   Outside: announcements | connect and online giving, with QR codes | the cover
+ *   Inside:  the service order | the confession reading (or room for sermon notes)
+ *
+ * The bulletin is made as an HTML page of two landscape letter pages, then printed or saved as a
+ * PDF (lib/services/exportBulletin).
+ */
+import makeQr from 'qrcode-generator';
+
+import { church } from '@/church.config';
+
+import { formatDate, MONTHS, parseLocalDate } from '../format';
+import { loadBook } from '../library';
+import type { Bulletin, ConfessionReading, Service } from '../pastoral/types';
+import { LOGO_JPEG } from './logo';
+
+export const CONFESSION_BOOK = 'london-baptist-confession-1689';
+
+const site = church.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
+
+/** What the first bulletin starts with: the church's own wording. Later bulletins start from the last one. */
+export const DEFAULT_BULLETIN: Bulletin = {
+  announcements: 'Monthly Memory Verse:\nProverbs 23:17-18\n\nWednesday Study: Essentials of Reformed Theology',
+  welcome:
+    'Thank you so much for joining us this Sunday at Grace Covenant Church! Our mission is to make disciples of Christ, equip them to grow in their faith, and support them toward Christian maturity. Together, we strive to follow Christ and fulfill His Great Commission.',
+  connect_text: `New to Grace Covenant Church? We would love to connect with you. Please scan the QR code or fill out our connect card found on our website: www.${site}`,
+  connect_url: 'https://gracecovenantchurch.churchtrac.com/connect',
+  giving_text: `To give your tithes and offerings online, scan this QR code or go to our website: www.${site}`,
+  giving_url: church.giving.url || 'https://gracecovenantchurch.churchtrac.com/give',
+  order_text: null,
+};
+
+/** A new bulletin: the last one's announcements and wording, with the service order following the plan. */
+export function newBulletin(last: Bulletin | null | undefined): Bulletin {
+  return { ...DEFAULT_BULLETIN, ...(last ?? {}), order_text: null };
+}
+
+// ── the confession ──
+
+export type ConfessionChapter = { n: number; title: string; paragraphs: { n: number; text: string; proofs: string }[] };
+
+/** The 1689 Confession's chapters and paragraphs, from the library. */
+export async function loadConfession(): Promise<ConfessionChapter[]> {
+  const book = await loadBook(CONFESSION_BOOK);
+  if (!book) throw new Error('The 1689 Confession isn’t in the library on this device.');
+  const out: ConfessionChapter[] = [];
+  for (const ch of book.chapters) {
+    const m = ch.title.match(/^Chapter (\d+): (.+)$/);
+    if (!m) continue;
+    const paragraphs: ConfessionChapter['paragraphs'] = [];
+    for (const b of ch.blocks) {
+      const text = typeof b === 'string' ? b : '';
+      const para = text.match(/^(\d+)\.\s+([\s\S]+)$/);
+      if (para) paragraphs.push({ n: Number(para[1]), text: para[2], proofs: '' });
+      else if (text.startsWith('Scripture proofs:') && paragraphs.length && !paragraphs[paragraphs.length - 1].proofs) {
+        paragraphs[paragraphs.length - 1].proofs = text.replace(/^Scripture proofs:\s*/, '');
+      }
+    }
+    out.push({ n: Number(m[1]), title: m[2], paragraphs });
+  }
+  return out;
+}
+
+export const readingFrom = (ch: ConfessionChapter, p: ConfessionChapter['paragraphs'][number]): ConfessionReading => ({
+  chapter: ch.n, chapterTitle: ch.title, paragraph: p.n, text: p.text, proofs: p.proofs,
+});
+
+/** The last confession paragraph read before this date, in any plan. */
+export function lastReading(services: Service[], before: string): ConfessionReading | null {
+  let best: { date: string; r: ConfessionReading } | null = null;
+  for (const s of services) {
+    if (s.date >= before) continue;
+    for (const p of s.parts) if (p.kind === 'confession' && p.reading && (!best || s.date > best.date)) best = { date: s.date, r: p.reading };
+  }
+  return best?.r ?? null;
+}
+
+/** The paragraph after this one, going on to the next chapter (and back to the start after the last). */
+export function followingParagraph(chapters: ConfessionChapter[], r: ConfessionReading | null) {
+  const flat = chapters.flatMap((ch) => ch.paragraphs.map((p) => ({ ch, p })));
+  if (!flat.length) return null;
+  if (!r) return flat[0];
+  const i = flat.findIndex((x) => x.ch.n === r.chapter && x.p.n === r.paragraph);
+  return flat[(i + 1) % flat.length];
+}
+
+/** Hymns written into earlier plans, most recent first, so "Holy, Holy, Holy - Hymn 48" is typed once. */
+export function hymnsSung(services: Service[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const s of [...services].sort((a, b) => (a.date < b.date ? 1 : -1))) {
+    for (const p of s.parts) {
+      const h = p.kind === 'hymn' ? p.hymn.trim() : '';
+      if (h && !seen.has(h.toLowerCase())) {
+        seen.add(h.toLowerCase());
+        out.push(h);
+      }
+    }
+  }
+  return out;
+}
+
+// ── the service order as printed ──
+
+/** The service order in the bulletin's words: one item per paragraph, a second line for its passage. */
+export function orderFromPlan(s: Service): string {
+  return s.parts
+    .map((p) => {
+      switch (p.kind) {
+        case 'hymn':
+          return p.hymn || p.title;
+        case 'scripture':
+          return [p.title, p.passage].filter(Boolean).join('\n');
+        case 'confession':
+          return p.reading ? `${p.title}\nChapter ${p.reading.chapter}: ${p.reading.chapterTitle}` : p.title;
+        case 'sermon':
+          return [p.subject ? `${p.title}: ${p.subject}` : p.title, p.passage].filter(Boolean).join('\n');
+        case 'assigned':
+          return [p.title, p.leader?.name].filter(Boolean).join('\n');
+        default:
+          return p.title;
+      }
+    })
+    .join('\n\n');
+}
+
+export const orderText = (s: Service, b: Bulletin) => b.order_text ?? orderFromPlan(s);
+
+/** The confession paragraph read in the service, if there is one. */
+export const readingOf = (s: Service) => s.parts.find((p) => p.kind === 'confession' && p.reading)?.reading ?? null;
+
+// ── the page ──
+
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const SUPERS: Record<string, string> = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9' };
+const plainDigits = (t: string) => t.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => SUPERS[c]);
+
+/** Footnote markers in the text, shown as in the church's bulletin: a blue number. */
+const withMarks = (text: string) => esc(text).replace(/\s*([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, d: string) => ` <span class="mark">${plainDigits(d)}</span>`);
+
+/** "⁶ Matt. 26:26–28 · ⁷ 1 Cor. 11:27" → one line per footnote: "6. Matt. 26:26–28". */
+const proofLines = (proofs: string) =>
+  proofs
+    .split('·')
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .map((x) => {
+      const m = x.match(/^([⁰¹²³⁴⁵⁶⁷⁸⁹]+)\s*(.*)$/);
+      return m ? `<div class="proof">${plainDigits(m[1])}. <span>${esc(m[2])}</span></div>` : `<div class="proof"><span>${esc(x)}</span></div>`;
+    })
+    .join('');
+
+const qr = (url: string) => {
+  const q = makeQr(0, 'M');
+  q.addData(url);
+  q.make();
+  return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+};
+
+/** Bigger type for short readings, smaller for long ones, so the paragraph fills its half of the page. */
+function readingSize(chars: number) {
+  if (chars < 380) return 25;
+  if (chars < 560) return 21;
+  if (chars < 800) return 18;
+  if (chars < 1100) return 15.5;
+  return 13;
+}
+
+function orderSize(items: string[]) {
+  const lines = items.reduce((n, i) => n + i.split('\n').length, 0) + items.length * 0.6;
+  if (lines <= 20) return 17;
+  if (lines <= 25) return 15;
+  if (lines <= 31) return 13;
+  return 11.5;
+}
+
+const longDate = (ymd: string) => {
+  const d = parseLocalDate(ymd);
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+};
+
+/** The bulletin as a printable page: two landscape letter pages. */
+export function bulletinHtml(s: Service, b: Bulletin) {
+  const items = orderText(s, b).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const reading = readingOf(s);
+  const announcements = b.announcements.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const phone = church.phone.replace(/\) ?(\d{3})-(\d{4})$/, ') $1 - $2');
+  const size = reading ? readingSize(reading.text.length) : 0;
+
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Bulletin ${esc(s.date)}</title>
+<style>
+  @page { size: 11in 8.5in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #111; }
+  .page { width: 11in; height: 8.5in; position: relative; overflow: hidden; page-break-after: always; break-after: page; background: #fff; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .screen .page { margin: 0 auto 24px; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+  .left { position: absolute; left: 0; top: 0; bottom: 0.5in; width: 3.25in; padding: 0.22in 0.08in 0 0.08in; }
+  .left .logo { display: block; width: 3.05in; margin: 0 auto 0.04in; }
+  .left h2 { font-family: 'Arial Narrow', Arial, sans-serif; font-stretch: condensed; font-weight: 300; color: #0a70b7; font-size: 27pt; letter-spacing: -0.5px; margin-bottom: 0.12in; }
+  .ann { font-size: 15pt; line-height: 1.3; margin-bottom: 0.1in; white-space: pre-line; }
+  .mid { position: absolute; left: 3.25in; top: 0; bottom: 0.5in; width: 2.25in; background: #2d7c92; color: #fff; }
+  .mid .band { background: #047d90; margin-top: 0.1in; padding: 0.04in 0.05in; font-size: 15pt; text-align: center; }
+  .mid .body { background: #047d90; padding: 0.06in 0.05in; font-size: 12.5pt; letter-spacing: 0.6px; line-height: 1.22; }
+  .mid .code { width: 1.6in; height: 1.6in; background: #fff; margin: 0.1in auto 0.18in; padding: 0.16in; }
+  .mid .code svg { width: 100%; height: 100%; display: block; }
+  .mid .gap { height: 0.28in; }
+  .cover { position: absolute; left: 5.5in; top: 0; bottom: 0.5in; right: 0; padding: 0.02in 0.06in 0 0.06in; }
+  .cover .logo { display: block; width: 5.4in; margin: 0 auto; }
+  .titles { display: flex; align-items: center; margin-top: 0.1in; }
+  .weekly { color: #0a70b7; font-weight: 300; letter-spacing: 6px; line-height: 1; }
+  .weekly .w { font-size: 27pt; }
+  .weekly .b { font-size: 38pt; }
+  .date { color: #0a70b7; font-size: 17pt; margin-left: 0.35in; }
+  .church { color: #5d5026; font-size: 25pt; font-weight: 300; letter-spacing: 1px; margin-top: 0.06in; }
+  .welcome { font-size: 17pt; line-height: 1.3; margin-top: 0.22in; }
+  .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 0.5in; display: flex; color: #fff; font-size: 14pt; }
+  .foot .a { width: 5.5in; background: #583d2c; display: flex; align-items: center; justify-content: space-between; padding: 0 0.15in; }
+  .foot .b { flex: 1; background: #583d2c; display: flex; align-items: center; padding-left: 0.15in; letter-spacing: 0.6px; }
+  .foot .b span { background: #523528; padding: 0.06in 0.1in; flex: 1; }
+  .half { position: absolute; top: 0; bottom: 0; width: 5.5in; padding: 0.15in 0.25in; }
+  .half.l { left: 0; padding-left: 0.08in; }
+  .half.r { left: 5.5in; padding-left: 0.15in; }
+  .half h1 { font-family: 'Arial Black', Arial, sans-serif; font-weight: 900; font-size: 25pt; letter-spacing: 1px; text-align: center; margin-bottom: 0.1in; }
+  .half.r h1 { font-size: 21pt; color: #2a2a2a; letter-spacing: 0; margin-bottom: 0.04in; }
+  .item { white-space: pre-line; line-height: 1.32; }
+  .reading { color: #2a2a2a; line-height: 1.22; }
+  .mark { color: #2c729e; }
+  .proofs { margin-top: 0.14in; color: #2a2a2a; }
+  .proof span { color: #2c729e; }
+  .notes .line { border-bottom: 1px solid #bbb; height: 0.38in; }
+</style></head>
+<body>
+<section class="page">
+  <div class="left">
+    <img class="logo" src="${LOGO_JPEG}" alt="">
+    <h2>Announcements</h2>
+    ${announcements.map((a) => `<div class="ann">${esc(a)}</div>`).join('\n    ')}
+  </div>
+  <div class="mid">
+    <div class="band">CONNECT WITH US!</div>
+    <div class="body">${esc(b.connect_text)}</div>
+    <div class="code">${b.connect_url ? qr(b.connect_url) : ''}</div>
+    <div class="gap"></div>
+    <div class="band">ONLINE GIVING</div>
+    <div class="body">${esc(b.giving_text)}</div>
+    <div class="code">${b.giving_url ? qr(b.giving_url) : ''}</div>
+  </div>
+  <div class="cover">
+    <img class="logo" src="${LOGO_JPEG}" alt="${esc(church.name)}">
+    <div class="titles">
+      <div class="weekly"><div class="w">WEEKLY</div><div class="b">BULLETIN</div></div>
+      <div class="date">${esc(longDate(s.date))}</div>
+    </div>
+    <div class="church">${esc(church.name.toUpperCase())}</div>
+    <div class="welcome">${esc(b.welcome)}</div>
+  </div>
+  <div class="foot">
+    <div class="a"><span>${esc(phone)}</span><span>${esc(church.address.replace(/^([^,]+),\s*/, '$1. '))}</span></div>
+    <div class="b"><span>www.${esc(site)}</span></div>
+  </div>
+</section>
+<section class="page">
+  <div class="half l">
+    <h1>Service Order</h1>
+    <div style="font-size:${orderSize(items)}pt">
+      ${items.map((i) => `<div class="item" style="margin-bottom:0.6em">${esc(i)}</div>`).join('\n      ')}
+    </div>
+  </div>
+  <div class="half r">
+    ${
+      reading
+        ? `<h1>Paragraph ${reading.paragraph}</h1>
+    <div class="reading" style="font-size:${size}pt">${withMarks(reading.text)}</div>
+    <div class="proofs" style="font-size:${Math.max(12, size * 0.82)}pt">${proofLines(reading.proofs)}</div>`
+        : `<h1>Sermon Notes</h1>
+    <div class="notes">${'<div class="line"></div>'.repeat(18)}</div>`
+    }
+  </div>
+</section>
+</body></html>`;
+}
+
+export const bulletinFileName = (s: Service) => `Bulletin ${formatDate(parseLocalDate(s.date), { year: true }).replace(',', '')}`;

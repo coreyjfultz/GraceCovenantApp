@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { DeskScreen, Pill } from '@/components/pastoral/parts';
-import { AskSheet, LeaderPicker, LiveField, PassagePicker, PassageText } from '@/components/services/parts';
+import { AskSheet, ConfessionPicker, LeaderPicker, LiveField, PassagePicker, PassageText } from '@/components/services/parts';
 import { whenLabel } from '@/components/services/summary';
 import { Button, Card, Chip, Empty, ErrorNote, Field, Icon, IconButton, Loading, Note, Row, Section, Segmented, Txt } from '@/components/ui';
 import { api, type PrayerRequest } from '@/lib/data';
@@ -15,6 +15,7 @@ import { addDays, ymd } from '@/lib/pastoral/rhythm';
 import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { PartKind, Service, ServicePart } from '@/lib/pastoral/types';
 import { PAIRINGS, ROTATION, SUBJECTS } from '@/lib/services/banks';
+import { hymnsSung, lastReading } from '@/lib/services/bulletin';
 import { passagePlainText } from '@/lib/services/passages';
 import { blankPart, builtInOrder, nextWeekday, PART_KINDS, planText, readiness, toOrder, totalMinutes, typeInfo, withPairing, withWeek } from '@/lib/services/plan';
 import { space, useTheme } from '@/lib/theme';
@@ -44,6 +45,7 @@ function Plan() {
   const [leaderFor, setLeaderFor] = useState<string | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [readingFor, setReadingFor] = useState<string | null>(null);
   if (!ready) return <Loading />;
   if (!s) return <Empty icon="calendar-outline" title="This plan isn’t here" message="It may have been deleted on another device." action={<Button title="Services" onPress={() => router.replace('/services')} />} />;
 
@@ -63,7 +65,7 @@ function Plan() {
   };
   const addPart = (kind: PartKind) => {
     const k = PART_KINDS.find((x) => x.kind === kind)!;
-    const minutes = { hymn: 4, call: 2, scripture: 4, prayer: 3, assigned: 5, open: 10, sermon: 40, other: 3 }[kind];
+    const minutes = { hymn: 4, call: 2, scripture: 4, confession: 3, prayer: 3, assigned: 5, open: 10, sermon: 40, other: 3 }[kind];
     change((x) => ({ ...x, parts: [...x.parts, blankPart({ kind, title: k.label, minutes, purpose: '' })] }));
     setAdding(false);
   };
@@ -80,6 +82,8 @@ function Plan() {
   const pickingPart = s.parts.find((p) => p.id === picking?.part) ?? null;
   const leaderPart = s.parts.find((p) => p.id === leaderFor) ?? null;
   const askingPart = s.parts.find((p) => p.id === asking) ?? null;
+  const readingPart = s.parts.find((p) => p.id === readingFor) ?? null;
+  const sung = hymnsSung(services.filter((x) => x.id !== s.id));
 
   // Where each part starts, in minutes from the beginning.
   const starts = s.parts.map((_, i) => totalMinutes(s.parts.slice(0, i)));
@@ -100,6 +104,9 @@ function Plan() {
             notify('Copied', 'Paste it into a bulletin, an email or a note.');
           }}
         />
+        {s.type !== 'prayer' ? (
+          <Button variant="secondary" icon="newspaper-outline" title="Bulletin" onPress={() => router.push({ pathname: '/services/[id]/bulletin', params: { id: s.id } })} />
+        ) : null}
       </Row>
 
       {todo.length && !isPast ? (
@@ -165,6 +172,8 @@ function Plan() {
               onPickPassage={() => setPicking({ part: p.id, mode: p.kind === 'call' ? 'call' : s.type === 'prayer' ? 'prayer' : 'any' })}
               onPickLeader={() => setLeaderFor(p.id)}
               onAsk={() => setAsking(p.id)}
+              onPickReading={() => setReadingFor(p.id)}
+              sung={sung}
             />
           );
         })}
@@ -255,6 +264,13 @@ function Plan() {
           onClose={() => setLeaderFor(null)}
         />
       ) : null}
+      <ConfessionPicker
+        visible={!!readingPart}
+        value={readingPart?.reading ?? null}
+        last={lastReading(services, s.date)}
+        onPick={(reading) => readingPart && setPart(readingPart.id, { reading })}
+        onClose={() => setReadingFor(null)}
+      />
       <AskSheet visible={!!askingPart} service={s} part={askingPart} onSent={() => askingPart && setPart(askingPart.id, { told_at: new Date().toISOString() })} onClose={() => setAsking(null)} />
     </>
   );
@@ -279,10 +295,10 @@ function DayAndTime({ s, onChange }: { s: Service; onChange: (fn: (x: Service) =
 }
 
 function PartCard({
-  s, p, at, first, last, onChange, onMove, onRemove, onPickPassage, onPickLeader, onAsk,
+  s, p, at, first, last, onChange, onMove, onRemove, onPickPassage, onPickLeader, onAsk, onPickReading, sung,
 }: {
   s: Service; p: ServicePart; at: number; first: boolean; last: boolean; onChange: (patch: Partial<ServicePart>) => void; onMove: (dir: -1 | 1) => void;
-  onRemove: () => void; onPickPassage: () => void; onPickLeader: () => void; onAsk: () => void;
+  onRemove: () => void; onPickPassage: () => void; onPickLeader: () => void; onAsk: () => void; onPickReading: () => void; sung: string[];
 }) {
   const { colors } = useTheme();
   const [editing, setEditing] = useState(false);
@@ -317,7 +333,9 @@ function PartCard({
       ) : null}
 
       <View style={{ marginTop: space.md, gap: space.sm }}>
-        {p.kind === 'hymn' ? <HymnField p={p} onChange={onChange} /> : null}
+        {p.kind === 'hymn' ? <HymnField p={p} sung={sung} onChange={onChange} /> : null}
+        {p.kind === 'sermon' ? <LiveField label="Title" value={p.subject} onCommit={(t) => onChange({ subject: t })} placeholder="The title, for the bulletin" style={{ marginBottom: 0 }} /> : null}
+        {p.kind === 'confession' ? <ConfessionField p={p} onPick={onPickReading} onChange={onChange} /> : null}
         {p.kind === 'call' || p.kind === 'scripture' || p.kind === 'sermon' ? <PassageField s={s} p={p} onPick={onPickPassage} onChange={onChange} /> : null}
         {p.kind === 'scripture' && s.type === 'prayer' ? <Devotional s={s} p={p} onChange={onChange} /> : null}
         {p.kind === 'assigned' ? <Assigned s={s} p={p} onChange={onChange} onPickLeader={onPickLeader} onAsk={onAsk} /> : null}
@@ -334,11 +352,20 @@ function PartCard({
   );
 }
 
-function HymnField({ p, onChange }: { p: ServicePart; onChange: (patch: Partial<ServicePart>) => void }) {
+function HymnField({ p, sung, onChange }: { p: ServicePart; sung: string[]; onChange: (patch: Partial<ServicePart>) => void }) {
+  const [more, setMore] = useState(false);
+  // Hymns sung before, first: the doxology part offers the doxology.
+  const doxology = /doxology/i.test(p.title);
+  const before = sung.filter((h) => h !== p.hymn && (doxology ? /doxology/i.test(h) : !/doxology/i.test(h)));
   return (
     <View>
-      <LiveField value={p.hymn} onCommit={(t) => onChange({ hymn: t })} placeholder="Hymn name or number, and stanzas" style={{ marginBottom: 0 }} />
-      {hymnal?.hymns.length ? (
+      <LiveField value={p.hymn} onCommit={(t) => onChange({ hymn: t })} placeholder="Hymn, as it should be printed: Holy, Holy, Holy - Hymn 48" style={{ marginBottom: 0 }} />
+      {before.length ? (
+        <Row wrap style={{ marginTop: -space.sm }}>
+          {before.slice(0, more ? 40 : 6).map((h) => <Chip key={h} label={h} onPress={() => onChange({ hymn: h })} />)}
+          {before.length > 6 ? <Chip label={more ? 'Fewer' : `${before.length - 6} more`} onPress={() => setMore(!more)} /> : null}
+        </Row>
+      ) : hymnal?.hymns.length ? (
         <Row wrap style={{ marginTop: -space.sm }}>
           {hymnal.hymns.slice(0, 12).map((h) => <Chip key={h.id} label={`${h.number}. ${h.title}`} selected={p.hymn === h.title} onPress={() => onChange({ hymn: h.title })} />)}
         </Row>
@@ -356,10 +383,34 @@ function PassageField({ s, p, onPick, onChange }: { s: Service; p: ServicePart; 
       <Row wrap>
         <Button small variant={p.passage ? 'secondary' : 'primary'} icon="book-outline" title={p.passage || (p.kind === 'call' ? 'Choose the call to worship' : 'Choose the passage')} onPress={onPick} />
         {prep && prep.passage && prep.passage !== p.passage ? (
-          <Button small variant="ghost" icon="create-outline" title={`From the Workshop: ${prep.title || prep.passage}`} onPress={() => onChange({ passage: prep.passage, notes: p.notes || prep.title })} />
+          <Button small variant="ghost" icon="create-outline" title={`From the Workshop: ${prep.title || prep.passage}`} onPress={() => onChange({ passage: prep.passage, subject: p.subject || prep.title })} />
         ) : null}
       </Row>
       {p.passage && p.kind !== 'sermon' ? <PassageText passage={p.passage} /> : null}
+    </View>
+  );
+}
+
+/** The confession paragraph read in the service, printed in the bulletin. */
+function ConfessionField({ p, onPick, onChange }: { p: ServicePart; onPick: () => void; onChange: (patch: Partial<ServicePart>) => void }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const r = p.reading;
+  return (
+    <View style={{ gap: space.sm }}>
+      <Row wrap>
+        <Button small variant={r ? 'secondary' : 'primary'} icon="library-outline" title={r ? `Chapter ${r.chapter}, paragraph ${r.paragraph}` : 'Choose the paragraph'} onPress={onPick} />
+        {r ? <Button small variant="ghost" icon={open ? 'chevron-up' : 'chevron-down'} title={open ? 'Hide' : 'Read it'} onPress={() => setOpen(!open)} /> : null}
+      </Row>
+      {r ? <Txt variant="small">{r.chapterTitle}</Txt> : null}
+      {r && open ? (
+        <View>
+          <Txt color={colors.text} style={{ lineHeight: 22 }}>{r.text}</Txt>
+          {r.proofs ? <Txt variant="small" style={{ marginTop: space.xs }}>{r.proofs}</Txt> : null}
+        </View>
+      ) : null}
+      {r ? null : <Txt variant="small">It is printed in full beside the service order in the bulletin.</Txt>}
+      {r && open ? <Button small variant="ghost" icon="close" title="No paragraph" style={{ alignSelf: 'flex-start' }} onPress={() => onChange({ reading: null })} /> : null}
     </View>
   );
 }

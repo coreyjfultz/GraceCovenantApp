@@ -76,19 +76,27 @@ member would be glad for the church to hear.
 
 ## The Lord's Day
 
-A new Lord's Day plan starts from a common order, as a starting point:
+A new Lord's Day plan follows the church's own order, from its bulletin:
 
-1. Call to worship
-2. Hymn of praise
-3. Prayer of invocation
-4. Scripture reading
-5. Hymn
-6. Pastoral prayer
-7. Sermon
-8. Hymn of response
-9. Benediction
+1. Call to Worship
+2. Hymn
+3. Pastoral Prayer
+4. Scripture Reading
+5. London Baptist Confession (a paragraph of the 1689 Confession)
+6. Hymn
+7. Doxology
+8. Message
+9. Hymn
 
-Change it to the church's own order once and press **Use this order for new Lord's Day plans**.
+Change it and press **Use this order for new Lord's Day plans** to keep your changes.
+
+Write each hymn as it should be printed, for example *Holy, Holy, Holy - Hymn 48*. Hymns written
+into earlier plans are offered again, so each one is typed only once. The Message has a **Title**
+for the bulletin; **From the Workshop** fills in the passage and the title of the sermon prepared
+for that Sunday.
+
+**Choose the paragraph** opens the 1689 Confession by chapter. The paragraph after the one read
+last time is offered first, so the church can go through the Confession in order.
 
 **Choose the call to worship** lists the Call to Worship passage bank. The direct calls come first,
 with the especially strong ones marked; the other worship passages follow, by part of the Bible.
@@ -116,7 +124,32 @@ the time so far and when the service should end. The screen stays on.
   a guide, not a stopwatch.
 - **Finish** shows how long each part took. The plan keeps it, with a place for notes afterwards.
 
-**Copy the plan** copies the order as text with the times, for a bulletin or an email.
+**Copy the plan** copies the order as text with the times, for an email.
+
+## The bulletin
+
+**Bulletin** on a Lord's Day plan, or the **Bulletin** chip on the Pastor's Desk (which opens the
+coming Sunday's, planning it first if needed), makes the weekly bulletin in the church's layout:
+two landscape letter pages, printed on both sides and folded in half.
+
+- **Outside:** the announcements; *Connect with us* and *Online giving* with their QR codes; the
+  cover with the logo, the date and the welcome; the phone, address and website along the bottom.
+- **Inside:** the service order, and beside it the Confession paragraph with its Scripture proofs.
+  When the service has no Confession reading, that half has lines for sermon notes.
+
+The service order comes from the plan: change a hymn or a passage in the plan and the bulletin
+follows. **Word it differently** lets you change the wording for this bulletin only; **Follow the
+plan again** undoes that. The announcements, the welcome and the connect and giving wording and web
+addresses carry over from one week's bulletin to the next.
+
+- **On a phone or tablet:** **Share as PDF** makes the PDF (named like *Bulletin Dec 6 2026.pdf*)
+  to email, text, save to Files or Drive, or send to the office. **Preview and print** opens the
+  system's print preview.
+- **In a browser:** the page shows a preview. **Print or save as PDF** opens the browser's print
+  dialog. Choose landscape and no margins, and turn on background graphics if the colours are
+  missing.
+
+Print on both sides, flipping on the short edge.
 
 ## Setting it up on the server
 

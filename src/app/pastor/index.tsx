@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { DeskScreen, PersonRow, Pill, ReminderRow } from '@/components/pastoral/parts';
-import { ServicesWeek } from '@/components/services/summary';
+import { ServicesWeek, useOpenBulletin } from '@/components/services/summary';
 import { STATUS_ICONS, useStatusColor } from '@/components/workshop/parts';
 import { Button, Card, Chip, Group, Icon, ListItem, Loading, Note, Row, Section, Txt } from '@/components/ui';
 import { getPassageText } from '@/lib/bible/source';
@@ -42,6 +42,7 @@ function Today() {
   const [alertsOn] = useDeviceAlerts();
   const now = new Date();
   const requests = useAsync(() => api.listPrayerRequests('pastor'), [], ['prayer']);
+  const openBulletin = useOpenBulletin();
 
   // Requests that came in since the last visit are marked "New".
   const [since, setSince] = useState<string | null | undefined>(undefined);
@@ -68,6 +69,7 @@ function Today() {
         <Chip icon="alarm-outline" label="Reminders" onPress={() => router.push('/pastor/reminders')} />
         <Chip icon="options-outline" label="Rhythm & notifications" onPress={() => router.push('/pastor/rhythm')} />
         <Chip icon="calendar-number-outline" label="Services" onPress={() => router.push('/services')} />
+        <Chip icon="newspaper-outline" label="Bulletin" onPress={openBulletin} />
         <Chip icon="create-outline" label="Sermon Workshop" onPress={() => router.push('/workshop')} />
       </Row>
       {paused ? (

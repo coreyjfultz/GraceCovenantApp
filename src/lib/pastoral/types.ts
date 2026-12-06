@@ -66,7 +66,7 @@ export type Rhythm = Meta & {
 export type Leader = { name: string; member_id: string | null };
 
 export type ServiceType = 'prayer' | 'lords-day' | 'other';
-export type PartKind = 'hymn' | 'call' | 'scripture' | 'prayer' | 'assigned' | 'open' | 'sermon' | 'other';
+export type PartKind = 'hymn' | 'call' | 'scripture' | 'confession' | 'prayer' | 'assigned' | 'open' | 'sermon' | 'other';
 /** A part of the order of service, as a template. */
 export type OrderPart = { kind: PartKind; title: string; minutes: number; purpose: string };
 /** A part of a planned service. */
@@ -78,13 +78,29 @@ export type ServicePart = OrderPart & {
   passage: string;
   /** Who leads it, when it isn't the pastor. */
   leader: Leader | null;
-  /** The subject a brother is asked to lead in prayer for. */
+  /** The subject a brother is asked to lead in prayer for; for the sermon, its title. */
   subject: string;
+  /** A confession reading: the paragraph of the 1689 read in the service, with its proofs. */
+  reading?: ConfessionReading | null;
   /** The pastor's notes: the devotional, points for prayer. */
   notes: string;
   /** When the one leading it was told (ISO). */
   told_at: string | null;
 };
+export type ConfessionReading = { chapter: number; chapterTitle: string; paragraph: number; text: string; proofs: string };
+
+/** The printed bulletin for a service (docs/BULLETIN.md). */
+export type Bulletin = {
+  announcements: string;
+  welcome: string;
+  connect_text: string;
+  connect_url: string;
+  giving_text: string;
+  giving_url: string;
+  /** The service order as printed, when the pastor has reworded it; null follows the plan. */
+  order_text: string | null;
+};
+
 /** How the service went when the pastor led it from the app. */
 export type ServiceRun = {
   started_at: string;
@@ -112,6 +128,8 @@ export type Service = Meta & {
   /** Other burdens to mention, in the pastor's words. */
   burdens: string;
   run: ServiceRun | null;
+  /** The printed bulletin, once one is made. */
+  bulletin?: Bulletin | null;
   /** Afterwards: anything worth remembering. */
   after_notes: string;
 };
