@@ -24,7 +24,8 @@ If you sign in with Google or Microsoft, the app receives only your name and ema
 that account. It never sees your Google or Microsoft password.
 
 **What you write in the app:** prayer requests, chat messages, notes, highlights, Bible studies,
-reading-plan progress, and sign-ups for events and volunteering. If you write these while signed
+reading-plan progress, sign-ups for events and volunteering, and (for the pastor) sermon preparations
+with photos of handwritten notes. If you write these while signed
 in, they are saved to your church account so they appear on all your devices. If you use the app
 without an account, they stay only on your device.
 
@@ -48,8 +49,9 @@ fails. The church uses these services to run the app:
 - an email service, to send sign-in and account emails to your address;
 - Apple and Google, to deliver notifications;
 - Google and Microsoft, only if you choose to sign in with them;
-- Anthropic's Claude, only for the pastor's sermon-preparation assistant. The pastor's questions
-  and the Bible passages being studied are sent to it. Members' information is not.
+- Anthropic's Claude, only for the pastor's sermon-preparation assistant. The pastor's questions,
+  the Bible passages being studied and photos of handwritten notes the pastor asks it to read
+  are sent to it. Members' information is not.
 
 ## What we don't do
 
