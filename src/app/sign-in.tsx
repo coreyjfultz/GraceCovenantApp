@@ -1,12 +1,20 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Field, Note, Screen, Segmented, Txt } from '@/components/ui';
+import { Button, Field, Note, Screen, Segmented, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
-import { api } from '@/lib/data';
+import { api, type OAuthProvider } from '@/lib/data';
 import { notify } from '@/lib/dialogs';
 import { registerForPush } from '@/lib/notifications';
-import { space } from '@/lib/theme';
+import { space, useTheme } from '@/lib/theme';
+import { useAsync } from '@/lib/useAsync';
+
+const PROVIDERS: Record<OAuthProvider, { label: string; icon: IconName }> = {
+  google: { label: 'Continue with Google', icon: 'logo-google' },
+  azure: { label: 'Continue with Microsoft', icon: 'logo-microsoft' },
+  apple: { label: 'Continue with Apple', icon: 'logo-apple' },
+};
 
 export default function SignIn() {
   const [mode, setMode] = useState<'in' | 'up'>('in');
@@ -18,6 +26,25 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { colors } = useTheme();
+  // Google, Microsoft or Apple, when the church's server has them turned on.
+  const providers = useAsync(() => api.oauthProviders(), []).data ?? [];
+  const [via, setVia] = useState<OAuthProvider | null>(null);
+
+  const withProvider = async (p: OAuthProvider) => {
+    setVia(p);
+    setError(null);
+    try {
+      if (await api.signInWithProvider(p)) {
+        registerForPush();
+        router.back();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setVia(null);
+    }
+  };
 
   const submit = async () => {
     setBusy(true);
@@ -115,6 +142,19 @@ export default function SignIn() {
       {error ? <Note icon="alert-circle-outline">{error}</Note> : null}
       <Button title={mode === 'in' ? 'Sign in' : 'Create account'} onPress={submit} loading={busy} disabled={!email || !password} />
       {mode === 'in' && api.mode !== 'demo' ? <Button title="Forgot your password?" variant="ghost" onPress={() => { setReset('email'); setError(null); setPassword(''); }} style={{ marginTop: space.sm }} /> : null}
+      {providers.length ? (
+        <>
+          <View style={styles.or}>
+            <View style={[styles.line, { backgroundColor: colors.border }]} />
+            <Txt variant="small">or</Txt>
+            <View style={[styles.line, { backgroundColor: colors.border }]} />
+          </View>
+          {providers.map((p) => (
+            <Button key={p} variant="secondary" icon={PROVIDERS[p].icon} title={PROVIDERS[p].label} loading={via === p} disabled={!!via} onPress={() => withProvider(p)} style={{ marginBottom: space.sm }} />
+          ))}
+          {mode === 'up' ? <Txt variant="small" style={{ textAlign: 'center' }}>With Google or Microsoft there’s no password to remember; your name and email come from that account.</Txt> : null}
+        </>
+      ) : null}
       {mode === 'up' ? (
         <Txt variant="small" style={{ marginTop: space.lg, textAlign: 'center' }}>
           New accounts are approved by a church administrator before messaging and the member directory are available.
@@ -123,3 +163,8 @@ export default function SignIn() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  or: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.lg },
+  line: { flex: 1, height: StyleSheet.hairlineWidth },
+});

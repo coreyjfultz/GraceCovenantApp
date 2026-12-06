@@ -1,4 +1,6 @@
 export type Role = 'member' | 'admin' | 'pastor';
+/** Sign-in with another account: 'azure' is Microsoft. */
+export type OAuthProvider = 'google' | 'azure' | 'apple';
 
 export type Profile = {
   id: string;
@@ -169,6 +171,12 @@ export interface Backend {
   sendPasswordCode(email: string): Promise<void>;
   /** Step 2: check the code and set the new password. Signs the member in. */
   resetPassword(email: string, code: string, newPassword: string): Promise<void>;
+  /** The other sign-in accounts turned on on the server (Google, Microsoft, Apple), if any. */
+  oauthProviders(): Promise<OAuthProvider[]>;
+  /** Sign in with Google, Microsoft or Apple in a browser window. False if cancelled. (On the web, the page goes there and comes back to /auth-callback.) */
+  signInWithProvider(provider: OAuthProvider): Promise<boolean>;
+  /** Finish a sign-in from the link it came back with. False if the link holds no sign-in. */
+  completeOAuth(link: string): Promise<boolean>;
   /** Permanently delete the signed-in member's account and everything stored with it, then sign out. */
   deleteMyAccount(): Promise<void>;
   onAuthChange(cb: () => void): () => void;

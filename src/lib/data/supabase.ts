@@ -2,9 +2,11 @@ import 'react-native-url-polyfill/auto';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
-import type { Backend, ChurchEvent, Conversation, Message, PrayerRequest, Profile, VolunteerOpportunity } from './types';
+import type { Backend, ChurchEvent, OAuthProvider, Conversation, Message, PrayerRequest, Profile, VolunteerOpportunity } from './types';
 
 const PREP_BUCKET = 'sermon-prep';
 
@@ -40,6 +42,24 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     return id;
   };
 
+  /** Finish a Google/Microsoft/Apple sign-in from the link it came back with. */
+  async function completeOAuth(link: string) {
+    // The tokens come back after "#" (or "?"), e.g. gracecovenant://auth-callback#access_token=…&refresh_token=…
+    const params: Record<string, string> = {};
+    for (const part of link.split(/[?#]/).slice(1)) {
+      for (const pair of part.split('&')) {
+        const [k, v = ''] = pair.split('=');
+        if (k) params[decodeURIComponent(k)] = decodeURIComponent(v.replace(/\+/g, ' '));
+      }
+    }
+    if (params.error_description || params.error) throw new Error(params.error_description || params.error);
+    if (params.access_token && params.refresh_token) {
+      check(await sb.auth.setSession({ access_token: params.access_token, refresh_token: params.refresh_token }));
+      return true;
+    }
+    return false;
+  }
+
   return {
     mode: 'supabase',
 
@@ -66,6 +86,34 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       check(await sb.auth.verifyOtp({ email, token: code, type: 'recovery' }));
       check(await sb.auth.updateUser({ password: newPassword }));
     },
+    async oauthProviders() {
+      // The Windows app can't receive a sign-in coming back from the browser.
+      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && /Electron/.test(navigator.userAgent)) return [];
+      try {
+        const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey! } });
+        if (!res.ok) return [];
+        const s = (await res.json()) as { external?: Record<string, boolean> };
+        return (['google', 'azure', 'apple'] as OAuthProvider[]).filter((p) => s.external?.[p]);
+      } catch {
+        return [];
+      }
+    },
+    async signInWithProvider(provider) {
+      // The provider sends the person back here (the server must list it in ADDITIONAL_REDIRECT_URLS).
+      const redirectTo = Platform.OS === 'web' ? `${window.location.origin}/auth-callback` : Linking.createURL('auth-callback');
+      const data = check(
+        await sb.auth.signInWithOAuth({
+          provider,
+          // Microsoft gives the email address only when asked for it.
+          options: { redirectTo, skipBrowserRedirect: Platform.OS !== 'web', scopes: provider === 'azure' ? 'email' : undefined },
+        }),
+      );
+      if (Platform.OS === 'web') return false; // the page is on its way to the provider
+      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+      if (result.type !== 'success') return false;
+      return completeOAuth(result.url);
+    },
+    completeOAuth,
     async deleteMyAccount() {
       check(await sb.rpc('delete_my_account'));
       // The account no longer exists on the server, so only the copy on this device is cleared.

@@ -165,6 +165,15 @@ export function createDemoBackend(): Backend {
       return { needsConfirmation: false };
     },
     async sendPasswordCode() {},
+    async oauthProviders() {
+      return [];
+    },
+    async signInWithProvider() {
+      return false;
+    },
+    async completeOAuth() {
+      return false;
+    },
     async resetPassword() {
       await load();
       signedIn = true;
