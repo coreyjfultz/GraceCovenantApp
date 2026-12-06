@@ -96,7 +96,7 @@ Then bring the server's settings up to date and restart sign-in:
 cd /opt/GraceCovenantApp && sudo git pull && bash deploy/selfhost/install-app.sh /opt/supabase-project
 ```
 
-**Check:** in the app (0.5.7 or later), **Sign in** shows **Continue with Google** and **Continue
+**Check:** in the app (0.5.8 or later), **Sign in** shows **Continue with Google** and **Continue
 with Microsoft**. Try each with your own account; it should come back to the app signed in (a new
 account shows "awaiting approval" until approved under **Admin → Members**).
 

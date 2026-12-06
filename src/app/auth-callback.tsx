@@ -25,8 +25,9 @@ export default function AuthCallback() {
       .then((ok) => {
         if (!alive) return;
         if (ok) registerForPush();
-        // On a phone the sign-in screen usually finishes it first; either way, go on.
-        if (router.canGoBack()) router.back();
+        // On a phone the sign-in screen usually finishes it first, and both go all the way back
+        // (one step back would show the sign-in screen again); in a browser, to the start.
+        if (router.canDismiss()) router.dismissAll();
         else router.replace('/');
       })
       .catch((e) => alive && setError(e instanceof Error ? e.message : String(e)));

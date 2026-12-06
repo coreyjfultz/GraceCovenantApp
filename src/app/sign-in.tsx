@@ -37,7 +37,10 @@ export default function SignIn() {
     try {
       if (await api.signInWithProvider(p)) {
         registerForPush();
-        router.back();
+        // On Android the app is also opened at /auth-callback on top of this screen, so going
+        // back one step would land here again: go all the way back instead.
+        if (router.canDismiss()) router.dismissAll();
+        else router.replace('/');
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
