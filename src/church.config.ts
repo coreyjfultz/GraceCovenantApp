@@ -8,7 +8,7 @@ export const church = {
   tagline: 'To the praise of His glorious grace',
   address: '520 King St, Pershing, IN 47370',
   phone: '(765) 334-4407',
-  email: 'office@example.org',
+  email: 'info@gracecovenant-church.com',
   website: 'https://gracecovenant-church.com',
 
   /**
@@ -30,10 +30,9 @@ export const church = {
 
   /** Regular weekly gatherings — shown on Home and on the Calendar. day: 0 = Sunday … 6 = Saturday */
   serviceTimes: [
-    { day: 0, time: '09:30', label: 'Sunday School' },
-    { day: 0, time: '10:45', label: 'Morning Worship' },
-    { day: 0, time: '18:00', label: 'Evening Worship' },
-    { day: 3, time: '19:00', label: 'Prayer Meeting & Bible Study' },
+    { day: 0, time: '09:30', label: 'Prayer Meeting' },
+    { day: 0, time: '10:30', label: 'Morning Worship' },
+    { day: 3, time: '18:30', label: 'Bible Study' },
   ],
 
   giving: {
@@ -42,7 +41,7 @@ export const church = {
      * App stores require donations to be completed in the web browser, so the app
      * opens this link rather than taking payments itself.
      */
-    url: '',
+    url: 'https://gracecovenantchurch.churchtrac.com/give',
     note: 'Thank you for supporting the ministry of the Word. Giving is an act of worship (2 Corinthians 9:7).',
     checksPayableTo: 'Grace Covenant Church',
     mailingAddress: '520 King St, Pershing, IN 47370',
