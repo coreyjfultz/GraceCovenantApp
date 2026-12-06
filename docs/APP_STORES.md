@@ -69,6 +69,10 @@ confirm the church is a real organization.
 
 ## Step 4 — Building and submitting the app
 
+**Android is built without Expo:** the GitHub workflow makes the Google Play `.aab` with its own
+upload key; see `docs/GOOGLE_PLAY.md`. The rest of this step is for the iPhone app (and an
+alternative for Android).
+
 The project builds with **Expo Application Services (EAS)**, which builds the iPhone app in the
 cloud (no Mac needed) and the Android app, and keeps the signing keys safe.
 

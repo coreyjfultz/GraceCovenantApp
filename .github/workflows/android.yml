@@ -1,7 +1,8 @@
-# Builds an Android .apk to install directly on a phone or tablet (no Play Store, no Expo account).
+# Builds an Android .apk to install directly on a phone or tablet (no Play Store, no Expo account),
+# or, with "store", the .aab to upload to Google Play (see docs/GOOGLE_PLAY.md).
 #
-# Run it from GitHub: Actions → "Android app" → Run workflow. The .apk appears under the run's
-# Artifacts. Pushing a tag like v0.5.0 also builds it and attaches it to a GitHub release.
+# Run it from GitHub: Actions → "Android app" → Run workflow. The file appears under the run's
+# Artifacts. Pushing a tag like v0.5.0 also builds the .apk and attaches it to a GitHub release.
 #
 # The server's address and key come from .env.production in the repository, as for the other
 # apps. The .apk is signed with a test key. It installs and updates fine from a file, but a
@@ -17,6 +18,10 @@ on:
         default: false
       full_library:
         description: Build every book, commentary and study index in (works fully offline; about 250 MB)
+        type: boolean
+        default: false
+      store:
+        description: Google Play version (.aab signed with the upload key; not with demo or full library)
         type: boolean
         default: false
   push:
@@ -41,6 +46,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Check the choices
+        if: inputs.store && (inputs.demo || inputs.full_library)
+        run: |
+          echo "::error::The Google Play version can't be the demo or have the full library built in (Google's size limit is 200 MB)."
+          exit 1
 
       - name: Install
         run: npm ci
@@ -67,13 +78,37 @@ jobs:
         env:
           CI: 1
 
+      # Google Play: sign with the church's upload key (Google re-signs it with the app's own key).
+      - name: Use the upload key
+        if: inputs.store
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
+        run: |
+          [ -n "$KEYSTORE" ] || { echo "::error::Add the ANDROID_UPLOAD_KEYSTORE and ANDROID_UPLOAD_PASSWORD secrets first (docs/GOOGLE_PLAY.md)."; exit 1; }
+          echo "$KEYSTORE" | base64 -d > android/app/upload.p12
+          node scripts/android-upload-signing.mjs
+
       - name: Build
         working-directory: android
         env:
           NODE_ENV: production
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Dorg.gradle.jvmargs=-Xmx6g
+          ANDROID_UPLOAD_PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
+        run: ./gradlew ${{ inputs.store && 'bundleRelease' || 'assembleRelease' }} --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a -Dorg.gradle.jvmargs=-Xmx6g
+
+      - name: Name and check the Google Play version
+        if: inputs.store
+        run: |
+          version=$(node -p "require('./app.json').expo.version")
+          code=$(node -p "require('./app.json').expo.android.versionCode")
+          mkdir -p out
+          cp android/app/build/outputs/bundle/release/app-release.aab "out/Grace-Covenant-$version-play-$code.aab"
+          url=$(sed -n 's/^EXPO_PUBLIC_SUPABASE_URL=//p' .env.production)
+          unzip -p out/*.aab base/assets/index.android.bundle | grep -aq "$url" || { echo "::error::Not built with the church server ($url)"; exit 1; }
+          echo "Server: $url"
+          ls -l out
 
       - name: Name and check it
+        if: ${{ !inputs.store }}
         run: |
           version=$(node -p "require('./app.json').expo.version")
           suffix=${{ inputs.demo && '-demo' || '' }}${{ inputs.full_library && '-offline' || '' }}
@@ -85,8 +120,8 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: grace-covenant-android${{ inputs.demo && '-demo' || '' }}${{ inputs.full_library && '-offline' || '' }}
-          path: out/*.apk
+          name: grace-covenant-android${{ inputs.demo && '-demo' || '' }}${{ inputs.full_library && '-offline' || '' }}${{ inputs.store && '-play' || '' }}
+          path: out/*.a?b
           if-no-files-found: error
 
       - name: Attach to the release

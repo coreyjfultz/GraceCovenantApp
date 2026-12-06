@@ -27,7 +27,8 @@ prints the server it was built with.
 3. To update, install a newer `.apk` over it. Your data is kept.
 
 The `.apk` is signed with a test key. When the app goes to the Play Store, uninstall this
-version first, because Android won't update an app signed with a different key.
+version first, because Android won't update an app signed with a different key. The Play
+version is built by the same workflow with **store** ticked: see `docs/GOOGLE_PLAY.md`.
 
 ## What works without the rest of the setup
 
