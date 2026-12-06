@@ -165,7 +165,7 @@ address it hasn't verified, and shows the reason in **Transactional → Logs**.
 
 The dashboard (Supabase Studio) is at `http://192.168.1.50:8000` from any computer on the church
 network. It asks for the `DASHBOARD_USERNAME` and `DASHBOARD_PASSWORD` from `.env`.
-To change that password, edit `DASHBOARD_PASSWORD` in `.env`, then `sudo sh run.sh recreate envoy`
+To change that password, edit `DASHBOARD_PASSWORD` in `.env`, then `sudo sh run.sh recreate api-gw`
 (the gateway in front of the dashboard; older Supabase versions called it `kong`).
 
 ## 5. Install the app's server side
