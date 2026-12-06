@@ -19,7 +19,16 @@ export default function Members() {
   const approved = list.filter((m) => m.approved);
 
   const setRole = async (id: string, role: Role) => {
+    const m = list.find((x) => x.id === id);
     if (role === 'pastor' && !(await confirm('Give pastor access?', 'Pastors can read every prayer request, including private ones.'))) return;
+    // One tap would take away pastor or admin access, so ask first (above all for your own).
+    if (m && m.role !== 'member' && role !== 'pastor' && role !== m.role) {
+      const self = id === profile?.id;
+      const what = m.role === 'pastor' ? 'pastor' : 'admin';
+      const title = self ? `Give up your ${what} access?` : `Remove ${m.full_name}’s ${what} access?`;
+      const body = self && m.role === 'pastor' ? 'Only a pastor can make you pastor again.' : 'You can change it back later.';
+      if (!(await confirm(title, body, 'Change', true))) return;
+    }
     await attempt(() => api.setMemberRole(id, role));
     invalidate('members');
     if (id === profile?.id) refresh();
