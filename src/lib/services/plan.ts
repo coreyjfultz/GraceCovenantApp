@@ -1,0 +1,234 @@
+/**
+ * Planning services: the orders of service the app starts with, a new plan filled in from the
+ * rotations, and which men to ask to lead in prayer.
+ *
+ * The prayer meeting follows the church's Wednesday Prayer Meeting plan: two men are asked
+ * beforehand to lead in one burden each, then the meeting is opened to everyone. The times are
+ * a guide, not a stopwatch.
+ */
+import { toYMD as ymd } from '../format';
+import { newId } from '../notes';
+import type { Leader, OrderPart, PartKind, Rhythm, Service, ServicePart, ServiceType } from '../pastoral/types';
+import { PAIRINGS, ROTATION } from './banks';
+
+export const SERVICE_TYPES: { type: ServiceType; label: string; title: string; weekday: number | null; time: string | null }[] = [
+  { type: 'prayer', label: 'Prayer meeting', title: 'Wednesday Prayer Meeting', weekday: 3, time: '19:00' },
+  { type: 'lords-day', label: 'Lord’s Day', title: 'Lord’s Day Worship', weekday: 0, time: '10:30' },
+  { type: 'other', label: 'Other service', title: 'Service', weekday: null, time: null },
+];
+export const typeInfo = (t: ServiceType) => SERVICE_TYPES.find((s) => s.type === t)!;
+
+export const PART_KINDS: { kind: PartKind; label: string; icon: string }[] = [
+  { kind: 'hymn', label: 'Hymn', icon: 'musical-notes-outline' },
+  { kind: 'call', label: 'Call to worship', icon: 'megaphone-outline' },
+  { kind: 'scripture', label: 'Scripture', icon: 'book-outline' },
+  { kind: 'prayer', label: 'Prayer (pastor)', icon: 'hand-left-outline' },
+  { kind: 'assigned', label: 'A brother leads in prayer', icon: 'person-outline' },
+  { kind: 'open', label: 'Open prayer', icon: 'people-outline' },
+  { kind: 'sermon', label: 'Sermon', icon: 'mic-outline' },
+  { kind: 'other', label: 'Other', icon: 'ellipsis-horizontal' },
+];
+
+/** The settled 40-minute order of the Wednesday prayer meeting. */
+export const PRAYER_ORDER: OrderPart[] = [
+  { kind: 'hymn', title: 'Opening hymn', minutes: 4, purpose: 'A brief hymn or selected stanzas that direct the heart toward God.' },
+  { kind: 'scripture', title: 'Scripture and brief exhortation', minutes: 5, purpose: 'Read a short passage; give one clear observation in 3–5 minutes; turn it immediately toward prayer. Not a second sermon.' },
+  { kind: 'prayer', title: 'Pastor opens in prayer', minutes: 4, purpose: 'Adoration, confession, dependence, and a prayer for God to govern the meeting.' },
+  { kind: 'assigned', title: 'First brother: assigned emphasis', minutes: 5, purpose: 'One focused subject. Avoid trying to pray around the entire circle of needs.' },
+  { kind: 'hymn', title: 'Short hymn or selected stanzas', minutes: 3, purpose: 'A brief reset that keeps the meeting worshipful without crowding out prayer.' },
+  { kind: 'assigned', title: 'Second brother: assigned emphasis', minutes: 5, purpose: 'A second focused subject, normally different from the first.' },
+  { kind: 'open', title: 'Open congregational prayer', minutes: 12, purpose: 'Men and women may pray. Encourage brief, earnest prayers so several can take part. Silence is not failure.' },
+  { kind: 'prayer', title: 'Pastor closes', minutes: 2, purpose: 'Gather remaining burdens, give thanks, and conclude the meeting.' },
+];
+
+/** A starting point for the Lord's Day: the pastor changes it to the church's own order and keeps it. */
+export const LORDS_DAY_ORDER: OrderPart[] = [
+  { kind: 'call', title: 'Call to worship', minutes: 2, purpose: 'God’s own Word summoning His gathered people to worship Him.' },
+  { kind: 'hymn', title: 'Hymn of praise', minutes: 4, purpose: '' },
+  { kind: 'prayer', title: 'Prayer of invocation', minutes: 3, purpose: 'Adoration, and asking for God’s presence and blessing on the worship.' },
+  { kind: 'scripture', title: 'Scripture reading', minutes: 4, purpose: '' },
+  { kind: 'hymn', title: 'Hymn', minutes: 4, purpose: '' },
+  { kind: 'prayer', title: 'Pastoral prayer', minutes: 7, purpose: 'Confession, thanksgiving, and intercession for the church, the sick, the lost and the world.' },
+  { kind: 'sermon', title: 'Sermon', minutes: 40, purpose: '' },
+  { kind: 'hymn', title: 'Hymn of response', minutes: 4, purpose: '' },
+  { kind: 'prayer', title: 'Benediction', minutes: 1, purpose: '' },
+];
+
+export const OTHER_ORDER: OrderPart[] = [
+  { kind: 'hymn', title: 'Hymn', minutes: 4, purpose: '' },
+  { kind: 'scripture', title: 'Scripture reading', minutes: 4, purpose: '' },
+  { kind: 'prayer', title: 'Prayer', minutes: 4, purpose: '' },
+  { kind: 'sermon', title: 'Message', minutes: 20, purpose: '' },
+  { kind: 'hymn', title: 'Hymn', minutes: 4, purpose: '' },
+  { kind: 'prayer', title: 'Closing prayer', minutes: 2, purpose: '' },
+];
+
+const BUILT_IN: Record<ServiceType, OrderPart[]> = { prayer: PRAYER_ORDER, 'lords-day': LORDS_DAY_ORDER, other: OTHER_ORDER };
+
+/** The order a new service starts with: the pastor's own, if he saved one. */
+export const orderFor = (type: ServiceType, rhythm: Pick<Rhythm, 'orders'>) => rhythm.orders?.[type]?.length ? rhythm.orders[type]! : BUILT_IN[type];
+export const builtInOrder = (type: ServiceType) => BUILT_IN[type];
+export const toOrder = (parts: ServicePart[]): OrderPart[] => parts.map(({ kind, title, minutes, purpose }) => ({ kind, title, minutes, purpose }));
+
+export const blankPart = (p: OrderPart): ServicePart => ({ ...p, id: newId(), hymn: '', passage: '', leader: null, subject: '', notes: '', told_at: null });
+
+export const totalMinutes = (parts: Pick<ServicePart, 'minutes'>[]) => parts.reduce((n, p) => n + (Number(p.minutes) || 0), 0);
+
+const addDays = (d: Date, n: number) => {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+};
+
+/** The next day (today included) that falls on a weekday. */
+export function nextWeekday(weekday: number, from = new Date()) {
+  return addDays(from, (weekday - from.getDay() + 7) % 7);
+}
+
+/** The prayer meetings before a date, latest first. */
+const before = (services: Service[], date: string, type: ServiceType = 'prayer') =>
+  services.filter((s) => s.type === type && s.date < date).sort((a, b) => b.date.localeCompare(a.date));
+
+/**
+ * The next week of the Scripture rotation: the one after the last meeting's, so a missed Wednesday
+ * loses nothing. The first plan starts at week 1 (the pastor can move it on).
+ */
+export function nextWeek(services: Service[], date: string) {
+  const last = before(services, date).find((s) => s.week);
+  return last ? (last.week! % ROTATION.length) + 1 : 1;
+}
+
+/** The next pairing of burdens for the two men: A, B, C, then A again. */
+export function nextPairing(services: Service[], date: string): 'A' | 'B' | 'C' {
+  const last = before(services, date).find((s) => s.pairing);
+  if (!last) return 'A';
+  const i = PAIRINGS.findIndex((p) => p.id === last.pairing);
+  return PAIRINGS[(i + 1) % PAIRINGS.length].id;
+}
+
+const sameLeader = (a: Leader | null | undefined, b: Leader | null | undefined) =>
+  !!a && !!b && (a.member_id && b.member_id ? a.member_id === b.member_id : a.name.trim().toLowerCase() === b.name.trim().toLowerCase());
+
+/** When each man last led in prayer at a meeting (YYYY-MM-DD), and how many times. */
+export function ledHistory(services: Service[], man: Leader, beforeDate?: string) {
+  const dates = services
+    .filter((s) => !beforeDate || s.date < beforeDate)
+    .filter((s) => s.parts.some((p) => p.kind === 'assigned' && sameLeader(p.leader, man)))
+    .map((s) => s.date)
+    .sort();
+  return { last: dates[dates.length - 1] ?? null, count: dates.length };
+}
+
+/**
+ * The men to ask next: those who have waited longest (or never led) first, so the asking goes round
+ * all the faithful men rather than only the most eloquent.
+ */
+export function suggestMen(services: Service[], men: Leader[], date: string, exclude: (Leader | null)[] = []) {
+  return men
+    .filter((m) => !exclude.some((x) => sameLeader(x, m)))
+    .map((m) => ({ man: m, ...ledHistory(services, m, date) }))
+    .sort((a, b) => (a.last ?? '').localeCompare(b.last ?? '') || a.count - b.count || a.man.name.localeCompare(b.man.name));
+}
+
+/** A new service, filled in from the rotations and the pastor's order. */
+export function newService(type: ServiceType, date: string, ctx: { services: Service[]; rhythm: Pick<Rhythm, 'orders' | 'praying_men'> }): Service {
+  const now = new Date().toISOString();
+  const info = typeInfo(type);
+  const parts = orderFor(type, ctx.rhythm).map(blankPart);
+  const s: Service = {
+    id: newId(), kind: 'service', deleted: false, created_at: now, updated_at: now,
+    type, title: info.title, date, time: info.time, week: null, pairing: null, theme: '', parts,
+    request_ids: [], burdens: '', run: null, after_notes: '',
+  };
+  if (type !== 'prayer') return s;
+  // The prayer meeting: the week's passage and the two burdens, and the men who have waited longest.
+  const week = nextWeek(ctx.services, date);
+  const pairing = nextPairing(ctx.services, date);
+  const pair = PAIRINGS.find((p) => p.id === pairing)!;
+  s.week = week;
+  s.pairing = pairing;
+  s.theme = ROTATION[week - 1].theme;
+  const scripture = parts.find((p) => p.kind === 'scripture');
+  if (scripture) scripture.passage = ROTATION[week - 1].passage;
+  const assigned = parts.filter((p) => p.kind === 'assigned');
+  if (assigned[0]) assigned[0].subject = pair.first;
+  if (assigned[1]) assigned[1].subject = pair.second;
+  return s;
+}
+
+/** Use another week of the rotation: its theme, and its passage for the Scripture (unless the pastor chose his own). */
+export function withWeek(s: Service, week: number): Service {
+  const old = s.week ? ROTATION[s.week - 1] : null;
+  const next = ROTATION[week - 1];
+  return {
+    ...s,
+    week,
+    theme: next.theme,
+    parts: s.parts.map((p) => (p.kind === 'scripture' && (!p.passage || p.passage === old?.passage) ? { ...p, passage: next.passage } : p)),
+  };
+}
+
+/** Use another pairing of burdens for the two men. */
+export function withPairing(s: Service, pairing: 'A' | 'B' | 'C'): Service {
+  const pair = PAIRINGS.find((p) => p.id === pairing)!;
+  let n = 0;
+  return {
+    ...s,
+    pairing,
+    parts: s.parts.map((p) => {
+      if (p.kind !== 'assigned') return p;
+      const subject = n === 0 ? pair.first : n === 1 ? pair.second : p.subject;
+      n++;
+      return { ...p, subject, told_at: subject === p.subject ? p.told_at : null };
+    }),
+  };
+}
+
+/** The upcoming service of a type (today or later), and the date the next one would fall on. */
+export function upcoming(services: Service[], type: ServiceType, from = new Date()) {
+  const today = ymd(from);
+  const info = typeInfo(type);
+  const planned = services.find((s) => s.type === type && s.date >= today) ?? null;
+  const next = info.weekday != null ? ymd(nextWeekday(info.weekday, from)) : null;
+  return { planned, next };
+}
+
+/** What still needs doing before a service. */
+export function readiness(s: Service) {
+  const todo: string[] = [];
+  for (const p of s.parts) {
+    if (p.kind === 'assigned' && !p.leader) todo.push(`Choose who leads: ${p.subject || p.title}`);
+    else if (p.kind === 'assigned' && p.leader && !p.told_at) todo.push(`Let ${p.leader.name} know`);
+    if ((p.kind === 'scripture' || p.kind === 'call') && !p.passage) todo.push(`Choose the passage: ${p.title}`);
+    if (p.kind === 'hymn' && !p.hymn) todo.push(`Choose the hymn: ${p.title}`);
+  }
+  return todo;
+}
+
+/** A plain-text copy of the plan, to print, send, or paste into a bulletin. */
+export function planText(s: Service, when: string) {
+  const lines = [`${s.title}`, when, ''];
+  if (s.theme) lines.push(`Theme: ${s.theme}${s.week ? ` (week ${s.week} of 52)` : ''}`, '');
+  let t = 0;
+  for (const p of s.parts) {
+    const bits = [p.hymn, p.passage, p.leader?.name, p.subject].filter(Boolean).join(' · ');
+    lines.push(`${String(Math.floor(t / 60)).padStart(1, '0')}:${String(t % 60).padStart(2, '0')}  ${p.title}${bits ? ` — ${bits}` : ''}`);
+    t += Number(p.minutes) || 0;
+  }
+  lines.push(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}  End`);
+  if (s.burdens.trim()) lines.push('', 'Burdens:', s.burdens.trim());
+  return lines.join('\n');
+}
+
+/** The note asking a brother to lead in prayer. */
+export function askText(s: Service, part: ServicePart, when: string, from: string) {
+  const first = part.leader?.name.split(/\s+/)[0] ?? 'Brother';
+  return [
+    `${first}, would you lead us in prayer at the ${s.title.toLowerCase().includes('prayer') ? 'prayer meeting' : s.title} ${when}?`,
+    part.subject ? `I’d like to ask you to pray for one burden: ${part.subject.charAt(0).toLowerCase()}${part.subject.slice(1)}.` : '',
+    'No need to cover everything: just bring that one burden before the Lord for the church, for a few minutes.',
+    `Thank you, brother.${from ? ` ${from}` : ''}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}

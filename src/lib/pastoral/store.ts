@@ -11,7 +11,7 @@ import { newId } from '../notes';
 import { useSession } from '../session';
 import { readStored, useStoredState, writeStored } from '../storage';
 import { defaultRhythm, leastLoadedDay, nextDue, sortKey, ymd } from './rhythm';
-import type { PastoralItem, Person, Reminder, Rhythm } from './types';
+import type { PastoralItem, Person, Reminder, Rhythm, Service } from './types';
 
 type Store = Record<string, PastoralItem>;
 const storeKey = (uid: string | null | undefined) => `pastoral:${uid ?? 'guest'}`;
@@ -91,12 +91,14 @@ export function usePastoral() {
   const uid = profile?.id ?? null;
   const [store, , ready] = useStoredState<Store>(storeKey(uid), {});
 
-  const { people, reminders, rhythm } = useMemo(() => {
+  const { people, reminders, rhythm, services } = useMemo(() => {
     const live = Object.values(store).filter((i) => !i.deleted);
     const stored = live.find((i): i is Rhythm => i.kind === 'rhythm');
     return {
       people: live.filter((i): i is Person => i.kind === 'person').sort(byName),
       reminders: live.filter((i): i is Reminder => i.kind === 'reminder').sort(byDue),
+      // Planned services, soonest first.
+      services: live.filter((i): i is Service => i.kind === 'service').sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? ''))),
       // Settings added in later versions take their defaults.
       rhythm: { ...defaultRhythm(uid ?? 'guest'), ...(stored ?? {}) } as Rhythm,
     };
@@ -187,5 +189,5 @@ export function usePastoral() {
     [update],
   );
 
-  return { people, reminders, rhythm, ready, uid, save, update, remove, setRhythm, addPerson, addReminder, toggleReminder, togglePrayed };
+  return { people, reminders, rhythm, services, ready, uid, save, update, remove, setRhythm, addPerson, addReminder, toggleReminder, togglePrayed };
 }

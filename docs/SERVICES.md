@@ -1,0 +1,128 @@
+# Services: planning and leading the prayer meeting and the Lord's Day
+
+For the pastor: **More → Services**, or the **Services** chip on the Pastor's Desk. The Desk also
+shows **Services this week**: the next prayer meeting and Lord's Day, and what is still to do for
+them.
+
+Plans are kept with the rest of the Pastor's Desk: private to the pastor, saved on the device
+first and synced to his other devices (`pastoral_items`, kind `service`).
+
+## The prayer meeting
+
+A new plan follows the church's **40-minute Wednesday order** (from the pastor's planning
+document). It's a template, not a fixed schedule:
+
+| Time | Part |
+|---|---|
+| 0:00 | Opening hymn (4 min) |
+| 0:04 | Scripture and brief exhortation (5) |
+| 0:09 | Pastor opens in prayer (4) |
+| 0:13 | First brother: assigned emphasis (5) |
+| 0:18 | Short hymn or selected stanzas (3) |
+| 0:21 | Second brother: assigned emphasis (5) |
+| 0:26 | Open congregational prayer (12) |
+| 0:38 | Pastor closes (2) |
+
+Every part's minutes go up or down with **−** and **+**. With **⋯** you can rename a part, change
+its description, move it earlier or later, or remove it. **Add a part** adds a hymn, a reading, a
+prayer, and so on. **Use this order for new prayer meeting plans** keeps your changes for every
+new plan after this one.
+
+The plan fills itself in from the planning documents:
+
+- **The 52-week Scripture rotation.** Each meeting takes the week after the last one planned, so a
+  missed Wednesday loses nothing. The first plan starts at week 1 (Adoration, Psalm 46). The
+  arrows move to another week.
+- **The burdens for the two men**, in turn: Week A (church, holiness, preaching / sick, afflicted,
+  submitted requests), Week B (conversions, children, unbelieving family / missions, other
+  churches, gospel advance), Week C (church and preaching / nation, rulers, revival). Any burden
+  can be changed, for example when an urgent need replaces one.
+
+### The passage and the exhortation
+
+Tap the passage to choose another one. The weekly rotation is listed starting from this week,
+then the **passage bank**, all 19 subjects of it. You can search, or type any reference. The text
+shows in the plan, in the reader's translation.
+
+Under it, write the exhortation: one truth of the passage, and how it turns the meeting to
+prayer. **Ask Claude for a draft** gives a starting point, which you can make your own:
+
+- the central truth;
+- two or three steps;
+- about 3–5 minutes of exhortation;
+- petitions to pray.
+
+You can ask for something particular, for example "dwell on verse 6". This needs the Claude API
+key on the server, the same one the Sermon Workshop uses (docs/SERMON_WORKSHOP.md). It counts
+toward the same daily limit.
+
+### Who prays
+
+**Choose who leads** lists the **praying men**: those who have waited longest are at the top,
+and the first two are marked *Suggested*. That way the asking goes round all the faithful men,
+not only the most eloquent. Other members are listed below, or you can type any name. Keep the
+list under **Services → Praying men**; it also shows when each man last led.
+
+**Ask him** writes a short note with his one burden, which you can change. If he has an app
+account, send it as a message in the app; otherwise share it by text or email. Or tap *I told him
+myself*. The plan shows who has been asked.
+
+### Requests and burdens
+
+Tick the prayer requests to mention, and add other burdens in your own words. They show while you
+lead: under the open prayer, the closing prayer, and the brother praying for the sick. A
+**private** request (sent only to the pastor) is marked as private. Mention it only in words the
+member would be glad for the church to hear.
+
+## The Lord's Day
+
+A new Lord's Day plan starts from a common order, as a starting point:
+
+1. Call to worship
+2. Hymn of praise
+3. Prayer of invocation
+4. Scripture reading
+5. Hymn
+6. Pastoral prayer
+7. Sermon
+8. Hymn of response
+9. Benediction
+
+Change it to the church's own order once and press **Use this order for new Lord's Day plans**.
+
+**Choose the call to worship** lists the Call to Worship passage bank. The direct calls come first,
+with the especially strong ones marked; the other worship passages follow, by part of the Bible.
+If a sermon is prepared in the Sermon Workshop for that Sunday, the sermon part offers its passage.
+
+**Another service** (on the Services page) plans any other service: a Good Friday service, a
+funeral, a day of prayer.
+
+## Leading
+
+**Lead this service** (or **Lead it** on the day) shows one part at a time, in large type:
+
+- the hymn;
+- the passage, with its text;
+- your notes or exhortation;
+- the brother to call on and his burden;
+- the words that open the open prayer;
+- the requests.
+
+Underneath is the whole order, with the time each later part should begin. A bar at the top shows
+the time so far and when the service should end. The screen stays on.
+
+- **Next** and **Back** move between parts. **Go** jumps to any part.
+- Time is kept quietly. Running over only says "a little over, and that's fine": the schedule is
+  a guide, not a stopwatch.
+- **Finish** shows how long each part took. The plan keeps it, with a place for notes afterwards.
+
+**Copy the plan** copies the order as text with the times, for a bulletin or an email.
+
+## Setting it up on the server
+
+Update the server as usual. It adds the database change (`20261210000000_services.sql`) and the
+new Claude request (`devotional`) to the `sermon-assist` function:
+
+```bash
+cd /opt/GraceCovenantApp && sudo git pull && bash deploy/selfhost/install-app.sh /opt/supabase-project
+```

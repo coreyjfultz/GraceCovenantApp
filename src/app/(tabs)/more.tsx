@@ -63,6 +63,7 @@ export default function More() {
           <Group>
             <ListItem title="Admin dashboard" subtitle="Sermons, events, volunteers, groups, members" icon="shield-checkmark-outline" iconColor={colors.accent} onPress={() => router.push('/admin')} last={!isPastor} />
             {isPastor ? <ListItem title="Pastor’s Desk" subtitle="Today’s prayer list, the sermon week, reminders" icon="sunny-outline" iconColor={colors.accent} onPress={() => router.push('/pastor')} /> : null}
+            {isPastor ? <ListItem title="Services" subtitle="Plan and lead the prayer meeting and the Lord’s Day" icon="calendar-number-outline" iconColor={colors.accent} onPress={() => router.push('/services')} /> : null}
             {isPastor ? <ListItem title="Pastor’s prayer inbox" subtitle="Every prayer request, including private ones" icon="mail-unread-outline" iconColor={colors.accent} onPress={() => router.push('/admin/prayer')} /> : null}
             {isPastor ? <ListItem title="Sermon Workshop" subtitle="Prepare sermons step by step, with the library and Claude" icon="create-outline" iconColor={colors.accent} onPress={() => router.push('/workshop')} last /> : null}
           </Group>

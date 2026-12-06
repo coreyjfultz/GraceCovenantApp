@@ -47,6 +47,7 @@ export function defaultRhythm(id: string): Rhythm {
     id, kind: 'rhythm', deleted: false, created_at: now, updated_at: now,
     morning_on: false, morning_time: '07:00', day_off: null, pause_until: null,
     prayer_days: [1, 2, 3, 4, 5, 6], topics: DEFAULT_TOPICS, sermon_on: true, sermon: DEFAULT_SERMON, request_alerts: true,
+    praying_men: [], orders: {},
   };
 }
 

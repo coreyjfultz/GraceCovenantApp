@@ -56,6 +56,64 @@ export type Rhythm = Meta & {
   sermon: SermonDay[];
   /** On a computer: a notification when a prayer request comes in (phones get these by push). */
   request_alerts: boolean;
+  /** The men the pastor may ask to lead in prayer at the prayer meeting. */
+  praying_men: Leader[];
+  /** The pastor's own order for each kind of service, if he has changed the one the app starts with. */
+  orders: Partial<Record<ServiceType, OrderPart[]>>;
 };
 
-export type PastoralItem = Person | Reminder | Rhythm;
+/** Someone who leads part of a service: a church member with an account, or just a name. */
+export type Leader = { name: string; member_id: string | null };
+
+export type ServiceType = 'prayer' | 'lords-day' | 'other';
+export type PartKind = 'hymn' | 'call' | 'scripture' | 'prayer' | 'assigned' | 'open' | 'sermon' | 'other';
+/** A part of the order of service, as a template. */
+export type OrderPart = { kind: PartKind; title: string; minutes: number; purpose: string };
+/** A part of a planned service. */
+export type ServicePart = OrderPart & {
+  id: string;
+  /** The hymn's name or number. */
+  hymn: string;
+  /** The passage read, preached or used as the call to worship. */
+  passage: string;
+  /** Who leads it, when it isn't the pastor. */
+  leader: Leader | null;
+  /** The subject a brother is asked to lead in prayer for. */
+  subject: string;
+  /** The pastor's notes: the devotional, points for prayer. */
+  notes: string;
+  /** When the one leading it was told (ISO). */
+  told_at: string | null;
+};
+/** How the service went when the pastor led it from the app. */
+export type ServiceRun = {
+  started_at: string;
+  /** The part being led now, and when it began. */
+  current: number;
+  part_started_at: string;
+  /** Seconds each part took, by part id. */
+  seconds: Record<string, number>;
+  ended_at: string | null;
+};
+export type Service = Meta & {
+  kind: 'service';
+  type: ServiceType;
+  title: string;
+  /** YYYY-MM-DD and HH:MM. */
+  date: string;
+  time: string | null;
+  /** Prayer meeting: its week in the 52-week Scripture rotation, and the A/B/C pairing of burdens. */
+  week: number | null;
+  pairing: 'A' | 'B' | 'C' | null;
+  theme: string;
+  parts: ServicePart[];
+  /** Prayer requests to bring before the Lord at the meeting. */
+  request_ids: string[];
+  /** Other burdens to mention, in the pastor's words. */
+  burdens: string;
+  run: ServiceRun | null;
+  /** Afterwards: anything worth remembering. */
+  after_notes: string;
+};
+
+export type PastoralItem = Person | Reminder | Rhythm | Service;

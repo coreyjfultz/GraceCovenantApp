@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { DeskScreen, PersonRow, Pill, ReminderRow } from '@/components/pastoral/parts';
+import { ServicesWeek } from '@/components/services/summary';
 import { STATUS_ICONS, useStatusColor } from '@/components/workshop/parts';
 import { Button, Card, Chip, Group, Icon, ListItem, Loading, Note, Row, Section, Txt } from '@/components/ui';
 import { getPassageText } from '@/lib/bible/source';
@@ -66,6 +67,7 @@ function Today() {
         <Chip icon="people-outline" label={`Congregation · ${people.filter((p) => !p.archived).length}`} onPress={() => router.push('/pastor/people')} />
         <Chip icon="alarm-outline" label="Reminders" onPress={() => router.push('/pastor/reminders')} />
         <Chip icon="options-outline" label="Rhythm & notifications" onPress={() => router.push('/pastor/rhythm')} />
+        <Chip icon="calendar-number-outline" label="Services" onPress={() => router.push('/services')} />
         <Chip icon="create-outline" label="Sermon Workshop" onPress={() => router.push('/workshop')} />
       </Row>
       {paused ? (
@@ -90,6 +92,7 @@ function Today() {
           <PrayerColumn desk={desk} requests={requests.data ?? []} loading={!requests.data && requests.loading} since={since} me={profile?.id ?? ''} short={!wide} />
         </View>
         <View style={wide ? { flex: 1 } : null}>
+          <ServicesWeek />
           {rhythm.sermon_on ? <SermonWeek /> : null}
           <TodayReminders />
         </View>

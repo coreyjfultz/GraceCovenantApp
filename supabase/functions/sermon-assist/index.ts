@@ -12,6 +12,8 @@
 //       → { suggestions }              — not saved here; the app keeps it with the step
 //   { action: 'transcribe', image (base64), mediaType }
 //       → { transcript }
+//   { action: 'devotional', reference, text, theme?, request? }
+//       → { devotional }               — a short prayer-meeting exhortation; the app keeps it with the plan
 import Anthropic from 'npm:@anthropic-ai/sdk@1';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -26,6 +28,12 @@ const SYSTEM = `You help a pastor prepare a sermon. He preaches in the Reformed 
 You are a research assistant, not a ghost-writer. Give him material to think with: what the text says in its context, the doctrines in it, the words that matter, other Scriptures that open it, questions to put to it, ways it is often misread, and how it leads to Christ. Do not write the sermon or its outline unless he asks for that in so many words.
 
 Be exact. Quote Scripture in the King James Version. Give references only when you are sure of them. Give Strong's numbers only when you are sure of them; otherwise leave the field empty. Do not quote or attribute sayings to any author: the app finds what the old writers said in its own library. Where faithful Reformed interpreters differ, say so briefly rather than choosing silently. Keep each item short: a sentence or two.`;
+
+const DEVOTIONAL_SYSTEM = `You help a pastor prepare the brief Scripture exhortation that opens his church's Wednesday prayer meeting. He preaches in the Reformed experiential tradition (the 1689 Second London Baptist Confession), and the meeting follows a settled order: a hymn, then this exhortation, then prayer.
+
+Prayer is the principal business of the meeting; the exhortation serves prayer and must not become a second sermon. It reads the passage, makes one clear spiritual observation from it in three to five minutes, and turns the people immediately toward prayer. Write plainly and warmly, as a pastor speaks to his own congregation: short sentences, no flourishes, no illustrations he would have to make his own, nothing that needs explaining.
+
+Be exact. Quote Scripture in the King James Version and only from the passage or references you are sure of. Do not quote or attribute sayings to any author. He will make the words his own; give him a faithful draft to start from.`;
 
 // ── structured outputs ──
 const str = { type: 'string' };
@@ -69,12 +77,19 @@ const TRANSCRIBE_SCHEMA = obj({
   references: arr({ ...str, description: 'Scripture references written on the page.' }),
 });
 
+const DEVOTIONAL_SCHEMA = obj({
+  central_truth: { ...str, description: 'The one truth of the passage the exhortation turns on, in a single sentence.' },
+  points: arr({ ...str, description: 'Two or three short steps of the exhortation, each a sentence.' }),
+  exhortation: { ...str, description: 'The exhortation as he might say it: 350 to 550 words, three to five minutes spoken, ending by turning the people to prayer.' },
+  prayer_turns: arr({ ...str, description: 'Petitions the passage gives the meeting to pray, each a short line: what to praise God for, confess, and ask.' }),
+});
+
 // ── helpers ──
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'content-type': 'application/json' } });
 const clip = (s: unknown, n: number) => String(s ?? '').slice(0, n);
 class Refused extends Error {}
 
-async function ask(content: Anthropic.Beta.BetaContentBlockParam[], schema: Record<string, unknown>, effort: 'low' | 'medium' | 'high', maxTokens: number) {
+async function ask(content: Anthropic.Beta.BetaContentBlockParam[], schema: Record<string, unknown>, effort: 'low' | 'medium' | 'high', maxTokens: number, system = SYSTEM) {
   const client = new Anthropic();
   // Server-side fallbacks: if the model declines, the API retries on Anthropic's recommended model.
   const stream = client.beta.messages.stream({
@@ -82,7 +97,7 @@ async function ask(content: Anthropic.Beta.BetaContentBlockParam[], schema: Reco
     max_tokens: maxTokens,
     betas: ['server-side-fallback-2026-07-01'],
     fallbacks: 'default',
-    system: SYSTEM,
+    system,
     output_config: { effort, format: { type: 'json_schema', schema } },
     messages: [{ role: 'user', content }],
   });
@@ -168,6 +183,14 @@ Deno.serve(async (req) => {
         'low',
         8000,
       );
+    } else if (action === 'devotional') {
+      const prompt = [
+        `Passage: ${clip(body.reference, 100)}`,
+        `Text (KJV):\n${clip(body.text, 8000)}`,
+        body.theme ? `This week's burden in the church's prayer rotation: ${clip(body.theme, 100)}.` : '',
+        body.request ? `He asks: ${clip(body.request, 2000)}` : 'Draft the exhortation for this passage.',
+      ].filter(Boolean).join('\n\n');
+      result = await ask([{ type: 'text', text: prompt }], DEVOTIONAL_SCHEMA, 'medium', 8000, DEVOTIONAL_SYSTEM);
     } else {
       return json({ error: 'Unknown action.' }, 400);
     }
@@ -177,6 +200,7 @@ Deno.serve(async (req) => {
     });
     if (action === 'passage') return json({ insights: result.data, cached: false, model: result.model });
     if (action === 'step') return json({ suggestions: result.data, model: result.model });
+    if (action === 'devotional') return json({ devotional: result.data, model: result.model });
     return json({ transcript: result.data, model: result.model });
   } catch (e) {
     if (e instanceof Refused) return json({ error: e.message }, 422);

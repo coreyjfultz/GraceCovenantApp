@@ -5,6 +5,9 @@ the sermon is in the week, and anything to remember. It is under **More → Admi
 Pastor's Desk**, and on the Home tab for pastors. Only members with the **pastor** role can
 see it, and everything on it is private to that pastor.
 
+The prayer meeting and Lord's Day plans are under **Services** (docs/SERVICES.md); the Desk shows
+the services of the coming week.
+
 ## Not a machine
 
 The fear with a tool like this is that prayer and preparation turn into a checklist. So:

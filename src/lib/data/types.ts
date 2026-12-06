@@ -137,10 +137,10 @@ export type StudyRecord = {
   updated_at: string;
 };
 
-/** Something on the Pastor's Desk (a person on the prayer list, a reminder, or the pastor's rhythm), as stored on the server (only its author can read it). */
+/** Something on the Pastor's Desk (a person on the prayer list, a reminder, the pastor's rhythm, or a planned service), as stored on the server (only its author can read it). */
 export type PastoralRecord = {
   id: string;
-  kind: 'person' | 'reminder' | 'rhythm';
+  kind: 'person' | 'reminder' | 'rhythm' | 'service';
   data: Record<string, unknown>;
   deleted: boolean;
   created_at: string;
@@ -151,7 +151,8 @@ export type PastoralRecord = {
 export type AssistRequest =
   | { action: 'passage'; ref: string; reference: string; text: string; unit?: string; refresh?: boolean }
   | { action: 'step'; step: number; stepTitle: string; reference: string; text: string; work: Record<string, string>; request?: string }
-  | { action: 'transcribe'; image: string; mediaType: string };
+  | { action: 'transcribe'; image: string; mediaType: string }
+  | { action: 'devotional'; reference: string; text: string; theme?: string; request?: string };
 
 export type Resource = { id: string; title: string; description?: string | null; url: string; category: string; sort?: number };
 
