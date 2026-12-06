@@ -15,7 +15,9 @@ export default function Admin() {
     { title: 'Members', subtitle: 'Approve new accounts, assign roles', icon: 'people-outline', href: '/admin/members', badge: pending || undefined },
     { title: 'Add a sermon', subtitle: 'Audio, video, notes', icon: 'headset-outline', href: '/admin/sermon' },
     { title: 'Add an event', subtitle: 'Calendar and sign-ups', icon: 'calendar-outline', href: '/admin/event' },
-    { title: 'Add a volunteer opportunity', subtitle: 'Nursery, greeters, setup…', icon: 'hand-right-outline', href: '/admin/opportunity' },
+    { title: 'Serving schedule', subtitle: 'Who is serving when, open spots, put people on', icon: 'calendar-number-outline', href: '/admin/schedule' },
+    { title: 'Add a need to serve', subtitle: 'Once or repeating: nursery, greeters, setup…', icon: 'hand-right-outline', href: '/admin/opportunity' },
+    { title: 'Add a supply need', subtitle: 'Things to be given: paper towels, coffee…', icon: 'gift-outline', href: '/admin/supply' },
     { title: 'Create a group', subtitle: 'Men’s, women’s, choir, deacons…', icon: 'chatbubbles-outline', href: '/admin/group' },
     { title: 'Add a resource link', subtitle: 'Shown on the Resources page', icon: 'link-outline', href: '/admin/resource' },
   ];

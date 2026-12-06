@@ -1,5 +1,5 @@
-// Push notifications for new prayer requests (to pastors) and new chat messages
-// (to the other people in the conversation). Connect it with two Database Webhooks
+// Push notifications for new prayer requests (to pastors), new chat messages
+// (to the other people in the conversation), and being put on the serving schedule. Connect it with two Database Webhooks
 // (Supabase Dashboard → Database → Webhooks), on INSERT into public.prayer_requests
 // and public.messages, pointing at this function with header x-webhook-secret.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -45,6 +45,18 @@ Deno.serve(async (req) => {
       body: truncate(conv?.kind === 'group' ? `${who}: ${record.body}` : record.body),
       data: { url: `/chat/${record.conversation_id}` },
     })));
+    return Response.json({ sent: tokens.length });
+  }
+  // An admin put someone on the serving schedule: ask them.
+  if (table === 'volunteer_signups' && record.status === 'asked') {
+    const { data: o } = await sb.from('volunteer_opportunities').select('title, starts_at').eq('id', record.opportunity_id).maybeSingle();
+    if (!o) return Response.json({ ignored: 'no opportunity' });
+    const when = new Date(o.starts_at).toLocaleString('en-US', {
+      timeZone: Deno.env.get('CHURCH_TIMEZONE') || 'America/Indiana/Indianapolis',
+      weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+    });
+    const tokens = await tokensFor([record.user_id]);
+    await sendPush(tokens.map((to) => ({ to, title: 'You’re on the serving schedule', body: `${o.title}, ${when}. Can you make it?`, data: { url: '/volunteer?tab=mine' } })));
     return Response.json({ sent: tokens.length });
   }
   return Response.json({ ignored: table });

@@ -80,6 +80,11 @@ create trigger church_notify_message after insert on public.messages
   for each row execute function supabase_functions.http_request(
     '$FN/notify', 'POST', '{"Content-Type":"application/json","x-webhook-secret":"$WEBHOOK_SECRET"}', '{}', '5000');
 
+drop trigger if exists church_notify_serving on public.volunteer_signups;
+create trigger church_notify_serving after insert on public.volunteer_signups
+  for each row execute function supabase_functions.http_request(
+    '$FN/notify', 'POST', '{"Content-Type":"application/json","x-webhook-secret":"$WEBHOOK_SECRET"}', '{}', '5000');
+
 -- 10:30 UTC is 6:30 AM Eastern in winter. Change the time here, then run this script again.
 select cron.unschedule(jobid) from cron.job where jobname = 'daily-verse';
 select cron.schedule('daily-verse', '30 10 * * *',

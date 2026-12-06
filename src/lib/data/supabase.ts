@@ -6,7 +6,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
-import type { Backend, ChurchEvent, OAuthProvider, Conversation, Message, PrayerRequest, Profile, VolunteerOpportunity } from './types';
+import type { Backend, ChurchEvent, OAuthProvider, Conversation, Message, PrayerRequest, Profile, SupplyNeed, SupplyPledge, VolunteerOpportunity } from './types';
 
 const PREP_BUCKET = 'sermon-prep';
 
@@ -187,17 +187,39 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       const me = await uid();
       const since = new Date(Date.now() - 86400000).toISOString();
       const rows = check(
-        await sb.from('volunteer_opportunities').select('*, volunteer_signups(user_id, profile:profiles(full_name))').gte('starts_at', since).order('starts_at'),
+        await sb
+          .from('volunteer_opportunities')
+          .select('*, volunteer_signups(user_id, status, assigned_by, profile:profiles!volunteer_signups_user_id_fkey(full_name))')
+          .gte('starts_at', since)
+          .order('starts_at'),
       ) as any[];
-      return rows.map(({ volunteer_signups: s = [], ...o }) => ({
-        ...o,
-        filled: s.length,
-        i_signed_up: s.some((x: any) => x.user_id === me),
-        volunteers: s.map((x: any) => x.profile?.full_name ?? 'Member'),
-      })) as VolunteerOpportunity[];
+      return rows.map(({ volunteer_signups: s = [], ...o }) => {
+        const people = (s as any[]).map((x) => ({ user_id: x.user_id, name: x.profile?.full_name ?? 'Member', status: x.status ?? 'confirmed', assigned: !!x.assigned_by }));
+        const serving = people.filter((p) => p.status !== 'declined');
+        const mine = people.find((p) => p.user_id === me);
+        const others: string[] = o.others ?? [];
+        return {
+          ...o,
+          others,
+          people,
+          filled: serving.length + others.length,
+          i_signed_up: !!mine && mine.status !== 'declined',
+          my_status: mine?.status ?? null,
+          volunteers: [...serving.map((p) => p.name), ...others],
+        };
+      }) as VolunteerOpportunity[];
     },
-    async saveOpportunity({ id, filled: _f, i_signed_up: _i, volunteers: _v, ...o }: any) {
+    async saveOpportunity({ id, filled: _f, i_signed_up: _i, my_status: _m, volunteers: _v, people: _p, ...o }: any) {
       check(id ? await sb.from('volunteer_opportunities').update(o).eq('id', id) : await sb.from('volunteer_opportunities').insert(o));
+    },
+    async addOpportunities(list) {
+      if (list.length) check(await sb.from('volunteer_opportunities').insert(list));
+    },
+    async updateSeries(seriesId, fromISO, patch) {
+      check(await sb.from('volunteer_opportunities').update(patch).eq('series_id', seriesId).gte('starts_at', fromISO));
+    },
+    async deleteSeries(seriesId, fromISO) {
+      check(await sb.from('volunteer_opportunities').delete().eq('series_id', seriesId).gte('starts_at', fromISO));
     },
     async deleteOpportunity(id) {
       check(await sb.from('volunteer_opportunities').delete().eq('id', id));
@@ -208,6 +230,55 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async unvolunteer(id) {
       const me = await requireUid();
       check(await sb.from('volunteer_signups').delete().eq('opportunity_id', id).eq('user_id', me));
+    },
+    async assignVolunteer(opportunityId, userId) {
+      const me = await requireUid();
+      check(await sb.from('volunteer_signups').upsert({ opportunity_id: opportunityId, user_id: userId, status: 'asked', assigned_by: me, answered_at: null }, { onConflict: 'opportunity_id,user_id' }));
+    },
+    async removeVolunteer(opportunityId, userId) {
+      check(await sb.from('volunteer_signups').delete().eq('opportunity_id', opportunityId).eq('user_id', userId));
+    },
+    async answerServing(opportunityId, yes) {
+      check(await sb.rpc('answer_serving', { opportunity: opportunityId, yes }));
+    },
+
+    async listSupplyNeeds(includeClosed) {
+      const me = await uid();
+      let q = sb.from('supply_needs').select('*, supply_pledges(*, profile:profiles(full_name))').order('closed').order('needed_by', { nullsFirst: false }).order('created_at', { ascending: false });
+      if (!includeClosed) q = q.eq('closed', false);
+      const rows = check(await q) as any[];
+      return rows.map(({ supply_pledges: ps = [], ...n }) => {
+        const pledges = (ps as any[])
+          .map(({ profile, ...p }) => ({ ...p, name: profile?.full_name ?? 'Member' }))
+          .sort((a, b) => a.created_at.localeCompare(b.created_at)) as SupplyPledge[];
+        return {
+          ...n,
+          pledges,
+          pledged: pledges.reduce((t, p) => t + p.quantity, 0),
+          received: pledges.filter((p) => p.received_at).reduce((t, p) => t + p.quantity, 0),
+          my_pledge: pledges.find((p) => p.user_id === me) ?? null,
+        };
+      }) as SupplyNeed[];
+    },
+    async saveSupplyNeed({ id, pledged: _a, received: _b, pledges: _c, my_pledge: _d, created_at: _e, ...n }: any) {
+      check(id ? await sb.from('supply_needs').update(n).eq('id', id) : await sb.from('supply_needs').insert(n));
+    },
+    async deleteSupplyNeed(id) {
+      check(await sb.from('supply_needs').delete().eq('id', id));
+    },
+    async pledgeSupply(needId, quantity, note) {
+      const me = await requireUid();
+      check(await sb.from('supply_pledges').upsert({ need_id: needId, user_id: me, quantity, note }, { onConflict: 'need_id,user_id' }));
+    },
+    async withdrawPledge(needId) {
+      const me = await requireUid();
+      check(await sb.from('supply_pledges').delete().eq('need_id', needId).eq('user_id', me));
+    },
+    async markPledgeReceived(pledgeId, received) {
+      check(await sb.from('supply_pledges').update({ received_at: received ? new Date().toISOString() : null }).eq('id', pledgeId));
+    },
+    async removePledge(pledgeId) {
+      check(await sb.from('supply_pledges').delete().eq('id', pledgeId));
     },
 
     async listPrayerRequests(scope) {

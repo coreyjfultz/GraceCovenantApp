@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClosetCard } from '@/components/closet/parts';
 import { DeskCard } from '@/components/pastoral/parts';
+import { ServeCard } from '@/components/serve/parts';
 import { Card, Group, Icon, ListItem, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
 import { openBible } from '@/lib/bible/state';
@@ -24,7 +25,7 @@ const QUICK: { label: string; icon: IconName; href: Href }[] = [
   { label: 'Give', icon: 'heart-outline', href: '/giving' },
   { label: 'Prayer', icon: 'hand-left-outline', href: '/prayer' },
   { label: 'Events', icon: 'calendar-outline', href: '/events' },
-  { label: 'Volunteer', icon: 'people-outline', href: '/volunteer' },
+  { label: 'Serve', icon: 'people-outline', href: '/volunteer' },
   { label: 'Hymnal', icon: 'musical-notes-outline', href: '/hymnal' },
   { label: 'My Notes', icon: 'create-outline', href: '/notes' },
   { label: 'Resources', icon: 'link-outline', href: '/resources' },
@@ -84,6 +85,7 @@ export default function Home() {
         ) : null}
 
         {isPastor ? <DeskCard /> : null}
+        <ServeCard />
         <ClosetCard />
 
         {services.length ? (

@@ -48,18 +48,52 @@ export type ChurchEvent = {
 
 export type EventSignup = { id: string; event_id: string; user_id: string; guests: number; note?: string | null; profile?: Pick<Profile, 'full_name'> };
 
+/** Whether someone on the serving schedule will be there: signed up or said yes, asked by an admin, or can't make it. */
+export type ServeStatus = 'confirmed' | 'asked' | 'declined';
+export type ServingPerson = { user_id: string; name: string; status: ServeStatus; assigned: boolean };
+
 export type VolunteerOpportunity = {
   id: string;
   title: string;
   ministry?: string | null;
   description?: string | null;
+  location?: string | null;
   starts_at: string;
   ends_at?: string | null;
   slots: number;
+  /** The same need repeating (every Sunday…): its other dates share this. */
+  series_id?: string | null;
+  /** People serving who have no app account, written in by an admin. */
+  others?: string[];
+  /** Spots taken: everyone not "can't make it", and the written-in names. */
   filled?: number;
   i_signed_up?: boolean;
+  my_status?: ServeStatus | null;
+  /** The names of those serving (not those who can't make it). */
   volunteers?: string[];
+  people?: ServingPerson[];
 };
+
+/** Something the church needs given: paper towels, coffee, communion cups. */
+export type SupplyNeed = {
+  id: string;
+  title: string;
+  details?: string | null;
+  /** How many are needed; null for any amount. */
+  quantity?: number | null;
+  unit?: string | null;
+  /** YYYY-MM-DD */
+  needed_by?: string | null;
+  ministry?: string | null;
+  closed: boolean;
+  created_at: string;
+  pledged?: number;
+  received?: number;
+  pledges?: SupplyPledge[];
+  my_pledge?: SupplyPledge | null;
+};
+export type SupplyPledge = { id: string; need_id: string; user_id: string; name: string; quantity: number; note?: string | null; received_at?: string | null; created_at: string };
+export type NewSupplyNeed = Omit<SupplyNeed, 'id' | 'created_at' | 'pledged' | 'received' | 'pledges' | 'my_pledge'>;
 
 export type PrayerVisibility = 'public' | 'pastor';
 export type PrayerRequest = {
@@ -168,7 +202,7 @@ export type Resource = { id: string; title: string; description?: string | null;
 
 export type NewEvent = Omit<ChurchEvent, 'id' | 'signup_count' | 'my_signup'>;
 export type NewSermon = Omit<Sermon, 'id'>;
-export type NewOpportunity = Omit<VolunteerOpportunity, 'id' | 'filled' | 'i_signed_up' | 'volunteers'>;
+export type NewOpportunity = Omit<VolunteerOpportunity, 'id' | 'filled' | 'i_signed_up' | 'my_status' | 'volunteers' | 'people'>;
 
 export interface Backend {
   readonly mode: 'demo' | 'supabase';
@@ -219,6 +253,27 @@ export interface Backend {
   deleteOpportunity(id: string): Promise<void>;
   volunteer(opportunityId: string): Promise<void>;
   unvolunteer(opportunityId: string): Promise<void>;
+  /** Several at once: a repeating need. */
+  addOpportunities(list: NewOpportunity[]): Promise<void>;
+  /** Change this date and the later ones of a repeating need (not their dates). */
+  updateSeries(seriesId: string, fromISO: string, patch: Partial<Pick<NewOpportunity, 'title' | 'ministry' | 'description' | 'location' | 'slots'>>): Promise<void>;
+  deleteSeries(seriesId: string, fromISO: string): Promise<void>;
+  /** Admins: put someone on the schedule (they are asked), or take them off. */
+  assignVolunteer(opportunityId: string, userId: string): Promise<void>;
+  removeVolunteer(opportunityId: string, userId: string): Promise<void>;
+  /** Someone put on the schedule says yes, or that they can't make it. */
+  answerServing(opportunityId: string, yes: boolean): Promise<void>;
+
+  // supplies the church needs given
+  listSupplyNeeds(includeClosed?: boolean): Promise<SupplyNeed[]>;
+  saveSupplyNeed(n: NewSupplyNeed & { id?: string }): Promise<void>;
+  deleteSupplyNeed(id: string): Promise<void>;
+  /** Say what you'll bring (or change it). */
+  pledgeSupply(needId: string, quantity: number, note: string | null): Promise<void>;
+  withdrawPledge(needId: string): Promise<void>;
+  /** Admins: it came in (or not), or take a pledge off. */
+  markPledgeReceived(pledgeId: string, received: boolean): Promise<void>;
+  removePledge(pledgeId: string): Promise<void>;
 
   // prayer
   listPrayerRequests(scope: 'public' | 'mine' | 'pastor'): Promise<PrayerRequest[]>;

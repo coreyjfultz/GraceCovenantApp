@@ -4,7 +4,7 @@
  */
 import { getJSON, setJSON } from '../storage';
 import type {
-  Backend, ChurchEvent, Conversation, EventSignup, Message, PrayerRequest, Profile, Resource, Role, Sermon, VolunteerOpportunity,
+  Backend, ChurchEvent, Conversation, EventSignup, Message, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
 } from './types';
 
 const ME = 'demo-me';
@@ -29,13 +29,17 @@ type DB = {
   profiles: Profile[];
   sermons: Sermon[];
   events: (ChurchEvent & { signups: EventSignup[] })[];
-  opportunities: (VolunteerOpportunity & { signups: string[] })[];
+  opportunities: (VolunteerOpportunity & { signups: DemoSignup[] })[];
+  supplies: (Omit<SupplyNeed, 'pledges' | 'pledged' | 'received' | 'my_pledge'> & { pledges: Omit<SupplyPledge, 'name'>[] })[];
   prayers: (PrayerRequest & { prayedBy: string[] })[];
   conversations: (Conversation & { members: string[]; created_by: string })[];
   messages: Message[];
   reads: Record<string, string>;
   resources: Resource[];
 };
+
+type DemoSignup = { user_id: string; status: ServeStatus; assigned: boolean };
+const signed = (user_id: string): DemoSignup => ({ user_id, status: 'confirmed', assigned: false });
 
 function seed(): DB {
   const profiles: Profile[] = [
@@ -68,10 +72,16 @@ function seed(): DB {
     { id: 'e5', title: "Members' Meeting", location: 'Sanctuary', category: 'Church Business', starts_at: nextWeekday(0, 18, 0, 2), signup_enabled: false, signups: [] },
   ];
   const opportunities: DB['opportunities'] = [
-    { id: 'v1', title: 'Nursery (Morning Worship)', ministry: 'Children', description: 'Care for infants and toddlers during the service.', starts_at: nextWeekday(0, 10, 30), slots: 2, signups: ['p-4'] },
-    { id: 'v2', title: 'Greeter', ministry: 'Hospitality', starts_at: nextWeekday(0, 10, 15), slots: 3, signups: [] },
-    { id: 'v3', title: 'Fellowship Meal Setup', ministry: 'Hospitality', starts_at: nextWeekday(0, 12, 0, 1), slots: 6, signups: ['p-1', 'p-2'] },
-    { id: 'v4', title: 'Building Clean-up Day', ministry: 'Facilities', description: 'Bring gloves! Lunch provided.', starts_at: nextWeekday(6, 9, 0, 1), slots: 12, signups: ['p-3'] },
+    { id: 'v1', title: 'Nursery (Morning Worship)', ministry: 'Children', description: 'Care for infants and toddlers during the service.', starts_at: nextWeekday(0, 10, 30), slots: 2, signups: [signed('p-4')], series_id: 's-nursery', others: [] },
+    { id: 'v1b', title: 'Nursery (Morning Worship)', ministry: 'Children', description: 'Care for infants and toddlers during the service.', starts_at: nextWeekday(0, 10, 30, 1), slots: 2, signups: [], series_id: 's-nursery', others: [] },
+    { id: 'v2', title: 'Greeter', ministry: 'Hospitality', starts_at: nextWeekday(0, 10, 15), slots: 3, signups: [], others: [] },
+    { id: 'v3', title: 'Fellowship Meal Setup', ministry: 'Hospitality', starts_at: nextWeekday(0, 12, 0, 1), slots: 6, signups: [signed('p-1'), signed('p-2')], others: [] },
+    { id: 'v4', title: 'Building Clean-up Day', ministry: 'Facilities', description: 'Bring gloves! Lunch provided.', starts_at: nextWeekday(6, 9, 0, 1), slots: 12, signups: [signed('p-3')], others: [] },
+  ];
+  const supplies: DB['supplies'] = [
+    { id: 'n1', title: 'Paper towels', unit: 'rolls', quantity: 12, ministry: 'Facilities', closed: false, created_at: at(-3, 9), pledges: [{ id: 'sp1', need_id: 'n1', user_id: 'p-2', quantity: 6, created_at: at(-2, 10) }] },
+    { id: 'n2', title: 'Coffee for the fellowship hour', details: 'Ground, regular or decaf.', unit: 'cans', quantity: 4, ministry: 'Hospitality', closed: false, created_at: at(-2, 9), pledges: [] },
+    { id: 'n3', title: 'Communion cups', details: 'Boxes of 1,000, the plastic kind that fits our trays.', unit: 'boxes', quantity: 2, closed: false, created_at: at(-1, 9), pledges: [] },
   ];
   const prayers: DB['prayers'] = [
     { id: 'pr1', user_id: 'p-2', author_name: 'Margaret Ellis', body: 'Please pray for my mother who is recovering from surgery.', visibility: 'public', is_anonymous: false, status: 'open', hidden: false, prayed_count: 7, prayedBy: [], created_at: at(-1, 9) },
@@ -101,7 +111,7 @@ function seed(): DB {
     { id: 'r6', title: 'Monergism', category: 'Sermons & Teaching', url: 'https://www.monergism.com', description: 'Reformed books, articles and Puritan works.' },
     { id: 'r7', title: 'Family Worship Guide', category: 'Family Worship', url: 'https://example.org/family-worship' },
   ];
-  return { role: 'pastor', profiles, sermons, events, opportunities, prayers, conversations, messages, reads: {}, resources };
+  return { role: 'pastor', profiles, sermons, events, opportunities, supplies, prayers, conversations, messages, reads: {}, resources };
 }
 
 const KEY = 'demo-db-v3';
@@ -116,6 +126,12 @@ export function createDemoBackend(): Backend {
     if (!db) {
       const saved = await getJSON<DB | null>(KEY, null);
       db = saved ?? seed();
+      // Demo data saved by an earlier version of the app.
+      for (const o of db.opportunities) {
+        o.signups = (o.signups as (DemoSignup | string)[]).map((x) => (typeof x === 'string' ? signed(x) : x));
+        o.others ??= [];
+      }
+      db.supplies ??= seed().supplies;
       signedIn = await getJSON('demo-signed-in', true);
     }
     return db;
@@ -301,13 +317,37 @@ export function createDemoBackend(): Backend {
       return db!.opportunities
         .filter((o) => o.starts_at >= at(-1, 0))
         .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
-        .map(({ signups, ...o }) => ({ ...o, filled: signups.length, i_signed_up: signups.includes(ME), volunteers: signups.map(name) }));
+        .map(({ signups, ...o }) => {
+          const people = signups.map((x) => ({ ...x, name: name(x.user_id) }));
+          const serving = people.filter((p) => p.status !== 'declined');
+          const mine = people.find((p) => p.user_id === ME);
+          const others = o.others ?? [];
+          return { ...o, others, people, filled: serving.length + others.length, i_signed_up: !!mine && mine.status !== 'declined', my_status: mine?.status ?? null, volunteers: [...serving.map((p) => p.name), ...others] };
+        });
     },
     async saveOpportunity(o) {
       await load();
       requireAdmin();
       if (o.id) Object.assign(db!.opportunities.find((x) => x.id === o.id) ?? {}, o);
-      else db!.opportunities.push({ ...o, id: uid(), signups: [] });
+      else db!.opportunities.push({ others: [], ...o, id: uid(), signups: [] });
+      save();
+    },
+    async addOpportunities(list) {
+      await load();
+      requireAdmin();
+      for (const o of list) db!.opportunities.push({ others: [], ...o, id: uid(), signups: [] });
+      save();
+    },
+    async updateSeries(seriesId, fromISO, patch) {
+      await load();
+      requireAdmin();
+      for (const o of db!.opportunities) if (o.series_id === seriesId && o.starts_at >= fromISO) Object.assign(o, patch);
+      save();
+    },
+    async deleteSeries(seriesId, fromISO) {
+      await load();
+      requireAdmin();
+      db!.opportunities = db!.opportunities.filter((o) => !(o.series_id === seriesId && o.starts_at >= fromISO));
       save();
     },
     async deleteOpportunity(id) {
@@ -320,14 +360,96 @@ export function createDemoBackend(): Backend {
       await load();
       const o = db!.opportunities.find((x) => x.id === id);
       if (!o) return;
-      if (o.signups.length >= o.slots) throw new Error('This spot is already full.');
-      if (!o.signups.includes(ME)) o.signups.push(ME);
+      const taken = o.signups.filter((x) => x.status !== 'declined' && x.user_id !== ME).length + (o.others?.length ?? 0);
+      if (taken >= o.slots) throw new Error('This spot is already full.');
+      const mine = o.signups.find((x) => x.user_id === ME);
+      if (mine) mine.status = 'confirmed';
+      else o.signups.push(signed(ME));
       save();
     },
     async unvolunteer(id) {
       await load();
       const o = db!.opportunities.find((x) => x.id === id);
-      if (o) o.signups = o.signups.filter((s) => s !== ME);
+      if (o) o.signups = o.signups.filter((s) => s.user_id !== ME);
+      save();
+    },
+    async assignVolunteer(opportunityId, userId) {
+      await load();
+      requireAdmin();
+      const o = db!.opportunities.find((x) => x.id === opportunityId);
+      if (!o) return;
+      o.signups = [...o.signups.filter((x) => x.user_id !== userId), { user_id: userId, status: 'asked', assigned: true }];
+      save();
+    },
+    async removeVolunteer(opportunityId, userId) {
+      await load();
+      requireAdmin();
+      const o = db!.opportunities.find((x) => x.id === opportunityId);
+      if (o) o.signups = o.signups.filter((x) => x.user_id !== userId);
+      save();
+    },
+    async answerServing(opportunityId, yes) {
+      await load();
+      const mine = db!.opportunities.find((x) => x.id === opportunityId)?.signups.find((x) => x.user_id === ME);
+      if (!mine) throw new Error('You aren’t on the schedule for this.');
+      mine.status = yes ? 'confirmed' : 'declined';
+      save();
+    },
+
+    async listSupplyNeeds(includeClosed) {
+      await load();
+      return db!.supplies
+        .filter((n) => includeClosed || !n.closed)
+        .map((n) => {
+          const pledges = n.pledges.map((p) => ({ ...p, name: name(p.user_id) }));
+          return {
+            ...n,
+            pledges,
+            pledged: pledges.reduce((t, p) => t + p.quantity, 0),
+            received: pledges.filter((p) => p.received_at).reduce((t, p) => t + p.quantity, 0),
+            my_pledge: pledges.find((p) => p.user_id === ME) ?? null,
+          };
+        });
+    },
+    async saveSupplyNeed(n) {
+      await load();
+      requireAdmin();
+      const { id, ...fields } = n;
+      if (id) Object.assign(db!.supplies.find((x) => x.id === id) ?? {}, fields);
+      else db!.supplies.unshift({ ...fields, id: uid(), created_at: new Date().toISOString(), pledges: [] });
+      save();
+    },
+    async deleteSupplyNeed(id) {
+      await load();
+      requireAdmin();
+      db!.supplies = db!.supplies.filter((x) => x.id !== id);
+      save();
+    },
+    async pledgeSupply(needId, quantity, note) {
+      await load();
+      const n = db!.supplies.find((x) => x.id === needId);
+      if (!n) return;
+      const mine = n.pledges.find((p) => p.user_id === ME);
+      if (mine) Object.assign(mine, { quantity, note });
+      else n.pledges.push({ id: uid(), need_id: needId, user_id: ME, quantity, note, created_at: new Date().toISOString() });
+      save();
+    },
+    async withdrawPledge(needId) {
+      await load();
+      const n = db!.supplies.find((x) => x.id === needId);
+      if (n) n.pledges = n.pledges.filter((p) => p.user_id !== ME);
+      save();
+    },
+    async markPledgeReceived(pledgeId, received) {
+      await load();
+      requireAdmin();
+      for (const n of db!.supplies) for (const p of n.pledges) if (p.id === pledgeId) p.received_at = received ? new Date().toISOString() : null;
+      save();
+    },
+    async removePledge(pledgeId) {
+      await load();
+      requireAdmin();
+      for (const n of db!.supplies) n.pledges = n.pledges.filter((p) => p.id !== pledgeId);
       save();
     },
 

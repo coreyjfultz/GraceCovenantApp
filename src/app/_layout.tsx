@@ -10,6 +10,7 @@ import { ClosetAlerts } from '@/lib/closet/alerts';
 import { NotesSync } from '@/lib/notes';
 import { setupNotifications } from '@/lib/notifications';
 import { PastoralAlerts } from '@/lib/pastoral/alerts';
+import { ServingAlerts } from '@/lib/serveAlerts';
 import { StudiesSync } from '@/lib/studies';
 import { ClipHost } from '@/lib/workshop/clipping';
 import { SessionProvider } from '@/lib/session';
@@ -36,6 +37,7 @@ export default function RootLayout() {
           <StudiesSync />
           <PastoralAlerts />
           <ClosetAlerts />
+          <ServingAlerts />
           {/* The step you're working on stays beside what you read (wide screens). The tree is
               always the same, so the navigator is never remounted when the notes appear. */}
           <View style={{ flex: 1, flexDirection: 'row' }}>

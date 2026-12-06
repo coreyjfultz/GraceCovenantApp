@@ -40,7 +40,9 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 **Church life**
 - **Sermons**: audio player (background and lock-screen), video links, notes, series and search.
 - **Events & calendar**: month calendar with weekly services, event details and RSVP with guests and capacity.
-- **Volunteer sign-up**, **giving**, **resources**.
+- **Serve**: members sign up for needs (once or repeating), see their own serving schedule,
+  answer when an admin puts them on, and promise supplies the church needs. Admins get a
+  serving-schedule dashboard. See `docs/SERVING.md`. Also **giving** and **resources**.
 - **Prayer requests**: always sent to the pastor. The member chooses whether the church
   prayer list sees it too, optionally anonymously, or keeps it to themselves in their prayer
   closet. "I prayed" counts and answered-prayer reports.

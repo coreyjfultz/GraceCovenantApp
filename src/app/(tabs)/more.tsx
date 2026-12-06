@@ -13,7 +13,7 @@ const CHURCH: Item[] = [
   { title: 'Sermons', subtitle: 'Listen and watch', icon: 'headset-outline', href: '/sermons' },
   { title: 'Events & Sign-ups', icon: 'calendar-outline', href: '/events' },
   { title: 'Calendar', icon: 'today-outline', href: '/calendar' },
-  { title: 'Volunteer', subtitle: 'Serve the body', icon: 'people-outline', href: '/volunteer' },
+  { title: 'Serve', subtitle: 'Sign up to serve, your schedule, supplies needed', icon: 'people-outline', href: '/volunteer' },
   { title: 'Prayer Requests', subtitle: 'The church prayer list', icon: 'hand-left-outline', href: '/prayer' },
   { title: 'Giving', icon: 'heart-outline', href: '/giving' },
 ];
