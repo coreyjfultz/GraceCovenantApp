@@ -1,9 +1,11 @@
 # Privacy policy for the Grace Covenant Church app
 
-This is the text for the church website's privacy page, `https://gracecovenant-church.com/privacy`.
-Google sign-in, the App Store and Google Play all link to it. Copy everything below the line into a
-new page on the website. If the app starts keeping something new, update the page and its date.
-
+This is the church website's privacy page for the app, live at
+`https://gracecovenant-church.com/privacy/`. Google sign-in, the App Store and Google Play all link to
+it. On the website it's a plain page, not a WordPress page: the file
+`public_html/privacy/index.html` on Hostinger, kept here as `deploy/website/privacy/index.html`. If
+the app starts keeping something new, change the text below, change the page to match (and its
+date), and upload it again in Hostinger's File Manager.
 ---
 
 # Grace Covenant Church app: privacy policy
