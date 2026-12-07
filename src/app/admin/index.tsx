@@ -3,11 +3,9 @@ import { router, Stack, type Href } from 'expo-router';
 import { AdminOnly } from '@/components/MemberGate';
 import { Group, ListItem, Note, Screen, Section, type IconName } from '@/components/ui';
 import { api } from '@/lib/data';
-import { useSession } from '@/lib/session';
 import { useAsync } from '@/lib/useAsync';
 
 export default function Admin() {
-  const { isPastor } = useSession();
   const members = useAsync(() => api.listMembers(), [], ['members']);
   const pending = (members.data ?? []).filter((m) => !m.approved).length;
 
@@ -21,7 +19,6 @@ export default function Admin() {
     { title: 'Create a group', subtitle: 'Men’s, women’s, choir, deacons…', icon: 'chatbubbles-outline', href: '/admin/group' },
     { title: 'Add a resource link', subtitle: 'Shown on the Resources page', icon: 'link-outline', href: '/admin/resource' },
   ];
-  if (isPastor) items.splice(1, 0, { title: 'Prayer inbox', subtitle: 'All requests, including private ones', icon: 'mail-unread-outline', href: '/admin/prayer' });
 
   return (
     <Screen>

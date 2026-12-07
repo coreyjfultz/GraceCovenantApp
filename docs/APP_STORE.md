@@ -86,8 +86,8 @@ In App Store Connect → **Apps → Grace Covenant Church**:
   **not used for tracking**, used for *App Functionality*. Privacy policy URL:
   `https://gracecovenant-church.com/privacy/`.
 - **Age rating:** answer **None** to everything except *unrestricted web access* (No) and
-  *user-generated content*: Yes (members' messages and prayer requests), with moderation (admins
-  approve accounts and can remove content).
+  *user-generated content*: Yes (members' messages and prayer requests), with moderation (admins approve accounts
+  and can remove messages; the pastor moderates prayer requests).
 - **The version page:** screenshots (Claude makes them: iPhone 6.9" 1320×2868, and iPad 13"
   2064×2752 because the app runs on iPad), promotional text, description and keywords
   (Claude will put them in `store/app-store/listing.md`), support URL `https://gracecovenant-church.com`, the build from

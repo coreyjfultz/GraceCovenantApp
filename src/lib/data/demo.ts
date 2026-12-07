@@ -143,6 +143,9 @@ export function createDemoBackend(): Backend {
   const requireAdmin = () => {
     if (!isAdmin()) throw new Error('Only church admins can do that.');
   };
+  const requirePastor = () => {
+    if (me().role !== 'pastor') throw new Error('Only the pastor can do that.');
+  };
 
   const convView = (c: DB['conversations'][number]): Conversation => {
     const msgs = db!.messages.filter((m) => m.conversation_id === c.id);
@@ -487,7 +490,7 @@ export function createDemoBackend(): Backend {
     },
     async setPrayerHidden(id, hidden) {
       await load();
-      requireAdmin();
+      requirePastor();
       const p = db!.prayers.find((x) => x.id === id);
       if (p) p.hidden = hidden;
       save();

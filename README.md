@@ -53,7 +53,8 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 - **Messages**: one-to-one chat between members, and groups (Men's, Women's, Choir, Deacons…)
   created by admins, open or invite-only. Live updates and push notifications.
 - **Admin tools**: approve members, assign roles, manage sermons, events, volunteer slots,
-  groups and resources. The pastor gets a prayer inbox.
+  groups and resources. Prayer requests are the pastor's alone: only the pastor has the prayer inbox,
+  and admins can neither read nor change requests.
 - **Sermon Workshop** (pastors): step-by-step sermon preparation with the library, doctrines
   and Claude beside your notes. See `docs/SERMON_WORKSHOP.md`.
 - **Pastor's Desk** (pastors): a daily prayer list from the congregation (spread across the

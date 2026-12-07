@@ -76,6 +76,8 @@ ok('anonymous author hidden on prayer list', list[0].author_name === null && lis
 ok('bob cannot read the base table for others', (await as('bob', `select * from prayer_requests`)).rows.length === 1);
 ok('admin (not pastor) cannot read private request', (await as('admin', `select * from prayer_requests where visibility='pastor'`)).rows.length === 0);
 ok('pastor reads all requests', (await as('pastor', `select * from prayer_requests`)).rows.length === 2);
+ok('admin (not pastor) cannot hide or answer a request', (await as('admin', `update prayer_requests set hidden = true, status = 'answered' returning id`)).rows.length === 0);
+ok('pastor can hide a request', (await as('pastor', `update prayer_requests set hidden = hidden where body like '%mother%' returning id`)).rows.length === 1);
 ok('unapproved eve sees empty prayer list', (await as('eve', `select * from prayer_list`)).rows.length === 0);
 ok('anon cannot read prayer list', await as(null, `select * from prayer_list`).then(() => false, () => true));
 await as('bob', `select pray_for($1)`, [list[0].id]);
