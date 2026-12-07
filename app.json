@@ -25,6 +25,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.gracecovenantchurch.app",
+      "googleServicesFile": "./google-services.json",
       "versionCode": 21
     },
     "web": {

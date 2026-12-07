@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "372806994882",
+    "project_id": "grace-covenant-church-app",
+    "storage_bucket": "grace-covenant-church-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:372806994882:android:21186b8849b2dea58be45b",
+        "android_client_info": {
+          "package_name": "com.gracecovenantchurch.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAIW4sT5MKhflkInyKgMuZgpG-0Yn7ZuDM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
