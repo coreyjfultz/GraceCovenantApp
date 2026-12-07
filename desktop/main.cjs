@@ -157,11 +157,12 @@ app.whenReady().then(() => {
     return net.fetch(pathToFileURL(file).toString());
   });
 
-  // Library books are downloaded from the church website, which may not send CORS headers
-  // for an app:// page. Allow them for that address only.
-  if (config.contentBaseUrl) {
-    const base = config.contentBaseUrl.replace(/\/+$/, '');
-    session.defaultSession.webRequest.onHeadersReceived({ urls: [`${base}/*`] }, (details, done) => {
+  // Library books, hymn recordings and the website's sermons come from the church website, which
+  // doesn't send CORS headers an app:// page accepts (WordPress drops an app:// origin). Allow
+  // them for those addresses only.
+  const allowed = [config.contentBaseUrl, config.sermonsWebsiteUrl].filter(Boolean).map((u) => `${u.replace(/\/+$/, '')}/*`);
+  if (allowed.length) {
+    session.defaultSession.webRequest.onHeadersReceived({ urls: allowed }, (details, done) => {
       const headers = { ...details.responseHeaders };
       for (const k of Object.keys(headers)) if (k.toLowerCase() === 'access-control-allow-origin') delete headers[k];
       headers['Access-Control-Allow-Origin'] = ['*'];

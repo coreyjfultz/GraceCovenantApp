@@ -49,10 +49,11 @@ fs.rmSync(out, { recursive: true, force: true });
 // Empty values override the files, so --demo builds without a server.
 run(`npx expo export --platform web --output-dir "${out}" --clear`, ROOT, demo ? { EXPO_PUBLIC_SUPABASE_URL: '', EXPO_PUBLIC_SUPABASE_ANON_KEY: '' } : {});
 
-// 2. What the window needs to know: where library books come from.
+// 2. What the window needs to know: where library books and the website's sermons come from.
 const churchConfig = fs.readFileSync(path.join(ROOT, 'src', 'church.config.ts'), 'utf8');
 const contentBaseUrl = env.EXPO_PUBLIC_CONTENT_BASE_URL || /content:\s*{[^}]*?baseUrl:\s*'([^']*)'/s.exec(churchConfig)?.[1] || '';
-fs.writeFileSync(path.join(DESKTOP, 'app-config.json'), JSON.stringify({ contentBaseUrl }, null, 2) + '\n');
+const sermonsWebsiteUrl = /sermonsWebsite:\s*{[^}]*?url:\s*'([^']*)'/s.exec(churchConfig)?.[1] || '';
+fs.writeFileSync(path.join(DESKTOP, 'app-config.json'), JSON.stringify({ contentBaseUrl, sermonsWebsiteUrl }, null, 2) + '\n');
 
 // 3. Icon and version from the app.
 fs.mkdirSync(path.join(DESKTOP, 'build'), { recursive: true });
