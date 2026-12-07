@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Card, Chip, Empty, Field, Group, Icon, ListItem, Row, Screen, Section, Txt } from '@/components/ui';
 import { formatReference } from '@/lib/bible/books';
 import { api, type Sermon } from '@/lib/data';
-import { formatDate, parseLocalDate, timeAgo } from '@/lib/format';
+import { formatDate, parseLocalDate, timeAgo, toYMD } from '@/lib/format';
 import { describeLocation, locationHref, noteKind, useNotes, type Note } from '@/lib/notes';
 import { useStudies } from '@/lib/studies';
 import { fonts, space, useTheme } from '@/lib/theme';
@@ -64,6 +64,38 @@ function NoteCard({ n, sermon }: { n: Note; sermon?: Sermon | null }) {
   );
 }
 
+const dayNumber = (ymd: string) => Math.round(Date.parse(`${ymd.slice(0, 10)}T12:00:00Z`) / 86400000);
+
+/** The sermon members are taking notes on this week: the next one with an outline (up to a week ahead), else one from the last two days. */
+function thisWeeksSermon(sermons: Sermon[], today: string) {
+  const t = dayNumber(today);
+  const near = sermons.filter((s) => s.outline?.trim() && dayNumber(s.preached_on) - t <= 7 && t - dayNumber(s.preached_on) <= 2);
+  return near.filter((s) => s.preached_on >= today).sort((a, b) => a.preached_on.localeCompare(b.preached_on))[0] ?? near.sort((a, b) => b.preached_on.localeCompare(a.preached_on))[0] ?? null;
+}
+
+function ThisSunday({ s, mine }: { s: Sermon; mine?: Note }) {
+  const { colors } = useTheme();
+  const points = Object.values(mine?.point_notes ?? {}).filter((v) => v.trim()).length;
+  return (
+    <Card style={{ marginTop: space.lg, borderColor: colors.accent, borderWidth: 1 }} onPress={() => router.push({ pathname: '/notes/[id]', params: mine ? { id: mine.id } : { id: 'new', sermon: s.id } })}>
+      <Row gap={6}>
+        <Icon name="megaphone-outline" size={14} color={colors.accent} />
+        <Txt variant="label" color={colors.accent}>{formatDate(parseLocalDate(s.preached_on), { weekday: true })} · Sermon outline</Txt>
+      </Row>
+      <Txt variant="h3" style={{ marginTop: 4 }}>{s.title}</Txt>
+      <Txt variant="muted">{[s.scripture, s.preacher].filter(Boolean).join(' · ')}</Txt>
+      <Button
+        small
+        icon="create-outline"
+        variant={mine ? 'secondary' : 'primary'}
+        title={mine ? (points ? `Open my notes (${points} point${points > 1 ? 's' : ''})` : 'Open my notes') : 'Take notes with the outline'}
+        style={{ alignSelf: 'flex-start', marginTop: space.md }}
+        onPress={() => router.push({ pathname: '/notes/[id]', params: mine ? { id: mine.id } : { id: 'new', sermon: s.id } })}
+      />
+    </Card>
+  );
+}
+
 export default function NotesTab() {
   const { colors } = useTheme();
   const { notes } = useNotes();
@@ -72,6 +104,8 @@ export default function NotesTab() {
   const sermonById = useMemo(() => new Map((sermons.data ?? []).map((s) => [s.id, s])), [sermons.data]);
   const [section, setSection] = useState<Kind>('all');
   const [q, setQ] = useState('');
+  const [today] = useState(() => toYMD(new Date()));
+  const week = useMemo(() => thisWeeksSermon(sermons.data ?? [], today), [sermons.data, today]);
 
   const search = q.trim().toLowerCase();
   const matches = (n: Note) =>
@@ -110,6 +144,7 @@ export default function NotesTab() {
         <Button title="New note" icon="create-outline" style={{ flex: 1 }} onPress={() => router.push({ pathname: '/notes/[id]', params: { id: 'new' } })} />
         <Button title={studies.length ? `Bible studies ${studies.length}` : 'Bible study'} icon="school-outline" variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/study')} />
       </Row>
+      {week ? <ThisSunday s={week} mine={sermonNotes.get(week.id)} /> : null}
       <View style={{ marginTop: space.lg }}>
         <Field value={q} onChangeText={setQ} placeholder="Search all my notes" autoCorrect={false} />
       </View>

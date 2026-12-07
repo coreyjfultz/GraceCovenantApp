@@ -35,7 +35,16 @@ export default function Sermons() {
   return (
     <Screen refreshing={loading && !!data} onRefresh={refresh}>
       <Stack.Screen options={{ title: 'Sermons' }} />
-      {isAdmin && !websiteSermonsEnabled ? <Button title="Add sermon" icon="add" variant="secondary" small style={{ alignSelf: 'flex-end', marginBottom: space.md }} onPress={() => router.push('/admin/sermon')} /> : null}
+      {isAdmin ? (
+        <Button
+          title={websiteSermonsEnabled ? 'Post a sermon outline' : 'Add sermon'}
+          icon="add"
+          variant="secondary"
+          small
+          style={{ alignSelf: 'flex-end', marginBottom: space.md }}
+          onPress={() => router.push('/admin/sermon')}
+        />
+      ) : null}
       <Field value={q} onChangeText={setQ} placeholder="Search by title, passage or preacher" />
       {allSeries.length || savedCount ? (
         <Row wrap style={{ marginBottom: space.md }}>

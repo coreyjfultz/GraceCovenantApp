@@ -2,7 +2,7 @@
   "expo": {
     "name": "Grace Covenant",
     "slug": "grace-covenant-app",
-    "version": "0.6.4",
+    "version": "0.6.5",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gracecovenant",
@@ -24,7 +24,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.gracecovenantchurch.app",
-      "versionCode": 19
+      "versionCode": 20
     },
     "web": {
       "output": "single",

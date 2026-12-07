@@ -14,10 +14,12 @@ import { useDeviceAlerts } from '@/lib/pastoral/alerts';
 import { addDays, isDayOff, isPaused, peopleFor, PRAYERS, requestsFor, sermonWeek, stepRange, ymd } from '@/lib/pastoral/rhythm';
 import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { Person } from '@/lib/pastoral/types';
+import { isWebsiteSermonId } from '@/lib/sermons/website';
 import { useSession } from '@/lib/session';
 import { readStored, writeStored } from '@/lib/storage';
 import { space, useTheme } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
+import { sendOutline } from '@/lib/workshop/send';
 import { stepWork, usePrepSync, usePreps } from '@/lib/workshop/preps';
 
 export default function PastorsDesk() {
@@ -71,6 +73,7 @@ function Today() {
         <Chip icon="calendar-number-outline" label="Services" onPress={() => router.push('/services')} />
         <Chip icon="newspaper-outline" label="Bulletin" onPress={openBulletin} />
         <Chip icon="create-outline" label="Sermon Workshop" onPress={() => router.push('/workshop')} />
+        <Chip icon="megaphone-outline" label="Send sermon outline" onPress={() => router.push('/admin/sermon')} />
       </Row>
       {paused ? (
         <View style={{ marginTop: space.md, gap: space.sm }}>
@@ -217,6 +220,8 @@ function SermonWeek() {
   const color = useStatusColor();
   const now = new Date();
   const w = sermonWeek(now, preps, rhythm);
+  const sermons = useAsync(() => api.listSermons(), [], ['sermons']);
+  const sent = (date: string) => (sermons.data ?? []).find((x) => !isWebsiteSermonId(x.id) && x.preached_on === date && x.outline?.trim());
   const nextText = now.getDay() === 0 ? addDays(now, 7) : w.sunday;
   const open = (id: string, step?: number) =>
     step ? router.push({ pathname: '/workshop/[id]/[step]', params: { id, step: String(step) } }) : router.push({ pathname: '/workshop/[id]', params: { id } });
@@ -260,7 +265,16 @@ function SermonWeek() {
               <Button small variant="secondary" title="Use quick mode" onPress={() => update(it.prep.id, (p) => ({ ...p, quick: true }))} />
             </View>
           ) : null}
-          <Button small variant="ghost" icon="arrow-forward" title="Open the preparation" style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => open(it.prep.id)} />
+          {sent(it.prep.preach_on!) ? (
+            <Row gap={6} style={{ marginTop: space.sm }}>
+              <Icon name="checkmark-circle" size={16} color={colors.success} />
+              <Txt variant="small" style={{ flex: 1 }}>Outline sent to members.</Txt>
+            </Row>
+          ) : null}
+          <Row wrap style={{ marginTop: space.sm }}>
+            <Button small variant="ghost" icon="arrow-forward" title="Open the preparation" onPress={() => open(it.prep.id)} />
+            <Button small variant={sent(it.prep.preach_on!) ? 'ghost' : 'secondary'} icon="megaphone-outline" title={sent(it.prep.preach_on!) ? 'Update the outline' : 'Send outline to members'} onPress={() => sendOutline(it.prep)} />
+          </Row>
         </Card>
       ))}
       {!w.items.length ? (

@@ -6,9 +6,9 @@ import { Platform, Share, View } from 'react-native';
 import { PastorOnly } from '@/components/workshop/parts';
 import { Button, Card, Empty, Loading, Note, Row, Screen, Section, Txt } from '@/components/ui';
 import { notify } from '@/lib/dialogs';
-import { useSession } from '@/lib/session';
 import { space, useTheme } from '@/lib/theme';
 import { compile, compiledHtml, compiledText, membersOutline } from '@/lib/workshop/compile';
+import { sendOutline } from '@/lib/workshop/send';
 import { usePrepSync, usePreps } from '@/lib/workshop/preps';
 
 export default function CompileScreen() {
@@ -25,7 +25,6 @@ function Compiled() {
   usePrepSync();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { byId, ready } = usePreps();
-  const { isAdmin } = useSession();
   const { colors } = useTheme();
   const p = byId[id];
   const doc = useMemo(() => (p ? compile(p) : null), [p]);
@@ -62,16 +61,7 @@ function Compiled() {
             <Txt selectable style={{ fontSize: 15 }}>{outline}</Txt>
           </Card>
           <Txt variant="small" style={{ marginTop: 6 }}>From Step 10’s proposition and Step 13’s division headings (or Step 12’s divisions).</Txt>
-          {isAdmin ? (
-            <Button
-              small
-              variant="secondary"
-              icon="megaphone-outline"
-              title="Post with the sermon…"
-              style={{ marginTop: space.sm, alignSelf: 'flex-start' }}
-              onPress={() => router.push({ pathname: '/admin/sermon', params: { title: p.title || p.passage, scripture: p.passage, outline, ...(p.preach_on ? { preached_on: p.preach_on } : {}) } })}
-            />
-          ) : null}
+          <Button small icon="megaphone-outline" title="Send outline to members" style={{ marginTop: space.sm, alignSelf: 'flex-start' }} onPress={() => sendOutline(p)} />
         </Section>
       ) : null}
 

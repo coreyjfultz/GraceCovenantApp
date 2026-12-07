@@ -1,9 +1,24 @@
 # Notes & Sermon Outlines
 
-## For the pastor: putting your outline in the app
+## For the pastor: sending your outline to members
 
-When you add or edit a sermon (Sermons → Add sermon, or Edit on a sermon), type or paste
-your outline into the **Outline** box. Write it the way you already do:
+Send the outline before Sunday and members find it waiting at the top of their **Notes** tab
+("Sun, Dec 13 · Sermon outline"), with a notes box under each main point. Any of these opens
+the same form, dated for the coming Sunday:
+
+- **Sermon Workshop**: on a preparation, **Send outline to members**. It fills in the title, the
+  text, the day it's to be preached, and the outline from Step 10's proposition and Step 13's
+  headings. Change anything before sending.
+- **Pastor's Desk**: **Send sermon outline** at the top, or **Send outline to members** on
+  this week's sermon card (it shows "Outline sent to members" once it's done).
+- **Sermons** → **Post a sermon outline**, or **Admin** → **Post a sermon outline**.
+
+Sending again for the same Sunday replaces the outline already sent; members' notes stay with it.
+You don't add the recording: when the sermon goes up on the church website, the app joins it to
+the outline you sent (preached within three days, with the same title or the same chapter), so
+members' notes and the recording end up on one sermon.
+
+Type or paste your outline into the **Outline** box the way you already write it:
 
 ```
 David, the shepherd king, sings of the Shepherd who keeps him.
@@ -30,7 +45,7 @@ A live preview under the box shows exactly what members will see. Put the sermon
 (e.g. "Psalm 23") in the **Scripture** field; that's what "v. 4" refers to. It also links the
 sermon from that chapter in the Bible ("Preached here").
 
-Post the outline before the service so people can follow along and take notes as you preach.
+For a sermon that's already on the website, open it and tap **Add outline** (or **Edit outline**).
 
 ## For everyone: the Notes tab
 
@@ -58,8 +73,9 @@ that chapter and paragraph, highlighted for a moment. Paragraphs you've written 
 
 ### Notes on sermons and the Bible
 
-- **During a sermon**: open the sermon (Home → Latest sermon, Sermons, or Notes → Sermons)
-  and tap **Take notes with the outline**.
+- **During a sermon**: the top of the **Notes** tab shows this Sunday's outline once the pastor
+  has sent it; tap **Take notes with the outline**. (Or open the sermon from Home, Sermons, or
+  Notes → Sermons.)
 - **While reading the Bible**: tap a verse (or several), then tap the ✎ note button.
 - **Any note**: mention a passage like "Romans 8:28" and the note is linked to it automatically.
 

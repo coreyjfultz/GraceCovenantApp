@@ -13,7 +13,7 @@ export default function Admin() {
 
   const items: { title: string; subtitle: string; icon: IconName; href: Href; badge?: number }[] = [
     { title: 'Members', subtitle: 'Approve new accounts, assign roles', icon: 'people-outline', href: '/admin/members', badge: pending || undefined },
-    { title: 'Add a sermon', subtitle: 'Audio, video, notes', icon: 'headset-outline', href: '/admin/sermon' },
+    { title: 'Post a sermon outline', subtitle: 'Before the service, for members to take notes with', icon: 'headset-outline', href: '/admin/sermon' },
     { title: 'Add an event', subtitle: 'Calendar and sign-ups', icon: 'calendar-outline', href: '/admin/event' },
     { title: 'Serving schedule', subtitle: 'Who is serving when, open spots, put people on', icon: 'calendar-number-outline', href: '/admin/schedule' },
     { title: 'Add a need to serve', subtitle: 'Once or repeating: nursery, greeters, setup…', icon: 'hand-right-outline', href: '/admin/opportunity' },

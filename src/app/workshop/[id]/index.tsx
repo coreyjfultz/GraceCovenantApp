@@ -8,6 +8,7 @@ import { formatReference } from '@/lib/bible/books';
 import { confirm, notify } from '@/lib/dialogs';
 import { formatDate, parseLocalDate } from '@/lib/format';
 import { space, useTheme } from '@/lib/theme';
+import { sendOutline } from '@/lib/workshop/send';
 import { hasWork, nextStep, passageRef, progress, STATUS_LABELS, stepWork, usePrepSync, usePreps } from '@/lib/workshop/preps';
 import { PHASES, STEPS, WHEN_TIME_COLLAPSES } from '@/lib/workshop/workbook';
 
@@ -65,6 +66,7 @@ function Overview() {
           {next ? <Button small icon="arrow-forward" title={`Step ${next.n}`} onPress={() => router.push({ pathname: '/workshop/[id]/[step]', params: { id: p.id, step: String(next.n) } })} /> : null}
           <Button small variant="secondary" icon="search-outline" title="Study the passage" onPress={() => router.push({ pathname: '/workshop/[id]/study', params: { id: p.id } })} />
           <Button small variant="secondary" icon="print-outline" title="Compile" onPress={() => router.push({ pathname: '/workshop/[id]/compile', params: { id: p.id } })} />
+          <Button small variant="secondary" icon="megaphone-outline" title="Send outline to members" onPress={() => sendOutline(p)} />
           {!editing ? <Button small variant="ghost" icon="create-outline" title="Edit details" onPress={startEdit} /> : null}
         </Row>
       </Card>

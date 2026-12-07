@@ -32,6 +32,12 @@ export function parseLocalDate(ymd: string) {
 export function toYMD(d: Date) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+/** The coming Sunday as YYYY-MM-DD (today, if today is Sunday). */
+export function nextSunday(from: Date) {
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+  d.setDate(d.getDate() + ((7 - d.getDay()) % 7));
+  return toYMD(d);
+}
 export function sameDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
