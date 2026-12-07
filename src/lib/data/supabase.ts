@@ -60,6 +60,27 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     return false;
   }
 
+  /** Sign in with Apple, built into iOS: Apple vouches for the person with a signed token the server checks. */
+  async function signInWithApple() {
+    const Apple = await import('expo-apple-authentication');
+    let cred: Awaited<ReturnType<typeof Apple.signInAsync>>;
+    try {
+      cred = await Apple.signInAsync({ requestedScopes: [Apple.AppleAuthenticationScope.FULL_NAME, Apple.AppleAuthenticationScope.EMAIL] });
+    } catch (e) {
+      if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return false;
+      throw e;
+    }
+    if (!cred.identityToken) throw new Error('Apple didn’t confirm the sign-in. Please try again.');
+    const data = check(await sb.auth.signInWithIdToken({ provider: 'apple', token: cred.identityToken }));
+    // Apple gives the person's name only the first time they sign in to the app; keep it.
+    const name = [cred.fullName?.givenName, cred.fullName?.familyName].filter(Boolean).join(' ').trim();
+    if (name && data.user) {
+      await sb.auth.updateUser({ data: { full_name: name } });
+      await sb.from('profiles').update({ full_name: name }).eq('id', data.user.id).eq('full_name', '');
+    }
+    return true;
+  }
+
   return {
     mode: 'supabase',
 
@@ -93,12 +114,17 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
         const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey! } });
         if (!res.ok) return [];
         const s = (await res.json()) as { external?: Record<string, boolean> };
-        return (['google', 'azure', 'apple'] as OAuthProvider[]).filter((p) => s.external?.[p]);
+        const on = (['google', 'azure', 'apple'] as OAuthProvider[]).filter((p) => s.external?.[p]);
+        // Apple is offered on iPhones and iPads only, where it's built in; elsewhere Google and Microsoft are enough.
+        if (Platform.OS !== 'ios') return on.filter((p) => p !== 'apple');
+        // Apple's rule (App Store guideline 4.8): an iPhone app offering Google or Microsoft must offer Apple too.
+        return on.includes('apple') ? ['apple', ...on.filter((p) => p !== 'apple')] : [];
       } catch {
         return [];
       }
     },
     async signInWithProvider(provider) {
+      if (provider === 'apple' && Platform.OS === 'ios') return signInWithApple();
       // The provider sends the person back here (the server must list it in ADDITIONAL_REDIRECT_URLS).
       const redirectTo = Platform.OS === 'web' ? `${window.location.origin}/auth-callback` : Linking.createURL('auth-callback');
       const data = check(

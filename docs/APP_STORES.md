@@ -69,6 +69,8 @@ confirm the church is a real organization.
 
 ## Step 4 — Building and submitting the app
 
+**The iPhone app's full steps are in `docs/APP_STORE.md`.** What follows is the general outline.
+
 **Android is built without Expo:** the GitHub workflow makes the Google Play `.aab` with its own
 upload key; see `docs/GOOGLE_PLAY.md`. The rest of this step is for the iPhone app (and an
 alternative for Android).

@@ -1,0 +1,49 @@
+# Builds the iPhone and iPad app on Expo's build service (EAS) and sends it to App Store Connect,
+# where it appears in TestFlight and can be submitted for review. See docs/APP_STORE.md.
+#
+# Run it from GitHub: Actions → "iPhone app" → Run workflow. This run only starts the build and
+# finishes in a minute or two; the build itself takes about 20 minutes on Expo, and Apple then
+# processes it for another 10–30 minutes. Expo emails the Expo account when it's done.
+#
+# Needs, once: the EXPO_TOKEN secret, and a first build made from a computer so that Expo holds
+# the church's Apple signing certificate and App Store Connect key (docs/APP_STORE.md, step 4).
+name: iPhone app
+
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: Send it to App Store Connect (TestFlight) when it's built
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Check
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          [ -n "$EXPO_TOKEN" ] || { echo "::error::Add the EXPO_TOKEN secret first (docs/APP_STORE.md)."; exit 1; }
+          node -e "
+            const e = require('./app.json').expo;
+            if (!e.extra?.eas?.projectId) { console.log('::error::app.json has no Expo project ID yet (docs/APP_STORE.md, step 3).'); process.exit(1); }
+            if (String(e.ios.buildNumber) !== String(e.android.versionCode)) { console.log('::error::ios.buildNumber (' + e.ios.buildNumber + ') should match android.versionCode (' + e.android.versionCode + ').'); process.exit(1); }
+            console.log('Version ' + e.version + ' (' + e.ios.buildNumber + ')');"
+
+      - name: Install
+        run: npm ci
+
+      - name: Build on Expo
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: npx eas-cli@latest build --platform ios --profile production --non-interactive --no-wait ${{ inputs.submit && '--auto-submit' || '' }}

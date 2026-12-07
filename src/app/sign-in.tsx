@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
+import * as Apple from 'expo-apple-authentication';
 
 import { Button, Field, Note, Screen, Segmented, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
@@ -26,7 +27,7 @@ export default function SignIn() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { colors } = useTheme();
+  const { colors, isDark: dark } = useTheme();
   // Google, Microsoft or Apple, when the church's server has them turned on.
   const providers = useAsync(() => api.oauthProviders(), []).data ?? [];
   const [via, setVia] = useState<OAuthProvider | null>(null);
@@ -152,10 +153,22 @@ export default function SignIn() {
             <Txt variant="small">or</Txt>
             <View style={[styles.line, { backgroundColor: colors.border }]} />
           </View>
-          {providers.map((p) => (
-            <Button key={p} variant="secondary" icon={PROVIDERS[p].icon} title={PROVIDERS[p].label} loading={via === p} disabled={!!via} onPress={() => withProvider(p)} style={{ marginBottom: space.sm }} />
-          ))}
-          {mode === 'up' ? <Txt variant="small" style={{ textAlign: 'center' }}>With Google or Microsoft there’s no password to remember; your name and email come from that account.</Txt> : null}
+          {providers.map((p) =>
+            // On iPhone, Apple's own button (Apple requires its look).
+            p === 'apple' && Platform.OS === 'ios' ? (
+              <Apple.AppleAuthenticationButton
+                key={p}
+                buttonType={mode === 'up' ? Apple.AppleAuthenticationButtonType.SIGN_UP : Apple.AppleAuthenticationButtonType.CONTINUE}
+                buttonStyle={dark ? Apple.AppleAuthenticationButtonStyle.WHITE : Apple.AppleAuthenticationButtonStyle.BLACK}
+                cornerRadius={10}
+                style={{ height: 48, marginBottom: space.sm, opacity: via ? 0.5 : 1 }}
+                onPress={() => !via && withProvider(p)}
+              />
+            ) : (
+              <Button key={p} variant="secondary" icon={PROVIDERS[p].icon} title={PROVIDERS[p].label} loading={via === p} disabled={!!via} onPress={() => withProvider(p)} style={{ marginBottom: space.sm }} />
+            ),
+          )}
+          {mode === 'up' ? <Txt variant="small" style={{ textAlign: 'center' }}>With {providers.includes('apple') ? 'Apple, Google or Microsoft' : 'Google or Microsoft'} there’s no password to remember; your name and email come from that account.</Txt> : null}
         </>
       ) : null}
       {mode === 'up' ? (

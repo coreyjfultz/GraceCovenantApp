@@ -109,10 +109,9 @@ If the browser shows an error instead:
 | "Error getting user email from external provider" (Microsoft) | Step 4 of Microsoft: the **email** optional claim |
 | "Unsupported provider: provider is not enabled" | `GOOGLE_ENABLED` / `AZURE_ENABLED` not `true`, or `install-app.sh` not run since |
 
-## Apple (later, with the App Store)
+## Apple (iPhone and iPad)
 
-Sign in with Apple needs the Apple Developer Program ($99 a year), which the iPhone App Store
-needs anyway, and Apple requires it in the iPhone app once Google or Microsoft sign-in is
-offered there (App Store guideline 4.8). The server is ready for it (`APPLE_ENABLED`,
-`APPLE_CLIENT_ID`, `APPLE_SECRET` in `.env`); the setup will be added here when the church
-joins the program. Apple's secret expires every 6 months and has to be made again.
+Apple requires Sign in with Apple in an iPhone app that offers Google or Microsoft (App Store
+guideline 4.8), so on iPhones and iPads the Google and Microsoft buttons appear only once Apple is
+turned on too. It uses the sign-in built into iOS, so it needs no secret: set it up with the App
+Store, `docs/APP_STORE.md` step 6. Android and Windows don't show it.

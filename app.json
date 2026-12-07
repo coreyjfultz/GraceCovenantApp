@@ -9,11 +9,12 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "bundleIdentifier": "com.gracecovenantchurch.app",
+      "usesAppleSignIn": true,
       "supportsTablet": true,
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "19"
+      "buildNumber": "20"
     },
     "android": {
       "adaptiveIcon": {
@@ -59,6 +60,7 @@
         }
       ],
       "expo-sharing",
+      "expo-apple-authentication",
       "expo-web-browser",
       "expo-asset",
       [
