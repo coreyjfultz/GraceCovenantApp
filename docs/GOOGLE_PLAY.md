@@ -48,10 +48,10 @@ Play Console → the app → **Dashboard** lists what's needed under *Set up you
 | Content rating | Questionnaire: category *Reference, News, or Educational* (or *Social* if asked about user content: members can post messages and prayer requests, moderated by church admins); no violence etc. Result: Everyone / all ages. |
 | Target audience | 18 and over (the app is for the congregation; not designed for children) |
 | News app | No |
-| Data safety | Collected: **name, email, phone (optional)**, **photos (optional, profile picture)**, **messages and other user content** (prayer requests, chat, notes, studies), **app activity** (sign-ups), **device ID** (for notifications). All *linked to the user*, *not shared* with third parties, *not used for ads or tracking*, encrypted in transit, and **users can request deletion** (in the app and at the privacy page). |
+| Data safety | Collected: **name, email, phone (optional)**, **photos (optional, profile picture)**, **messages and other user content** (prayer requests, chat, notes, studies, the private prayer closet), **app activity** (event and serving sign-ups, supply pledges), **device ID** (for notifications). All *linked to the user*, *not shared* with third parties, *not used for ads or tracking*, encrypted in transit, and **users can request deletion** (in the app and at the privacy page). |
 | Account deletion | In the app: Profile → Delete my account. Web link: `https://gracecovenant-church.com/privacy/` (its *Deleting your account* section). |
 | Government app / financial features / health | No |
-| Store listing | Text and images ready in `store/google-play/` (`listing.md`, the 512×512 icon, the 1024×500 feature graphic and six phone screenshots). |
+| Store listing | Text and images ready in `store/google-play/` (`listing.md`, the 512×512 icon, the 1024×500 feature graphic and eight phone screenshots). |
 
 A new **personal** developer account has to run a *closed test* with at least 12 testers for 14
 days before it can publish to Production; an **organization** account doesn't.

@@ -2,7 +2,7 @@
 
 Paste into Play Console → the app → **Grow users → Store presence → Main store listing**.
 Images in this folder: `icon-512.png` (app icon), `feature-graphic-1024x500.png`, and the phone
-screenshots `1-home.png` … `6-study.png` (1080×1920).
+screenshots `1-home.png` … `8-prayer-closet.png` (1080×1920). Upload the screenshots in that order.
 
 ## App name (30 characters)
 
@@ -31,16 +31,25 @@ STUDY
   helps you into your study
 • Nave's Topical Bible, and doctrines with their Scripture proofs
 • Devotionals: Spurgeon's Morning and Evening, Robert Hawker, William Jay and more
-• The church hymnal
+
+THE HYMNAL AND PSALTER
+• The Grace Covenant Church Hymnal: 539 hymns and the Scottish Metrical Psalter of 1650
+• Organ accompaniment for every tune, with the words highlighting line by line as it plays
+• Slow it down to learn a new hymn; search by number, first line, tune or topic
 
 SERMONS
 • Listen to and watch Grace Covenant's sermons, by book of the Bible, preacher or series
 • See which sermons were preached on the chapter you're reading
 
-FOR MEMBERS
+PRAYER
+• Your own prayer closet: a private prayer list for each day of the week, reminders, a prayer
+  journal and a record of answered prayer. Only you can read it.
 • Prayer requests, shared with the church or kept for the pastors
+
+FOR MEMBERS
 • Messages and groups
-• Events, sign-ups, the church calendar and volunteer opportunities
+• Events, the church calendar, and serving: sign up, see your own serving schedule, and say
+  what supplies you'll bring
 • Giving, through the church's giving page
 
 Anyone can read the Bible, the library and the sermons. Prayer requests, messages and the
