@@ -2,6 +2,7 @@
   "expo": {
     "name": "Grace Covenant",
     "slug": "grace-covenant-app",
+    "owner": "pastorcoreyfultz",
     "version": "0.6.6",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -75,6 +76,11 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "2dbc9a12-575b-4b22-a6ec-60d4a141d611"
+      }
     }
   }
 }

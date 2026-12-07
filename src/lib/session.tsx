@@ -35,9 +35,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return api.onAuthChange(refresh);
   }, [refresh]);
 
+  // Members waiting for approval register too, so they hear when they're approved.
   useEffect(() => {
-    if (profile?.approved && api.mode === 'supabase') registerForPush();
-  }, [profile?.id, profile?.approved]);
+    if (profile && api.mode === 'supabase') registerForPush();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile?.id]);
 
   const role = profile?.role ?? 'member';
   return (
