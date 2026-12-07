@@ -1,16 +1,56 @@
 # The Hymnal
 
-The hymnal lives in two places:
+The app's hymnal is the **Grace Covenant Church Hymnal**:
+- 539 hymns, in number order under the book's 14 sections;
+- the Scottish Metrical Psalter of 1650 (184 entries, including the parts of Psalm 119 and
+  second versions).
 
+The words and numbers match the printed text edition.
+
+## Where it comes from
+
+The hymnal is built in its own project (OneDrive: *Grace Covenant Church › Music › Hymnal
+Creation*), which exports what the app needs to `hymnal-source/` in this repository:
+- the words and details of every hymn and psalm;
+- one MIDI file per tune, from the same engraving as the Music Edition;
+- where each sung line starts in its tune.
+
+See `hymnal-source/README.md`.
+
+To bring a new export into the app:
+
+```sh
+python3 scripts/hymnal/import_gcc.py --audio   # words → content/hymnal/hymnal.json, and the recordings
+npm run content:index
+npm run content:publish                        # puts new recordings on the church website
 ```
-content/hymnal/hymnal.json     ← the words and details of every hymn
-content/hymnal/audio/          ← accompaniment recordings (.mp3 or .m4a)
-```
 
-After changing either, run `npm run content:index`.
+- **Words:** `import_gcc.py` writes `content/hymnal/hymnal.json`, which is built into the app.
+- **Recordings:** with `--audio`, it makes an organ recording of each tune: the last line as an
+  introduction, then the tune once for each stanza, with a breath between. The words follow the
+  music automatically, because the import knows when each line starts. The recordings are about
+  800 MB, so they aren't built into the app.
+- **Publishing:** `content:publish` uploads the recordings to the church website
+  (`app-content/hymnal/`), and the app streams them from there.
+- **Unchanged tunes:** each recording's name carries a hash of its tune and timing, so only changed
+  tunes are made and uploaded again.
 
-The app ships with seven public-domain sample hymns. Hymns 1 and 2 have demo organ
-accompaniment so you can see the follow-along feature work. Replace them with your hymnal.
+The recordings need `fluidsynth`, the `fluid-soundfont-gm` SoundFont, `ffmpeg` and the Python
+package `mido`.
+
+27 hymns have no music yet: 9 still need a tune, and 18 still need theirs read from a Hymns of Grace
+page. They show their words with a note saying the music is being prepared. Ten texts are marked
+as awaiting the copyright holders' permission. They are included by the church's decision.
+
+## Your own recordings
+
+To use a real recording for a hymn instead of the generated one:
+1. Put the file in `content/hymnal/audio/`, or host it and use its full `https://` link.
+2. Set that hymn's `audio` in `hymnal.json` to the file name or link.
+3. Record its line timings with the sync tool (below).
+
+`import_gcc.py` rewrites `hymnal.json`, so keep a note of such changes or add them to the
+importer.
 
 ## Adding a hymn
 

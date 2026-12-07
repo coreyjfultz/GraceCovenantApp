@@ -20,6 +20,8 @@ const isWeb = Platform.OS === 'web';
 
 export const isRemote = (src: ContentSource | null | undefined): src is RemoteFile => typeof src === 'object' && src != null;
 export const remoteUrl = (f: RemoteFile) => `${BASE}/${f.path}`;
+/** A file on the church's content host, streamed rather than kept (hymn recordings). */
+export const contentUrl = (path: string) => (BASE ? `${BASE}/${path}` : null);
 
 // ── where downloaded files live ──
 const root = () => new Directory(Paths.document, 'content');

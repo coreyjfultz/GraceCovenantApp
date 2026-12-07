@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Publish the library books and commentaries that the app downloads on demand.
+ * Publish the library books and commentaries that the app downloads on demand, and the hymnal's
+ * accompaniment recordings, which it streams.
  *
  *   npm run content:index          # first: decides what is built in vs downloaded (content/bundled.txt)
  *   npm run content:publish        # prepares .content-publish/app-content/ and uploads what's new
@@ -48,6 +49,18 @@ fs.writeFileSync(
   path.join(OUT, '.htaccess'),
   ['<IfModule mod_headers.c>', '  Header set Access-Control-Allow-Origin "*"', '  Header set Cache-Control "public, max-age=31536000, immutable"', '</IfModule>', 'Options -Indexes', ''].join('\n'),
 );
+// The hymnal's accompaniment recordings, made by scripts/hymnal/import_gcc.py --audio.
+const AUDIO = path.join(ROOT, '.content-publish', 'hymnal-audio');
+const hymnal = JSON.parse(fs.readFileSync(path.join(C, 'hymnal', 'hymnal.json'), 'utf8'));
+const wanted = (hymnal.hymns ?? []).map((h) => h.audio).filter((a) => a && a.startsWith('hymnal/'));
+const unmade = wanted.filter((a) => !fs.existsSync(path.join(AUDIO, path.basename(a))));
+if (unmade.length) console.log(`${unmade.length} hymn recordings aren't made yet (e.g. ${unmade[0]}): run python3 scripts/hymnal/import_gcc.py --audio. Skipping those.`);
+for (const a of wanted) {
+  if (unmade.includes(a)) continue;
+  fs.mkdirSync(path.join(OUT, 'hymnal'), { recursive: true });
+  fs.copyFileSync(path.join(AUDIO, path.basename(a)), path.join(OUT, a));
+  files.push({ from: null, to: a });
+}
 const bytes = files.reduce((n, f) => n + fs.statSync(path.join(OUT, f.to)).size, 0);
 console.log(`Prepared ${files.length} files (${(bytes / 1e6).toFixed(0)} MB) in ${path.relative(ROOT, OUT)}/`);
 

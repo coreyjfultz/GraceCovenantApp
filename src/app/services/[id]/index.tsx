@@ -10,7 +10,7 @@ import { Button, Card, Chip, Empty, ErrorNote, Field, Icon, IconButton, Loading,
 import { api, type PrayerRequest } from '@/lib/data';
 import { confirm, notify } from '@/lib/dialogs';
 import { formatDate, formatTime, parseLocalDate, timeAgo } from '@/lib/format';
-import { hymnal } from '@/lib/hymnal';
+import { firstLine, hymnal, hymnCitation, isPsalm, type Hymn } from '@/lib/hymnal';
 import { addDays, ymd } from '@/lib/pastoral/rhythm';
 import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { PartKind, Service, ServicePart } from '@/lib/pastoral/types';
@@ -352,22 +352,36 @@ function PartCard({
   );
 }
 
+/** Hymns in the hymnal that match what's typed: a number ("48", "Ps 23") or words of the title or first line. */
+function lookUp(text: string): Hymn[] {
+  const all = hymnal?.hymns ?? [];
+  const q = text.trim().toLowerCase();
+  if (!q || all.some((h) => hymnCitation(h).toLowerCase() === q)) return [];
+  const ps = q.match(/^(?:ps|psa|psalm)\.?\s*(\d+)$/);
+  if (ps) return all.filter((h) => isPsalm(h) && String(h.number) === ps[1]).slice(0, 6);
+  if (/^\d+$/.test(q)) return all.filter((h) => !isPsalm(h) && String(h.number) === q);
+  const words = q.split(/\s+/).filter((w) => w.length > 1);
+  if (!words.length) return [];
+  return all.filter((h) => words.every((w) => `${h.title} ${firstLine(h)}`.toLowerCase().includes(w))).slice(0, 6);
+}
+
 function HymnField({ p, sung, onChange }: { p: ServicePart; sung: string[]; onChange: (patch: Partial<ServicePart>) => void }) {
   const [more, setMore] = useState(false);
   // Hymns sung before, first: the doxology part offers the doxology.
   const doxology = /doxology/i.test(p.title);
   const before = sung.filter((h) => h !== p.hymn && (doxology ? /doxology/i.test(h) : !/doxology/i.test(h)));
+  const found = lookUp(p.hymn);
   return (
     <View>
-      <LiveField value={p.hymn} onCommit={(t) => onChange({ hymn: t })} placeholder="Hymn, as it should be printed: Holy, Holy, Holy - Hymn 48" style={{ marginBottom: 0 }} />
-      {before.length ? (
+      <LiveField value={p.hymn} onCommit={(t) => onChange({ hymn: t })} placeholder="Hymn number or title (48, Ps 23, Holy, Holy)" style={{ marginBottom: 0 }} />
+      {found.length ? (
+        <Row wrap style={{ marginTop: -space.sm }}>
+          {found.map((h) => <Chip key={h.id} label={`${isPsalm(h) ? h.title : `${h.number}. ${h.title}`}`} onPress={() => onChange({ hymn: hymnCitation(h) })} />)}
+        </Row>
+      ) : before.length ? (
         <Row wrap style={{ marginTop: -space.sm }}>
           {before.slice(0, more ? 40 : 6).map((h) => <Chip key={h} label={h} onPress={() => onChange({ hymn: h })} />)}
           {before.length > 6 ? <Chip label={more ? 'Fewer' : `${before.length - 6} more`} onPress={() => setMore(!more)} /> : null}
-        </Row>
-      ) : hymnal?.hymns.length ? (
-        <Row wrap style={{ marginTop: -space.sm }}>
-          {hymnal.hymns.slice(0, 12).map((h) => <Chip key={h.id} label={`${h.number}. ${h.title}`} selected={p.hymn === h.title} onPress={() => onChange({ hymn: h.title })} />)}
         </Row>
       ) : null}
     </View>

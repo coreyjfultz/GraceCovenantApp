@@ -505,8 +505,6 @@ export const libraryBooks: Record<string, ContentSource> = {
 export const hymnal: any = require('./hymnal/hymnal.json');
 
 export const hymnAudio: Record<string, any> = {
-  "001-old-hundredth.mp3": require("./hymnal/audio/001-old-hundredth.mp3"),
-  "002-doxology.mp3": require("./hymnal/audio/002-doxology.mp3"),
 };
 
 export const dailyVerses: any[] = require('./daily-verses.json');
