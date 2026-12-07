@@ -4,6 +4,7 @@ import { Linking } from 'react-native';
 import { Avatar, Group, ListItem, Note, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
 import { api } from '@/lib/data';
+import { usePendingMembers } from '@/lib/pendingMembers';
 import { useSession } from '@/lib/session';
 import { space, useTheme } from '@/lib/theme';
 
@@ -29,6 +30,7 @@ const STUDY: Item[] = [
 export default function More() {
   const { profile, isAdmin, isPastor } = useSession();
   const { colors } = useTheme();
+  const waiting = usePendingMembers();
   const list = (items: Item[]) => (
     <Group>
       {items.map((it, i) => (
@@ -61,6 +63,18 @@ export default function More() {
 
       {isAdmin ? (
         <Section title="Administration">
+          {waiting ? (
+            <Group style={{ marginBottom: space.md }}>
+              <ListItem
+                title={`${waiting} new member${waiting > 1 ? 's' : ''} waiting for approval`}
+                subtitle="Tap to approve"
+                icon="person-add"
+                iconColor={colors.accent}
+                onPress={() => router.push('/admin/members')}
+                last
+              />
+            </Group>
+          ) : null}
           <Group>
             <ListItem title="Admin dashboard" subtitle="Sermons, events, volunteers, groups, members" icon="shield-checkmark-outline" iconColor={colors.accent} onPress={() => router.push('/admin')} last={!isPastor} />
             {isPastor ? <ListItem title="Pastor’s Desk" subtitle="Today’s prayer list, the sermon week, reminders" icon="sunny-outline" iconColor={colors.accent} onPress={() => router.push('/pastor')} /> : null}

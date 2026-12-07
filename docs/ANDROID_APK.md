@@ -37,6 +37,6 @@ version is built by the same workflow with **store** ticked: see `docs/GOOGLE_PL
   (`npm run content:publish`). Built in: the Bible, confessions, catechisms, devotionals and a
   few books.
 - **Claude** works once the API key is on the server.
-- **Push notifications** (new prayer requests, messages) need an Expo project ID (`eas init`).
+- **Push notifications** (new members, prayer requests, messages) need setting up once: `docs/PUSH_NOTIFICATIONS.md`.
   The Pastor's Desk morning note and reminders work without it, because they're scheduled
   on the device.

@@ -1,10 +1,12 @@
-// Push notifications for new prayer requests (to pastors), new chat messages
-// (to the other people in the conversation), and being put on the serving schedule. Connect it with two Database Webhooks
-// (Supabase Dashboard → Database → Webhooks), on INSERT into public.prayer_requests
-// and public.messages, pointing at this function with header x-webhook-secret.
+// Push notifications: new prayer requests (to pastors), new chat messages (to the other people
+// in the conversation), being put on the serving schedule, someone new waiting for approval (to
+// pastors and admins), and being approved (to the member).
+// The database calls it (deploy/selfhost/install-app.sh, step 4) with header x-webhook-secret.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 import { sendPush, truncate } from '../_shared/push.ts';
+
+const CHURCH = Deno.env.get('CHURCH_NAME') ?? 'Grace Covenant Church';
 
 Deno.serve(async (req) => {
   if (req.headers.get('x-webhook-secret') !== Deno.env.get('WEBHOOK_SECRET')) return new Response('forbidden', { status: 403 });
@@ -57,6 +59,29 @@ Deno.serve(async (req) => {
     });
     const tokens = await tokensFor([record.user_id]);
     await sendPush(tokens.map((to) => ({ to, title: 'You’re on the serving schedule', body: `${o.title}, ${when}. Can you make it?`, data: { url: '/volunteer?tab=mine' } })));
+    return Response.json({ sent: tokens.length });
+  }
+  // Someone new is waiting for approval: sent once, when their profile is made (signed in with
+  // Google, Microsoft or Apple) or when they confirm their email address (signed up with a password).
+  if (table === 'new_member') {
+    const [{ data: m }, { data: auth }] = await Promise.all([
+      sb.from('profiles').select('full_name, email, approved').eq('id', record.id).maybeSingle(),
+      sb.auth.admin.getUserById(record.id),
+    ]);
+    if (!m || m.approved) return Response.json({ ignored: 'no one waiting' });
+    if (!auth?.user?.email_confirmed_at) return Response.json({ ignored: 'email not confirmed yet' });
+    const { data: approvers } = await sb.from('profiles').select('id').in('role', ['pastor', 'admin']).eq('approved', true);
+    const who = (m.full_name ?? '').trim() || m.email || auth.user.email || 'Someone';
+    const tokens = await tokensFor((approvers ?? []).map((a) => a.id));
+    await sendPush(tokens.map((to) => ({ to, title: 'New member waiting for approval', body: `${who} made an account. Tap to approve.`, data: { url: '/admin/members' } })));
+    return Response.json({ sent: tokens.length });
+  }
+  // A pastor or admin approved someone: tell them.
+  if (table === 'member_approved') {
+    const { data: m } = await sb.from('profiles').select('approved').eq('id', record.id).maybeSingle();
+    if (!m?.approved) return Response.json({ ignored: 'not approved' });
+    const tokens = await tokensFor([record.id]);
+    await sendPush(tokens.map((to) => ({ to, title: 'You’re approved', body: `Welcome to the ${CHURCH} app. The directory, messages and prayer requests are open to you now.`, data: { url: '/connect' } })));
     return Response.json({ sent: tokens.length });
   }
   return Response.json({ ignored: table });

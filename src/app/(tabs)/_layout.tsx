@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
+import { usePendingMembers } from '@/lib/pendingMembers';
 import { useTheme } from '@/lib/theme';
 
 type Name = React.ComponentProps<typeof Ionicons>['name'];
@@ -12,6 +13,7 @@ const icon = (on: Name, off: Name) =>
 
 export default function TabLayout() {
   const { colors } = useTheme();
+  const waiting = usePendingMembers();
   return (
     <Tabs
       screenOptions={{
@@ -27,7 +29,7 @@ export default function TabLayout() {
       <Tabs.Screen name="library" options={{ title: 'Library', tabBarIcon: icon('library', 'library-outline') }} />
       <Tabs.Screen name="notes" options={{ title: 'Notes', tabBarIcon: icon('create', 'create-outline') }} />
       <Tabs.Screen name="connect" options={{ title: 'Connect', tabBarIcon: icon('chatbubbles', 'chatbubbles-outline') }} />
-      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid', 'grid-outline') }} />
+      <Tabs.Screen name="more" options={{ title: 'More', tabBarIcon: icon('grid', 'grid-outline'), tabBarBadge: waiting || undefined }} />
     </Tabs>
   );
 }

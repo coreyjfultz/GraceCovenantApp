@@ -77,7 +77,7 @@ notes on (format in `docs/NOTES.md`). For audio, upload the MP3 to the
 
 ## 4. Push notifications (prayer requests → pastor, new messages, daily verse)
 
-1. Create an Expo account and run `npx eas-cli@latest init` (adds your project ID to app.json).
+1. Create an Expo account and run `npx eas-cli@latest init` (adds your project ID to app.json). For the church's self-hosted server and Android, follow `docs/PUSH_NOTIFICATIONS.md` instead.
 2. Deploy the functions and set their secrets:
    ```bash
    npx supabase functions deploy notify

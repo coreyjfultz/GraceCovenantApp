@@ -8,7 +8,7 @@
 #   1. creates .env.functions (the functions' secrets) if it doesn't exist yet,
 #   2. copies the app's server functions into Supabase and enables the church override,
 #   3. applies any database migrations not applied before,
-#   4. (re)creates the prayer/message notification hooks and the daily-verse schedule,
+#   4. (re)creates the notification hooks (prayer, messages, serving, new members) and the daily-verse schedule,
 #   5. restarts sign-in, so it picks up the church's email wording (docker-compose.church.yml).
 set -euo pipefail
 
@@ -84,6 +84,39 @@ drop trigger if exists church_notify_serving on public.volunteer_signups;
 create trigger church_notify_serving after insert on public.volunteer_signups
   for each row execute function supabase_functions.http_request(
     '$FN/notify', 'POST', '{"Content-Type":"application/json","x-webhook-secret":"$WEBHOOK_SECRET"}', '{}', '5000');
+
+-- New members waiting for approval (to pastors and admins), and members once approved: push (notify).
+-- "Waiting" is sent once the person can sign in: when their profile is made (Google, Microsoft,
+-- Apple) or when they confirm their email address (password accounts); notify checks which.
+create or replace function church_admin.notify_member() returns trigger
+language plpgsql security definer set search_path = public as \$f\$
+declare kind text;
+begin
+  if tg_table_schema = 'auth' then
+    if old.email_confirmed_at is null and new.email_confirmed_at is not null then kind := 'new_member'; end if;
+  elsif tg_op = 'INSERT' then
+    -- Only if already confirmed; otherwise the confirmation (above) sends it, so it goes once.
+    if not new.approved and exists (select 1 from auth.users u where u.id = new.id and u.email_confirmed_at is not null) then
+      kind := 'new_member';
+    end if;
+  elsif new.approved and not old.approved then
+    kind := 'member_approved';
+  end if;
+  if kind is not null then
+    perform net.http_post(
+      url := '$FN/notify',
+      body := jsonb_build_object('type', 'INSERT', 'table', kind, 'record', jsonb_build_object('id', new.id)),
+      headers := '{"Content-Type":"application/json","x-webhook-secret":"$WEBHOOK_SECRET"}'::jsonb);
+  end if;
+  return new;
+end \$f\$;
+
+drop trigger if exists church_notify_member on public.profiles;
+create trigger church_notify_member after insert or update of approved on public.profiles
+  for each row execute function church_admin.notify_member();
+drop trigger if exists church_notify_confirmed on auth.users;
+create trigger church_notify_confirmed after update of email_confirmed_at on auth.users
+  for each row execute function church_admin.notify_member();
 
 -- 10:30 UTC is 6:30 AM Eastern in winter. Change the time here, then run this script again.
 select cron.unschedule(jobid) from cron.job where jobname = 'daily-verse';
