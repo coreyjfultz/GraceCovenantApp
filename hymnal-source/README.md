@@ -113,6 +113,7 @@ These hymns have `midi: null` and no timing. All their words are still in `hymna
 - **Refrains:** every refrain is now timed from its words under the music. These were fixed on 2026-12-07: #104, #121, #143, #159, #164, #171, #214, #313, #318, #366, #372, #417, #482 and #498.
 - **#482 refrain** (2026-12-07): it now has its usual six lines in both printed editions and in `hymnal.json` (four lines were added).
 - **#164, #214, #366, #372** (2026-12-07): no longer printed from Hymns of Grace pages; they are engraved, so they now have MIDI. #164's stanzas 2–4 are hand-set to ADESTE FIDELES and wait for the music director's check.
+- **#155 O Little Town of Bethlehem** (2026-12-07): stanza 2 is now in its right order ("For Christ is born of Mary" first, "O morning stars, together" second). The draft had its two halves swapped.
 - **#498 tune changed** (2026-12-07): it is now GO YE, James McGranahan's own tune for this text (1886). It replaces Pilgrims.
 - **#313 tune changed** (2026-12-07): it is now St. Catherine. The old tune, He Leadeth Me, has a four-line refrain, and the text's refrain has two lines.
 - **Hymns of Grace settings:** 95 hymns are printed from Hymns of Grace pages with our words put in. Their MIDI is that page's tune, read from the page and set with our words. HoG copyright notices have been kept on the pages, and only pages without a © notice are used.
