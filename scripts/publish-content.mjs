@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Publish the library books and commentaries that the app downloads on demand, and the hymnal's
- * accompaniment recordings, which it streams.
+ * accompaniment recordings (organ and piano), which it streams.
  *
  *   npm run content:index          # first: decides what is built in vs downloaded (content/bundled.txt)
  *   npm run content:publish        # prepares .content-publish/app-content/ and uploads what's new
@@ -52,7 +52,7 @@ fs.writeFileSync(
 // The hymnal's accompaniment recordings, made by scripts/hymnal/import_gcc.py --audio.
 const AUDIO = path.join(ROOT, '.content-publish', 'hymnal-audio');
 const hymnal = JSON.parse(fs.readFileSync(path.join(C, 'hymnal', 'hymnal.json'), 'utf8'));
-const wanted = (hymnal.hymns ?? []).map((h) => h.audio).filter((a) => a && a.startsWith('hymnal/'));
+const wanted = (hymnal.hymns ?? []).flatMap((h) => [h.audio, ...Object.values(h.voices ?? {})]).filter((a) => a && a.startsWith('hymnal/'));
 const unmade = wanted.filter((a) => !fs.existsSync(path.join(AUDIO, path.basename(a))));
 if (unmade.length) console.log(`${unmade.length} hymn recordings aren't made yet (e.g. ${unmade[0]}): run python3 scripts/hymnal/import_gcc.py --audio. Skipping those.`);
 for (const a of wanted) {
