@@ -51,6 +51,7 @@ function Compiled() {
       <Txt variant="muted">{[doc.title !== doc.passage ? doc.passage : '', doc.unit ? `unit ${doc.unit}` : '', doc.preach_on ? `to be preached ${doc.preach_on}` : ''].filter(Boolean).join(' · ')}</Txt>
       <Row wrap style={{ marginTop: space.md }}>
         <Button small icon="print-outline" title={Platform.OS === 'web' ? 'Print' : 'Share'} onPress={print} />
+        <Button small variant="secondary" icon="create-outline" title="Write the sermon" onPress={() => router.push({ pathname: '/workshop/[id]/manuscript', params: { id: p.id } })} />
         <Button small variant="secondary" icon="copy-outline" title="Copy all" onPress={async () => { await Clipboard.setStringAsync(text); notify('Copied', 'Your preparation is on the clipboard.'); }} />
         {Platform.OS === 'web' ? <Button small variant="secondary" icon="share-outline" title="Share" onPress={() => Share.share({ message: text, title: doc.title }).catch(() => {})} /> : null}
       </Row>

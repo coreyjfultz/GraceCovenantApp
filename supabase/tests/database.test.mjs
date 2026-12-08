@@ -149,6 +149,9 @@ await as('admin', `update sermon_preps set title = 'hijack' where id = $1`, [pre
 ok("another pastor's update has no effect", (await q(`select title from sermon_preps where id = $1`, [prepId])).rows[0].title === 'All Things for Good');
 await expectFail('another pastor taking over a prep via upsert', () => as('admin', `insert into sermon_preps (id, title) values ($1, 'mine') on conflict (id) do update set title = excluded.title`, [prepId]));
 await as('admin', `update profiles set role = 'admin' where id = $1`, [U.admin]);
+await as('pastor', `update sermon_preps set manuscript = '<h1>All Things for Good</h1><p>Beloved…</p>' where id = $1`, [prepId]);
+ok('pastor writes the manuscript', (await as('pastor', `select manuscript from sermon_preps where id = $1`, [prepId])).rows[0].manuscript.startsWith('<h1>'));
+await expectFail('a manuscript over a million characters', () => as('pastor', `update sermon_preps set manuscript = repeat('x', 1000001) where id = $1`, [prepId]));
 await q(`insert into passage_insights (ref_key, data) values ('ROM.8.28', '{"doctrines":["providence"]}')`);
 ok('pastor reads shared passage insights', (await as('pastor', `select * from passage_insights`)).rows.length === 1);
 ok('member cannot read passage insights', (await as('alice', `select * from passage_insights`)).rows.length === 0);

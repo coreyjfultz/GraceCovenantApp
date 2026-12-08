@@ -56,7 +56,9 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   groups and resources. Prayer requests are the pastor's alone: only the pastor has the prayer inbox,
   and admins can neither read nor change requests.
 - **Sermon Workshop** (pastors): step-by-step sermon preparation with the library, doctrines
-  and Claude beside your notes. See `docs/SERMON_WORKSHOP.md`.
+  and Claude beside your notes, and a writing desk to write the sermon out in full beside your
+  notes and the Bible, printed on half sheets or full pages, as a Word file, or read from a
+  pulpit view. See `docs/SERMON_WORKSHOP.md`.
 - **Pastor's Desk** (pastors): a daily prayer list from the congregation (spread across the
   week), incoming prayer requests, reminders to check on people, and a gentle weekly rhythm
   for the sermon, with one morning note. See `docs/PASTORS_DESK.md`.

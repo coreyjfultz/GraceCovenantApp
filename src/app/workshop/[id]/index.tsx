@@ -64,6 +64,7 @@ function Overview() {
         <Txt variant="small" style={{ marginTop: 6 }}>{pr.done} of {pr.total} steps finished{next ? `. Next: Step ${next.n}, ${next.title}.` : '. Ready to compile.'}</Txt>
         <Row wrap style={{ marginTop: space.md }}>
           {next ? <Button small icon="arrow-forward" title={`Step ${next.n}`} onPress={() => router.push({ pathname: '/workshop/[id]/[step]', params: { id: p.id, step: String(next.n) } })} /> : null}
+          <Button small variant={next ? 'secondary' : 'primary'} icon="create-outline" title={p.manuscript ? 'Manuscript' : 'Write the sermon'} onPress={() => router.push({ pathname: '/workshop/[id]/manuscript', params: { id: p.id } })} />
           <Button small variant="secondary" icon="search-outline" title="Study the passage" onPress={() => router.push({ pathname: '/workshop/[id]/study', params: { id: p.id } })} />
           <Button small variant="secondary" icon="print-outline" title="Compile" onPress={() => router.push({ pathname: '/workshop/[id]/compile', params: { id: p.id } })} />
           <Button small variant="secondary" icon="megaphone-outline" title="Send outline to members" onPress={() => sendOutline(p)} />

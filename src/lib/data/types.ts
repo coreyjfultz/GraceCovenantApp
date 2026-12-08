@@ -152,6 +152,8 @@ export type PrepRecord = {
   /** step number → that step's status, fields, clips and photos (src/lib/workshop/preps.ts) */
   steps: Record<string, unknown>;
   insights: unknown | null;
+  /** The sermon written out in full (src/lib/workshop/manuscript.ts). */
+  manuscript?: string | null;
   sermon_id: string | null;
   deleted: boolean;
   created_at: string;

@@ -87,6 +87,43 @@ Workshop**, and only members with the **pastor** role can see it.
   - On a phone, or a tablet held upright, a small ✎ button in the corner opens the notes over
     the page.
 
+## Writing the sermon
+
+On a preparation, **Write the sermon** opens the writing desk: a page to write the whole sermon
+on, with your preparation and the Bible and books beside it.
+
+- **The page** works like Word: a title, headings and subheadings, quotations, bold, italic,
+  underline, highlight, bulleted and numbered lists, centring, and undo. Ctrl+B, Ctrl+I and Ctrl+U
+  work on a computer. Pasting from Word or a web page keeps the formatting and drops the rest.
+  It saves as you type and syncs to your other devices. The word count and an estimate of the
+  preaching time (130 words a minute) are in the toolbar.
+- **It starts from your outline**: the title, the proposition, and a heading for each division
+  (from Steps 10, 12 and 13), with Application and Conclusion. Delete any of it.
+- **My notes** (left): everything in the preparation so far, step by step. The arrow beside a note
+  puts it into the page where the cursor is; clips go in as quotations with their source.
+- **Bible & books** (right): the same tools as the steps (the text, its chapter, words,
+  cross-references, doctrines, confessions, commentaries, sermons, the library, devotionals and
+  Claude). **Clip** on any of them puts the passage into the page as a quotation.
+- **Layout**: on a wide screen the three sit side by side, and the two buttons at the top right
+  hide either side. On a narrower window the page has one side panel, and on a phone the three
+  are tabs.
+
+**Printing** (the printer button):
+- **Half sheets**: two pages side by side on landscape letter paper, each numbered at the bottom
+  right. Print, cut down the middle, and the halves stack in order (1, 2, 3, …).
+- **Full pages**: one page to a sheet, numbered at the bottom right.
+- **Text size**: larger or smaller, remembered for each layout. The page count updates as you
+  change it.
+- **PDF**: on a computer, choose "Save as PDF" as the printer; on a phone, **Save as PDF** shares it.
+- **Word file**: the manuscript as a .docx, set up the same way. For half sheets it uses Word's own
+  "2 pages per sheet" (Layout → Margins → Multiple pages), so Word prints it two to a landscape
+  sheet with the page numbers bottom right.
+
+**Pulpit view** (the easel button): the manuscript in large print with nothing else on the
+screen, for a tablet on the pulpit. Larger or smaller text, a light or dark page, and it can scroll
+by itself at a steady pace (faster or slower with the arrows; touch the page to stop). The
+screen stays on while it is open.
+
 ## Privacy
 
 - Preparations are stored in the `sermon_preps` table. Row-level security lets only their
@@ -94,7 +131,8 @@ Workshop**, and only members with the **pastor** role can see it.
   admins cannot see them.
 - Photos go in the private `sermon-prep` storage bucket, in a folder named for their owner.
   The app shows them through links that expire after an hour.
-- Work is saved on the device first and synced when online, like notes.
+- Work is saved on the device first and synced when online, like notes. The manuscript is kept
+  with its preparation (`sermon_preps.manuscript`), equally private.
 - **Claude's study of a passage is shared among pastors.** It is about the text, not about
   you, and it is cached in `passage_insights` so the same passage isn't studied twice.
   Help on a step and transcriptions are never stored on the server, except in your own
