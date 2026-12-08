@@ -7,7 +7,8 @@ Bring the GCC hymnal (hymnal-source/, exported from the hymnal project) into the
 
 The words, details and line timings go into content/hymnal/hymnal.json, which is built into the
 app. The accompaniment is too large for that (about 37 hours of music), so each recording is made
-from the hymn's MIDI and written to .content-publish/hymnal-audio/. `npm run content:publish`
+from the hymn's MIDI, on organ and again on piano (members choose), and written to
+.content-publish/hymnal-audio/. `npm run content:publish`
 puts them on the church website next to the library books (app-content/hymnal/), and the app
 streams them from there.
 
@@ -45,6 +46,15 @@ RENDER = {
     'rate': 44100,
 }
 SR = RENDER['rate']
+# The other accompaniments members can choose, each a General MIDI program. The organ's recordings
+# keep their names (RENDER above); each of these adds its own name to the file ("H12.….piano.m4a").
+VOICES = {
+    'piano': {'program': 0, 'version': 1},  # "Acoustic Grand Piano"
+}
+
+
+def render_for(voice):
+    return RENDER if voice == 'organ' else {**RENDER, **VOICES[voice]}
 
 
 def load():
@@ -104,10 +114,10 @@ def order_and_sync(stanzas, t):
     return [b[0] for b in blocks], {'intro': intro, 'lines': [at for b in blocks for at in b[2]]}
 
 
-def audio_name(h, t):
+def audio_name(h, t, voice='organ'):
     midi = open(os.path.join(SRC, t['midi']), 'rb').read()
-    key = hashlib.sha1(midi + json.dumps([t, RENDER], sort_keys=True).encode()).hexdigest()[:10]
-    return f"hymnal/{h['id']}.{key}.m4a"
+    key = hashlib.sha1(midi + json.dumps([t, render_for(voice)], sort_keys=True).encode()).hexdigest()[:10]
+    return f"hymnal/{h['id']}.{key}.m4a" if voice == 'organ' else f"hymnal/{h['id']}.{key}.{voice}.m4a"
 
 
 # ───────────────────────────── words ─────────────────────────────
@@ -154,6 +164,8 @@ def convert(h, timing):
     if t:
         order, sync = order_and_sync(stanzas, t)
         out['audio'] = audio_name(h, t)
+        # The same tune on other instruments, with the same timing, so `sync` fits them all.
+        out['voices'] = {v: audio_name(h, t, v) for v in VOICES}
         if order is not None:
             out['order'] = order
             out['sync'] = sync
@@ -188,7 +200,7 @@ def write_json(hymns, timing):
 
 # ───────────────────────────── audio ─────────────────────────────
 
-def organ_midi(src, dst):
+def voiced_midi(src, dst, program):
     import mido
     m = mido.MidiFile(src)
     channels = {msg.channel for tr in m.tracks for msg in tr if hasattr(msg, 'channel')}
@@ -196,7 +208,7 @@ def organ_midi(src, dst):
         tr[:] = [msg for msg in tr if msg.type != 'program_change']
     first = next((tr for tr in m.tracks if any(not msg.is_meta for msg in tr)), m.tracks[0])
     for ch in sorted(channels):
-        first.insert(0, mido.Message('program_change', program=RENDER['program'], channel=ch, time=0))
+        first.insert(0, mido.Message('program_change', program=program, channel=ch, time=0))
     m.save(dst)
 
 
@@ -209,15 +221,15 @@ def read_wav(path):
 
 
 def render_one(args):
-    h, t = args
+    h, t, voice = args
     import numpy as np
-    name = audio_name(h, t)
+    name = audio_name(h, t, voice)
     dest = os.path.join(OUT_AUDIO, os.path.basename(name))
     if os.path.exists(dest):
         return name, 'kept'
     with tempfile.TemporaryDirectory() as tmp:
-        mid = os.path.join(tmp, 'organ.mid')
-        organ_midi(os.path.join(SRC, t['midi']), mid)
+        mid = os.path.join(tmp, 'tune.mid')
+        voiced_midi(os.path.join(SRC, t['midi']), mid, render_for(voice)['program'])
         raw = os.path.join(tmp, 'pass.wav')
         subprocess.run(['fluidsynth', '-ni', '-g', str(RENDER['gain']), '-r', str(SR), '-F', raw, SOUNDFONT, mid],
                        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -262,14 +274,15 @@ def render_one(args):
 
 def make_audio(hymns, timing, only=None):
     os.makedirs(OUT_AUDIO, exist_ok=True)
-    jobs = [(h, timing[h['id']]) for h in hymns if h.get('midi') and h['id'] in timing and (not only or h['id'] in only)]
+    jobs = [(h, timing[h['id']], v) for h in hymns if h.get('midi') and h['id'] in timing and (not only or h['id'] in only)
+            for v in ['organ', *VOICES]]
     made = 0
     with ProcessPoolExecutor(max_workers=os.cpu_count()) as ex:
         for i, (name, what) in enumerate(ex.map(render_one, jobs), 1):
             made += what == 'made'
             if i % 25 == 0 or i == len(jobs):
                 print(f"  {i}/{len(jobs)} recordings ({made} made)", flush=True)
-    keep = {os.path.basename(audio_name(h, t)) for h, t in jobs}
+    keep = {os.path.basename(audio_name(h, t, v)) for h, t, v in jobs}
     if not only:
         for f in os.listdir(OUT_AUDIO):
             if f.endswith('.m4a') and f not in keep:

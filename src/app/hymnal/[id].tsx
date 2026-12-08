@@ -1,15 +1,16 @@
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AudioControls } from '@/components/AudioControls';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
-import { Button, Empty, Icon, IconButton, Row, Txt } from '@/components/ui';
+import { Button, Empty, Icon, IconButton, Row, Segmented, Txt } from '@/components/ui';
 import { parseReference } from '@/lib/bible/books';
 import { openBible } from '@/lib/bible/state';
 import { audioSource, getHymn, hymnName, isPsalm, lineAt, performance, useSyncOverrides } from '@/lib/hymnal';
+import { usePrefs, type HymnVoice } from '@/lib/prefs';
 import { useSession } from '@/lib/session';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
 
@@ -28,9 +29,23 @@ function HymnView({ id }: { id: string }) {
   const { isAdmin } = useSession();
   const [overrides] = useSyncOverrides();
   const sync = overrides[id] ?? hymn.sync ?? null;
-  const source = audioSource(hymn);
-  const player = useAudioPlayer(source, { updateInterval: 100 });
+  const { prefs, setPref, loaded } = usePrefs();
+  const voices = hymn.voices?.piano ? (['organ', 'piano'] as const) : null;
+  const voice: HymnVoice = voices ? prefs.hymnVoice : 'organ';
+  const source = audioSource(hymn, voice);
+  // The player keeps its first recording; a change of instrument swaps it in place (below).
+  const [initial] = useState(source);
+  const player = useAudioPlayer(initial, { updateInterval: 100 });
   const status = useAudioPlayerStatus(player);
+  const playing = useRef(source);
+  useEffect(() => {
+    if (!loaded || !source || playing.current === source) return;
+    playing.current = source;
+    // Same tune, same timing: carry on from the same place on the other instrument.
+    const at = player.currentTime;
+    player.replace(source);
+    if (at > 0) player.seekTo(at);
+  }, [source, loaded, player]);
   const [follow, setFollow] = useState(true);
   const [settings, setSettings] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -41,9 +56,9 @@ function HymnView({ id }: { id: string }) {
     setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true, interruptionMode: 'doNotMix' }).catch(() => {});
   }, []);
 
-  const blocks = useMemo(() => performance(hymn), [hymn]);
+  const blocks = performance(hymn);
   // flat index → [block, line]
-  const flat = useMemo(() => blocks.flatMap((b, bi) => b.stanza.lines.map((_, li) => [bi, li] as const)), [blocks]);
+  const flat = blocks.flatMap((b, bi) => b.stanza.lines.map((_, li) => [bi, li] as const));
   const current = source && (status.playing || status.currentTime > 0) ? lineAt(sync, status.currentTime) : -1;
   const inIntro = !!sync && status.playing && current === -1;
 
@@ -157,6 +172,14 @@ function HymnView({ id }: { id: string }) {
                 <Icon name="information-circle-outline" size={16} color={app.textMuted} />
                 <Txt variant="small" style={{ flex: 1 }}>Words aren’t synced to this recording yet{isAdmin ? ' — tap the timer icon above to sync them.' : '.'}</Txt>
               </View>
+            ) : null}
+            {voices ? (
+              <Segmented
+                options={voices.map((v) => ({ value: v, label: v === 'organ' ? 'Organ' : 'Piano' }))}
+                value={voice}
+                onChange={(v) => setPref('hymnVoice', v)}
+                style={{ alignSelf: 'center', marginBottom: space.sm, minWidth: 200 }}
+              />
             ) : null}
             <AudioControls player={player} status={status} skip={10} speeds={[0.8, 0.9, 1, 1.1]} />
           </View>

@@ -29,7 +29,7 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   require of me here?), and clips from the commentaries and the library. Private, and synced.
   See `docs/STUDY.md`.
 - **Hymnal**: the Grace Covenant Church Hymnal, 539 hymns and the Scottish Metrical Psalter, with
-  organ accompaniment for every tune, where the current line highlights and scrolls as the music
+  organ or piano accompaniment for every tune, where the current line highlights and scrolls as the music
   plays. Practice speeds, and a tap-to-sync tool. See `docs/HYMNAL.md`.
 - **Verse of the day**: on the Home screen, by optional daily reminder, and by server push.
 - **Notes tab**: sermon, Bible, book and general notes in one place. The pastor posts the sermon

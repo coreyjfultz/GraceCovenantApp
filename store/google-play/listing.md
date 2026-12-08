@@ -34,7 +34,7 @@ STUDY
 
 THE HYMNAL AND PSALTER
 • The Grace Covenant Church Hymnal: 539 hymns and the Scottish Metrical Psalter of 1650
-• Organ accompaniment for every tune, with the words highlighting line by line as it plays
+• Organ or piano accompaniment for every tune, with the words highlighting line by line as it plays
 • Slow it down to learn a new hymn; search by number, first line, tune or topic
 
 SERMONS

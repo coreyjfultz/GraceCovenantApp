@@ -26,10 +26,14 @@ npm run content:publish                        # puts new recordings on the chur
 ```
 
 - **Words:** `import_gcc.py` writes `content/hymnal/hymnal.json`, which is built into the app.
-- **Recordings:** with `--audio`, it makes an organ recording of each tune: the last line as an
-  introduction, then the tune once for each stanza, with a breath between. The words follow the
-  music automatically, because the import knows when each line starts. The recordings are about
-  800 MB, so they aren't built into the app.
+- **Recordings:** with `--audio`, it makes a recording of each tune on organ and again on piano:
+  the last line as an introduction, then the tune once for each stanza, with a breath between. The
+  words follow the music automatically, because the import knows when each line starts. Both
+  instruments use the same timing, so members can switch between **Organ** and **Piano** on the
+  hymn page, even partway through, and the app remembers their choice. The recordings are about
+  1.6 GB (800 MB per instrument), so they aren't built into the app.
+- **Another instrument:** add it to `VOICES` in `import_gcc.py` with its General MIDI program
+  number, and to `voices` in `src/lib/hymnal.ts` and the switch in `src/app/hymnal/[id].tsx`.
 - **Publishing:** `content:publish` uploads the recordings to the church website
   (`app-content/hymnal/`), and the app streams them from there.
 - **Unchanged tunes:** each recording's name carries a hash of its tune and timing, so only changed
@@ -48,6 +52,7 @@ To use a real recording for a hymn instead of the generated one:
 1. Put the file in `content/hymnal/audio/`, or host it and use its full `https://` link.
 2. Set that hymn's `audio` in `hymnal.json` to the file name or link.
 3. Record its line timings with the sync tool (below).
+4. Remove that hymn's `voices`, or it will still offer the generated piano.
 
 `import_gcc.py` rewrites `hymnal.json`, so keep a note of such changes or add them to the
 importer.

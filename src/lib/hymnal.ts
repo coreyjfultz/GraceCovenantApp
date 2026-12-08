@@ -14,6 +14,8 @@ export type Hymn = {
   motto?: string; scripture?: string; topics?: string[]; copyright?: string;
   /** A bundled file name, a full https link, or a path on the church's content host ("hymnal/H12.3fa9c2e1d0.m4a"). */
   audio?: string | null; audioNote?: string;
+  /** The same tune on other instruments, with the same timing (`audio` is the organ). */
+  voices?: { piano?: string };
   /** The stanzas in sung order: stanza labels, or indexes into `stanzas`. */
   stanzas: Stanza[]; order?: (string | number)[]; sync?: HymnSync | null;
 };
@@ -46,10 +48,12 @@ export function performanceLines(h: Hymn) {
   return out;
 }
 
-export function audioSource(h: Hymn): number | string | null {
-  if (!h.audio) return null;
-  if (/^https?:\/\//.test(h.audio)) return h.audio;
-  return hymnAudio[h.audio] ?? contentUrl(h.audio);
+/** The recording to play: the organ, or another instrument if the hymn has one. */
+export function audioSource(h: Hymn, voice: 'organ' | 'piano' = 'organ'): number | string | null {
+  const file = (voice !== 'organ' && h.voices?.[voice]) || h.audio;
+  if (!file) return null;
+  if (/^https?:\/\//.test(file)) return file;
+  return hymnAudio[file] ?? contentUrl(file);
 }
 
 /** Index of the line being sung at `time`, or -1 during the introduction. */

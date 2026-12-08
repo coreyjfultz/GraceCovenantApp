@@ -12,7 +12,11 @@ export type Prefs = {
   paragraphMode: boolean;
   dailyVerseReminder: boolean;
   dailyVerseTime: string; // "HH:MM"
+  /** Which accompaniment the hymnal plays. */
+  hymnVoice: HymnVoice;
 };
+
+export type HymnVoice = 'organ' | 'piano';
 
 export const defaultPrefs: Prefs = {
   appearance: 'system',
@@ -24,6 +28,7 @@ export const defaultPrefs: Prefs = {
   paragraphMode: false,
   dailyVerseReminder: false,
   dailyVerseTime: '07:00',
+  hymnVoice: 'organ',
 };
 
 export function usePrefs() {
