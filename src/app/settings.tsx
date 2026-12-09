@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
@@ -95,6 +96,8 @@ export default function Settings() {
       </Section>
 
       {Platform.OS !== 'web' ? <OfflineLibrary /> : null}
+
+      <Txt variant="small" style={{ marginTop: space.xl, textAlign: 'center', color: colors.textMuted }}>Version {Constants.expoConfig?.version ?? '?'}</Txt>
     </Screen>
   );
 }
