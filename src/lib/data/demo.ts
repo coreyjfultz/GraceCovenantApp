@@ -4,7 +4,7 @@
  */
 import { getJSON, setJSON } from '../storage';
 import type {
-  Backend, ChurchEvent, Conversation, EventSignup, Message, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
+  Backend, ChurchEvent, Conversation, EventSignup, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
 } from './types';
 
 const ME = 'demo-me';
@@ -36,6 +36,8 @@ type DB = {
   messages: Message[];
   reads: Record<string, string>;
   resources: Resource[];
+  blocks: string[]; // people I've blocked
+  reports: (MessageReport & { open: boolean })[];
 };
 
 type DemoSignup = { user_id: string; status: ServeStatus; assigned: boolean };
@@ -111,7 +113,7 @@ function seed(): DB {
     { id: 'r6', title: 'Monergism', category: 'Sermons & Teaching', url: 'https://www.monergism.com', description: 'Reformed books, articles and Puritan works.' },
     { id: 'r7', title: 'Family Worship Guide', category: 'Family Worship', url: 'https://example.org/family-worship' },
   ];
-  return { role: 'pastor', profiles, sermons, events, opportunities, supplies, prayers, conversations, messages, reads: {}, resources };
+  return { role: 'pastor', profiles, sermons, events, opportunities, supplies, prayers, conversations, messages, reads: {}, resources, blocks: [], reports: [] };
 }
 
 const KEY = 'demo-db-v3';
@@ -132,6 +134,8 @@ export function createDemoBackend(): Backend {
         o.others ??= [];
       }
       db.supplies ??= seed().supplies;
+      db.blocks ??= [];
+      db.reports ??= [];
       signedIn = await getJSON('demo-signed-in', true);
     }
     return db;
@@ -147,8 +151,9 @@ export function createDemoBackend(): Backend {
     if (me().role !== 'pastor') throw new Error('Only the pastor can do that.');
   };
 
+  const shown = (m: Message) => !db!.blocks.includes(m.sender_id);
   const convView = (c: DB['conversations'][number]): Conversation => {
-    const msgs = db!.messages.filter((m) => m.conversation_id === c.id);
+    const msgs = db!.messages.filter((m) => m.conversation_id === c.id && shown(m));
     const last = msgs[msgs.length - 1];
     const read = db!.reads[c.id] ?? '';
     const other = c.kind === 'direct' ? c.members.find((m) => m !== ME) : undefined;
@@ -158,6 +163,7 @@ export function createDemoBackend(): Backend {
       member_count: c.members.length, is_member: c.members.includes(ME),
       last_message: last ? { body: last.body, created_at: last.created_at, sender_name: name(last.sender_id) } : null,
       unread: msgs.filter((m) => m.created_at > read && m.sender_id !== ME).length,
+      other_id: other ?? null,
     };
   };
 
@@ -514,10 +520,13 @@ export function createDemoBackend(): Backend {
     },
     async listMessages(id) {
       await load();
-      return db!.messages.filter((m) => m.conversation_id === id).map((m) => ({ ...m, sender_name: name(m.sender_id) }));
+      return db!.messages.filter((m) => m.conversation_id === id && shown(m)).map((m) => ({ ...m, sender_name: name(m.sender_id) }));
     },
     async sendMessage(id, body) {
       await load();
+      const c = db!.conversations.find((x) => x.id === id);
+      const other = c?.kind === 'direct' ? c.members.find((m) => m !== ME) : undefined;
+      if (other && db!.blocks.includes(other)) throw new Error('You’ve blocked this member. Unblock them to send a message.');
       const m: Message = { id: uid(), conversation_id: id, sender_id: ME, body, created_at: now() };
       db!.messages.push(m);
       db!.reads[id] = m.created_at;
@@ -576,6 +585,53 @@ export function createDemoBackend(): Backend {
     async markRead(id) {
       await load();
       db!.reads[id] = now();
+      save();
+    },
+
+    async reportMessage(messageId, reason) {
+      await load();
+      const m = db!.messages.find((x) => x.id === messageId);
+      if (!m) throw new Error('Message not found');
+      if (m.sender_id === ME) throw new Error('That’s your own message.');
+      if (db!.reports.some((r) => r.open && r.message_id === messageId)) return;
+      const c = db!.conversations.find((x) => x.id === m.conversation_id);
+      db!.reports.push({
+        id: uid(), open: true, message_id: m.id, conversation_id: m.conversation_id,
+        conversation_name: c?.kind === 'group' ? c.name : 'Private chat',
+        reported_user_id: m.sender_id, reported_name: name(m.sender_id), reporter_name: name(ME),
+        body: m.body, sent_at: m.created_at, reason: reason?.trim() || null, created_at: now(),
+      });
+      save();
+    },
+    async listBlocked() {
+      await load();
+      return db!.blocks.map((id) => ({ id, full_name: name(id) }));
+    },
+    async blockMember(userId) {
+      await load();
+      if (!db!.blocks.includes(userId)) db!.blocks.push(userId);
+      save();
+    },
+    async unblockMember(userId) {
+      await load();
+      db!.blocks = db!.blocks.filter((b) => b !== userId);
+      save();
+    },
+    async listOpenReports() {
+      await load();
+      requireAdmin();
+      return db!.reports.filter((r) => r.open).map(({ open: _open, ...r }) => r);
+    },
+    async settleReport(reportId, removeMessage) {
+      await load();
+      requireAdmin();
+      const r = db!.reports.find((x) => x.id === reportId);
+      if (!r) return;
+      for (const x of db!.reports) if (x.open && (x.id === r.id || (r.message_id && x.message_id === r.message_id))) x.open = false;
+      if (removeMessage && r.message_id) {
+        db!.messages = db!.messages.filter((m) => m.id !== r.message_id);
+        for (const x of db!.reports) if (x.message_id === r.message_id) x.message_id = null;
+      }
       save();
     },
 

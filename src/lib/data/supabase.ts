@@ -6,7 +6,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
-import type { Backend, ChurchEvent, OAuthProvider, Conversation, Message, PrayerRequest, Profile, SupplyNeed, SupplyPledge, VolunteerOpportunity } from './types';
+import type { Backend, ChurchEvent, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, VolunteerOpportunity } from './types';
 
 const PREP_BUCKET = 'sermon-prep';
 
@@ -397,6 +397,28 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       return () => {
         sb.removeChannel(channel);
       };
+    },
+    async reportMessage(messageId, reason) {
+      check(await sb.rpc('report_message', { message: messageId, why: reason ?? '' }));
+    },
+    async listBlocked() {
+      const rows = check(await sb.from('user_blocks').select('blocked_id, person:profiles!user_blocks_blocked_id_fkey(full_name)').order('created_at')) as any[];
+      return rows.map((r) => ({ id: r.blocked_id, full_name: r.person?.full_name ?? 'Member' }));
+    },
+    async blockMember(userId) {
+      const { error } = await sb.from('user_blocks').insert({ blocked_id: userId });
+      // Already blocked is fine.
+      if (error && (error as { code?: string }).code !== '23505') throw new Error(error.message);
+    },
+    async unblockMember(userId) {
+      const me = await requireUid();
+      check(await sb.from('user_blocks').delete().eq('blocker_id', me).eq('blocked_id', userId));
+    },
+    async listOpenReports() {
+      return check(await sb.rpc('open_reports')) as MessageReport[];
+    },
+    async settleReport(reportId, removeMessage) {
+      check(await sb.rpc('settle_report', { report: reportId, remove: removeMessage }));
     },
     async startDirectConversation(userId) {
       return check(await sb.rpc('start_direct_conversation', { other: userId })) as string;

@@ -86,8 +86,9 @@ In App Store Connect → **Apps → Grace Covenant Church**:
   **not used for tracking**, used for *App Functionality*. Privacy policy URL:
   `https://gracecovenant-church.com/privacy/`.
 - **Age rating:** answer **None** to everything except *unrestricted web access* (No) and
-  *user-generated content*: Yes (members' messages and prayer requests), with moderation (admins approve accounts
-  and can remove messages; the pastor moderates prayer requests).
+  *user-generated content*: Yes (members' messages and prayer requests), with moderation (admins approve accounts,
+  members can report messages and block people, admins remove reported messages; the pastor moderates prayer
+  requests). See `docs/REPORT_AND_BLOCK.md`.
 - **The version page:** screenshots (Claude makes them: iPhone 6.9" 1320×2868, and iPad 13"
   2064×2752 because the app runs on iPad), promotional text, description and keywords
   (Claude will put them in `store/app-store/listing.md`), support URL `https://gracecovenant-church.com`, the build from
@@ -97,6 +98,10 @@ In App Store Connect → **Apps → Grace Covenant Church**:
   > The Bible, library, hymnal and sermons are open to anyone without an account. Messages, the
   > member directory, prayer requests and sign-ups are for members of Grace Covenant Church, whose
   > accounts are approved by the church; the review account above is already approved.
+  > Members' messages (Connect → a chat) can be reported to the pastor and administrators, and
+  > the sender blocked, by pressing and holding a message; the "⋯" button in a private chat also
+  > blocks. Reports reach the pastor and administrators at once, and the terms of use
+  > (https://gracecovenant-church.com/terms/) commit the church to act on them within 24 hours.
 
 ## 6. Sign in with Apple, on the server
 

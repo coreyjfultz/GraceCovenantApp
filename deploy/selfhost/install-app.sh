@@ -80,6 +80,11 @@ create trigger church_notify_message after insert on public.messages
   for each row execute function supabase_functions.http_request(
     '$FN/notify', 'POST', '{"Content-Type":"application/json","x-webhook-secret":"$WEBHOOK_SECRET"}', '{}', '5000');
 
+drop trigger if exists church_notify_report on public.message_reports;
+create trigger church_notify_report after insert on public.message_reports
+  for each row execute function supabase_functions.http_request(
+    '$FN/notify', 'POST', '{"Content-Type":"application/json","x-webhook-secret":"$WEBHOOK_SECRET"}', '{}', '5000');
+
 drop trigger if exists church_notify_serving on public.volunteer_signups;
 create trigger church_notify_serving after insert on public.volunteer_signups
   for each row execute function supabase_functions.http_request(

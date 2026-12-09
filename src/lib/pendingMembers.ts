@@ -8,3 +8,10 @@ export function usePendingMembers() {
   const live = isAdmin && !!profile?.approved;
   return useAsync(async () => (live ? (await api.listMembers()).filter((m) => !m.approved).length : 0), [live], ['members']).data ?? 0;
 }
+
+/** For pastors and admins: how many reported messages are waiting to be looked at (0 for everyone else). */
+export function useOpenReports() {
+  const { isAdmin, profile } = useSession();
+  const live = isAdmin && !!profile?.approved;
+  return useAsync(async () => (live ? (await api.listOpenReports()).length : 0), [live], ['reports']).data ?? 0;
+}

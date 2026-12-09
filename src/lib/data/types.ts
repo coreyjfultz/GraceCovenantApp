@@ -121,9 +121,26 @@ export type Conversation = {
   is_member?: boolean;
   last_message?: { body: string; created_at: string; sender_name?: string } | null;
   unread?: number;
+  /** In a private chat, the other person. */
+  other_id?: string | null;
 };
 
 export type Message = { id: string; conversation_id: string; sender_id: string; sender_name?: string; body: string; created_at: string };
+
+/** A reported message, as the pastor and administrators see it (a copy of what was said). */
+export type MessageReport = {
+  id: string;
+  message_id: string | null; // null once the message is deleted
+  conversation_id: string | null;
+  conversation_name: string; // the group's name, or "Private chat"
+  reported_user_id: string | null;
+  reported_name: string;
+  reporter_name: string;
+  body: string;
+  sent_at: string;
+  reason?: string | null;
+  created_at: string;
+};
 
 /** A personal note as stored on the server (only its author can read it). */
 export type NoteRecord = {
@@ -298,6 +315,18 @@ export interface Backend {
   listGroupMembers(id: string): Promise<Profile[]>;
   addGroupMembers(id: string, userIds: string[]): Promise<void>;
   markRead(conversationId: string): Promise<void>;
+
+  // reporting and blocking (App Store guideline 1.2)
+  /** Send a message to the pastor and administrators to look at. */
+  reportMessage(messageId: string, reason?: string): Promise<void>;
+  /** The people I've blocked: I don't see what they write, and we can't write to each other privately. */
+  listBlocked(): Promise<{ id: string; full_name: string }[]>;
+  blockMember(userId: string): Promise<void>;
+  unblockMember(userId: string): Promise<void>;
+  /** Pastor and administrators: reports not yet settled, oldest first. */
+  listOpenReports(): Promise<MessageReport[]>;
+  /** Pastor and administrators: remove the reported message, or leave it, and close the report. */
+  settleReport(reportId: string, removeMessage: boolean): Promise<void>;
 
   // resources
   listResources(): Promise<Resource[]>;

@@ -1,5 +1,6 @@
 // Push notifications: new prayer requests (to pastors), new chat messages (to the other people
-// in the conversation), being put on the serving schedule, someone new waiting for approval (to
+// in the conversation, except those who blocked the sender), a reported message (to pastors and
+// admins), being put on the serving schedule, someone new waiting for approval (to
 // pastors and admins), and being approved (to the member).
 // The database calls it (deploy/selfhost/install-app.sh, step 4) with header x-webhook-secret.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -34,12 +35,14 @@ Deno.serve(async (req) => {
   }
 
   if (table === 'messages') {
-    const [{ data: members }, { data: conv }, { data: sender }] = await Promise.all([
+    const [{ data: members }, { data: conv }, { data: sender }, { data: blockers }] = await Promise.all([
       sb.from('conversation_members').select('user_id').eq('conversation_id', record.conversation_id),
       sb.from('conversations').select('kind, name').eq('id', record.conversation_id).maybeSingle(),
       sb.from('profiles').select('full_name').eq('id', record.sender_id).maybeSingle(),
+      sb.from('user_blocks').select('blocker_id').eq('blocked_id', record.sender_id),
     ]);
-    const tokens = await tokensFor((members ?? []).map((m) => m.user_id).filter((id) => id !== record.sender_id));
+    const blocked = new Set((blockers ?? []).map((b) => b.blocker_id));
+    const tokens = await tokensFor((members ?? []).map((m) => m.user_id).filter((id) => id !== record.sender_id && !blocked.has(id)));
     const who = sender?.full_name ?? 'Someone';
     await sendPush(tokens.map((to) => ({
       to,
@@ -47,6 +50,16 @@ Deno.serve(async (req) => {
       body: truncate(conv?.kind === 'group' ? `${who}: ${record.body}` : record.body),
       data: { url: `/chat/${record.conversation_id}` },
     })));
+    return Response.json({ sent: tokens.length });
+  }
+  // A member reported a message: tell the pastor and administrators (except whoever it's about).
+  if (table === 'message_reports') {
+    const [{ data: admins }, { data: who }] = await Promise.all([
+      sb.from('profiles').select('id').in('role', ['pastor', 'admin']).eq('approved', true),
+      sb.from('profiles').select('full_name').eq('id', record.reported_user_id).maybeSingle(),
+    ]);
+    const tokens = await tokensFor((admins ?? []).map((a) => a.id).filter((id) => id !== record.reported_user_id));
+    await sendPush(tokens.map((to) => ({ to, title: 'A message was reported', body: `A message from ${who?.full_name ?? 'a member'}. Tap to review it.`, data: { url: '/admin/reports' } })));
     return Response.json({ sent: tokens.length });
   }
   // An admin put someone on the serving schedule: ask them.

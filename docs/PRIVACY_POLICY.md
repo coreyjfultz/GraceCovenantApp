@@ -15,7 +15,7 @@ dates when either changes.
 
 # Grace Covenant Church app: privacy policy
 
-*Effective December 6, 2026*
+*Effective December 9, 2026*
 
 The Grace Covenant Church app is made by Grace Covenant Church, 520 King St, Pershing, IN 47370,
 for our congregation. This page explains what the app keeps about you, why, and how to have it
@@ -43,6 +43,9 @@ can send you church announcements and reminders.
   shown in the app when you post them.
 - **The pastor and church administrators** can see members' names and contact details. They
   approve new accounts and manage the church directory, events and sign-ups.
+- **If you report a message**, the pastor and church administrators see a copy of it, who sent
+  it, and that you reported it. The person who sent it isn't told.
+- **Whom you've blocked** is seen only by you.
 
 ## Where it is kept
 

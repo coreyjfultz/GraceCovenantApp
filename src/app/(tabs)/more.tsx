@@ -4,7 +4,7 @@ import { Linking } from 'react-native';
 import { Avatar, Group, ListItem, Note, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
 import { api } from '@/lib/data';
-import { usePendingMembers } from '@/lib/pendingMembers';
+import { useOpenReports, usePendingMembers } from '@/lib/pendingMembers';
 import { useSession } from '@/lib/session';
 import { space, useTheme } from '@/lib/theme';
 
@@ -31,6 +31,7 @@ export default function More() {
   const { profile, isAdmin, isPastor } = useSession();
   const { colors } = useTheme();
   const waiting = usePendingMembers();
+  const reported = useOpenReports();
   const list = (items: Item[]) => (
     <Group>
       {items.map((it, i) => (
@@ -63,16 +64,29 @@ export default function More() {
 
       {isAdmin ? (
         <Section title="Administration">
-          {waiting ? (
+          {waiting || reported ? (
             <Group style={{ marginBottom: space.md }}>
-              <ListItem
-                title={`${waiting} new member${waiting > 1 ? 's' : ''} waiting for approval`}
-                subtitle="Tap to approve"
-                icon="person-add"
-                iconColor={colors.accent}
-                onPress={() => router.push('/admin/members')}
-                last
-              />
+              {waiting ? (
+                <ListItem
+                  title={`${waiting} new member${waiting > 1 ? 's' : ''} waiting for approval`}
+                  subtitle="Tap to approve"
+                  icon="person-add"
+                  iconColor={colors.accent}
+                  onPress={() => router.push('/admin/members')}
+                  last={!reported}
+                />
+              ) : null}
+              {/* Only while a report is open: the page isn't otherwise in the menus. */}
+              {reported ? (
+                <ListItem
+                  title={`${reported} reported message${reported > 1 ? 's' : ''}`}
+                  subtitle="Tap to look at"
+                  icon="flag"
+                  iconColor={colors.danger}
+                  onPress={() => router.push('/admin/reports')}
+                  last
+                />
+              ) : null}
             </Group>
           ) : null}
           <Group>

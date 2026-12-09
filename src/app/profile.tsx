@@ -1,19 +1,23 @@
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { Avatar, Button, Field, Note, Row, Screen, Section, Segmented, Txt } from '@/components/ui';
+import { Avatar, Button, Field, Group, ListItem, Note, Row, Screen, Section, Segmented, Txt } from '@/components/ui';
 import { api, type Role } from '@/lib/data';
 import { attempt, confirm, notify } from '@/lib/dialogs';
 import { forgetNotesOnDevice } from '@/lib/notes';
 import { forgetStudiesOnDevice } from '@/lib/studies';
 import { forgetClosetOnDevice } from '@/lib/closet/store';
 import { useSession } from '@/lib/session';
-import { space } from '@/lib/theme';
+import { space, useTheme } from '@/lib/theme';
+import { invalidate, useAsync } from '@/lib/useAsync';
 
 export default function Profile() {
   const { profile, refresh } = useSession();
+  const { colors } = useTheme();
   const [name, setName] = useState(profile?.full_name ?? '');
   const [phone, setPhone] = useState(profile?.phone ?? '');
+  // Shown only when there's someone to unblock (blocking happens in a chat).
+  const blocked = useAsync(() => (profile ? api.listBlocked() : Promise.resolve([])), [profile?.id], ['blocks']);
   useEffect(() => {
     setName(profile?.full_name ?? '');
     setPhone(profile?.phone ?? '');
@@ -40,6 +44,28 @@ export default function Profile() {
             options={[{ value: 'member', label: 'Member' }, { value: 'admin', label: 'Admin' }, { value: 'pastor', label: 'Pastor' }]}
           />
           <Note>In the live app, roles are assigned by church administrators. Admins manage events, groups and members; the pastor also receives every prayer request.</Note>
+        </Section>
+      ) : null}
+
+      {blocked.data?.length ? (
+        <Section title="Blocked">
+          <Group>
+            {blocked.data.map((b, i, a) => (
+              <ListItem
+                key={b.id}
+                title={b.full_name}
+                subtitle="You don’t see what they write"
+                right={<Txt style={{ color: colors.primary, fontWeight: '600' }}>Unblock</Txt>}
+                onPress={async () => {
+                  if (!(await confirm(`Unblock ${b.full_name}?`, 'You’ll see what they write again, and you can message each other privately.', 'Unblock'))) return;
+                  await attempt(() => api.unblockMember(b.id));
+                  invalidate('blocks');
+                  invalidate('chat');
+                }}
+                last={i === a.length - 1}
+              />
+            ))}
+          </Group>
         </Section>
       ) : null}
 

@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import type { ColorValue } from 'react-native';
 
-import { usePendingMembers } from '@/lib/pendingMembers';
+import { useOpenReports, usePendingMembers } from '@/lib/pendingMembers';
 import { useTheme } from '@/lib/theme';
 
 type Name = React.ComponentProps<typeof Ionicons>['name'];
@@ -13,7 +13,7 @@ const icon = (on: Name, off: Name) =>
 
 export default function TabLayout() {
   const { colors } = useTheme();
-  const waiting = usePendingMembers();
+  const waiting = usePendingMembers() + useOpenReports();
   return (
     <Tabs
       screenOptions={{

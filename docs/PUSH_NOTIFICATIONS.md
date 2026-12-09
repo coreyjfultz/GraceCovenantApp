@@ -7,12 +7,14 @@ The phone notifications the app sends through the church server:
 | Someone new makes an account | every pastor and admin | Admin → Members, to approve them |
 | A member is approved | that member | Connect |
 | A prayer request is shared | pastors | the prayer inbox |
-| A message is sent | the others in the conversation | the conversation |
+| A message is sent | the others in the conversation (not anyone who has blocked the sender) | the conversation |
+| A member reports a message | every pastor and admin (not the person it's about) | Reported Messages |
 | An admin puts someone on the serving schedule | that person | My serving |
 | Every morning | everyone who allows notifications | the verse of the day |
 
-Without push, the app still shows new members: a badge on the **More** tab and a
-**"new member waiting for approval"** row at the top of More, for pastors and admins.
+Without push, the app still shows new members and reported messages: a badge on the **More** tab
+and a row at the top of More (**"new member waiting for approval"**, **"reported message"**), for
+pastors and admins.
 
 Push goes through Expo's free push service (to Google's on Android and Apple's on iPhone), so it
 needs three things set up once.
