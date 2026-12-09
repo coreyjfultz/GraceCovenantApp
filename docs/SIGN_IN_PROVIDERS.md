@@ -83,12 +83,12 @@ AZURE_SECRET=…the secret's Value…
 and find `ADDITIONAL_REDIRECT_URLS=` and make it:
 
 ```ini
-ADDITIONAL_REDIRECT_URLS=gracecovenant://auth-callback
+ADDITIONAL_REDIRECT_URLS=gracecovenant://auth-callback,https://gracecovenant-church.com/webapp/auth-callback
 ```
 
-(If it already has something, add `,gracecovenant://auth-callback` to the end. When the browser
-version of the app is up, its `…/auth-callback` address goes here too.) That's where a sign-in is
-allowed to come back to: the app.
+(If it already has something, add these to the end, separated by commas. The second one is the
+browser version of the app on the church website.) That's where a sign-in is allowed to come back
+to: the app.
 
 Then bring the server's settings up to date and restart sign-in:
 

@@ -126,7 +126,8 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async signInWithProvider(provider) {
       if (provider === 'apple' && Platform.OS === 'ios') return signInWithApple();
       // The provider sends the person back here (the server must list it in ADDITIONAL_REDIRECT_URLS).
-      const redirectTo = Platform.OS === 'web' ? `${window.location.origin}/auth-callback` : Linking.createURL('auth-callback');
+      // On the web the app may live in a folder of the church site (/webapp), so keep its base path.
+      const redirectTo = Platform.OS === 'web' ? `${window.location.origin}${process.env.EXPO_BASE_URL ?? ''}/auth-callback` : Linking.createURL('auth-callback');
       const data = check(
         await sb.auth.signInWithOAuth({
           provider,

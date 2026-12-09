@@ -100,6 +100,10 @@ docs/                    Guides: study tools, commentaries, notes & sermon outli
 | `npm run typecheck` | Check the code for type errors |
 | `npm run test:db` | Test the database security rules |
 | `npm run build:web` | Build the website version into `dist/` |
+| `npm run web:publish` | Build the website version and put it on the church site at [/webapp](https://gracecovenant-church.com/webapp/) (see the notes at the top of `scripts/publish-web.mjs`) |
+
+The church site's [App page](https://gracecovenant-church.com/app/) links to the web version and the Windows download
+(the newest GitHub release). Add the Google Play and App Store links there once the listings are public.
 
 ## Content sources & licensing
 
