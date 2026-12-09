@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import * as Apple from 'expo-apple-authentication';
+import * as WebBrowser from 'expo-web-browser';
 
 import { Button, Field, Note, Screen, Segmented, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
@@ -11,6 +12,9 @@ import { desktop } from '@/lib/pastoral/alerts';
 import { registerForPush } from '@/lib/notifications';
 import { space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
+
+const TERMS = 'https://gracecovenant-church.com/terms/';
+const PRIVACY = 'https://gracecovenant-church.com/privacy/';
 
 const PROVIDERS: Record<OAuthProvider, { label: string; icon: IconName }> = {
   google: { label: 'Continue with Google', icon: 'logo-google' },
@@ -179,9 +183,17 @@ export default function SignIn() {
         </>
       ) : null}
       {mode === 'up' ? (
-        <Txt variant="small" style={{ marginTop: space.lg, textAlign: 'center' }}>
-          New accounts are approved by a church administrator before messaging and the member directory are available.
-        </Txt>
+        <>
+          <Txt variant="small" style={{ marginTop: space.lg, textAlign: 'center' }}>
+            New accounts are approved by a church administrator before messaging and the member directory are available.
+          </Txt>
+          {/* Apple and Google expect members to agree to the terms (no tolerance for abuse) when they make an account. */}
+          <Txt variant="small" style={{ marginTop: space.sm, textAlign: 'center' }}>
+            By creating an account you agree to the{' '}
+            <Text accessibilityRole="link" style={{ color: colors.primary }} onPress={() => WebBrowser.openBrowserAsync(TERMS)}>Terms of Use</Text> and{' '}
+            <Text accessibilityRole="link" style={{ color: colors.primary }} onPress={() => WebBrowser.openBrowserAsync(PRIVACY)}>Privacy Policy</Text>.
+          </Txt>
+        </>
       ) : null}
     </Screen>
   );
