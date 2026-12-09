@@ -311,7 +311,8 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async listPrayerRequests(scope) {
       if (scope === 'public') return check(await sb.from('prayer_list').select('*').order('created_at', { ascending: false }).limit(300)) as PrayerRequest[];
       const me = await requireUid();
-      let q = sb.from('prayer_requests').select('*, author:profiles(full_name)').order('created_at', { ascending: false }).limit(500);
+      // Name the author link: requests also reach profiles through prayer_prayed, which the server can't choose between.
+      let q = sb.from('prayer_requests').select('*, author:profiles!prayer_requests_user_id_fkey(full_name)').order('created_at', { ascending: false }).limit(500);
       if (scope === 'mine') q = q.eq('user_id', me);
       const rows = check(await q) as any[];
       return rows.map(({ author, ...r }) => ({ ...r, author_name: author?.full_name ?? null }));
