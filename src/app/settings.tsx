@@ -4,6 +4,7 @@ import { Platform, View } from 'react-native';
 
 import { Button, Chip, Group, ListItem, Note, Row, Screen, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { isTranslationAvailable, TRANSLATIONS } from '@/lib/bible/source';
+import { availableDevotionals } from '@/lib/devotionals';
 import { remoteCommentaryFiles } from '@/lib/commentaries';
 import { attempt, confirm, notify } from '@/lib/dialogs';
 import { remoteBooks } from '@/lib/library';
@@ -50,6 +51,22 @@ export default function Settings() {
             />
           ))}
         </Group>
+      </Section>
+
+      <Section title="Devotional on the Home page">
+        <Group>
+          {[...availableDevotionals().map((d) => ({ id: d.id, title: d.title, subtitle: d.author })), { id: 'none', title: 'None', subtitle: 'Don’t show a devotional on the Home page' }].map((d, i, all) => (
+            <ListItem
+              key={d.id}
+              title={d.title}
+              subtitle={d.subtitle}
+              icon={prefs.homeDevotional === d.id ? 'radio-button-on' : 'radio-button-off'}
+              onPress={() => setPref('homeDevotional', d.id)}
+              last={i === all.length - 1}
+            />
+          ))}
+        </Group>
+        <Note>A reading for each morning and evening. All of them are always in the Library under Daily devotionals.</Note>
       </Section>
 
       <Section title="Verse of the day">

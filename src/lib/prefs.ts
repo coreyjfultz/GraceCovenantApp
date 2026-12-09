@@ -14,6 +14,8 @@ export type Prefs = {
   dailyVerseTime: string; // "HH:MM"
   /** Which accompaniment the hymnal plays. */
   hymnVoice: HymnVoice;
+  /** The devotional shown on the Home page ('none' hides it). */
+  homeDevotional: string;
 };
 
 export type HymnVoice = 'organ' | 'piano';
@@ -29,6 +31,7 @@ export const defaultPrefs: Prefs = {
   dailyVerseReminder: false,
   dailyVerseTime: '07:00',
   hymnVoice: 'organ',
+  homeDevotional: 'jay',
 };
 
 export function usePrefs() {

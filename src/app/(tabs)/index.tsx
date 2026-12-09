@@ -50,8 +50,9 @@ export default function Home() {
 
   const period = currentPeriod();
   const devos = availableDevotionals();
-  const devo = devos.find((d) => d.id === 'jay') ?? devos[0];
-  const devoEntry = useDevotionalEntry(devo?.id, today, devo?.periods.includes(period) ? period : devo?.periods[0] ?? 'daily').value;
+  const devo = prefs.homeDevotional === 'none' ? undefined : devos.find((d) => d.id === prefs.homeDevotional) ?? devos[0];
+  const devoPeriod = devo?.periods.includes(period) ? period : devo?.periods[0] ?? 'daily';
+  const devoEntry = useDevotionalEntry(devo?.id, today, devoPeriod).value;
 
   const events = useAsync(() => api.listEvents(new Date().toISOString(), new Date(Date.now() + 30 * 86400000).toISOString()), [], ['events']);
   const sermons = useAsync(() => api.listSermons(), [], ['sermons']);
@@ -123,8 +124,11 @@ export default function Home() {
         ) : null}
 
         {devo && devoEntry ? (
-          <Section title={`${period === 'morning' ? 'Morning' : 'Evening'} devotional`}>
-            <Card onPress={() => router.push({ pathname: '/devotional/[id]', params: { id: devo.id, period } })}>
+          <Section
+            title={devoPeriod === 'morning' ? 'Morning devotional' : devoPeriod === 'evening' ? 'Evening devotional' : 'Today’s devotional'}
+            action={<Pressable onPress={() => router.push('/settings')} hitSlop={8}><Txt variant="small" color={colors.primary}>Change</Txt></Pressable>}
+          >
+            <Card onPress={() => router.push({ pathname: '/devotional/[id]', params: { id: devo.id, period: devoPeriod } })}>
               <Txt variant="small">{devo.title} · {devo.author}</Txt>
               {devoEntry.scripture ? <Txt variant="serif" style={{ fontStyle: 'italic', marginTop: space.sm }} numberOfLines={3}>“{devoEntry.scripture}”</Txt> : null}
               {devoEntry.reference ? <Txt variant="small" color={colors.accent} style={{ marginTop: 4, fontWeight: '700' }}>{devoEntry.reference}</Txt> : null}
