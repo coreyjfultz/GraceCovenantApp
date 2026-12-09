@@ -104,15 +104,23 @@ async function upload(rel) {
   if (put.status !== 204) throw new Error(`${rel}: upload failed (${put.status} ${await put.text()})`);
 }
 
+// Several at a time: with the audio Bible there are nearly two thousand files, and each request
+// to the website takes about a second.
+async function eachAtOnce(list, fn, at = 8) {
+  let next = 0;
+  await Promise.all(Array.from({ length: at }, async () => { while (next < list.length) await fn(list[next++]); }));
+}
+
+const all = ['.htaccess', ...files.map((f) => f.to)];
 const todo = [];
-for (const rel of ['.htaccess', ...files.map((f) => f.to)]) if (ALL || rel === '.htaccess' || !(await published(rel))) todo.push(rel);
+await eachAtOnce(all, async (rel) => { if (ALL || rel === '.htaccess' || !(await published(rel))) todo.push(rel); });
 console.log(`${todo.length} file(s) to upload${DRY ? ' (dry run)' : ''}.`);
 if (DRY) {
   for (const rel of todo.slice(0, 50)) console.log('  ' + rel);
   process.exit(0);
 }
 let done = 0;
-for (const rel of todo) {
+await eachAtOnce(todo, async (rel) => {
   for (let tries = 1; ; tries++) {
     try {
       await upload(rel);
@@ -123,5 +131,5 @@ for (const rel of todo) {
     }
   }
   if (++done % 25 === 0 || done === todo.length) console.log(`  uploaded ${done}/${todo.length}`);
-}
+});
 console.log('Done.');
