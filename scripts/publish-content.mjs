@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Publish the library books and commentaries that the app downloads on demand, and the hymnal's
- * accompaniment recordings (organ and piano), which it streams.
+ * Publish the library books and commentaries that the app downloads on demand, and the recordings
+ * it streams: the hymnal's accompaniment (organ and piano) and the audio Bible.
  *
  *   npm run content:index          # first: decides what is built in vs downloaded (content/bundled.txt)
  *   npm run content:publish        # prepares .content-publish/app-content/ and uploads what's new
@@ -60,6 +60,20 @@ for (const a of wanted) {
   fs.mkdirSync(path.join(OUT, 'hymnal'), { recursive: true });
   fs.copyFileSync(path.join(AUDIO, path.basename(a)), path.join(OUT, a));
   files.push({ from: null, to: a });
+}
+// The audio Bible's recordings, made by the "Audio Bible" workflow and gathered by
+// scripts/audiobible/collect.mjs; content/bible/audio/kjv-lewis.json names the ones the app plays.
+const READ = path.join(ROOT, '.content-publish', 'audiobible', 'audio');
+const bibleAudio = JSON.parse(fs.readFileSync(path.join(C, 'bible', 'audio', 'kjv-lewis.json'), 'utf8'));
+const readings = Object.values(bibleAudio.chapters).map(([file]) => file);
+const unread = readings.filter((f) => !fs.existsSync(path.join(READ, f)));
+if (unread.length) console.log(`${unread.length} audio Bible chapters aren't here (e.g. ${unread[0]}): run node scripts/audiobible/collect.mjs <run id>. Skipping those.`);
+for (const f of readings) {
+  if (unread.includes(f)) continue;
+  const to = `${bibleAudio.folder}/${f}`;
+  fs.mkdirSync(path.dirname(path.join(OUT, to)), { recursive: true });
+  fs.copyFileSync(path.join(READ, f), path.join(OUT, to));
+  files.push({ from: null, to });
 }
 const bytes = files.reduce((n, f) => n + fs.statSync(path.join(OUT, f.to)).size, 0);
 console.log(`Prepared ${files.length} files (${(bytes / 1e6).toFixed(0)} MB) in ${path.relative(ROOT, OUT)}/`);

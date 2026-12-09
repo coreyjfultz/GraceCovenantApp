@@ -21,6 +21,8 @@ THE BIBLE
 • The King James Version, built in, so it works without a connection
 • Tap a verse to see its cross-references, the Hebrew and Greek words (Strong's) and what the
   commentaries say about it
+• Listen to the whole Bible read aloud, with each verse highlighted as it's read, a sleep timer and
+  playback speeds
 • Highlights and notes that follow you to all your devices
 • A verse of the day and Bible reading plans, including Robert Murray M'Cheyne's
 

@@ -9,6 +9,8 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 - **Bible**: the King James Version built in and readable offline, with book/chapter navigation,
   search, highlights, bookmarks, copy/share, and e-reader settings (text size, spacing,
   paper/sepia/night). Ready for the **NASB 1995** once licensed (see `docs/NASB.md`).
+- **Audio Bible**: the whole KJV read aloud by a natural computer voice, highlighting each verse as
+  it is read, carrying on chapter to chapter, with speed and a sleep timer. See `docs/AUDIO_BIBLE.md`.
 - **M'Cheyne reading plan**: all 365 days with Family and Secret readings, check-offs, progress
   and catch-up. Each reading opens straight into the Bible.
 - **Devotionals**: William Jay's *Morning and Evening Exercises* and Spurgeon's *Morning and
@@ -88,7 +90,7 @@ content/                 Bible text, reading plan, devotionals, library books, h
 scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
 desktop/                 The Windows app (Electron around the web build)
-docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, the Sermon Workshop, the Pastor's Desk, services and the bulletin, the Windows app, adding books, the hymnal, the NASB, content format
+docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, the Sermon Workshop, the Pastor's Desk, services and the bulletin, the Windows app, adding books, the hymnal, the audio Bible, the NASB, content format
 ```
 
 ## Useful commands

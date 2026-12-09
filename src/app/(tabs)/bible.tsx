@@ -4,10 +4,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BibleAudioBar } from '@/components/reader/BibleAudioBar';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
 import { StudySheet } from '@/components/StudySheet';
 import { ChapterBanner, NotesSheet, verseSheetItems } from '@/components/VerseNotes';
 import { Icon, IconButton, Loading, Note } from '@/components/ui';
+import { bibleAudio, hasBibleAudio, setBibleAudioAdvance, useBibleAudio } from '@/lib/bible/audio';
 import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
 import { COPYRIGHT_LINKS, getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
 import { HIGHLIGHT_COLORS, registerBibleNavigator, useBiblePosition, useBookmarks, useHighlights, type HighlightColor } from '@/lib/bible/state';
@@ -40,8 +42,20 @@ export default function BibleScreen() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const verseY = useRef<Record<number, number>>({});
+  const audio = useBibleAudio();
+  const [following, setFollowing] = useState(true);
+  /** When the page last scrolled itself (not by hand). */
+  const autoScrolled = useRef(0);
 
   useEffect(() => registerBibleNavigator(setPos), [setPos]);
+
+  // When the reading moves on to the next chapter, the page turns with it (if it was showing it).
+  useEffect(() => {
+    setBibleAudioAdvance((from, to) => {
+      if (pos.book === from.book && pos.chapter === from.chapter) setPos({ book: to.book, chapter: to.chapter });
+    });
+    return () => setBibleAudioAdvance(null);
+  }, [pos.book, pos.chapter, setPos]);
 
   // Navigation from other screens arrives as route params.
   useEffect(() => {
@@ -75,10 +89,30 @@ export default function BibleScreen() {
     const target = pos.verse;
     const t = setTimeout(() => {
       const y = target ? verseY.current[target] : 0;
+      autoScrolled.current = Date.now();
       scrollRef.current?.scrollTo({ y: Math.max(0, (y ?? 0) - 24), animated: !!target });
     }, 120);
     return () => clearTimeout(t);
   }, [chapter, pos.verse]);
+
+  // Keep the verse being read in view.
+  const readingHere = audio.book === pos.book && audio.chapter === pos.chapter;
+  useEffect(() => {
+    if (!readingHere || !following || !audio.verse || prefs.paragraphMode) return;
+    const y = verseY.current[audio.verse];
+    if (y === undefined) return;
+    autoScrolled.current = Date.now();
+    scrollRef.current?.scrollTo({ y: Math.max(0, y - 140), animated: true });
+  }, [readingHere, following, audio.verse, prefs.paragraphMode]);
+  // Scrolling by hand (finger, mouse wheel or keys) stops following until asked again.
+  const onScroll = () => {
+    if (following && readingHere && audio.playing && Date.now() - autoScrolled.current > 900) setFollowing(false);
+  };
+  const listen = (verse?: number) => {
+    setFollowing(true);
+    bibleAudio.play(pos.book, pos.chapter, verse);
+  };
+  const canListen = hasBibleAudio(pos.book, pos.chapter);
 
   const go = (dir: 1 | -1) => {
     const next = adjacentChapter(pos.book, pos.chapter, dir);
@@ -174,8 +208,9 @@ export default function BibleScreen() {
   const verseStyle = (v: number) => {
     const hl = highlights[key(v)];
     const inFocus = focusRange && v >= focusRange[0] && v <= focusRange[1];
+    const reading = readingHere && audio.verse === v;
     return {
-      backgroundColor: selected.includes(v) ? colors.selection : hl ? HIGHLIGHT_COLORS[hl][isDark ? 'dark' : 'light'] : inFocus ? colors.selection + '88' : 'transparent',
+      backgroundColor: selected.includes(v) ? colors.selection : reading ? colors.selection + 'CC' : hl ? HIGHLIGHT_COLORS[hl][isDark ? 'dark' : 'light'] : inFocus ? colors.selection + '88' : 'transparent',
       textDecorationLine: selected.includes(v) ? ('underline' as const) : ('none' as const),
       textDecorationColor: colors.verseNum,
     };
@@ -196,6 +231,14 @@ export default function BibleScreen() {
           <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{wanted === 'kjv' ? 'KJV' : 'NASB95'}</Text>
         </Pressable>
         <View style={{ flex: 1 }} />
+        {canListen ? (
+          <IconButton
+            name={readingHere && audio.playing ? 'volume-high' : 'headset-outline'}
+            label={readingHere && audio.playing ? 'Pause the reading' : 'Listen to this chapter'}
+            color={readingHere ? app.primary : colors.text}
+            onPress={() => (readingHere ? bibleAudio.toggle() : listen())}
+          />
+        ) : null}
         <IconButton name="search" label="Search the Bible" color={colors.text} onPress={() => router.push('/bible/search')} />
         <IconButton name="bookmarks-outline" label="Bookmarks and highlights" color={colors.text} onPress={() => router.push('/bible/bookmarks')} />
         <Pressable onPress={() => setSettingsOpen(true)} style={{ padding: 6 }} accessibilityLabel="Reading settings">
@@ -203,7 +246,11 @@ export default function BibleScreen() {
         </Pressable>
       </View>
 
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.page}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={[styles.page, audio.book ? { paddingBottom: 220 } : null]}
+        onScroll={onScroll}
+        scrollEventThrottle={200}>
         <View style={styles.column}>
           {wanted !== translation ? (
             <Note>The NASB 1995 will appear here once the church’s license with The Lockman Foundation is in place. Showing the KJV for now.</Note>
@@ -301,6 +348,16 @@ export default function BibleScreen() {
                 setSelected([]);
               }}
             />
+            {canListen ? (
+              <IconButton
+                name="headset-outline"
+                label="Listen from here"
+                onPress={() => {
+                  listen(selected[0]);
+                  setSelected([]);
+                }}
+              />
+            ) : null}
             <IconButton name="bookmark-outline" label="Bookmark" onPress={bookmark} />
             {clipLabel ? (
               <IconButton
@@ -331,6 +388,19 @@ export default function BibleScreen() {
             <IconButton name="close" label="Cancel selection" size={20} onPress={() => setSelected([])} />
           </View>
         </View>
+      ) : null}
+
+      {!selected.length ? (
+        <BibleAudioBar
+          viewing={pos}
+          following={following}
+          onFollow={() => setFollowing(true)}
+          onOpenChapter={() => {
+            if (!audio.book) return;
+            setFollowing(true);
+            setPos({ book: audio.book, chapter: audio.chapter });
+          }}
+        />
       ) : null}
 
       <StudySheet passage={study} notes={study ? studyNotes(study) : []} onClose={() => setStudy(null)} />
