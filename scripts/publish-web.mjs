@@ -53,6 +53,8 @@ fs.writeFileSync(
     `  RewriteBase /${FOLDER}/`,
     '  RewriteCond %{REQUEST_FILENAME} !-f',
     '  RewriteCond %{REQUEST_FILENAME} !-d',
+    // A missing script or picture is a real 404, not the app's page in its place.
+    `  RewriteCond %{REQUEST_URI} !^/${FOLDER}/(_expo|assets)/`,
     `  RewriteRule . /${FOLDER}/index.html [L]`,
     '</IfModule>',
     '<IfModule mod_headers.c>',
@@ -88,9 +90,15 @@ if (!UPLOAD || !AUTH || !REST) {
 }
 
 const always = (rel) => rel === 'index.html' || rel === '.htaccess' || rel.endsWith('.json') || !/[.-][0-9a-f]{8,}\./.test(rel);
+// On the site: really there, not the app's page answering in its place (as it did for a missing file
+// before the .htaccess above). A one-byte request also gives the size for scripts to compare.
 const published = async (rel) => {
   try {
-    return (await fetch(`${SITE}/${FOLDER}/${rel}`, { method: 'HEAD' })).ok;
+    const r = await fetch(`${SITE}/${FOLDER}/${rel}`, { headers: { Range: 'bytes=0-0', 'Accept-Encoding': 'identity' } });
+    await r.arrayBuffer();
+    if (!r.ok || (/text\/html/.test(r.headers.get('content-type') ?? '') && !rel.endsWith('.html'))) return false;
+    const total = Number(r.headers.get('content-range')?.split('/')[1]);
+    return !rel.endsWith('.js') || !total || total === fs.statSync(path.join(OUT, rel)).size;
   } catch {
     return false;
   }
@@ -124,4 +132,8 @@ for (const rel of todo) {
   }
   if (++done % 25 === 0 || done === todo.length) console.log(`  uploaded ${done}/${todo.length}`);
 }
-console.log(`Done: ${SITE}/${FOLDER}/`);
+// Check the site has every file, as built.
+const wrong = [];
+for (const rel of files) if (rel !== '.htaccess' && !(await published(rel))) wrong.push(rel);
+if (wrong.length) throw new Error(`${wrong.length} file(s) not on the site as built, e.g. ${wrong.slice(0, 3).join(', ')}`);
+console.log(`Done, and checked: ${SITE}/${FOLDER}/`);
