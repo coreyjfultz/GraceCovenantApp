@@ -6,7 +6,7 @@ text edition's (with every editorial fix applied). The music is what the Music E
 | File | What it is |
 |---|---|
 | `hymnal.json` | All 539 hymns and 184 psalm entries, in book order, with the words and the details for each. Start here. |
-| `midi/H<no>.mid`, `midi/P<key>.mid` | One pass through each tune (696 files). |
+| `midi/H<no>.mid`, `midi/P<key>.mid` | One pass through each tune (699 files). |
 | `timing.json` | For each MIDI: its tempo and passes, and the beat where each sung line starts. |
 | `hymns_master.json`, `psalter.json` | Copies of the text edition's own data files, for reference. `hymnal.json` already contains everything in them. |
 
@@ -98,22 +98,23 @@ This is an object keyed by `id`:
   - `"as stanza 1"`: the line isn't under the music itself, so it is timed the same as stanza 1's line in that place. This covers psalm verses printed below the music, and a refrain printed once.
   - `"notes left without words"` and `"... (approximate)"`: the music has no words for these notes, so the line was placed on those notes by its syllable count. "Approximate" means the count didn't match exactly.
 
-## Hymns without MIDI (27)
+## Hymns without MIDI (24)
 
 These hymns have `midi: null` and no timing. All their words are still in `hymnal.json`.
 
 - **No tune yet (9):** 49, 117, 301, 317, 325, 344, 347, 374, 535.
-- **Printed from a Hymns of Grace page whose tune hasn't been read off the page yet (18):** 44, 141, 149, 161, 164, 168, 179, 214, 233, 267, 364, 366, 391, 419, 424, 443, 462, 484.
+- **Printed from a Hymns of Grace page whose tune hasn't been read off the page yet (15):** 44, 141, 149, 161, 168, 179, 233, 267, 364, 391, 419, 424, 443, 462, 484.
   - These will get MIDI once those pages are read. An older engraving exists for some of them, but it may be a different tune, so it isn't used here.
 
 ## Other things to know
 
 - **Permission pending (10):** 39, 40, 117, 157, 301, 303, 347, 356, 371, 500. These have `permission_pending: true`, and permission from the copyright holders is still needed. Corey decided to include them in the app.
 - **Provisional tunes:** many tunes are picked by metre and are waiting for the music director's review. This includes every Psalter tune. A tune or MIDI may change after that review.
-- **Refrains timed from notes without words:**
-  - In the Music Edition, the refrain words aren't under the music for #104, #313 and #482, and possibly #498. That is a fix for the book.
-  - The refrains of #121, #143, #171, #318 and #417 come from Hymns of Grace pages, where the tune was read back without them.
-  - All these refrains are timed by syllable count.
-  - #159 "The First Noel": the music sets lines 3–4 again where "Noel, Noel…" is sung. Here those notes are timed as the refrain.
-- **Hymns of Grace settings:** 100 hymns are printed from Hymns of Grace pages with our words put in. Their MIDI is that page's tune, read from the page and set with our words. HoG copyright notices have been kept on the pages, and only pages without a © notice are used.
+- **Refrains:** every refrain is now timed from its words under the music. These were fixed on 2026-12-07: #104, #121, #143, #159, #164, #171, #214, #313, #318, #366, #372, #417, #482 and #498.
+- **#482 refrain** (2026-12-07): it now has its usual six lines in both printed editions and in `hymnal.json` (four lines were added).
+- **#164, #214, #366, #372** (2026-12-07): no longer printed from Hymns of Grace pages; they are engraved, so they now have MIDI. #164's stanzas 2–4 are hand-set to ADESTE FIDELES and wait for the music director's check.
+- **#155 O Little Town of Bethlehem** (2026-12-07): stanza 2 is now in its right order ("For Christ is born of Mary" first, "O morning stars, together" second). The draft had its two halves swapped.
+- **#498 tune changed** (2026-12-07): it is now GO YE, James McGranahan's own tune for this text (1886). It replaces Pilgrims.
+- **#313 tune changed** (2026-12-07): it is now St. Catherine. The old tune, He Leadeth Me, has a four-line refrain, and the text's refrain has two lines.
+- **Hymns of Grace settings:** 95 hymns are printed from Hymns of Grace pages with our words put in. Their MIDI is that page's tune, read from the page and set with our words. HoG copyright notices have been kept on the pages, and only pages without a © notice are used.
 - **Regenerating:** run `python -X utf8 Build/music/app_export.py` in the hymnal project. Add `--reuse` to rebuild only the JSON from the MIDI already made.

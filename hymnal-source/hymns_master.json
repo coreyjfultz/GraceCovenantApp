@@ -8888,14 +8888,14 @@
    {
     "label": "2",
     "lines": [
-     "O morning stars, together",
-     "Proclaim the holy birth,",
-     "And praises sing to God the King,",
-     "And peace to men on earth;",
-     "For Christ is born of Mary;",
-     "And, gathered all above,",
+     "For Christ is born of Mary,",
+     "And gathered all above,",
      "While mortals sleep, the angels keep",
-     "Their watch of wondering love."
+     "Their watch of wondering love.",
+     "O morning stars, together",
+     "Proclaim the holy birth!",
+     "And praises sing to God the King,",
+     "And peace to men on earth."
     ]
    },
    {
@@ -27362,6 +27362,10 @@
    {
     "label": "Refrain",
     "lines": [
+     "Happy day, happy day,",
+     "When Jesus washed my sins away!",
+     "He taught me how to watch and pray,",
+     "And live rejoicing every day;",
      "Happy day, happy day,",
      "When Jesus washed my sins away!"
     ]
