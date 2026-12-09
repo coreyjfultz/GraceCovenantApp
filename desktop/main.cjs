@@ -39,6 +39,21 @@ protocol.registerSchemesAsPrivileged([
 // One window: opening the app again brings it forward.
 if (!app.requestSingleInstanceLock()) app.quit();
 
+// Google/Microsoft sign-in finishes in the default browser, which opens
+// gracecovenant://auth-callback#… (the address the church's server already allows for the phone
+// apps). Windows starts the app again with that link; the running copy passes it to its window.
+const SCHEME = 'gracecovenant';
+function registerScheme() {
+  if (!app.isPackaged) app.setAsDefaultProtocolClient(SCHEME, process.execPath, [path.resolve(process.argv[1] ?? '.')]);
+  // The portable .exe runs from a temporary folder; register the .exe itself.
+  else if (process.env.PORTABLE_EXECUTABLE_FILE) app.setAsDefaultProtocolClient(SCHEME, process.env.PORTABLE_EXECUTABLE_FILE, []);
+  else app.setAsDefaultProtocolClient(SCHEME);
+}
+function passSignInLink(argv) {
+  const link = argv.find((a) => a.startsWith(`${SCHEME}://`));
+  if (link && mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('desktop:sign-in-link', link);
+}
+
 function fileFor(urlPath) {
   const rel = decodeURIComponent(urlPath).replace(/^\/+/, '');
   const file = path.normalize(path.join(ROOT, rel));
@@ -173,7 +188,11 @@ app.whenReady().then(() => {
   // Started with Windows: stay in the tray until opened.
   mainWindow = createWindow({ hidden: settings.background && process.argv.includes('--hidden') });
   applyBackground();
-  app.on('second-instance', showWindow);
+  registerScheme();
+  app.on('second-instance', (_e, argv) => {
+    showWindow();
+    passSignInLink(argv);
+  });
   app.on('activate', showWindow);
 });
 

@@ -22,7 +22,13 @@ import { addDays, isQuiet, morningNote, ymd } from './rhythm';
 import { usePastoral, usePastoralSync } from './store';
 import type { Reminder } from './types';
 
-type DesktopBridge = { show(): void; getBackground(): Promise<boolean>; setBackground(on: boolean): Promise<boolean> };
+type DesktopBridge = {
+  show(): void;
+  getBackground(): Promise<boolean>;
+  setBackground(on: boolean): Promise<boolean>;
+  /** Google/Microsoft sign-in, finished in the browser, comes back as a gracecovenant://auth-callback link (newer Windows apps only). */
+  onSignInLink?(cb: (link: string) => void): () => void;
+};
 declare global {
   interface Window {
     /** Set by the Windows app (desktop/preload.cjs). */

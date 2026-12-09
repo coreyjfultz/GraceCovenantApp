@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import * as Apple from 'expo-apple-authentication';
 
@@ -7,6 +7,7 @@ import { Button, Field, Note, Screen, Segmented, Txt, type IconName } from '@/co
 import { church } from '@/church.config';
 import { api, type OAuthProvider } from '@/lib/data';
 import { notify } from '@/lib/dialogs';
+import { desktop } from '@/lib/pastoral/alerts';
 import { registerForPush } from '@/lib/notifications';
 import { space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
@@ -32,7 +33,10 @@ export default function SignIn() {
   const providers = useAsync(() => api.oauthProviders(), []).data ?? [];
   const [via, setVia] = useState<OAuthProvider | null>(null);
 
+  // Only the latest attempt clears the waiting state (the Windows app lets a sign-in be started again).
+  const attempt = useRef(0);
   const withProvider = async (p: OAuthProvider) => {
+    const mine = ++attempt.current;
     setVia(p);
     setError(null);
     try {
@@ -46,7 +50,7 @@ export default function SignIn() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
-      setVia(null);
+      if (attempt.current === mine) setVia(null);
     }
   };
 
@@ -165,9 +169,12 @@ export default function SignIn() {
                 onPress={() => !via && withProvider(p)}
               />
             ) : (
-              <Button key={p} variant="secondary" icon={PROVIDERS[p].icon} title={PROVIDERS[p].label} loading={via === p} disabled={!!via} onPress={() => withProvider(p)} style={{ marginBottom: space.sm }} />
+              // In the Windows app the sign-in happens in the browser, so the buttons stay usable: pressing
+              // one again (say, after closing the browser) starts over.
+              <Button key={p} variant="secondary" icon={PROVIDERS[p].icon} title={PROVIDERS[p].label} loading={via === p && !desktop} disabled={!!via && !desktop} onPress={() => withProvider(p)} style={{ marginBottom: space.sm }} />
             ),
           )}
+          {via && desktop ? <Note>Finish signing in with {PROVIDERS[via].label.replace('Continue with ', '')} in your browser. The app will open again when you’re done.</Note> : null}
           {mode === 'up' ? <Txt variant="small" style={{ textAlign: 'center' }}>With {providers.includes('apple') ? 'Apple, Google or Microsoft' : 'Google or Microsoft'} there’s no password to remember; your name and email come from that account.</Txt> : null}
         </>
       ) : null}

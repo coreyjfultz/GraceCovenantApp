@@ -79,5 +79,8 @@ To try the app without packaging it, run `npm run build:desktop -- --demo` once,
   background** on, closing the window leaves the app in the tray and it starts hidden when
   the user signs in to Windows (`desktop/preload.cjs` is the only bridge between the pages and
   Windows). Windows shows notifications only for installed apps, so use the installer for this.
+- **Sign in with Google or Microsoft** opens the default browser. When it's done, the browser
+  asks to open Grace Covenant (tick "Always allow" to skip that next time), and the app finishes
+  signing in. The app registers the `gracecovenant://` link with Windows each time it starts.
 - Saved data (notes, preparations, downloaded books) is kept in the user's
   `%APPDATA%\Grace Covenant` folder.

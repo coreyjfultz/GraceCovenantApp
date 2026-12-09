@@ -7,9 +7,10 @@ email taken from that account. Someone who already has an account with the same 
 signs in to that same account.
 
 The buttons appear on their own for each provider the server has turned on. The app asks the
-server (`/auth/v1/settings`) which ones are on, so nothing needs rebuilding after this. The
-Windows app doesn't show them (a browser can't hand a sign-in back to it); there, members use
-their email and password.
+server (`/auth/v1/settings`) which ones are on, so nothing needs rebuilding after this. In the
+Windows app (0.6.14 and later) the sign-in happens in the default browser, which then asks to open
+Grace Covenant and hands the sign-in back through the same `gracecovenant://auth-callback` address
+as the phone apps. Google refuses sign-in inside an app's own window, so it has to be the browser.
 
 Each provider needs the app registered with it once. You get two values: an ID and a secret. They
 go in the server's `/opt/supabase-project/.env`, **never in the app, the repository or a chat**.

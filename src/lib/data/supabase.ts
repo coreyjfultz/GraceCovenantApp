@@ -29,6 +29,10 @@ export function getSupabase() {
   return client;
 }
 
+/** The Windows app (desktop/), which runs the web version in its own window. */
+const inWindowsApp = () => Platform.OS === 'web' && typeof navigator !== 'undefined' && /Electron/.test(navigator.userAgent);
+let stopWaiting: (() => void) | null = null;
+
 function check(res: { data: any; error: { message: string } | null }): any {
   if (res.error) throw new Error(res.error.message);
   return res.data;
@@ -58,6 +62,32 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       return true;
     }
     return false;
+  }
+
+  /**
+   * The Windows app: sign in in the default browser (Google won't sign in inside an app's own
+   * window), which comes back to the app as a gracecovenant://auth-callback link
+   * (desktop/main.cjs). Starting again, e.g. after closing the browser, drops the earlier wait.
+   */
+  async function signInFromWindows(provider: OAuthProvider) {
+    const redirectTo = 'gracecovenant://auth-callback';
+    const data = check(
+      await sb.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true, scopes: provider === 'azure' ? 'email' : undefined } }),
+    );
+    stopWaiting?.();
+    const link = await new Promise<string | null>((resolve) => {
+      const stopListening = window.desktop!.onSignInLink!((l) => l.startsWith(redirectTo) && finish(l));
+      const timer = setTimeout(() => finish(null), 15 * 60_000);
+      function finish(l: string | null) {
+        stopListening();
+        clearTimeout(timer);
+        stopWaiting = null;
+        resolve(l);
+      }
+      stopWaiting = () => finish(null);
+      window.open(data.url, '_blank'); // desktop/main.cjs opens web addresses in the default browser
+    });
+    return link ? completeOAuth(link) : false;
   }
 
   /** Sign in with Apple, built into iOS: Apple vouches for the person with a signed token the server checks. */
@@ -108,8 +138,8 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       check(await sb.auth.updateUser({ password: newPassword }));
     },
     async oauthProviders() {
-      // The Windows app can't receive a sign-in coming back from the browser.
-      if (Platform.OS === 'web' && typeof navigator !== 'undefined' && /Electron/.test(navigator.userAgent)) return [];
+      // Windows apps before 0.6.14 can't hear back from a sign-in finished in the browser.
+      if (inWindowsApp() && !window.desktop?.onSignInLink) return [];
       try {
         const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey! } });
         if (!res.ok) return [];
@@ -125,6 +155,7 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     },
     async signInWithProvider(provider) {
       if (provider === 'apple' && Platform.OS === 'ios') return signInWithApple();
+      if (inWindowsApp()) return signInFromWindows(provider);
       // The provider sends the person back here (the server must list it in ADDITIONAL_REDIRECT_URLS).
       // On the web the app may live in a folder of the church site (/webapp), so keep its base path.
       const redirectTo = Platform.OS === 'web' ? `${window.location.origin}${process.env.EXPO_BASE_URL ?? ''}/auth-callback` : Linking.createURL('auth-callback');
