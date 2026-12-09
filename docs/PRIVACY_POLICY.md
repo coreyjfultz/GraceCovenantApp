@@ -7,6 +7,10 @@ it. On the website it's a plain page, not a WordPress page: the file
 the app starts keeping something new, change the text below, change the page to match (and its
 date), and upload it again in Hostinger's File Manager.
 
+The app's terms of use sit beside it: `deploy/website/terms/index.html`, published as
+`public_html/terms/index.html` (`https://gracecovenant-church.com/terms/`). Change both pages'
+dates when either changes.
+
 ---
 
 # Grace Covenant Church app: privacy policy
