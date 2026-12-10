@@ -140,18 +140,28 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async oauthProviders() {
       // Windows apps before 0.6.14 can't hear back from a sign-in finished in the browser.
       if (inWindowsApp() && !window.desktop?.onSignInLink) return [];
-      try {
-        const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey! } });
-        if (!res.ok) return [];
-        const s = (await res.json()) as { external?: Record<string, boolean> };
-        const on = (['google', 'azure', 'apple'] as OAuthProvider[]).filter((p) => s.external?.[p]);
-        // Apple is offered on iPhones and iPads only, where it's built in; elsewhere Google and Microsoft are enough.
-        if (Platform.OS !== 'ios') return on.filter((p) => p !== 'apple');
-        // Apple's rule (App Store guideline 4.8): an iPhone app offering Google or Microsoft must offer Apple too.
-        return on.includes('apple') ? ['apple', ...on.filter((p) => p !== 'apple')] : [];
-      } catch {
-        return [];
+      // Ask the server which are turned on. A moment without the server (just installed, the computer
+      // just woke, a blip in the connection) mustn't hide the buttons: try a few times, then fall back
+      // on the last answer the server gave.
+      const KEY = 'oauth-providers';
+      let on: OAuthProvider[] | null = null;
+      for (let i = 0; i < 4 && !on; i++) {
+        if (i) await new Promise((r) => setTimeout(r, 1500 * i));
+        try {
+          const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey! } });
+          if (!res.ok) continue;
+          const s = (await res.json()) as { external?: Record<string, boolean> };
+          on = (['google', 'azure', 'apple'] as OAuthProvider[]).filter((p) => s.external?.[p]);
+        } catch {
+          // try again
+        }
       }
+      if (on) AsyncStorage.setItem(KEY, JSON.stringify(on)).catch(() => {});
+      else on = await AsyncStorage.getItem(KEY).then((v) => (v ? (JSON.parse(v) as OAuthProvider[]) : []), () => []);
+      // Apple is offered on iPhones and iPads only, where it's built in; elsewhere Google and Microsoft are enough.
+      if (Platform.OS !== 'ios') return on.filter((p) => p !== 'apple');
+      // Apple's rule (App Store guideline 4.8): an iPhone app offering Google or Microsoft must offer Apple too.
+      return on.includes('apple') ? ['apple', ...on.filter((p) => p !== 'apple')] : [];
     },
     async signInWithProvider(provider) {
       if (provider === 'apple' && Platform.OS === 'ios') return signInWithApple();

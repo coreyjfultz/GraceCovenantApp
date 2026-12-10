@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { AppState, Platform, StyleSheet, Text, View } from 'react-native';
 import * as Apple from 'expo-apple-authentication';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -34,7 +34,20 @@ export default function SignIn() {
   const [error, setError] = useState<string | null>(null);
   const { colors, isDark: dark } = useTheme();
   // Google, Microsoft or Apple, when the church's server has them turned on.
-  const providers = useAsync(() => api.oauthProviders(), []).data ?? [];
+  const found = useAsync(() => api.oauthProviders(), []);
+  const providers = found.data ?? [];
+  // None yet (the server couldn't be reached)? Ask again when the person comes back to the app.
+  const reloadProviders = found.reload;
+  const none = !found.loading && !providers.length;
+  useEffect(() => {
+    if (!none) return;
+    if (Platform.OS === 'web') {
+      window.addEventListener('focus', reloadProviders);
+      return () => window.removeEventListener('focus', reloadProviders);
+    }
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && reloadProviders());
+    return () => sub.remove();
+  }, [none, reloadProviders]);
   const [via, setVia] = useState<OAuthProvider | null>(null);
 
   // Only the latest attempt clears the waiting state (the Windows app lets a sign-in be started again).
