@@ -2,7 +2,7 @@ import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { EntryRow } from '@/components/closet/parts';
+import { EntryRow, SuggestedWeek } from '@/components/closet/parts';
 import { Button, Field, Group, Loading, Row, Screen, Section, Segmented, Txt } from '@/components/ui';
 import { useCloset } from '@/lib/closet/store';
 import type { Entry } from '@/lib/closet/types';
@@ -63,8 +63,17 @@ function List() {
             </Group>
           </Section>
         ))}
-      {!open.length ? <Txt variant="small" style={{ marginTop: space.xl }}>{q ? 'Nothing matches.' : 'Your list is empty. Add the first name above.'}</Txt> : null}
-      <Button variant="ghost" icon="sparkles-outline" title="Answered prayers" style={{ alignSelf: 'flex-start', marginTop: space.lg }} onPress={() => router.push('/closet/answered')} />
+      {!open.length && q ? <Txt variant="small" style={{ marginTop: space.xl }}>Nothing matches.</Txt> : null}
+      {!open.length && !q ? (
+        <>
+          <Txt variant="small" style={{ marginTop: space.xl }}>Your list is empty. Add the first name above, or start with a suggested week.</Txt>
+          <SuggestedWeek />
+        </>
+      ) : null}
+      <Row wrap style={{ marginTop: space.lg }}>
+        <Button variant="ghost" icon="sparkles-outline" title="Answered prayers" onPress={() => router.push('/closet/answered')} />
+        {open.length && !q ? <SuggestedWeek compact /> : null}
+      </Row>
     </>
   );
 }

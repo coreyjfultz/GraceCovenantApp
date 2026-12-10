@@ -41,6 +41,18 @@ Each entry has:
 
 The list can be seen by day or by kind, and searched.
 
+### A suggested week
+
+An empty list (and Today, when nothing is on the list) offers **Start with a suggested week**:
+eleven subjects, one or two for each weekday, in the same rhythm as the pastor's week on the
+Pastor's Desk. Monday: my own soul and household, the pastor, elders and deacons. Tuesday:
+missionaries. Wednesday: the sick, the grieving and the shut-in. Thursday: those in authority.
+Friday: other churches nearby, the persecuted church. Saturday: the children and young people,
+tomorrow's worship and the preacher. Sunday: those who will hear the Word, visitors and seekers.
+Each comes with a verse to pray. They are ordinary entries: change a day, add to the note, or
+remove any. Once the list has things on it, **Add the suggested week** at the bottom adds whichever
+of them aren't on it yet. The subjects are `SUGGESTED_WEEK` in `src/lib/closet/types.ts`.
+
 ### From the church prayer list, and requests kept to yourself
 
 - On the church prayer list (and **My requests**), **Add to my prayer list** puts a request on

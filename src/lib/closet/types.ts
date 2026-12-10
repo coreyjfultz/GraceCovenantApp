@@ -72,3 +72,22 @@ export type ClosetItem = Entry | Reminder | JournalEntry | ClosetSettings;
 export const EVERY_DAY = [0, 1, 2, 3, 4, 5, 6];
 
 export const CATEGORIES = ['Family', 'Friends', 'The church', 'The lost', 'Missions', 'Our nation', 'Myself', 'Work', 'Other'];
+
+/**
+ * A ready-made week of prayer subjects, one or two a day, for a member starting a list.
+ * The same rhythm as the pastor's week on the Pastor's Desk (src/lib/pastoral/rhythm.ts).
+ * Days: 0 = Sunday.
+ */
+export const SUGGESTED_WEEK: { title: string; category: string; days: number[]; notes: string }[] = [
+  { days: [1], category: 'Family', title: 'My own soul and my household', notes: 'As for me and my house, we will serve the LORD. Joshua 24:15' },
+  { days: [1], category: 'The church', title: 'The pastor, elders and deacons', notes: 'Brethren, pray for us. 1 Thessalonians 5:25' },
+  { days: [2], category: 'Missions', title: 'Missionaries and the spread of the gospel', notes: 'Pray ye therefore the Lord of the harvest, that he will send forth labourers into his harvest. Matthew 9:38' },
+  { days: [3], category: 'The church', title: 'The sick, the grieving and the shut-in', notes: 'Pray one for another, that ye may be healed. James 5:16' },
+  { days: [4], category: 'Our nation', title: 'Those in authority: the nation, the state and the town', notes: 'Supplications, prayers, intercessions, and giving of thanks, be made for all men; for kings, and for all that are in authority. 1 Timothy 2:1–2' },
+  { days: [5], category: 'The church', title: 'Other churches and pastors nearby', notes: 'Peace be within thy walls, and prosperity within thy palaces. Psalm 122:7' },
+  { days: [5], category: 'Missions', title: 'The persecuted church', notes: 'Remember them that are in bonds, as bound with them. Hebrews 13:3' },
+  { days: [6], category: 'The church', title: 'The children and young people', notes: 'Train up a child in the way he should go: and when he is old, he will not depart from it. Proverbs 22:6' },
+  { days: [6], category: 'The church', title: 'Tomorrow’s worship, and the preacher', notes: 'That utterance may be given unto me, that I may open my mouth boldly, to make known the mystery of the gospel. Ephesians 6:19' },
+  { days: [0], category: 'The lost', title: 'Those who will hear the Word today', notes: 'So then faith cometh by hearing, and hearing by the word of God. Romans 10:17' },
+  { days: [0], category: 'The lost', title: 'Visitors, and any who are seeking', notes: 'Him that cometh to me I will in no wise cast out. John 6:37' },
+];

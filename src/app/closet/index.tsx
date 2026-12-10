@@ -2,7 +2,7 @@ import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { EntryRow, ReminderRow } from '@/components/closet/parts';
+import { EntryRow, ReminderRow, SuggestedWeek } from '@/components/closet/parts';
 import { Button, Card, Chip, Field, Group, Icon, Loading, Row, Screen, Section, Txt } from '@/components/ui';
 import { openBible } from '@/lib/bible/state';
 import { allowClosetNotifications } from '@/lib/closet/alerts';
@@ -103,6 +103,7 @@ function Today() {
             <Txt variant="small" color={colors.success} style={{ fontWeight: '600' }}>Amen. “The effectual fervent prayer of a righteous man availeth much.” James 5:16</Txt>
           </Row>
         ) : null}
+        {!open.length ? <SuggestedWeek /> : null}
         <Row style={{ marginTop: space.md, alignItems: 'flex-start' }}>
           <View style={{ flex: 1 }}>
             <Field value={adding} onChangeText={setAdding} placeholder="Add someone or something to pray for" onSubmitEditing={add} returnKeyType="done" style={{ marginBottom: 0 }} />

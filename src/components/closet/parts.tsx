@@ -6,8 +6,8 @@ import { Button, Card, Chip, Field, Icon, IconButton, Row, Segmented, Txt } from
 import { useCloset } from '@/lib/closet/store';
 import { addDays, daysLabel, entriesFor, remindersFor, ymd } from '@/lib/closet/today';
 import type { Entry, Reminder, Repeat } from '@/lib/closet/types';
-import { EVERY_DAY } from '@/lib/closet/types';
-import { notify } from '@/lib/dialogs';
+import { EVERY_DAY, SUGGESTED_WEEK } from '@/lib/closet/types';
+import { attempt, confirm, notify } from '@/lib/dialogs';
 import { formatTime24 } from '@/lib/format';
 import { dueLabel } from '@/lib/pastoral/rhythm';
 import { space, useTheme } from '@/lib/theme';
@@ -160,3 +160,43 @@ export function ClosetCard() {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 12, paddingHorizontal: space.lg },
 });
+
+/**
+ * "Start with a suggested week": one or two subjects for each day (SUGGESTED_WEEK), added to the
+ * member's list in one tap. Shown while the list is empty; `compact` is the small link for a list
+ * that already has things on it.
+ */
+export function SuggestedWeek({ compact }: { compact?: boolean }) {
+  const { colors } = useTheme();
+  const { entries, addSuggestedWeek } = useCloset();
+  const [busy, setBusy] = useState(false);
+  const have = new Set(entries.filter((e) => !e.answered_at).map((e) => e.title.trim().toLowerCase()));
+  const missing = SUGGESTED_WEEK.filter((s) => !have.has(s.title.toLowerCase()));
+  if (!missing.length) return null;
+  const add = async () => {
+    if (compact && !(await confirm('Add the suggested week?', `${missing.length} subject${missing.length === 1 ? '' : 's'}, one or two for each day of the week. Anything already on your list isn’t added twice.`, 'Add them'))) return;
+    setBusy(true);
+    const n = await attempt(addSuggestedWeek);
+    setBusy(false);
+    if (n) notify(`Added ${n} to your list`, 'Each is on its own day of the week. Tap one to change its day, add a note, or remove it.');
+  };
+  if (compact) return <Button variant="ghost" icon="calendar-outline" title="Add the suggested week" onPress={add} disabled={busy} style={{ alignSelf: 'flex-start' }} />;
+  const byDay = [1, 2, 3, 4, 5, 6, 0].map((d) => ({ d, titles: SUGGESTED_WEEK.filter((s) => s.days.includes(d)).map((s) => s.title) }));
+  return (
+    <Card style={{ marginTop: space.md }}>
+      <Txt variant="h3">Start with a suggested week</Txt>
+      <Txt variant="small" style={{ marginTop: 4 }}>One or two things to pray for each day, the same rhythm our pastor prays through. Add your own people alongside them.</Txt>
+      <View style={{ marginTop: space.sm, gap: 4 }}>
+        {byDay.map(({ d, titles }) => (
+          <Row key={d} gap={8} style={{ alignItems: 'flex-start' }}>
+            <Txt variant="small" color={colors.accent} style={{ width: 34, fontWeight: '600' }}>{SHORT[d]}</Txt>
+            <Txt variant="small" color={colors.text} style={{ flex: 1 }}>{titles.join('; ')}</Txt>
+          </Row>
+        ))}
+      </View>
+      <Row wrap style={{ marginTop: space.md }}>
+        <Button icon="add" title="Add these to my list" onPress={add} disabled={busy} />
+      </Row>
+    </Card>
+  );
+}

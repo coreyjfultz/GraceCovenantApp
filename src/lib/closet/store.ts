@@ -12,7 +12,7 @@ import { useSession } from '../session';
 import { readStored, useStoredState, writeStored } from '../storage';
 import { defaultSettings, nextDue, ymd } from './today';
 import type { ClosetItem, ClosetSettings, Entry, JournalEntry, Reminder } from './types';
-import { EVERY_DAY } from './types';
+import { EVERY_DAY, SUGGESTED_WEEK } from './types';
 
 type Store = Record<string, ClosetItem>;
 const storeKey = (uid: string | null | undefined) => `closet:${uid ?? 'guest'}`;
@@ -177,6 +177,18 @@ export function useCloset() {
     [save],
   );
 
+  /** Add the suggested week's subjects (types.ts) that aren't on the list already. Returns how many were added. */
+  const addSuggestedWeek = useCallback(async () => {
+    const have = new Set(entries.filter((e) => !e.answered_at).map((e) => e.title.trim().toLowerCase()));
+    let added = 0;
+    for (const s of SUGGESTED_WEEK) {
+      if (have.has(s.title.toLowerCase())) continue;
+      await addEntry({ ...s, days: [...s.days] });
+      added++;
+    }
+    return added;
+  }, [entries, addEntry]);
+
   const addReminder = useCallback(
     (init: Partial<Reminder> & { title: string; due: string }) => {
       const now = new Date().toISOString();
@@ -219,5 +231,5 @@ export function useCloset() {
     [update],
   );
 
-  return { entries, reminders, journal, settings, ready, uid, save, update, remove, setSettings, addEntry, addReminder, addJournal, togglePrayed, toggleReminder };
+  return { entries, reminders, journal, settings, ready, uid, save, update, remove, setSettings, addEntry, addSuggestedWeek, addReminder, addJournal, togglePrayed, toggleReminder };
 }
