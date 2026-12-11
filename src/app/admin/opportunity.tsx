@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { AdminOnly } from '@/components/MemberGate';
+import { Allowed } from '@/components/MemberGate';
 import { FillPill, MemberPicker, statusWord, StatusIcon, whenLabel } from '@/components/serve/parts';
 import { Button, Card, Chip, Field, Group, IconButton, Row, Screen, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { api, type NewOpportunity, type VolunteerOpportunity } from '@/lib/data';
@@ -34,9 +34,9 @@ export default function OpportunityForm() {
   return (
     <Screen>
       <Stack.Screen options={{ title: id ? 'Manage a need' : 'New need' }} />
-      <AdminOnly>
+      <Allowed to="serving">
         {id && !o ? <Txt variant="muted">{all.loading ? 'Loading…' : 'This need isn’t here any more.'}</Txt> : <Editor key={o?.id ?? 'new'} o={o} />}
-      </AdminOnly>
+      </Allowed>
     </Screen>
   );
 }

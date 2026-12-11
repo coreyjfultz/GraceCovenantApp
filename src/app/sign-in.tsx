@@ -10,6 +10,8 @@ import { api, type OAuthProvider } from '@/lib/data';
 import { notify } from '@/lib/dialogs';
 import { desktop } from '@/lib/pastoral/alerts';
 import { registerForPush } from '@/lib/notifications';
+import { GUEST_SIGNUP } from '@/lib/session';
+import { writeStored } from '@/lib/storage';
 import { space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
@@ -24,6 +26,8 @@ const PROVIDERS: Record<OAuthProvider, { label: string; icon: IconName }> = {
 
 export default function SignIn() {
   const [mode, setMode] = useState<'in' | 'up'>('in');
+  // Creating an account: a member of the church (waits for approval) or a guest (docs/ROLES.md).
+  const [guest, setGuest] = useState(false);
   // Forgotten password: 'email' asks for the address, 'code' for the emailed code and a new password.
   const [reset, setReset] = useState<null | 'email' | 'code'>(null);
   const [code, setCode] = useState('');
@@ -54,6 +58,8 @@ export default function SignIn() {
   const attempt = useRef(0);
   const withProvider = async (p: OAuthProvider) => {
     const mine = ++attempt.current;
+    // The provider's account becomes a profile on the server; the session makes it a guest's (lib/session).
+    writeStored(GUEST_SIGNUP, mode === 'up' && guest);
     setVia(p);
     setError(null);
     try {
@@ -80,9 +86,9 @@ export default function SignIn() {
       } else {
         if (!name.trim()) throw new Error('Please enter your name.');
         if (password.length < 8) throw new Error('Please choose a password of at least 8 characters.');
-        const { needsConfirmation } = await api.signUp(email.trim(), password, name.trim());
+        const { needsConfirmation } = await api.signUp(email.trim(), password, name.trim(), guest);
         if (needsConfirmation) {
-          notify('Check your email', 'We sent you a link to confirm your address. After that, a church administrator will approve your account.');
+          notify('Check your email', guest ? 'We sent you a link to confirm your address. Then sign in and the app is yours to use.' : 'We sent you a link to confirm your address. After that, a church administrator will approve your account.');
           router.back();
           return;
         }
@@ -161,7 +167,23 @@ export default function SignIn() {
       <Txt variant="muted" style={{ textAlign: 'center', marginBottom: space.xl }}>Members’ area</Txt>
       {api.mode === 'demo' ? <Note>Demo mode — any email and password will work.</Note> : null}
       <Segmented value={mode} onChange={setMode} options={[{ value: 'in', label: 'Sign in' }, { value: 'up', label: 'Create account' }]} style={{ marginVertical: space.lg }} />
-      {mode === 'up' ? <Field label="Full name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" /> : null}
+      {mode === 'up' ? (
+        <>
+          <Txt variant="label" style={{ marginBottom: 6 }}>I am</Txt>
+          <Segmented<'member' | 'guest'>
+            value={guest ? 'guest' : 'member'}
+            onChange={(v) => setGuest(v === 'guest')}
+            options={[{ value: 'member', label: 'A member of the church' }, { value: 'guest', label: 'A guest' }]}
+            style={{ marginBottom: space.sm }}
+          />
+          <Txt variant="small" style={{ marginBottom: space.lg }}>
+            {guest
+              ? 'Guests use the Bible, library, hymnal, devotionals, sermons and their own notes and prayer closet right away, without the church’s people, messages or prayer requests.'
+              : 'A church administrator approves members before the directory, messages and prayer requests open.'}
+          </Txt>
+          <Field label="Full name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
+        </>
+      ) : null}
       <Field label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" textContentType="emailAddress" />
       <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete={mode === 'in' ? 'current-password' : 'new-password'} textContentType={mode === 'in' ? 'password' : 'newPassword'} onSubmitEditing={submit} />
       {error ? <Note icon="alert-circle-outline">{error}</Note> : null}
@@ -198,7 +220,9 @@ export default function SignIn() {
       {mode === 'up' ? (
         <>
           <Txt variant="small" style={{ marginTop: space.lg, textAlign: 'center' }}>
-            New accounts are approved by a church administrator before messaging and the member directory are available.
+            {guest
+              ? 'You can ask to become a member any time.'
+              : 'New accounts are approved by a church administrator before messaging and the member directory are available.'}
           </Txt>
           {/* Apple and Google expect members to agree to the terms (no tolerance for abuse) when they make an account. */}
           <Txt variant="small" style={{ marginTop: space.sm, textAlign: 'center' }}>

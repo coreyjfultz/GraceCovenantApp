@@ -3,7 +3,7 @@ import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Switch, View } from 'react-native';
 
-import { AdminOnly } from '@/components/MemberGate';
+import { Allowed } from '@/components/MemberGate';
 import { Button, Card, Chip, ErrorNote, Field, Group, IconButton, Loading, Note, Row, Screen, Section, ToggleRow, Txt } from '@/components/ui';
 import { api, type LiveDestination, type LivePlatform, type LiveSettings, type LiveStatus } from '@/lib/data';
 import { attempt, confirm, notify } from '@/lib/dialogs';
@@ -29,9 +29,9 @@ export default function LiveAdmin() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Live streaming' }} />
-      <AdminOnly>
+      <Allowed to="livestream">
         <Body />
-      </AdminOnly>
+      </Allowed>
     </Screen>
   );
 }
@@ -316,6 +316,23 @@ function Watching({ s }: { s: LiveSettings }) {
   const changed = title.trim() !== s.title || playback.trim() !== s.playback_url;
   return (
     <Section title="Watching in the app and on the website">
+      <Group style={{ marginBottom: space.lg }}>
+        <ToggleRow
+          label="Show it to everyone"
+          hint={
+            s.shown
+              ? 'Members, guests and the website see Watch live and the LIVE NOW card while you’re live.'
+              : 'Off: only admins and the livestream team see Watch live, so you can try it out first. The platforms still get the stream.'
+          }
+          value={s.shown}
+          onChange={async (v) => {
+            if (v && !(await confirm('Show Watch live to everyone?', 'Members, guests and the church website will see the stream whenever you’re live.', 'Show it'))) return;
+            await attempt(() => api.updateLiveSettings({ shown: v }));
+            invalidate('live');
+          }}
+          last
+        />
+      </Group>
       <Field label="Title" value={title} onChangeText={setTitle} placeholder="Lord’s Day Worship" />
       <Field
         label="Playback address"

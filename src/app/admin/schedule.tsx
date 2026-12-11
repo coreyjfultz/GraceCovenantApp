@@ -3,7 +3,7 @@ import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AdminOnly } from '@/components/MemberGate';
+import { Allowed } from '@/components/MemberGate';
 import { FillPill, StatusIcon } from '@/components/serve/parts';
 import { Button, Card, Chip, Empty, ErrorNote, Icon, Loading, Note, Row, Screen, Section, Segmented, Txt } from '@/components/ui';
 import { api, type VolunteerOpportunity } from '@/lib/data';
@@ -16,9 +16,9 @@ export default function Schedule() {
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Serving schedule' }} />
-      <AdminOnly>
+      <Allowed to="serving">
         <Dashboard />
-      </AdminOnly>
+      </Allowed>
     </Screen>
   );
 }

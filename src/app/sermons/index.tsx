@@ -13,7 +13,8 @@ import { space } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
 export default function Sermons() {
-  const { isAdmin } = useSession();
+  const { can } = useSession();
+  const isAdmin = can('sermons');
   const { data, error, loading, reload } = useAsync(() => api.listSermons(), [], ['sermons']);
   const { saved } = useSermonDownloads();
   const [q, setQ] = useState('');

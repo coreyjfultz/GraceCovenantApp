@@ -9,7 +9,8 @@ import { space } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
 export default function Resources() {
-  const { isAdmin } = useSession();
+  const { can } = useSession();
+  const isAdmin = can('resources');
   const { data, error, loading, reload } = useAsync(() => api.listResources(), [], ['resources']);
   const groups = new Map<string, Resource[]>();
   (data ?? []).forEach((r) => groups.set(r.category, [...(groups.get(r.category) ?? []), r]));

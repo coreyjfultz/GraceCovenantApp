@@ -78,10 +78,10 @@ Deno.serve(async (req) => {
   // Google, Microsoft or Apple) or when they confirm their email address (signed up with a password).
   if (table === 'new_member') {
     const [{ data: m }, { data: auth }] = await Promise.all([
-      sb.from('profiles').select('full_name, email, approved').eq('id', record.id).maybeSingle(),
+      sb.from('profiles').select('full_name, email, approved, role').eq('id', record.id).maybeSingle(),
       sb.auth.admin.getUserById(record.id),
     ]);
-    if (!m || m.approved) return Response.json({ ignored: 'no one waiting' });
+    if (!m || m.approved || m.role === 'guest') return Response.json({ ignored: 'no one waiting' });
     if (!auth?.user?.email_confirmed_at) return Response.json({ ignored: 'email not confirmed yet' });
     const { data: approvers } = await sb.from('profiles').select('id').in('role', ['pastor', 'admin']).eq('approved', true);
     const who = (m.full_name ?? '').trim() || m.email || auth.user.email || 'Someone';

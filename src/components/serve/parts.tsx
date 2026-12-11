@@ -49,7 +49,8 @@ export function FillPill({ o }: { o: VolunteerOpportunity }) {
 /** A need to serve, for members: sign up, answer when asked, or cancel. */
 export function OpportunityCard({ o }: { o: VolunteerOpportunity }) {
   const { colors } = useTheme();
-  const { isAdmin, profile } = useSession();
+  const { can, profile } = useSession();
+  const isAdmin = can('serving');
   const filled = o.filled ?? 0;
   const full = filled >= o.slots;
   const run = async (fn: () => Promise<void>) => {
@@ -148,7 +149,8 @@ export const amount = (q: number, unit?: string | null) => `${q}${unit ? ` ${uni
 /** Something the church needs given, for members: say what you'll bring. */
 export function SupplyCard({ n }: { n: SupplyNeed }) {
   const { colors } = useTheme();
-  const { isAdmin } = useSession();
+  const { can } = useSession();
+  const isAdmin = can('serving');
   const mine = n.my_pledge;
   const left = n.quantity ? Math.max(0, n.quantity - (n.pledged ?? 0)) : null;
   const [open, setOpen] = useState(false);

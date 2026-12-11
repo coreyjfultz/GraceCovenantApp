@@ -1,6 +1,7 @@
 import { router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 
+import { AskToJoin } from '@/components/MemberGate';
 import { Avatar, Button, Field, Group, ListItem, Note, Row, Screen, Section, Segmented, Txt } from '@/components/ui';
 import { api, type Role } from '@/lib/data';
 import { attempt, confirm, notify } from '@/lib/dialogs';
@@ -36,12 +37,25 @@ export default function Profile() {
       {profile.email ? <Txt variant="small" style={{ marginBottom: space.lg }}>Signed in as {profile.email}</Txt> : null}
       <Button title="Save" onPress={() => attempt(async () => { await api.updateMyProfile({ full_name: name.trim(), phone: phone?.trim() || null }); await refresh(); router.back(); })} />
 
+      {profile.role === 'guest' ? (
+        <Section title="Guest">
+          <Txt variant="small" style={{ marginBottom: space.md }}>
+            You’re using the app as a guest: everything except the church’s people, messages and prayer requests. If you belong to the church, ask to become a member.
+          </Txt>
+          <AskToJoin />
+        </Section>
+      ) : null}
+
       {api.mode === 'demo' ? (
         <Section title="Demo: try the app as…">
           <Segmented<Role>
             value={profile.role}
-            onChange={(role) => attempt(async () => { await api.setMemberRole(profile.id, role); await refresh(); })}
-            options={[{ value: 'member', label: 'Member' }, { value: 'admin', label: 'Admin' }, { value: 'pastor', label: 'Pastor' }]}
+            onChange={(role) => attempt(async () => {
+              await api.setMemberRole(profile.id, role);
+              if (role !== 'guest') await api.setMemberApproved(profile.id, true).catch(() => {});
+              await refresh();
+            })}
+            options={[{ value: 'guest', label: 'Guest' }, { value: 'member', label: 'Member' }, { value: 'admin', label: 'Admin' }, { value: 'pastor', label: 'Pastor' }]}
           />
           <Note>In the live app, roles are assigned by church administrators. Admins manage events, groups and members; the pastor also receives every prayer request.</Note>
         </Section>

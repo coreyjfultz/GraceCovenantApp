@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 
-import { AdminOnly } from '@/components/MemberGate';
+import { Allowed } from '@/components/MemberGate';
 import { OutlineView } from '@/components/Outline';
 import { Button, Card, Field, Note, Screen, Section } from '@/components/ui';
 import { api } from '@/lib/data';
@@ -93,7 +93,7 @@ export default function SermonForm() {
   return (
     <Screen>
       <Stack.Screen options={{ title: fromWebsite ? 'Outline & Notes' : id ? 'Edit Sermon' : posting ? 'Send Outline to Members' : 'New Sermon' }} />
-      <AdminOnly>
+      <Allowed to="sermons">
         {fromWebsite ? (
           <>
             <Section title={f.title || 'Sermon'} style={{ marginTop: 0 }}>
@@ -148,7 +148,7 @@ export default function SermonForm() {
           disabled={!f.title.trim() || !f.preacher.trim()}
           onPress={save}
         />
-      </AdminOnly>
+      </Allowed>
     </Screen>
   );
 }

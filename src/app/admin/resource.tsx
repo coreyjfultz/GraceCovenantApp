@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { AdminOnly } from '@/components/MemberGate';
+import { Allowed } from '@/components/MemberGate';
 import { Button, Field, Screen } from '@/components/ui';
 import { api } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
@@ -36,7 +36,7 @@ export default function ResourceForm() {
   return (
     <Screen>
       <Stack.Screen options={{ title: id ? 'Edit Resource' : 'New Resource' }} />
-      <AdminOnly>
+      <Allowed to="resources">
         <Field label="Title" value={f.title} onChangeText={set('title')} />
         <Field label="Link" value={f.url} onChangeText={set('url')} autoCapitalize="none" keyboardType="url" placeholder="https://…" />
         <Field label="Section" value={f.category} onChangeText={set('category')} placeholder="About Our Church, Bible Study Tools…" />
@@ -51,7 +51,7 @@ export default function ResourceForm() {
             }
           }} />
         ) : null}
-      </AdminOnly>
+      </Allowed>
     </Screen>
   );
 }

@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { AdminOnly } from '@/components/MemberGate';
+import { Allowed } from '@/components/MemberGate';
 import { Button, Field, Group, Row, Screen, ToggleRow } from '@/components/ui';
 import { api } from '@/lib/data';
 import { attempt } from '@/lib/dialogs';
@@ -46,7 +46,7 @@ export default function EventForm() {
   return (
     <Screen>
       <Stack.Screen options={{ title: id ? 'Edit Event' : 'New Event' }} />
-      <AdminOnly>
+      <Allowed to="events">
         <Field label="Title" value={f.title} onChangeText={set('title')} />
         <Field label="Date" value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" />
         <Row gap={space.md}>
@@ -61,7 +61,7 @@ export default function EventForm() {
         </Group>
         {f.signup ? <Field label="Capacity (optional)" value={f.capacity} onChangeText={set('capacity')} keyboardType="number-pad" /> : null}
         <Button title="Save event" icon="checkmark" disabled={!f.title.trim()} onPress={save} />
-      </AdminOnly>
+      </Allowed>
     </Screen>
   );
 }

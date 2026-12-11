@@ -224,13 +224,68 @@ await expectFail('a member adding a destination', () => as('alice', `insert into
 await expectFail('a destination that is not an RTMP address', () => as('admin', `insert into live_destinations (name, url) values ('Bad', 'https://example.org')`));
 ok('members cannot read the relay status', (await as('alice', `select * from live_status`)).rows.length === 0);
 ok("members can't change the status", (await as('admin', `update live_status set is_live = true returning id`)).rows.length === 0);
-let now = (await as(null, `select * from live_now()`)).rows[0];
+await q(`update live_status set is_live = true, started_at = now(), updated_at = now()`);
+let now = (await as('alice', `select * from live_now()`)).rows[0];
+ok('watching is hidden from members until it is turned on', now.is_live === false && now.playback_url === '' && now.shown === false);
+ok('nor visitors', (await as(null, `select * from live_now()`)).rows[0].is_live === false);
+ok('admins see it live while it is hidden', (await as('admin', `select * from live_now()`)).rows[0].is_live === true);
+await expectFail('a member turning watching on', async () => { if (!(await as('alice', `update live_settings set shown = true returning id`)).rows.length) throw new Error('no effect'); });
+await as('admin', `update live_settings set shown = true`);
+await q(`update live_status set is_live = false`);
+now = (await as(null, `select * from live_now()`)).rows[0];
 ok('visitors can ask whether the church is live: not yet', now.is_live === false && now.title === 'Evening Worship' && now.playback_url.startsWith('https://'));
 await q(`update live_status set is_live = true, started_at = now(), updated_at = now()`);
 now = (await as('alice', `select * from live_now()`)).rows[0];
 ok('live once the relay says so', now.is_live === true);
 await q(`update live_status set updated_at = now() - interval '5 minutes'`);
 ok('not live if the relay stopped reporting', (await as('alice', `select * from live_now()`)).rows[0].is_live === false);
+
+
+// guests: the free features, nothing personal of other people
+U.gina = '00000000-0000-0000-0000-000000000006';
+await q(`insert into auth.users values ($1, 'gina@x.org', $2)`, [U.gina, JSON.stringify({ full_name: 'Gina', guest: 'true' })]);
+let gina = (await q(`select role, approved from profiles where id = $1`, [U.gina])).rows[0];
+ok('signing up as a guest makes a guest, not someone waiting for approval', gina.role === 'guest' && !gina.approved);
+ok('a guest sees only their own profile', (await as('gina', `select * from profiles`)).rows.length === 1);
+ok('a guest cannot see the prayer list', (await as('gina', `select * from prayer_list`)).rows.length === 0);
+ok('a guest cannot read messages', (await as('gina', `select * from messages`)).rows.length === 0);
+await expectFail('a guest asking for prayer on the church list', () => as('gina', `insert into prayer_requests (body, visibility) values ('x', 'public')`));
+await expectFail('a guest signing up for an event', () => as('gina', `insert into event_signups (event_id) values ($1)`, [ev]));
+ok('a guest reads sermons', (await as('gina', `select * from sermons`)).rows.length >= 1);
+await expectFail('a guest approving themselves', () => as('gina', `update profiles set role = 'member', approved = true where id = $1`, [U.gina]));
+await as('gina', `update profiles set role = 'member' where id = $1`, [U.gina]);
+gina = (await q(`select role, approved from profiles where id = $1`, [U.gina])).rows[0];
+ok('a guest can ask to become a member, and waits for approval', gina.role === 'member' && !gina.approved);
+await as('gina', `update profiles set role = 'guest' where id = $1`, [U.gina]);
+ok('someone waiting for approval can choose to be a guest', (await q(`select role from profiles where id = $1`, [U.gina])).rows[0].role === 'guest');
+await expectFail('an approved member making themselves a guest', () => as('bob', `update profiles set role = 'guest' where id = $1`, [U.bob]));
+await expectFail('a guest making themselves an admin', () => as('gina', `update profiles set role = 'admin' where id = $1`, [U.gina]));
+await as('admin', `update profiles set approved = true where id = $1`, [U.gina]);
+ok('approving a guest leaves them a guest (an admin makes them a member)', !(await q(`select approved from profiles where id = $1`, [U.gina])).rows[0].approved);
+ok("members don't see guests in the directory", !(await as('alice', `select id from profiles`)).rows.some((r) => r.id === U.gina));
+ok('admins see guests', (await as('admin', `select id from profiles`)).rows.some((r) => r.id === U.gina));
+
+// custom roles: a member allowed one admin job, and nothing else
+await expectFail('a member making a role', () => as('alice', `insert into custom_roles (name, permissions) values ('Me', '{sermons}')`));
+await expectFail('a role with a permission that does not exist', () => as('admin', `insert into custom_roles (name, permissions) values ('Bad', '{prayer}')`));
+const tech = (await as('admin', `insert into custom_roles (name, permissions) values ('Sermons and livestream', '{sermons,livestream}') returning id`)).rows[0].id;
+await expectFail('a member giving themselves a role', () => as('bob', `insert into member_roles (user_id, role_id) values ($1, $2)`, [U.bob, tech]));
+ok('before the role: bob cannot post a sermon', (await as('bob', `select can('sermons') c`)).rows[0].c === false);
+await as('admin', `insert into member_roles (user_id, role_id) values ($1, $2)`, [U.bob, tech]);
+ok('bob may now post sermons and run the livestream', (await as('bob', `select my_permissions() p`)).rows[0].p.join() === 'livestream,sermons');
+await as('bob', `insert into sermons (title, preacher, preached_on) values ('By Bob','Pastor','2026-02-01')`);
+ok('bob posted a sermon', (await q(`select 1 from sermons where title = 'By Bob'`)).rows.length === 1);
+ok('bob reads the live settings', (await as('bob', `select stream_key from live_settings`)).rows.length === 1);
+ok('bob reads the platforms', (await as('bob', `select * from live_destinations`)).rows.length === 1);
+await expectFail('bob adding an event (not in his role)', () => as('bob', `insert into events (title, starts_at) values ('x', now())`));
+ok('bob still cannot read private prayer requests', (await as('bob', `select * from prayer_requests where user_id <> $1`, [U.bob])).rows.length === 0);
+ok('bob cannot see other people’s roles', (await as('bob', `select * from member_roles where user_id <> $1`, [U.bob])).rows.length === 0);
+ok("bob's approving someone has no effect", (await as('bob', `update profiles set approved = true where id = $1 returning id`, [U.eve])).rows.length === 0 && !(await q(`select approved from profiles where id = $1`, [U.eve])).rows[0].approved);
+await as('admin', `insert into member_roles (user_id, role_id) values ($1, $2)`, [U.gina, tech]);
+ok('a role does nothing for a guest', (await as('gina', `select my_permissions() p`)).rows[0].p.length === 0 && (await as('gina', `select * from live_settings`)).rows.length === 0);
+await as('admin', `delete from custom_roles where id = $1`, [tech]);
+ok('deleting the role takes it away', (await as('bob', `select can('livestream') c`)).rows[0].c === false && (await q(`select count(*)::int n from member_roles`)).rows[0].n === 0);
+ok('admins may do everything', (await as('admin', `select my_permissions() p`)).rows[0].p.length === 5);
 
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
@@ -241,7 +296,7 @@ await as('bob', `select delete_my_account()`);
 ok('deleted account removes the sign-in and profile', (await q(`select count(*)::int n from auth.users where id = $1`, [U.bob])).rows[0].n === 0 && (await q(`select count(*)::int n from profiles where id = $1`, [U.bob])).rows[0].n === 0);
 ok('deleted account removes their notes and prayer requests', (await q(`select count(*)::int n from notes where user_id = $1`, [U.bob])).rows[0].n === 0 && (await q(`select count(*)::int n from prayer_requests where user_id = $1`, [U.bob])).rows[0].n === 0);
 ok('deleted account removes their synced reading progress', (await q(`select count(*)::int n from member_state where user_id = $1`, [U.bob])).rows[0].n === 0);
-ok('other members are untouched', (await q(`select count(*)::int n from profiles`)).rows[0].n === 4);
+ok('other members are untouched', (await q(`select count(*)::int n from profiles`)).rows[0].n === 5);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

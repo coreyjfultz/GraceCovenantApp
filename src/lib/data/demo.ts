@@ -4,7 +4,7 @@
  */
 import { getJSON, setJSON } from '../storage';
 import type {
-  Backend, ChurchEvent, Conversation, EventSignup, LiveDestination, LiveSettings, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
+  Backend, ChurchEvent, CustomRole, MemberRole, Permission, Conversation, EventSignup, LiveDestination, LiveSettings, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
 } from './types';
 
 const ME = 'demo-me';
@@ -13,9 +13,23 @@ const now = () => new Date().toISOString();
 
 /** Live streaming settings in the demo (kept in memory). */
 const demoLive: { settings: LiveSettings; destinations: LiveDestination[] } = {
-  settings: { title: 'Lord’s Day Worship', ingest_url: 'rtmp://192.168.1.50:1935', playback_url: '', stream_key: 'demo0stream0key0not0real0', updated_at: new Date().toISOString() },
+  settings: { title: 'Lord’s Day Worship', ingest_url: 'rtmp://192.168.1.50:1935', playback_url: '', stream_key: 'demo0stream0key0not0real0', shown: false, updated_at: new Date().toISOString() },
   destinations: [],
 };
+
+/** Custom roles in the demo (kept on this device). */
+let demoRoles: { roles: CustomRole[]; given: MemberRole[] } = {
+  roles: [{ id: 'role-sound', name: 'Sound & livestream team', permissions: ['livestream', 'sermons'] }],
+  given: [],
+};
+let rolesLoaded = false;
+const loadRoles = async () => {
+  if (rolesLoaded) return;
+  rolesLoaded = true;
+  demoRoles = await getJSON('demo-roles', demoRoles);
+};
+const saveRoles = () => setJSON('demo-roles', demoRoles);
+const ALL_PERMISSIONS: Permission[] = ['sermons', 'events', 'serving', 'resources', 'livestream'];
 
 function at(daysFromToday: number, hh: number, mm = 0) {
   const d = new Date();
@@ -149,7 +163,7 @@ export function createDemoBackend(): Backend {
   const save = () => db && setJSON(KEY, db);
   const name = (id: string) => db?.profiles.find((p) => p.id === id)?.full_name ?? 'Member';
   const me = () => db!.profiles.find((p) => p.id === ME)!;
-  const isAdmin = () => me().role !== 'member';
+  const isAdmin = () => me().role === 'admin' || me().role === 'pastor';
   const requireAdmin = () => {
     if (!isAdmin()) throw new Error('Only church admins can do that.');
   };
@@ -186,9 +200,10 @@ export function createDemoBackend(): Backend {
       setJSON('demo-signed-in', true);
       authListeners.forEach((l) => l());
     },
-    async signUp(_e, _p, fullName) {
+    async signUp(_e, _p, fullName, guest) {
       await load();
       me().full_name = fullName || me().full_name;
+      if (guest) Object.assign(me(), { role: 'guest', approved: false });
       signedIn = true;
       save();
       setJSON('demo-signed-in', true);
@@ -243,16 +258,58 @@ export function createDemoBackend(): Backend {
       await load();
       if (id !== ME) requireAdmin(); // the demo lets you switch your own role to try each view
       const p = db!.profiles.find((x) => x.id === id);
-      if (p) p.role = role;
+      if (p) Object.assign(p, role === 'guest' ? { role, approved: false } : { role });
       save();
       if (id === ME) authListeners.forEach((l) => l());
     },
     async setMemberApproved(id, approved) {
       await load();
-      requireAdmin();
+      if (id !== ME) requireAdmin(); // as with roles, the demo lets you switch your own view
       const p = db!.profiles.find((x) => x.id === id);
-      if (p) p.approved = approved;
+      if (p) p.approved = approved && p.role !== 'guest';
       save();
+    },
+    async setMyGuest(guest) {
+      await load();
+      Object.assign(me(), { role: guest ? 'guest' : 'member', approved: false });
+      save();
+      authListeners.forEach((l) => l());
+    },
+    async myPermissions() {
+      await load();
+      if (!signedIn) return [];
+      if (isAdmin()) return [...ALL_PERMISSIONS];
+      if (!me().approved || me().role === 'guest') return [];
+      await loadRoles();
+      const mine = new Set(demoRoles.given.filter((g) => g.user_id === ME).map((g) => g.role_id));
+      return ALL_PERMISSIONS.filter((p) => demoRoles.roles.some((r) => mine.has(r.id) && r.permissions.includes(p)));
+    },
+    async listCustomRoles() {
+      await loadRoles();
+      return demoRoles.roles.map((r) => ({ ...r, permissions: [...r.permissions] })).sort((a, b) => a.name.localeCompare(b.name));
+    },
+    async saveCustomRole(r) {
+      requireAdmin();
+      if (r.id) Object.assign(demoRoles.roles.find((x) => x.id === r.id) ?? {}, { name: r.name, permissions: r.permissions });
+      else demoRoles.roles.push({ id: `role-${Date.now()}`, name: r.name, permissions: r.permissions });
+      saveRoles();
+    },
+    async deleteCustomRole(id) {
+      requireAdmin();
+      demoRoles.roles = demoRoles.roles.filter((r) => r.id !== id);
+      demoRoles.given = demoRoles.given.filter((g) => g.role_id !== id);
+      saveRoles();
+    },
+    async listMemberRoles() {
+      await loadRoles();
+      return demoRoles.given.map((g) => ({ ...g }));
+    },
+    async setMemberCustomRole(userId, roleId, on) {
+      requireAdmin();
+      demoRoles.given = demoRoles.given.filter((g) => !(g.user_id === userId && g.role_id === roleId));
+      if (on) demoRoles.given.push({ user_id: userId, role_id: roleId });
+      saveRoles();
+      if (userId === ME) authListeners.forEach((l) => l());
     },
 
     async listSermons() {
@@ -693,7 +750,7 @@ export function createDemoBackend(): Backend {
     async pushMemberState() {},
     // Live streaming: the demo has the settings screens but no server to stream through.
     async liveNow() {
-      return { is_live: false, started_at: null, title: demoLive.settings.title, playback_url: demoLive.settings.playback_url };
+      return { is_live: false, started_at: null, title: demoLive.settings.title, playback_url: demoLive.settings.playback_url, shown: demoLive.settings.shown };
     },
     async liveSettings() {
       return { ...demoLive.settings };

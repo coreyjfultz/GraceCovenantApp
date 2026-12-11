@@ -15,7 +15,8 @@ type Tab = 'needs' | 'mine' | 'supplies';
 export default function Serve() {
   const params = useLocalSearchParams<{ tab?: Tab }>();
   const [tab, setTab] = useState<Tab>(params.tab === 'mine' || params.tab === 'supplies' ? params.tab : 'needs');
-  const { isAdmin } = useSession();
+  const { can } = useSession();
+  const isAdmin = can('serving');
   const opps = useAsync(() => api.listOpportunities(), [], ['volunteer']);
   const supplies = useAsync(() => api.listSupplyNeeds(), [], ['supplies']);
   const asked = (opps.data ?? []).filter((o) => o.my_status === 'asked').length;

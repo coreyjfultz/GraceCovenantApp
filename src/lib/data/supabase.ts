@@ -6,7 +6,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
-import type { Backend, ChurchEvent, LiveDestination, LiveNow, LiveSettings, LiveStatus, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, VolunteerOpportunity } from './types';
+import type { Backend, ChurchEvent, CustomRole, MemberRole, Permission, LiveDestination, LiveNow, LiveSettings, LiveStatus, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, VolunteerOpportunity } from './types';
 
 const PREP_BUCKET = 'sermon-prep';
 
@@ -123,8 +123,8 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async signIn(email, password) {
       check(await sb.auth.signInWithPassword({ email, password }));
     },
-    async signUp(email, password, fullName) {
-      const data = check(await sb.auth.signUp({ email, password, options: { data: { full_name: fullName } } }));
+    async signUp(email, password, fullName, guest) {
+      const data = check(await sb.auth.signUp({ email, password, options: { data: guest ? { full_name: fullName, guest: 'true' } : { full_name: fullName } } }));
       return { needsConfirmation: !data.session };
     },
     async signOut() {
@@ -204,6 +204,32 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     },
     async setMemberApproved(userId, approved) {
       check(await sb.from('profiles').update({ approved }).eq('id', userId));
+    },
+    async setMyGuest(guest) {
+      const id = await requireUid();
+      check(await sb.from('profiles').update({ role: guest ? 'guest' : 'member' }).eq('id', id));
+    },
+    async myPermissions() {
+      if (!(await uid())) return [];
+      return (check(await sb.rpc('my_permissions')) as Permission[] | null) ?? [];
+    },
+    async listCustomRoles() {
+      return check(await sb.from('custom_roles').select('id, name, permissions').order('name')) as CustomRole[];
+    },
+    async saveCustomRole(r) {
+      const row = { name: r.name, permissions: r.permissions };
+      if (r.id) check(await sb.from('custom_roles').update(row).eq('id', r.id));
+      else check(await sb.from('custom_roles').insert(row));
+    },
+    async deleteCustomRole(id) {
+      check(await sb.from('custom_roles').delete().eq('id', id));
+    },
+    async listMemberRoles() {
+      return check(await sb.from('member_roles').select('user_id, role_id')) as MemberRole[];
+    },
+    async setMemberCustomRole(userId, roleId, on) {
+      if (on) check(await sb.from('member_roles').upsert({ user_id: userId, role_id: roleId }, { onConflict: 'user_id,role_id', ignoreDuplicates: true }));
+      else check(await sb.from('member_roles').delete().eq('user_id', userId).eq('role_id', roleId));
     },
 
     async listSermons() {
@@ -544,7 +570,7 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       return rows?.[0] ?? null;
     },
     async liveSettings() {
-      return check(await sb.from('live_settings').select('title, ingest_url, playback_url, stream_key, updated_at').eq('id', 1).maybeSingle()) as LiveSettings | null;
+      return check(await sb.from('live_settings').select('title, ingest_url, playback_url, stream_key, shown, updated_at').eq('id', 1).maybeSingle()) as LiveSettings | null;
     },
     async updateLiveSettings(patch) {
       check(await sb.from('live_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', 1));

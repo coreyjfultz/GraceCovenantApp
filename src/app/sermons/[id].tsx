@@ -30,7 +30,8 @@ export default function SermonScreen() {
 }
 
 function SermonView({ sermon: s }: { sermon: Sermon }) {
-  const { isAdmin } = useSession();
+  const { can } = useSession();
+  const isAdmin = can('sermons');
   const { saved, loaded } = useSermonDownloads();
   const local = localAudio(saved, s.id);
   // Play the copy on the phone when there is one; don't swap sources while it is playing.

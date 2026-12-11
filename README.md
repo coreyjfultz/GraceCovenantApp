@@ -63,6 +63,9 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   created by admins, open or invite-only. Live updates and push notifications.
 - **Report and block**: press and hold a message to report it to the pastor or block the person
   who sent it. See `docs/REPORT_AND_BLOCK.md`.
+- **Roles and guests**: custom roles let members do some admin jobs (post sermons, run the
+  livestream…) without being admins; guests use the app without being members, and see nothing
+  personal of anyone else. See `docs/ROLES.md`.
 - **Admin tools**: approve members, assign roles, manage sermons, events, volunteer slots,
   groups and resources. Prayer requests are the pastor's alone: only the pastor has the prayer inbox,
   and admins can neither read nor change requests.
@@ -100,7 +103,7 @@ scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
 desktop/                 The Windows app (Electron around the web build)
 deploy/                  The church server (Supabase, live streaming) and the website's pages and plugin
-docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, syncing across devices, the Sermon Workshop, the Pastor's Desk, services and the bulletin, live streaming, the Windows app, report and block, adding books, the hymnal, the audio Bible, the NASB, content format
+docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, syncing across devices, the Sermon Workshop, the Pastor's Desk, services and the bulletin, live streaming, roles and guests, the Windows app, report and block, adding books, the hymnal, the audio Bible, the NASB, content format
 ```
 
 ## Useful commands

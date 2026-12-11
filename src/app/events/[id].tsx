@@ -14,7 +14,8 @@ import { invalidate, useAsync } from '@/lib/useAsync';
 export default function EventScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
-  const { isAdmin, profile } = useSession();
+  const { can, profile } = useSession();
+  const isAdmin = can('events');
   const { data: e, loading, reload } = useAsync(() => api.getEvent(id), [id, profile?.id], ['events']);
   const signups = useAsync(() => (isAdmin ? api.listEventSignups(id) : Promise.resolve([])), [id, isAdmin], ['events']);
   const [guests, setGuests] = useState(0);

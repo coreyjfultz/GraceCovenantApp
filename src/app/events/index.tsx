@@ -10,7 +10,8 @@ import { space } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
 export default function Events() {
-  const { isAdmin } = useSession();
+  const { can } = useSession();
+  const isAdmin = can('events');
   const [tab, setTab] = useState<'upcoming' | 'mine'>('upcoming');
   const [[from, to]] = useState(() => {
     const start = new Date();

@@ -12,11 +12,13 @@ OBS ──(RTMP or SRT)──► church ──┼─► Facebook          (each 
                                 └─► the app and the website (Watch live, the [grace_live] player)
 ```
 
-- **Admins** run it from the app: **More → Live streaming**. It shows whether the church is
-  live and how each platform is doing, what to type into OBS, the platforms to send to, and the
-  title and address the app and website play from.
-- **Members** see a red **LIVE NOW** card on Home while the church is live, and **More → Watch
-  live**. The app checks every minute and when it is opened.
+- **Admins**, and members given a role that allows **Live streaming** (docs/ROLES.md), run it
+  from the app: **More → Live streaming**. It shows whether the church is live and how each
+  platform is doing, what to type into OBS, the platforms to send to, and the title and address
+  the app and website play from.
+- **Everyone else** sees nothing of it until the livestream team turns on **Show it to everyone**.
+  Then members and guests see a red **LIVE NOW** card on Home while the church is live, and
+  **More → Watch live**; the app checks every minute and when it is opened.
 - **The website** gets a WordPress plugin, **Grace Live**: put `[grace_live]` where the player
   goes. While the church isn't live, it can keep showing the player that's there now (Twitch),
   so it can replace it without anything changing until the first live service.
@@ -104,7 +106,8 @@ The status at the top of the screen shows each one: **Sending**, **Connecting…
 again…**. The server keeps trying every few seconds to a minute. "Trying again" usually means a
 wrong stream key, or a platform that wants the live event created first.
 
-Platform stream keys are only visible to admins, and the server never writes them to its logs.
+Platform stream keys are only visible to admins and the livestream team, and the server never
+writes them to its logs.
 
 ## 4. Watching in the app and on the website
 
@@ -119,8 +122,11 @@ sudo systemctl restart cloudflared
 
 Only the stream itself goes out (`/church/…`); the streaming server's other addresses stay
 inside. Then in **More → Live streaming → Watching in the app and on the website**, set the
-playback address to `https://live.gracecovenant-church.com/church/index.m3u8` and save. Until
-it's set, the app and website don't show the stream (the platforms still get it).
+playback address to `https://live.gracecovenant-church.com/church/index.m3u8` and save.
+
+Watching stays hidden from members, guests and the website until **Show it to everyone** is
+switched on in the same section; until then only admins and the livestream team see **Watch
+live**, so it can be tried out first. The platforms get the stream either way.
 
 The stream plays about 6–10 seconds behind the room.
 
@@ -136,13 +142,18 @@ So check the church's upload speed (a speed test from the building) before relyi
 and Facebook carry any size of audience at no cost to the church's connection; the church's own
 player suits a small number of people watching at once.
 
-**Cloudflare's terms.** Cloudflare's free and paid plans (other than Enterprise) don't allow
-serving video through its network except through its paid video products. A small church stream
-through the tunnel is unlikely to be noticed, but it is against the terms, and Cloudflare could
-limit it. The playback address can point anywhere, so it can change later without updating the
-app: to a video host (Cloudflare Stream, Bunny Stream, a small server elsewhere), or to the
-church's own address without Cloudflare (a DNS-only record, the router forwarding port 443, and a
-certificate on the server). Ask, and the setup for either can be added.
+**Cloudflare's terms.** Cloudflare's plans other than Enterprise don't allow serving video
+through its network (the tunnel included) unless the video is hosted on one of its own services
+(Stream, R2). A small church stream through the tunnel is unlikely to be noticed, but it is against
+the terms, and Cloudflare could limit it. The playback address can point anywhere, so it can
+change without updating the app:
+
+| Way | Cost | Church upload used | Notes |
+|---|---|---|---|
+| **Cloudflare R2** (not built yet): the server copies the stream's short video pieces to an R2 bucket, and viewers play them from there | Free for a church's use: 10 million reads a month free, then $0.36 per million; no charge for the video sent out | One copy, however many watch | Within Cloudflare's terms. Needs a Cloudflare R2 bucket (a card on file, even on the free tier). |
+| **Cloudflare Stream** | About $1 per 1,000 minutes watched (50 people × 90 minutes = $4.50 a service), plus $5 per 1,000 minutes kept (it records every stream) | One copy | Within the terms; Cloudflare does the work. |
+| **YouTube in the app**: play the church's YouTube live inside the app | Free | None (YouTube already gets it) | Any audience size. YouTube's player, which may show its ads. |
+| **The church's own address without Cloudflare**: a DNS-only record, the router forwarding port 443, a certificate on the server | Free | One copy per viewer | Shows the church's internet address; the router must allow it. |
 
 ## 5. The website plugin (Grace Live)
 

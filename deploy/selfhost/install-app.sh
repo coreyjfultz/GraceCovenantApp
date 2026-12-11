@@ -92,6 +92,7 @@ create trigger church_notify_serving after insert on public.volunteer_signups
     '$FN/notify', 'POST', '{"Content-Type":"application/json","x-webhook-secret":"$WEBHOOK_SECRET"}', '{}', '5000');
 
 -- New members waiting for approval (to pastors and admins), and members once approved: push (notify).
+-- Guests don't wait for approval, so they send nothing until they ask to become members.
 -- "Waiting" is sent once the person can sign in: when their profile is made (Google, Microsoft,
 -- Apple) or when they confirm their email address (password accounts); notify checks which.
 create or replace function church_admin.notify_member() returns trigger
@@ -102,9 +103,11 @@ begin
     if old.email_confirmed_at is null and new.email_confirmed_at is not null then kind := 'new_member'; end if;
   elsif tg_op = 'INSERT' then
     -- Only if already confirmed; otherwise the confirmation (above) sends it, so it goes once.
-    if not new.approved and exists (select 1 from auth.users u where u.id = new.id and u.email_confirmed_at is not null) then
+    if not new.approved and new.role <> 'guest' and exists (select 1 from auth.users u where u.id = new.id and u.email_confirmed_at is not null) then
       kind := 'new_member';
     end if;
+  elsif old.role = 'guest' and new.role = 'member' and not new.approved then
+    kind := 'new_member';
   elsif new.approved and not old.approved then
     kind := 'member_approved';
   end if;
@@ -118,7 +121,7 @@ begin
 end \$f\$;
 
 drop trigger if exists church_notify_member on public.profiles;
-create trigger church_notify_member after insert or update of approved on public.profiles
+create trigger church_notify_member after insert or update of approved, role on public.profiles
   for each row execute function church_admin.notify_member();
 drop trigger if exists church_notify_confirmed on auth.users;
 create trigger church_notify_confirmed after update of email_confirmed_at on auth.users

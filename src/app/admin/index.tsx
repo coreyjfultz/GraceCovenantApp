@@ -3,14 +3,17 @@ import { router, Stack, type Href } from 'expo-router';
 import { AdminOnly } from '@/components/MemberGate';
 import { Group, ListItem, Note, Screen, Section, type IconName } from '@/components/ui';
 import { api } from '@/lib/data';
+import { isWaiting } from '@/lib/pendingMembers';
 import { useAsync } from '@/lib/useAsync';
 
 export default function Admin() {
   const members = useAsync(() => api.listMembers(), [], ['members']);
-  const pending = (members.data ?? []).filter((m) => !m.approved).length;
+  const pending = (members.data ?? []).filter(isWaiting).length;
 
   const items: { title: string; subtitle: string; icon: IconName; href: Href; badge?: number }[] = [
-    { title: 'Members', subtitle: 'Approve new accounts, assign roles', icon: 'people-outline', href: '/admin/members', badge: pending || undefined },
+    { title: 'Members', subtitle: 'Approve new accounts, guests, assign roles', icon: 'people-outline', href: '/admin/members', badge: pending || undefined },
+    { title: 'Roles', subtitle: 'Let members do some admin jobs: sermons, live streaming…', icon: 'key-outline', href: '/admin/roles' },
+    { title: 'Live streaming', subtitle: 'OBS to YouTube, Facebook, the website and app at once', icon: 'radio-outline', href: '/admin/live' },
     { title: 'Post a sermon outline', subtitle: 'Before the service, for members to take notes with', icon: 'headset-outline', href: '/admin/sermon' },
     { title: 'Add an event', subtitle: 'Calendar and sign-ups', icon: 'calendar-outline', href: '/admin/event' },
     { title: 'Serving schedule', subtitle: 'Who is serving when, open spots, put people on', icon: 'calendar-number-outline', href: '/admin/schedule' },

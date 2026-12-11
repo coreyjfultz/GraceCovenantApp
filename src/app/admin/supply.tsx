@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { AdminOnly } from '@/components/MemberGate';
+import { Allowed } from '@/components/MemberGate';
 import { amount, Progress } from '@/components/serve/parts';
 import { Button, Card, Chip, Field, Group, IconButton, Row, Screen, Section, ToggleRow, Txt } from '@/components/ui';
 import { api, type SupplyNeed } from '@/lib/data';
@@ -20,10 +20,10 @@ export default function SupplyForm() {
   return (
     <Screen>
       <Stack.Screen options={{ title: id ? 'Supply need' : 'New supply need' }} />
-      <AdminOnly>
+      <Allowed to="serving">
         {id && !n ? <Txt variant="muted">{all.loading ? 'Loading…' : 'This isn’t here any more.'}</Txt> : <Editor key={n?.id ?? 'new'} n={n} />}
         {!id && all.data?.some((x) => x.closed) ? <Closed list={all.data.filter((x) => x.closed)} /> : null}
-      </AdminOnly>
+      </Allowed>
     </Screen>
   );
 }

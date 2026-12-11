@@ -1,4 +1,9 @@
-export type Role = 'member' | 'admin' | 'pastor';
+/** A guest uses the app without being a church member: the free features, nothing personal of others. */
+export type Role = 'guest' | 'member' | 'admin' | 'pastor';
+/** An admin job a custom role can allow (docs/ROLES.md; src/lib/permissions.ts). */
+export type Permission = 'sermons' | 'events' | 'serving' | 'resources' | 'livestream';
+export type CustomRole = { id: string; name: string; permissions: Permission[] };
+export type MemberRole = { user_id: string; role_id: string };
 /** Sign-in with another account: 'azure' is Microsoft. */
 export type OAuthProvider = 'google' | 'azure' | 'apple';
 
@@ -214,8 +219,9 @@ export type PrayerItemRecord = {
 export type MemberStateRecord = { key: string; value: unknown; updated_at: string };
 
 /** Live streaming (docs/LIVE_STREAMING.md). */
-export type LiveNow = { is_live: boolean; started_at: string | null; title: string; playback_url: string };
-export type LiveSettings = { title: string; ingest_url: string; playback_url: string; stream_key: string; updated_at: string };
+/** `shown`: watching is turned on for members, guests and the website (the livestream team always sees it). */
+export type LiveNow = { is_live: boolean; started_at: string | null; title: string; playback_url: string; shown: boolean };
+export type LiveSettings = { title: string; ingest_url: string; playback_url: string; stream_key: string; shown: boolean; updated_at: string };
 export type LivePlatform = 'youtube' | 'facebook' | 'twitch' | 'vimeo' | 'x' | 'kick' | 'custom';
 export type LiveDestination = { id: string; name: string; platform: LivePlatform; url: string; stream_key: string; enabled: boolean; created_at: string };
 export type LiveDestinationState = { name: string; state: 'starting' | 'live' | 'retrying' | 'off'; message: string; since: string };
@@ -240,7 +246,8 @@ export interface Backend {
   // auth
   currentProfile(): Promise<Profile | null>;
   signIn(email: string, password: string): Promise<void>;
-  signUp(email: string, password: string, fullName: string): Promise<{ needsConfirmation: boolean }>;
+  /** `guest`: signs up as a guest rather than a member waiting for approval. */
+  signUp(email: string, password: string, fullName: string, guest?: boolean): Promise<{ needsConfirmation: boolean }>;
   signOut(): Promise<void>;
   /** Forgotten password, step 1: email a 6-digit code to this address (if it has an account). */
   sendPasswordCode(email: string): Promise<void>;
@@ -261,6 +268,15 @@ export interface Backend {
   listMembers(): Promise<Profile[]>;
   setMemberRole(userId: string, role: Role): Promise<void>;
   setMemberApproved(userId: string, approved: boolean): Promise<void>;
+  /** Someone waiting for approval uses the app as a guest instead (true), or a guest asks to become a member (false). */
+  setMyGuest(guest: boolean): Promise<void>;
+  // Custom roles (docs/ROLES.md): what the signed-in person may do, and the roles admins give out
+  myPermissions(): Promise<Permission[]>;
+  listCustomRoles(): Promise<CustomRole[]>;
+  saveCustomRole(r: Omit<CustomRole, 'id'> & { id?: string }): Promise<void>;
+  deleteCustomRole(id: string): Promise<void>;
+  listMemberRoles(): Promise<MemberRole[]>;
+  setMemberCustomRole(userId: string, roleId: string, on: boolean): Promise<void>;
 
   // sermons
   listSermons(): Promise<Sermon[]>;
@@ -378,7 +394,7 @@ export interface Backend {
   // Live streaming: whether the church is live (anyone), and its settings (admins)
   liveNow(): Promise<LiveNow | null>;
   liveSettings(): Promise<LiveSettings | null>;
-  updateLiveSettings(patch: Partial<Pick<LiveSettings, 'title' | 'ingest_url' | 'playback_url'>>): Promise<void>;
+  updateLiveSettings(patch: Partial<Pick<LiveSettings, 'title' | 'ingest_url' | 'playback_url' | 'shown'>>): Promise<void>;
   newStreamKey(): Promise<string>;
   liveStatus(): Promise<LiveStatus | null>;
   liveDestinations(): Promise<LiveDestination[]>;
