@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, ScrollView, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Modal, Platform, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardScroll } from '@/components/KeyboardScroll';
 
 import { Pill } from '@/components/pastoral/parts';
 import { Button, Card, Chip, Field, Icon, IconButton, Loading, Row, Txt } from '@/components/ui';
@@ -32,9 +33,9 @@ export function Sheet({ visible, title, onClose, children }: { visible: boolean;
           <Txt variant="h2" style={{ flex: 1 }}>{title}</Txt>
           <IconButton name="close" label="Close" onPress={onClose} />
         </View>
-        <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl * 2, width: '100%', maxWidth: 760, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
+        <KeyboardScroll contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl * 2, width: '100%', maxWidth: 760, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
           {children}
-        </ScrollView>
+        </KeyboardScroll>
       </View>
     </Modal>
   );

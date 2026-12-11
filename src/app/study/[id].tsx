@@ -6,7 +6,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Platform, ScrollView, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { Platform, Share, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { KeyboardScroll } from '@/components/KeyboardScroll';
 
 import { BiblePane } from '@/components/study/BiblePane';
 import { CommentaryPane } from '@/components/study/CommentaryPane';
@@ -130,7 +131,7 @@ function StudyView() {
         {visible.map((p, i) => (
           <View key={p} style={{ flex: 1, flexDirection: 'row' }}>
             {i ? <View style={[styles.divider, { backgroundColor: colors.border }]} /> : null}
-            <ScrollView style={{ flex: 1 }} contentContainerStyle={[styles.col, cols === 1 && styles.narrow]} keyboardShouldPersistTaps="handled">
+            <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={[styles.col, cols === 1 && styles.narrow]} keyboardShouldPersistTaps="handled">
               {cols > 1 ? (
                 <View style={styles.paneHead}>
                   <Icon name={PANES.find((x) => x.id === p)!.icon} size={14} color={colors.accent} />
@@ -138,7 +139,7 @@ function StudyView() {
                 </View>
               ) : null}
               {pane(p)}
-            </ScrollView>
+            </KeyboardScroll>
           </View>
         ))}
       </View>

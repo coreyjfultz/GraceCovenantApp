@@ -7,8 +7,9 @@
  */
 import { router, usePathname } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardScroll } from '@/components/KeyboardScroll';
 
 import { StudyPane } from '@/components/study/StudyPane';
 import { StepWorkPane } from '@/components/workshop/StepWork';
@@ -63,9 +64,9 @@ function StudyBeside({ width, active }: { width: number; active: StudyTarget }) 
         <IconButton name="chevron-back" size={20} color={colors.textMuted} label="Fold my study away" onPress={() => setOpen(false)} />
         <IconButton name="close" size={20} color={colors.textMuted} label="Done studying for now" onPress={() => setActive(null)} />
       </View>
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll contentContainerStyle={{ padding: space.lg, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled">
         <StudyPane key={active.studyId} studyId={active.studyId} compact />
-      </ScrollView>
+      </KeyboardScroll>
     </View>
   );
 }
@@ -108,9 +109,9 @@ function StepBeside({ width, active }: { width: number; active: ClipTarget }) {
         <IconButton name="chevron-back" size={20} color={colors.textMuted} label="Hide my notes" onPress={() => setOpen(false)} />
         <IconButton name="close" size={20} color={colors.textMuted} label="Done with this step for now" onPress={() => setActive(null)} />
       </View>
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled">
+      <KeyboardScroll contentContainerStyle={{ padding: space.lg, paddingBottom: insets.bottom + 140 }} keyboardShouldPersistTaps="handled">
         <StepWorkPane key={`${p.id}:${step.n}`} compact prepId={p.id} step={step} work={stepWork(p, step.n)} onSkeleton={() => notesSkeleton(p)} onExample={() => setExample(true)} />
-      </ScrollView>
+      </KeyboardScroll>
       {example ? <WorkedExampleModal n={step.n} onClose={() => setExample(false)} /> : null}
     </View>
   );

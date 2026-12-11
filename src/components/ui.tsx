@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps, ReactNode } from 'react';
 import {
-  ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View,
+  ActivityIndicator, Pressable, RefreshControl, StyleSheet, Switch, Text, TextInput, View,
   type StyleProp, type TextInputProps, type TextStyle, type ViewStyle,
 } from 'react-native';
+import { KeyboardScroll } from './KeyboardScroll';
 
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 
@@ -19,13 +20,13 @@ export function Screen({
   const inner = <View style={[styles.inner, padded && styles.padded, style]}>{children}</View>;
   if (!scroll) return <View style={[{ flex: 1, backgroundColor: colors.background }]}>{inner}</View>;
   return (
-    <ScrollView
+    <KeyboardScroll
       style={{ flex: 1, backgroundColor: colors.background }}
       contentContainerStyle={{ paddingBottom: space.xxl * 2 }}
       keyboardShouldPersistTaps="handled"
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} /> : undefined}>
       {inner}
-    </ScrollView>
+    </KeyboardScroll>
   );
 }
 

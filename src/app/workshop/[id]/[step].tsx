@@ -1,7 +1,8 @@
 import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { KeyboardScroll } from '@/components/KeyboardScroll';
 
 import { PastorOnly } from '@/components/workshop/parts';
 import { StepWorkPane } from '@/components/workshop/StepWork';
@@ -147,9 +148,9 @@ function StepView() {
                   {i > 0 ? <IconButton name="chevron-back" size={16} label={`Move ${COL_NAME[c]} left`} onPress={() => move(c, -1)} /> : null}
                   {i < shown.length - 1 ? <IconButton name="chevron-forward" size={16} label={`Move ${COL_NAME[c]} right`} onPress={() => move(c, 1)} /> : null}
                 </View>
-                <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.col} keyboardShouldPersistTaps="handled">
+                <KeyboardScroll style={{ flex: 1 }} contentContainerStyle={styles.col} keyboardShouldPersistTaps="handled">
                   {column(c)}
-                </ScrollView>
+                </KeyboardScroll>
               </View>
             </View>
           ))}
@@ -167,9 +168,9 @@ function StepView() {
               ]}
             />
           </View>
-          <ScrollView contentContainerStyle={[styles.col, { maxWidth: 760, alignSelf: 'center', width: '100%' }]} keyboardShouldPersistTaps="handled">
+          <KeyboardScroll contentContainerStyle={[styles.col, { maxWidth: 760, alignSelf: 'center', width: '100%' }]} keyboardShouldPersistTaps="handled">
             {pane === 'work' ? mine : pane === 'example' ? exampleView : tools}
-          </ScrollView>
+          </KeyboardScroll>
         </View>
       )}
       <ColumnsSheet
