@@ -1,15 +1,17 @@
 # Live streaming: OBS to every platform at once, from the church's own server
 
 OBS sends **one** stream to the church server. The server passes it on to YouTube, Facebook,
-Twitch, Vimeo or any other platform at the same time, and plays it in the app and on the
-church website. It does the job of a paid multistreaming service (Restream, a streaming add-on
-to a church app) without a monthly fee.
+Twitch, Vimeo or any other platform at the same time, puts it on Cloudflare R2 for the app and
+the church website, and plays it with almost no delay to screens inside the building. It does
+the job of a paid multistreaming service (Restream, a streaming add-on to a church app) without
+a monthly fee.
 
 ```
                                 ┌─► YouTube
-OBS ──(RTMP or SRT)──► church ──┼─► Facebook          (each one switched on or off in the app)
-                       server   ├─► Twitch, Vimeo, …
-                                └─► the app and the website (Watch live, the [grace_live] player)
+                                ├─► Facebook          (each one switched on or off in the app)
+OBS ──(RTMP or SRT)──► church ──┼─► Twitch, Vimeo, …
+                       server   ├─► Cloudflare R2 ──► the app and the website (Watch live, [grace_live])
+                                └─► in the building: phones and TVs on the church Wi-Fi, under a second behind
 ```
 
 - **Admins**, and members given a role that allows **Live streaming** (docs/ROLES.md), run it
@@ -23,8 +25,9 @@ OBS ──(RTMP or SRT)──► church ──┼─► Facebook          (each 
   goes. While the church isn't live, it can keep showing the player that's there now (Twitch),
   so it can replace it without anything changing until the first live service.
 
-The server doesn't re-encode the video; it copies it, so even a modest server copes. What it
-does use is **upload bandwidth** (below).
+The server copies the video to the platforms and to R2 without re-encoding it, so even a modest
+server copes. Only the in-building feed is re-encoded (about a third of one processor core). What
+it does use is **upload bandwidth** (below).
 
 ## 1. Turn it on (on the server)
 
@@ -41,12 +44,13 @@ bash deploy/selfhost/install-live.sh /opt/supabase-project   # starts the stream
 
 | Service | Container | What it does |
 |---|---|---|
-| `mediamtx` | `church-live` | Takes OBS's stream (RTMP on port 1935, SRT on 8890/UDP) and serves it for watching (HLS on port 8888). |
-| `live-relay` | `church-live-relay` | Checks the stream key, sends the stream to each platform switched on, and tells the app whether the church is live. |
+| `mediamtx` | `church-live` | Takes OBS's stream (RTMP on port 1935, SRT on 8890/UDP) and plays the in-building feed (port 8889, and 8189 for the video). |
+| `live-relay` | `church-live-relay` | Checks the stream key, sends the stream to each platform switched on and to R2, makes the in-building feed, and tells the app whether the church is live. |
 
 It writes `/opt/supabase-project/.env.live` with the server's service key, so the relay can
-update the app's database. That file is private to the server: never copy it anywhere else.
-After that, `install-app.sh` keeps both services up to date on every app update.
+update the app's database, and asks for the R2 bucket's keys (§4; you can skip that and run it
+again later). That file is private to the server: never copy it anywhere else. After that,
+`install-app.sh` keeps both services up to date on every app update.
 
 They start with Supabase after a reboot, like everything else on the server.
 
@@ -109,53 +113,119 @@ wrong stream key, or a platform that wants the live event created first.
 Platform stream keys are only visible to admins and the livestream team, and the server never
 writes them to its logs.
 
-## 4. Watching in the app and on the website
+## 4. Watching in the app and on the website (Cloudflare R2)
 
-The app and website play the stream from the server through the internet, so it needs a public
-web address. With the Cloudflare Tunnel already used for `app.` (docs/SELF_HOSTING.md §6):
+The app and the website play the stream from a **Cloudflare R2** bucket: while the church is
+live, the server uploads the stream there in 2-second pieces, and everyone watching plays it
+from Cloudflare. The church's internet carries **one** copy however many people watch, and it is
+within Cloudflare's terms (its plans don't allow serving video through the tunnel). For a
+church's audience it costs nothing: R2 gives 10 million reads a month free (50 people watching a
+90-minute service is roughly 300,000), sending the video out is free, and the server deletes the
+pieces after each service, so there's nothing stored.
 
-```bash
-cloudflared tunnel route dns church-app live.gracecovenant-church.com
-sudo nano /etc/cloudflared/config.yml     # un-comment the live.example.org lines; use live.gracecovenant-church.com
-sudo systemctl restart cloudflared
-```
+**Set it up once** (about 15 minutes), in the Cloudflare dashboard, on the account that has
+`gracecovenant-church.com`:
 
-Only the stream itself goes out (`/church/…`); the streaming server's other addresses stay
-inside. Then in **More → Live streaming → Watching in the app and on the website**, set the
-playback address to `https://live.gracecovenant-church.com/church/index.m3u8` and save.
+1. **R2 Object Storage**. The first time, Cloudflare asks to turn R2 on and for a card; the free
+   allowance covers the church's use.
+2. **Create bucket**: name `grace-live`, location Automatic.
+3. In the bucket, **Settings → Custom Domains → Add**: `live.gracecovenant-church.com`. Cloudflare
+   adds the DNS record itself.
+4. Same page, **CORS Policy → Add CORS policy**, and paste:
+
+   ```json
+   [{ "AllowedOrigins": ["*"], "AllowedMethods": ["GET", "HEAD"], "AllowedHeaders": ["*"], "MaxAgeSeconds": 3600 }]
+   ```
+
+   (The website and the web app play from another address, so the browser needs this.)
+5. Back on **R2 Object Storage**, **Manage API tokens → Create API token**: permission **Object
+   Read & Write**, **Apply to specific buckets only: `grace-live`**. Create it, and keep the page
+   open: it shows the **Access Key ID** and **Secret Access Key** once. The **Account ID** is on
+   the R2 overview page.
+6. On the server:
+
+   ```bash
+   bash /opt/GraceCovenantApp/deploy/selfhost/install-live.sh /opt/supabase-project
+   ```
+
+   Answer **y** and paste the account ID, bucket name, the two keys (the secret isn't shown as
+   you paste it) and `https://live.gracecovenant-church.com`. It saves them in `.env.live`, restarts
+   the relay, prints `R2: ready` if the bucket answers, and fills in the playback address in the
+   app. Don't put the keys anywhere else: not in chat, email or the repository. (To change them
+   later, edit the `R2_…` lines in `/opt/supabase-project/.env.live` and run
+   `docker compose up -d live-relay` there.)
+
+The playback address in **More → Live streaming → Watching in the app and on the website** is
+then `https://live.gracecovenant-church.com/church/index.m3u8`.
 
 Watching stays hidden from members, guests and the website until **Show it to everyone** is
 switched on in the same section; until then only admins and the livestream team see **Watch
 live**, so it can be tried out first. The platforms get the stream either way.
 
-The stream plays about 6–10 seconds behind the room.
+The stream plays about 6–10 seconds behind the room. Nobody watching from home can tell; for
+screens inside the building, use the in-building feed (§5).
 
-### Bandwidth, and the limits of serving video yourself
+### Bandwidth
 
 Everything leaves through the church's internet connection:
 
 - **Each platform** takes one copy: three platforms at 6 Mbps is 18 Mbps of upload.
-- **Each person watching in the app or on the website** takes one more copy: 20 people at
-  3.5 Mbps is 70 Mbps.
+- **R2** takes one more copy, however many people watch in the app and on the website.
+- **The in-building feed** stays on the church network and uses none.
 
-So check the church's upload speed (a speed test from the building) before relying on it. YouTube
-and Facebook carry any size of audience at no cost to the church's connection; the church's own
-player suits a small number of people watching at once.
+So at 6 Mbps from OBS with YouTube, Facebook and R2: about 18 Mbps of upload, plus 6 Mbps from OBS
+to the server if OBS streams from outside the building. Check the church's upload speed (a speed
+test from the building) before relying on it; at 720p and 3.5 Mbps it's about 11 Mbps.
 
-**Cloudflare's terms.** Cloudflare's plans other than Enterprise don't allow serving video
-through its network (the tunnel included) unless the video is hosted on one of its own services
-(Stream, R2). A small church stream through the tunnel is unlikely to be noticed, but it is against
-the terms, and Cloudflare could limit it. The playback address can point anywhere, so it can
-change without updating the app:
+### Other ways to play it in the app
+
+The playback address can point anywhere that serves HLS, so this can change later without an app
+update:
 
 | Way | Cost | Church upload used | Notes |
 |---|---|---|---|
-| **Cloudflare R2** (not built yet): the server copies the stream's short video pieces to an R2 bucket, and viewers play them from there | Free for a church's use: 10 million reads a month free, then $0.36 per million; no charge for the video sent out | One copy, however many watch | Within Cloudflare's terms. Needs a Cloudflare R2 bucket (a card on file, even on the free tier). |
-| **Cloudflare Stream** | About $1 per 1,000 minutes watched (50 people × 90 minutes = $4.50 a service), plus $5 per 1,000 minutes kept (it records every stream) | One copy | Within the terms; Cloudflare does the work. |
-| **YouTube in the app**: play the church's YouTube live inside the app | Free | None (YouTube already gets it) | Any audience size. YouTube's player, which may show its ads. |
-| **The church's own address without Cloudflare**: a DNS-only record, the router forwarding port 443, a certificate on the server | Free | One copy per viewer | Shows the church's internet address; the router must allow it. |
+| **Cloudflare R2** (built in, above) | Free for a church's use: 10 million reads a month free, then $0.36 per million; no charge for the video sent out | One copy, however many watch | Within Cloudflare's terms. Needs a card on file, even on the free allowance. |
+| **Cloudflare Stream** | About $1 per 1,000 minutes watched (50 people × 90 minutes = $4.50 a service), plus $5 per 1,000 minutes kept | One copy | Cloudflare does the work; add it as an RTMP platform and use its playback address. |
+| **YouTube in the app** | Free | None (YouTube already gets it) | YouTube's player, which may show its ads. Not built in. |
+| **The tunnel** (`live.` lines in the cloudflared example) | Free | One copy per viewer | Against Cloudflare's terms for video; for a quick test only. |
 
-## 5. The website plugin (Grace Live)
+## 5. In the building: the near-instant feed
+
+The app and website run several seconds behind, which is fine at home but odd in the building:
+a TV in the foyer or nursery, or a phone in the overflow room, would lag behind the sound coming
+through the wall. The server also plays the stream **less than a second behind** to anything on
+the church's own network, in the browser, at:
+
+```
+http://192.168.1.50:8889/room          (the server's address on the church network)
+```
+
+`install-live.sh` fills that address in, and while the church is live, **Watch live** in the app
+shows **In the church building? → Open the in-building feed**. Admins can change it under
+**Watching in the app and on the website → In-building feed** (empty: not offered).
+
+- **For a TV or overflow room**, open the address in the TV's browser, or a laptop or
+  streaming stick plugged into it, and bookmark it. If it starts silent, tap or click the video
+  for sound. It keeps waiting while the church isn't live and starts by itself.
+- **It only works on the network the server is on.** Phones on a **guest Wi-Fi** usually can't
+  reach it: guest networks (on eero too) keep guests away from the church's own devices. Use the
+  main Wi-Fi for the screens that need it.
+- **Give the server a fixed address** on the router (on eero: Settings → Network settings →
+  Reservations & port forwarding → the server → Reserve IP). Otherwise its address can change
+  after a power cut, and the bookmark with it. If it does change, run `install-live.sh` again and
+  update the address in the app.
+- **Never forward ports 8889 or 8189 on the router.** The feed is for inside the building; from
+  outside, people watch in the app.
+- If the Ubuntu firewall is on: `sudo ufw allow 8889/tcp && sudo ufw allow 8189`.
+
+It is about a 720p picture at 2.5 Mbps on the local network. Browsers can't play OBS's stream this
+fast as it is (its AAC sound and B-frames aren't allowed in WebRTC), so the relay re-encodes this
+one copy, using about a third of one processor core for a 1080p stream. To turn it off, add
+`ROOM_FEED=off` to `/opt/supabase-project/.env.live` and run `docker compose up -d live-relay`
+there. (`ROOM_FEED=copy` skips re-encoding the picture if OBS is set to no B-frames: in OBS's
+x264 options `bframes=0`, or Max B-frames 0 for a hardware encoder.)
+
+## 6. The website plugin (Grace Live)
 
 Make the plugin file:
 
@@ -206,7 +276,10 @@ see the top of `deploy/wordpress/grace-live/grace-live.js`.)
 | OBS connects, then disconnects at once | The stream key: copy it again from the app (the whole `church?key=…`). |
 | App: "The streaming server hasn't checked in lately" | `cd /opt/supabase-project && docker compose ps live-relay mediamtx`, then `docker compose logs --tail 50 live-relay`. |
 | A platform stays on "Trying again…" | Its stream key and server address; some platforms need the live event created first. |
-| The app or website shows "Not live" while OBS is streaming | The playback address in the app, and the tunnel's `live.` lines (open the address in a browser: it should download a short text file). |
+| The app or website shows "Not live" while OBS is streaming | The playback address in the app (open it in a browser while live: it should download a short text file), and the "App & website (R2)" line in the app's status. |
+| "App & website (R2)" says "Upload failed" | The R2 keys in `.env.live`: the token needs Object Read & Write on that bucket. `docker compose logs --tail 50 live-relay` shows R2's answer. |
+| The stream plays in the app but not on the website | The bucket's CORS policy (§4 step 4). |
+| The in-building feed doesn't open | The phone or TV is on the same network as the server (not guest Wi-Fi), and the address matches the server's current address. |
 
 To restart the streaming services: `cd /opt/supabase-project && docker compose restart mediamtx live-relay`.
 
@@ -217,14 +290,30 @@ To restart the streaming services: `cd /opt/supabase-project && docker compose r
   relay reports), all admin-only; the relay alone writes the status. `live_now()` tells anyone
   whether the church is live (it counts as live only if the relay reported in the last two
   minutes), with the title and playback address, and never the keys.
+  `20261219000000_live_room.sql` adds the in-building address (`room_url`), shown under the
+  same rule as the playback address.
 - `deploy/selfhost/live/mediamtx.yml`: [MediaMTX](https://github.com/bluenviron/mediamtx)
   takes the stream at the path `church` and asks the relay (`/auth`) whether to accept it.
-  Watching needs no key.
+  Watching needs no key. The path `room` is the in-building feed (WebRTC on 8889; RTSP on 8554
+  only inside the server, for the relay to publish it).
 - `deploy/selfhost/live/relay/relay.mjs` (Node, no packages; runs with ffmpeg): checks the
   stream key, watches MediaMTX's API for the stream starting and stopping, runs one
   `ffmpeg -c copy` per platform switched on, restarts them with back-off when they fail,
-  re-reads the platforms every 15 seconds, and reports to `live_status`.
-- `docker-compose.live.yml` adds both to the Supabase project; `install-live.sh` installs it.
+  re-reads the platforms every 15 seconds, and reports to `live_status` (the platforms by id,
+  plus `r2` and `room`).
+  - **R2**: one more ffmpeg writes 2-second HLS pieces into memory (`/tmp/live`); the relay
+    uploads each to `church/s/<run>/sNNNNN.ts` (cached for an hour), then its own playlist of the
+    last six to `church/index.m3u8` (never cached), deletes pieces half a minute after they leave
+    the playlist, ends the playlist when OBS stops and clears everything a minute later (and
+    whatever is left when it starts). If that ffmpeg restarts, the playlist marks a break so
+    players carry on. `relay/s3.mjs` signs the requests (AWS Signature Version 4, which R2
+    speaks), with no packages; it was checked against botocore's signatures.
+  - **Room**: ffmpeg re-encodes to H.264 without B-frames (x264 ultrafast, zerolatency, up to
+    720p, 2.5 Mbps, keyframe every 2 s) and Opus sound, and publishes it to MediaMTX over RTSP
+    with the stream key as its password.
+- `docker-compose.live.yml` adds both to the Supabase project; `install-live.sh` installs it
+  and writes `.env.mediamtx` (the server's address on the church network, which MediaMTX gives
+  phones for the WebRTC video).
 - App: `src/app/admin/live.tsx` (admins), `src/app/live/index.tsx` (watching),
   `src/lib/live.ts` (is it live), `src/components/live/LivePlayer*.tsx` (expo-video on phones,
   hls.js in browsers and the Windows app).

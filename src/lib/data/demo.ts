@@ -13,7 +13,7 @@ const now = () => new Date().toISOString();
 
 /** Live streaming settings in the demo (kept in memory). */
 const demoLive: { settings: LiveSettings; destinations: LiveDestination[] } = {
-  settings: { title: 'Lord’s Day Worship', ingest_url: 'rtmp://192.168.1.50:1935', playback_url: '', stream_key: 'demo0stream0key0not0real0', shown: false, updated_at: new Date().toISOString() },
+  settings: { title: 'Lord’s Day Worship', ingest_url: 'rtmp://192.168.1.50:1935', playback_url: '', room_url: 'http://192.168.1.50:8889/room', stream_key: 'demo0stream0key0not0real0', shown: false, updated_at: new Date().toISOString() },
   destinations: [],
 };
 
@@ -750,7 +750,7 @@ export function createDemoBackend(): Backend {
     async pushMemberState() {},
     // Live streaming: the demo has the settings screens but no server to stream through.
     async liveNow() {
-      return { is_live: false, started_at: null, title: demoLive.settings.title, playback_url: demoLive.settings.playback_url, shown: demoLive.settings.shown };
+      return { is_live: false, started_at: null, title: demoLive.settings.title, playback_url: demoLive.settings.playback_url, shown: demoLive.settings.shown, room_url: demoLive.settings.room_url };
     },
     async liveSettings() {
       return { ...demoLive.settings };

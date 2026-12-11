@@ -14,8 +14,16 @@ services:
       - "1935:1935"
       # OBS (SRT), steadier over the internet.
       - "8890:8890/udp"
-      # The stream for the app and the website (HLS). The Cloudflare tunnel publishes it.
+      # The stream as HLS, on the church network (the app and the website use R2).
       - "8888:8888"
+      # The in-building feed (WebRTC): the page, and the video itself (UDP, or TCP if UDP is blocked).
+      - "8889:8889"
+      - "8189:8189/udp"
+      - "8189:8189/tcp"
+    # The server's address on the church network, for the in-building feed (install-live.sh).
+    env_file:
+      - path: .env.mediamtx
+        required: false
     depends_on:
       - live-relay
 
@@ -23,9 +31,14 @@ services:
     container_name: church-live-relay
     build: ./live/relay
     restart: unless-stopped
-    # SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, written by install-live.sh. Never commit it.
+    # SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, written by install-live.sh, and the R2 keys
+    # (docs/LIVE_STREAMING.md). Never commit it.
     env_file:
       - .env.live
     environment:
       MEDIAMTX_API: http://mediamtx:9997
       MEDIAMTX_RTMP: rtmp://mediamtx:1935
+      MEDIAMTX_RTSP: rtsp://mediamtx:8554
+    # Where the relay keeps the few seconds of video it is putting on R2.
+    tmpfs:
+      - /tmp/live:size=256m,uid=1000,gid=1000

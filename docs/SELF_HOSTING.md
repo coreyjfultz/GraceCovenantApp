@@ -203,7 +203,7 @@ Claude buttons say Claude isn't set up. The server needs to reach `api.anthropic
 unless the church firewall blocks outgoing connections).
 
 **Live streaming (optional).** To stream from OBS through the server to YouTube, Facebook and
-the rest at once, and to the app and website, run `bash deploy/selfhost/install-live.sh
+the rest at once, to the app and website (through Cloudflare R2) and to screens in the building, run `bash deploy/selfhost/install-live.sh
 /opt/supabase-project` once after this step. See `docs/LIVE_STREAMING.md`.
 
 ## 6. Give it a secure web address (Cloudflare Tunnel)

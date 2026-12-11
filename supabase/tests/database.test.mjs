@@ -212,7 +212,8 @@ ok('nor visitors', (await as(null, `select * from live_settings`)).rows.length =
 const key1 = (await as('admin', `select stream_key from live_settings`)).rows[0]?.stream_key;
 ok('admins can read the stream key', typeof key1 === 'string' && key1.length >= 16);
 ok("a member's change to the settings has no effect", (await as('alice', `update live_settings set title = 'x' returning id`)).rows.length === 0);
-await as('admin', `update live_settings set title = 'Evening Worship', playback_url = 'https://live.example.org/church/index.m3u8'`);
+await as('admin', `update live_settings set title = 'Evening Worship', playback_url = 'https://live.example.org/church/index.m3u8', room_url = 'http://192.168.1.20:8889/room'`);
+await expectFail('an in-building address that is not a web address', () => as('admin', `update live_settings set room_url = 'javascript:alert(1)'`));
 await expectFail('a playback address that is not https', () => as('admin', `update live_settings set playback_url = 'http://x/y.m3u8'`));
 const key2 = (await as('admin', `select live_new_key() k`)).rows[0].k;
 ok('admins can make a new stream key', key2 !== key1 && (await q(`select stream_key from live_settings`)).rows[0].stream_key === key2);
@@ -226,7 +227,7 @@ ok('members cannot read the relay status', (await as('alice', `select * from liv
 ok("members can't change the status", (await as('admin', `update live_status set is_live = true returning id`)).rows.length === 0);
 await q(`update live_status set is_live = true, started_at = now(), updated_at = now()`);
 let now = (await as('alice', `select * from live_now()`)).rows[0];
-ok('watching is hidden from members until it is turned on', now.is_live === false && now.playback_url === '' && now.shown === false);
+ok('watching is hidden from members until it is turned on', now.is_live === false && now.playback_url === '' && now.room_url === '' && now.shown === false);
 ok('nor visitors', (await as(null, `select * from live_now()`)).rows[0].is_live === false);
 ok('admins see it live while it is hidden', (await as('admin', `select * from live_now()`)).rows[0].is_live === true);
 await expectFail('a member turning watching on', async () => { if (!(await as('alice', `update live_settings set shown = true returning id`)).rows.length) throw new Error('no effect'); });
@@ -237,6 +238,7 @@ ok('visitors can ask whether the church is live: not yet', now.is_live === false
 await q(`update live_status set is_live = true, started_at = now(), updated_at = now()`);
 now = (await as('alice', `select * from live_now()`)).rows[0];
 ok('live once the relay says so', now.is_live === true);
+ok('with the in-building feed', now.room_url === 'http://192.168.1.20:8889/room');
 await q(`update live_status set updated_at = now() - interval '5 minutes'`);
 ok('not live if the relay stopped reporting', (await as('alice', `select * from live_now()`)).rows[0].is_live === false);
 

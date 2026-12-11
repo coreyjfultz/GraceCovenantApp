@@ -570,7 +570,7 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       return rows?.[0] ?? null;
     },
     async liveSettings() {
-      return check(await sb.from('live_settings').select('title, ingest_url, playback_url, stream_key, shown, updated_at').eq('id', 1).maybeSingle()) as LiveSettings | null;
+      return check(await sb.from('live_settings').select('title, ingest_url, playback_url, room_url, stream_key, shown, updated_at').eq('id', 1).maybeSingle()) as LiveSettings | null;
     },
     async updateLiveSettings(patch) {
       check(await sb.from('live_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', 1));

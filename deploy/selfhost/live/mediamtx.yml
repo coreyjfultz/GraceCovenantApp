@@ -1,11 +1,12 @@
 # MediaMTX settings for the church's live stream (docs/LIVE_STREAMING.md).
 #
 # OBS sends one stream here (RTMP, or SRT on a poor connection). The relay (relay/relay.mjs)
-# checks OBS's stream key, sends the stream on to YouTube, Facebook and the rest, and the app and
-# the website watch it here as HLS.
+# checks OBS's stream key, sends the stream on to YouTube, Facebook and the rest, puts it on
+# Cloudflare R2 for the app and the website, and makes the near-instant in-building feed.
 #
 #   OBS → rtmp://<server>:1935  key: church?key=<stream key>
-#   App and website ← http://<server>:8888/church/index.m3u8 (public through the tunnel)
+#   App and website ← R2 (https://live.<church domain>/church/index.m3u8), or HLS here on :8888
+#   In the building ← http://<server's address on the church network>:8889/room (WebRTC, under a second)
 
 logLevel: info
 
@@ -16,6 +17,8 @@ authHTTPAddress: http://live-relay:9990/auth
 authHTTPExclude:
   - action: read
     path: church
+  - action: read
+    path: room
   - action: api
 
 api: true
@@ -30,9 +33,25 @@ rtmpAddress: :1935
 # Steadier over the internet (OBS: srt://<server>:8890?streamid=publish:church:obs:<stream key>).
 srt: true
 srtAddress: :8890
+# Only inside the server: the relay sends the in-building feed here (port not published).
+rtsp: true
+rtspAddress: :8554
+rtspTransports: [tcp]
+rtspEncryption: "no"
+
+# The in-building feed: WebRTC, under a second behind. Browsers on the church network open
+# http://<server>:8889/room. install-live.sh puts the server's address on the church network in
+# .env.mediamtx (MTX_WEBRTCADDITIONALHOSTS) so phones can reach it.
+webrtc: true
+webrtcAddress: :8889
+webrtcAllowOrigins: ["*"]
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+webrtcIPsFromInterfaces: true
+webrtcAdditionalHosts: []
+
 # Not needed.
-rtsp: false
-webrtc: false
+moq: false
 
 # For the app and the website. MPEG-TS segments play everywhere (phones, browsers, the Windows app).
 hls: true
@@ -43,7 +62,10 @@ hlsSegmentCount: 7
 hlsSegmentDuration: 2s
 hlsAlwaysRemux: false
 
-# One stream: "church". Anything else is refused.
+# "church": OBS's stream. "room": the relay's copy for the in-building feed (WebRTC needs Opus
+# sound and no B-frames, which OBS doesn't send). Anything else is refused.
 paths:
   church:
+    source: publisher
+  room:
     source: publisher

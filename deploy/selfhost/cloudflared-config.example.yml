@@ -12,11 +12,12 @@ ingress:
   # Use the dashboard from inside the church network at http://<server-ip>:8000.
   - hostname: app.example.org
     service: http_status:404
-  # Live streaming (docs/LIVE_STREAMING.md), once it is on: the stream for the app and the website.
-  # Only the church's stream is published; MediaMTX's other addresses stay inside.
-  # - hostname: live.example.org
+  # Live streaming (docs/LIVE_STREAMING.md): the app and the website play from Cloudflare R2, which
+  # has its own address (live.example.org). Serving video through the tunnel is against Cloudflare's
+  # terms; these lines are only for a quick test, under another name. Only the stream is published.
+  # - hostname: live-test.example.org
   #   path: ^/church/
   #   service: http://localhost:8888
-  # - hostname: live.example.org
+  # - hostname: live-test.example.org
   #   service: http_status:404
   - service: http_status:404

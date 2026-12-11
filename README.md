@@ -47,7 +47,8 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 - **Sermons**: audio player (background and lock-screen), video links, notes, series and search.
 - **Live streaming**: OBS streams once to the church's own server, which sends it on to YouTube,
   Facebook, Twitch and others at the same time and plays it in the app (a LIVE NOW card on Home)
-  and on the website (the Grace Live WordPress plugin). Admins run it from the app. See
+  and on the website (the Grace Live WordPress plugin) through Cloudflare R2, plus a feed less
+  than a second behind for screens inside the building. Admins run it from the app. See
   `docs/LIVE_STREAMING.md`.
 - **Events & calendar**: month calendar with weekly services, event details and RSVP with guests and capacity.
 - **Serve**: members sign up for needs (once or repeating), see their own serving schedule,

@@ -139,8 +139,10 @@ sh run.sh recreate auth
 # ── 6. Live streaming, if it is on (install-live.sh): bring its files up to date ─────────────
 if [ -f docker-compose.live.yml ] && [ -f .env.live ]; then
   cp "$HERE/live/mediamtx.yml" live/
-  cp "$HERE/live/relay/Dockerfile" "$HERE/live/relay/relay.mjs" live/relay/
+  cp "$HERE/live/relay/Dockerfile" "$HERE/live/relay/relay.mjs" "$HERE/live/relay/s3.mjs" live/relay/
   cp "$HERE/docker-compose.live.yml" .
+  # The server's address on the church network, for the in-building feed.
+  [ -f .env.mediamtx ] || printf 'MTX_WEBRTCADDITIONALHOSTS=%s\n' "$(hostname -I | awk '{print $1}')" > .env.mediamtx
   docker compose up -d --build mediamtx live-relay
 fi
 

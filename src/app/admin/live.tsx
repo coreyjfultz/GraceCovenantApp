@@ -77,7 +77,10 @@ function Status({ destinations }: { destinations: LiveDestination[] }) {
   }, []);
   const live = !!st?.is_live && fresh;
   const enabled = destinations.filter((d) => d.enabled);
+  // The relay's own jobs: the copy for the app and website (R2) and the in-building feed.
+  const own = Object.entries(st?.destinations ?? {}).filter(([id, s]) => s.kind === 'r2' || s.kind === 'room' || id === 'r2' || id === 'room');
   const tone = { live: colors.success, starting: colors.textMuted, retrying: colors.danger, off: colors.textMuted } as const;
+  const word = { live: 'Sending', starting: 'Connecting…', retrying: 'Trying again…', off: 'Off' } as const;
   return (
     <Card style={{ marginBottom: space.lg }}>
       <Row>
@@ -95,6 +98,15 @@ function Status({ destinations }: { destinations: LiveDestination[] }) {
       </Txt>
       {live ? (
         <View style={{ marginTop: space.md }}>
+          {own.map(([id, s]) => (
+            <View key={id} style={{ paddingVertical: 4 }}>
+              <Row>
+                <Txt variant="h3" style={{ flex: 1 }}>{s.name}</Txt>
+                <Txt variant="small" color={tone[s.state]}>{s.state === 'live' && (s.kind === 'room' || id === 'room') ? 'Ready' : word[s.state]}</Txt>
+              </Row>
+              {s.state === 'retrying' && s.message ? <Txt variant="small" numberOfLines={2}>{s.message}</Txt> : null}
+            </View>
+          ))}
           {enabled.length ? (
             enabled.map((d) => {
               const s = st?.destinations?.[d.id];
@@ -102,14 +114,12 @@ function Status({ destinations }: { destinations: LiveDestination[] }) {
               return (
                 <Row key={d.id} style={{ paddingVertical: 4 }}>
                   <Txt variant="h3" style={{ flex: 1 }}>{d.name}</Txt>
-                  <Txt variant="small" color={tone[state]}>
-                    {{ live: 'Sending', starting: 'Connecting…', retrying: 'Trying again…', off: 'Off' }[state]}
-                  </Txt>
+                  <Txt variant="small" color={tone[state]}>{word[state]}</Txt>
                 </Row>
               );
             })
           ) : (
-            <Txt variant="small">Only the website and app are showing it. Add a platform below to send it there too.</Txt>
+            <Txt variant="small" style={{ paddingVertical: 4 }}>Not sent to any platform. Add YouTube or another below to send it there too.</Txt>
           )}
           {enabled.some((d) => st?.destinations?.[d.id]?.state === 'retrying') ? (
             <Txt variant="small" style={{ marginTop: 4 }}>
@@ -312,8 +322,10 @@ function DestinationForm({ d, done }: { d?: LiveDestination; done: () => void })
 function Watching({ s }: { s: LiveSettings }) {
   const [title, setTitle] = useState(s.title);
   const [playback, setPlayback] = useState(s.playback_url);
+  const [room, setRoom] = useState(s.room_url ?? '');
   const okPlayback = !playback.trim() || /^https:\/\/\S+$/.test(playback.trim());
-  const changed = title.trim() !== s.title || playback.trim() !== s.playback_url;
+  const okRoom = !room.trim() || /^https?:\/\/\S+$/.test(room.trim());
+  const changed = title.trim() !== s.title || playback.trim() !== s.playback_url || room.trim() !== (s.room_url ?? '');
   return (
     <Section title="Watching in the app and on the website">
       <Group style={{ marginBottom: space.lg }}>
@@ -341,16 +353,33 @@ function Watching({ s }: { s: LiveSettings }) {
         autoCapitalize="none"
         autoCorrect={false}
         placeholder="https://live.gracecovenant-church.com/church/index.m3u8"
-        hint={okPlayback ? 'Where the server’s video is reached from the internet. Leave it empty to keep the stream off the app and website.' : 'It starts with https://'}
+        hint={
+          okPlayback
+            ? 'Where the app and website play the stream from: the Cloudflare R2 address in docs/LIVE_STREAMING.md. Leave it empty to keep the stream off the app and website.'
+            : 'It starts with https://'
+        }
+      />
+      <Field
+        label="In-building feed"
+        value={room}
+        onChangeText={setRoom}
+        autoCapitalize="none"
+        autoCorrect={false}
+        placeholder="http://192.168.1.50:8889/room"
+        hint={
+          okRoom
+            ? 'Less than a second behind, for phones and TVs on the church’s Wi-Fi. The watch page offers it while you’re live. The server’s address on the church network, port 8889, /room. Empty: not offered.'
+            : 'It starts with http:// or https://'
+        }
       />
       <Row wrap>
         <Button
           small
           title="Save"
           icon="checkmark"
-          disabled={!title.trim() || !okPlayback || !changed}
+          disabled={!title.trim() || !okPlayback || !okRoom || !changed}
           onPress={async () => {
-            await attempt(() => api.updateLiveSettings({ title: title.trim(), playback_url: playback.trim() }));
+            await attempt(() => api.updateLiveSettings({ title: title.trim(), playback_url: playback.trim(), room_url: room.trim() }));
             invalidate('live');
           }}
         />

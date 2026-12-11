@@ -219,12 +219,16 @@ export type PrayerItemRecord = {
 export type MemberStateRecord = { key: string; value: unknown; updated_at: string };
 
 /** Live streaming (docs/LIVE_STREAMING.md). */
-/** `shown`: watching is turned on for members, guests and the website (the livestream team always sees it). */
-export type LiveNow = { is_live: boolean; started_at: string | null; title: string; playback_url: string; shown: boolean };
-export type LiveSettings = { title: string; ingest_url: string; playback_url: string; stream_key: string; shown: boolean; updated_at: string };
+/**
+ * `shown`: watching is turned on for members, guests and the website (the livestream team always sees it).
+ * `room_url`: the in-building feed (WebRTC, under a second behind), reachable only on the church's network.
+ */
+export type LiveNow = { is_live: boolean; started_at: string | null; title: string; playback_url: string; shown: boolean; room_url?: string };
+export type LiveSettings = { title: string; ingest_url: string; playback_url: string; room_url: string; stream_key: string; shown: boolean; updated_at: string };
 export type LivePlatform = 'youtube' | 'facebook' | 'twitch' | 'vimeo' | 'x' | 'kick' | 'custom';
 export type LiveDestination = { id: string; name: string; platform: LivePlatform; url: string; stream_key: string; enabled: boolean; created_at: string };
-export type LiveDestinationState = { name: string; state: 'starting' | 'live' | 'retrying' | 'off'; message: string; since: string };
+/** How each thing the relay does is going: by destination id, and "r2" (the app and website) and "room" (the in-building feed). */
+export type LiveDestinationState = { name: string; kind?: 'destination' | 'r2' | 'room'; state: 'starting' | 'live' | 'retrying' | 'off'; message: string; since: string };
 export type LiveStatus = { is_live: boolean; started_at: string | null; ended_at: string | null; destinations: Record<string, LiveDestinationState>; updated_at: string };
 
 /** A request to the Sermon Workshop's Claude assistant (supabase/functions/sermon-assist). */
@@ -394,7 +398,7 @@ export interface Backend {
   // Live streaming: whether the church is live (anyone), and its settings (admins)
   liveNow(): Promise<LiveNow | null>;
   liveSettings(): Promise<LiveSettings | null>;
-  updateLiveSettings(patch: Partial<Pick<LiveSettings, 'title' | 'ingest_url' | 'playback_url' | 'shown'>>): Promise<void>;
+  updateLiveSettings(patch: Partial<Pick<LiveSettings, 'title' | 'ingest_url' | 'playback_url' | 'room_url' | 'shown'>>): Promise<void>;
   newStreamKey(): Promise<string>;
   liveStatus(): Promise<LiveStatus | null>;
   liveDestinations(): Promise<LiveDestination[]>;
