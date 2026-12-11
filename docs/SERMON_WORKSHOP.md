@@ -42,6 +42,14 @@ Workshop**, and only members with the **pastor** role can see it.
 
   On steps before 11, Commentaries and Sermons carry a gentle note that the workbook
   suggests asking your own questions first. They are never hidden.
+- **Drag and drop** (on a computer: the web app and the Windows app). Drag any card in the
+  tools (a cross-reference, a doctrine, a confession, a commentary, a sermon, a line of
+  Claude's) straight into an answer box, and it lands on a line of its own with where it came
+  from: `Hebrews 2:6 — But one in a certain place testified…`, or `“…” (Spurgeon, …)`. Dropped
+  in the first half of a line, it goes above that line; otherwise below it. In the Text and
+  Chapter tabs, highlight some words and drag them: the verse reference comes along
+  (`Psalm 144:3 — LORD, what is man…`). Cards drop into the manuscript too, right where you let
+  go. Phones and tablets keep the ⊕ clip button.
 - **Clip** anything into the step you are on. Clips keep a link back to where they came
   from.
   - The step you last opened stays "the step you're working on". Clips from anywhere in the

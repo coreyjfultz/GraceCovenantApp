@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInstance, type ViewInstance } from 'react-native';
 
 import { formatReference, parseReference, type BibleRef } from '@/lib/bible/books';
 import { getChapter } from '@/lib/bible/source';
@@ -8,6 +8,7 @@ import { openBible } from '@/lib/bible/state';
 import { bestEntryFor, commentariesFor, devotionalsFor, loadCommentaryBook, type DevotionalRef } from '@/lib/commentaries';
 import { api } from '@/lib/data';
 import { getDevotionalMeta } from '@/lib/devotionals';
+import { useDraggable, useSelectionDrag, type DragClip } from '@/lib/dragDrop';
 import { MONTHS } from '@/lib/format';
 import { citationsFor, crossRefs, studyNumbers, taggedVerse, type Segment } from '@/lib/study';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
@@ -22,6 +23,21 @@ import { blockText } from '../reader/Blocks';
 import { Button, Icon, IconButton, Txt, type IconName } from '../ui';
 
 export type OnClip = (text: string, source: string, from?: ClipSource) => void;
+
+/**
+ * Dragging a card (on a computer): its clip button's action is run with the clip caught here
+ * instead of opening the clip sheet, so every card drags exactly what it would clip.
+ */
+let catching: DragClip[] | null = null;
+function caught(clip: () => void): DragClip | null {
+  catching = [];
+  try {
+    clip();
+    return catching[0] ?? null;
+  } finally {
+    catching = null;
+  }
+}
 
 export const TOOLS: { id: Exclude<ToolId, 'notes'>; label: string; icon: IconName }[] = [
   { id: 'text', label: 'Text', icon: 'book-outline' },
@@ -70,6 +86,13 @@ export function ToolsPanel({ passage, unit, initial, step, work, insights, onIns
     if (x != null) row.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
   };
   useEffect(() => reveal(tool), [tool]);
+  // What the tools clip goes to the page, unless a card is being dragged (above).
+  const clipOrCatch: OnClip | undefined = onClip
+    ? (text, source, from) => {
+        if (catching) catching.push({ text, source, from });
+        else onClip(text, source, from);
+      }
+    : undefined;
 
   return (
     <View style={{ gap: space.md }}>
@@ -94,18 +117,18 @@ export function ToolsPanel({ passage, unit, initial, step, work, insights, onIns
           );
         })}
       </ScrollView>
-      {tool === 'text' ? <PassageText passage={passage} label={label} onClip={onClip} /> : null}
-      {tool === 'context' ? <PassageText passage={{ book: passage.book, chapter: passage.chapter }} focus={passage} unit={unit} label={label} onClip={onClip} /> : null}
+      {tool === 'text' ? <PassageText passage={passage} label={label} onClip={clipOrCatch} /> : null}
+      {tool === 'context' ? <PassageText passage={{ book: passage.book, chapter: passage.chapter }} focus={passage} unit={unit} label={label} onClip={clipOrCatch} /> : null}
       {tool === 'words' ? <Words passage={passage} /> : null}
-      {tool === 'xrefs' ? <CrossRefs passage={passage} onClip={onClip} /> : null}
-      {tool === 'doctrines' ? <Doctrines passage={passage} insights={insights} onClip={onClip} claude={!exclude.includes('claude')} /> : null}
-      {tool === 'confessions' ? <Confessions passage={passage} onClip={onClip} /> : null}
-      {tool === 'commentary' ? <Commentaries passage={passage} step={step} onClip={onClip} /> : null}
-      {tool === 'sermons' ? <Mentions passage={passage} kinds={['s']} step={step} onClip={onClip} /> : null}
-      {tool === 'library' ? <Mentions passage={passage} kinds={['m', 'c', 'p', 'd']} onClip={onClip} /> : null}
-      {tool === 'devotionals' ? <Devotionals passage={passage} onClip={onClip} /> : null}
+      {tool === 'xrefs' ? <CrossRefs passage={passage} onClip={clipOrCatch} /> : null}
+      {tool === 'doctrines' ? <Doctrines passage={passage} insights={insights} onClip={clipOrCatch} claude={!exclude.includes('claude')} /> : null}
+      {tool === 'confessions' ? <Confessions passage={passage} onClip={clipOrCatch} /> : null}
+      {tool === 'commentary' ? <Commentaries passage={passage} step={step} onClip={clipOrCatch} /> : null}
+      {tool === 'sermons' ? <Mentions passage={passage} kinds={['s']} step={step} onClip={clipOrCatch} /> : null}
+      {tool === 'library' ? <Mentions passage={passage} kinds={['m', 'c', 'p', 'd']} onClip={clipOrCatch} /> : null}
+      {tool === 'devotionals' ? <Devotionals passage={passage} onClip={clipOrCatch} /> : null}
       {tool === 'claude' ? (
-        <Claude passage={passage} unit={unit} label={label} step={step} work={work} insights={insights} onInsights={onInsights} onSuggestions={onSuggestions} onClip={onClip} />
+        <Claude passage={passage} unit={unit} label={label} step={step} work={work} insights={insights} onInsights={onInsights} onSuggestions={onSuggestions} onClip={clipOrCatch} />
       ) : null}
     </View>
   );
@@ -115,8 +138,11 @@ export function ToolsPanel({ passage, unit, initial, step, work, insights, onIns
 
 function Item({ icon, title, right, onPress, onClip, children }: { icon?: IconName; title: string; right?: string; onPress?: () => void; onClip?: () => void; children?: ReactNode }) {
   const { colors } = useTheme();
+  const box = useRef<ViewInstance>(null);
+  // On a computer, drag the card into an answer box, the notes or the manuscript.
+  useDraggable(box, onClip ? () => caught(onClip) : null);
   return (
-    <View style={[styles.item, { backgroundColor: colors.card, borderColor: colors.border }]}>
+    <View ref={box} style={[styles.item, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => ({ opacity: pressed ? 0.75 : 1, flex: 1, gap: 4 })}>
         <View style={styles.itemHead}>
           {icon ? <Icon name={icon} size={14} color={colors.accent} /> : null}
@@ -142,6 +168,21 @@ const Serif = ({ children, lines }: { children: ReactNode; lines?: number }) => 
 function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRef; focus?: BibleRef; unit?: BibleRef | null; label: string; onClip?: OnClip }) {
   const { colors } = useTheme();
   const { data, error } = useAsync(() => getChapter('kjv', passage.book, passage.chapter), [passage.book, passage.chapter]);
+  // On a computer: highlight words and drag them into a box; the verse reference comes along.
+  const textBox = useRef<TextInstance>(null);
+  useSelectionDrag(textBox, (sel) => {
+    const range = sel.getRangeAt(0);
+    const verseOf = (n: Node) => Number((n instanceof Element ? n : n.parentElement)?.closest('[data-verse]')?.getAttribute('data-verse')) || 0;
+    const a = verseOf(range.startContainer);
+    const b = verseOf(range.endContainer) || a;
+    if (!a) return null;
+    const words = range.cloneContents();
+    words.querySelectorAll('[data-vn]').forEach((x) => x.remove());
+    const text = (words.textContent ?? '').trim();
+    if (!text) return null;
+    const ref = { book: passage.book, chapter: passage.chapter, verse: Math.min(a, b), endVerse: Math.max(a, b) > Math.min(a, b) ? Math.max(a, b) : undefined };
+    return { text, source: `${formatReference(ref)} (KJV)`, from: { type: 'bible', ref } };
+  }, !!data);
   if (error) return <Problem message={error} />;
   if (!data) return <Loading />;
   const first = passage.verse ?? 1;
@@ -152,10 +193,13 @@ function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRe
   return (
     <View style={{ gap: space.sm }}>
       <Txt variant="small">{focus ? `${formatReference({ book: passage.book, chapter: passage.chapter })}, the whole chapter. Your text is highlighted${unit?.verse ? '; the preaching unit is marked' : ''}.` : `${label} (KJV)`}</Txt>
-      <Text selectable style={{ fontFamily: fonts.serif, fontSize: 17, lineHeight: 28, color: colors.text }}>
+      <Text ref={textBox} selectable style={{ fontFamily: fonts.serif, fontSize: 17, lineHeight: 28, color: colors.text }}>
         {verses.map((v) => (
-          <Text key={v.n} style={inFocus(v.n) ? { backgroundColor: colors.highlight } : inUnit(v.n) ? { textDecorationLine: 'underline', textDecorationColor: colors.accent } : undefined}>
-            <Text style={{ fontSize: 11, color: colors.accent, fontFamily: fonts.sans }}>{v.n} </Text>
+          <Text
+            key={v.n}
+            {...({ dataSet: { verse: v.n } } as object)}
+            style={inFocus(v.n) ? { backgroundColor: colors.highlight } : inUnit(v.n) ? { textDecorationLine: 'underline', textDecorationColor: colors.accent } : undefined}>
+            <Text {...({ dataSet: { vn: 1 } } as object)} style={{ fontSize: 11, color: colors.accent, fontFamily: fonts.sans }}>{v.n} </Text>
             {v.t}{' '}
           </Text>
         ))}
@@ -596,11 +640,19 @@ function Bullets({ title, items, onClip }: { title: string; items: string[]; onC
     <View style={{ gap: 4 }}>
       <Txt variant="label">{title}</Txt>
       {items.map((t, i) => (
-        <View key={i} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
-          <Txt variant="small" style={{ flex: 1 }}>• {t}</Txt>
-          {onClip ? <IconButton name="add-circle-outline" size={18} color={colors.primary} label="Clip" onPress={() => onClip(t)} /> : null}
-        </View>
+        <Bullet key={i} t={t} onClip={onClip} color={colors.primary} />
       ))}
+    </View>
+  );
+}
+
+function Bullet({ t, onClip, color }: { t: string; onClip?: (t: string) => void; color: string }) {
+  const row = useRef<ViewInstance>(null);
+  useDraggable(row, onClip ? () => caught(() => onClip(t)) : null);
+  return (
+    <View ref={row} style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 6 }}>
+      <Txt variant="small" style={{ flex: 1 }}>• {t}</Txt>
+      {onClip ? <IconButton name="add-circle-outline" size={18} color={color} label="Clip" onPress={() => onClip(t)} /> : null}
     </View>
   );
 }

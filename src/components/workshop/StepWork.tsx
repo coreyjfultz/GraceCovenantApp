@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { ClipList, Photos, StatusPicker } from '@/components/workshop/parts';
 import { hasExample } from '@/components/workshop/WorkedExample';
 import { Button, Card, Icon, Note, Row, Txt } from '@/components/ui';
+import { useDropTidy } from '@/lib/dragDrop';
 import { confirm } from '@/lib/dialogs';
 import { radius, space, useTheme } from '@/lib/theme';
 import { usePreps, type StepWork } from '@/lib/workshop/preps';
@@ -134,7 +135,7 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExampl
           {g.fields.map((f) => (
             <View key={f.id} style={{ gap: 6 }}>
               <Txt variant="label" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 14 }}>{n === 13 ? f.label.replace(/^Division \d+:\s*/, '') : f.label}</Txt>
-              <TextInput
+              <AnswerBox
                 value={fields[f.id] ?? ''}
                 onChangeText={(v) => edit(f.id, v)}
                 onBlur={flush}
@@ -158,7 +159,7 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExampl
           <ClipList clips={work.clips} onRemove={(cid) => updateStep(prepId, n, (w) => ({ ...w, clips: w.clips.filter((c) => c.id !== cid) }))} />
         </View>
       ) : (
-        <Txt variant="small">{compact ? (Platform.OS === 'web' ? 'Highlight words on the page and click the Clip button that appears. Clips collect here.' : 'To clip: highlight words on the page, choose Copy, then tap the clip button at the top of these notes. Clips collect here.') : 'Clip anything from the tools (a verse, a commentary, a sermon, Claude’s suggestions) and it collects here.'}</Txt>
+        <Txt variant="small">{compact ? (Platform.OS === 'web' ? 'Highlight words on the page and click the Clip button that appears. Clips collect here.' : 'To clip: highlight words on the page, choose Copy, then tap the clip button at the top of these notes. Clips collect here.') : Platform.OS === 'web' ? 'Drag any card from the tools (a verse, a commentary, a sermon, Claude’s suggestions) into a box above, or clip it with ⊕ and it collects here.' : 'Clip anything from the tools (a verse, a commentary, a sermon, Claude’s suggestions) and it collects here.'}</Txt>
       )}
 
       {compact ? null : (
@@ -187,3 +188,10 @@ const styles = StyleSheet.create({
   badge: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
   input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 10, fontSize: 16, lineHeight: 22 },
 });
+
+/** An answer box. On a computer, cards dragged in from the tools land on a line of their own. */
+function AnswerBox(props: Omit<TextInputProps, 'onChangeText'> & { onChangeText: (v: string) => void }) {
+  const box = useRef<TextInputInstance>(null);
+  useDropTidy(box, props.onChangeText);
+  return <TextInput ref={box} {...props} />;
+}
