@@ -29,6 +29,8 @@ type Props = {
   onBlockLayout?: (index: number, y: number) => void;
   /** A paragraph to highlight briefly (e.g. arriving from a note). */
   flash?: number | null;
+  /** Words marked in each paragraph: highlights (a colour) and words with a note (underlined). */
+  spans?: Map<number, Span[]>;
   /** Make Scripture references in the text tappable (default on). */
   linkScripture?: boolean;
   /** The passage being expounded, so "ver. 4" / "v. 4" link to its verses (commentaries). */
@@ -36,6 +38,37 @@ type Props = {
 };
 
 type Piece = string | { text: string; ref: ReturnType<typeof cleanRef> } | { text: string; url: string };
+
+/** Characters `start` to `end` of a paragraph, marked with a background colour and/or an underline. */
+export type Span = { start: number; end: number; color?: string; underline?: string };
+
+/** Cut a paragraph's pieces where marked spans begin and end, so each run can be styled. */
+function cut(pieces: Piece[], spans: Span[] | undefined): { piece: Piece; color?: string; underline?: string }[] {
+  if (!spans?.length) return pieces.map((piece) => ({ piece }));
+  const out: { piece: Piece; color?: string; underline?: string }[] = [];
+  let o = 0;
+  for (const p of pieces) {
+    const text = typeof p === 'string' ? p : p.text;
+    const n = text.length;
+    const at = new Set([0, n]);
+    for (const s of spans) {
+      if (s.start - o > 0 && s.start - o < n) at.add(s.start - o);
+      if (s.end - o > 0 && s.end - o < n) at.add(s.end - o);
+    }
+    const stops = [...at].sort((a, b) => a - b);
+    for (let k = 0; k + 1 < stops.length; k++) {
+      const a = stops[k];
+      const b = stops[k + 1];
+      const part = text.slice(a, b);
+      const over = spans.filter((s) => s.start <= o + a && s.end >= o + b);
+      const color = [...over].reverse().find((s) => s.color)?.color;
+      const underline = over.find((s) => s.underline)?.underline;
+      out.push({ piece: typeof p === 'string' ? part : { ...p, text: part }, color, underline });
+    }
+    o += n;
+  }
+  return out;
+}
 
 /** Split out the phrases a block marks as web links (the first time each appears). */
 function webLinks(pieces: Piece[], links: Record<string, string>): Piece[] {
@@ -70,7 +103,7 @@ function linkify(text: string, context?: { book: string; chapter: number } | nul
 }
 
 /** Renders book/devotional text blocks in the reader's font, size and colours. */
-export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onBlockLayout, flash, linkScripture = true, context }: Props) {
+export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onBlockLayout, flash, spans, linkScripture = true, context }: Props) {
   const { colors, fontSize, lineHeight } = useReaderTheme();
   const ctxBook = context?.book;
   const ctxChapter = context?.chapter;
@@ -121,27 +154,32 @@ export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onB
                 on && { backgroundColor: colors.selection, borderRadius: 4 },
                 selected === i && { textDecorationLine: 'underline', textDecorationColor: colors.verseNum },
               ]}>
-              {pieces[i].map((p, k) =>
-                typeof p === 'string' ? (
-                  p
-                ) : 'url' in p ? (
-                  <Text
-                    key={k}
-                    onPress={() => WebBrowser.openBrowserAsync(p.url)}
-                    accessibilityRole="link"
-                    style={{ color: colors.verseNum, textDecorationLine: 'underline', textDecorationColor: colors.verseNum }}>
-                    {p.text}
-                  </Text>
-                ) : (
+              {cut(pieces[i], spans?.get(i)).map(({ piece: p, color, underline }, k) => {
+                const mark: TextStyle | null =
+                  color || underline
+                    ? { backgroundColor: color, ...(underline ? { textDecorationLine: 'underline', textDecorationStyle: 'solid', textDecorationColor: underline } : null) }
+                    : null;
+                if (typeof p === 'string') return mark ? <Text key={k} style={mark}>{p}</Text> : p;
+                if ('url' in p)
+                  return (
+                    <Text
+                      key={k}
+                      onPress={() => WebBrowser.openBrowserAsync(p.url)}
+                      accessibilityRole="link"
+                      style={[{ color: colors.verseNum, textDecorationLine: 'underline', textDecorationColor: colors.verseNum }, mark]}>
+                      {p.text}
+                    </Text>
+                  );
+                return (
                   <Text
                     key={k}
                     onPress={() => openBible(p.ref)}
                     accessibilityRole="link"
-                    style={{ color: colors.verseNum, textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.verseNum }}>
+                    style={[{ color: colors.verseNum, textDecorationLine: 'underline', textDecorationStyle: 'dotted', textDecorationColor: colors.verseNum }, mark]}>
                     {p.text}
                   </Text>
-                ),
-              )}
+                );
+              })}
               {count ? (
                 <Text onPress={onPressMark ? () => onPressMark(i) : undefined} accessibilityLabel={`${count} note${count > 1 ? 's' : ''} on this paragraph`}>
                   {'  '}

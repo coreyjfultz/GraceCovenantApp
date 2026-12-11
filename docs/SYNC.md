@@ -7,7 +7,7 @@ each:
 |---|---|
 | Notes, Bible studies, the prayer closet | Their own sync (docs/NOTES.md, docs/STUDY.md, docs/PRAYER_CLOSET.md) |
 | The reading plan's check marks | This page |
-| Bible highlights and bookmarks | This page |
+| Bible highlights and bookmarks, and words highlighted in books and devotionals | This page |
 | Where they were reading in the Bible | This page |
 | How far they are in each library book | This page |
 | Translation, the devotional on Home, verse numbers, paragraphs, the hymnal's accompaniment | This page |

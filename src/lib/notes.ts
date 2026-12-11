@@ -19,10 +19,14 @@ import { readStored, useStoredState, writeStored } from './storage';
 /** `passage`: a note on a whole sermon text — shown once at the top of the chapter instead of beside every verse. */
 export type NoteLink = { ref: BibleRef; label?: string; text: string; scope?: 'passage' };
 /** A place in a library book or a devotional reading, down to the paragraph. */
-export type NoteLocation =
-  | { type: 'book'; bookId: string; bookTitle: string; author: string; chapter: number; chapterTitle: string; block: number; quote: string }
-  | { type: 'devotional'; devotionalId: string; title: string; author: string; month: number; day: number; period: string; block: number; quote: string }
-  | { type: 'commentary'; commentaryId: string; title: string; author: string; book: string; chapter: number; ref: string; block: number; quote: string };
+/** A note on chosen words in a paragraph keeps where they are (character positions), to mark them. */
+type Words = { start?: number; end?: number };
+export type NoteLocation = Words &
+  (
+    | { type: 'book'; bookId: string; bookTitle: string; author: string; chapter: number; chapterTitle: string; block: number; quote: string }
+    | { type: 'devotional'; devotionalId: string; title: string; author: string; month: number; day: number; period: string; block: number; quote: string }
+    | { type: 'commentary'; commentaryId: string; title: string; author: string; book: string; chapter: number; ref: string; block: number; quote: string }
+  );
 
 export type Note = Omit<NoteRecord, 'refs' | 'links' | 'location'> & { refs: BibleRef[]; links: NoteLink[]; location?: NoteLocation | null; dirty?: boolean };
 

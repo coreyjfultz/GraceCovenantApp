@@ -2,9 +2,9 @@
  * Keeps a member's reading progress and settings the same on every device they sign in on: the
  * phone, the Windows app and the web app.
  *
- * Synced: the reading plan's check marks, Bible highlights and bookmarks, where they were reading
- * in the Bible, how far they are in library books, and the settings that belong to the person
- * rather than the device (translation, the devotional on Home, verse numbers, paragraphs, the
+ * Synced: the reading plan's check marks, Bible highlights and bookmarks, words highlighted in
+ * books and devotionals, where they were reading in the Bible, how far they are in library
+ * books, and the settings that belong to the person rather than the device (translation, the devotional on Home, verse numbers, paragraphs, the
  * hymnal's accompaniment). Text size, colours and the daily reminder stay per device: a phone and
  * a computer screen want different sizes, and a reminder is set on the device that rings.
  *
@@ -21,7 +21,7 @@ import { api } from './data';
 import { getJSON, listStoredKeys, onLocalWrite, readStored, setJSON, writeStored } from './storage';
 import { useSession } from './session';
 
-const FIXED = new Set(['bible-highlights', 'bible-bookmarks', 'bible-position', 'library-progress', 'prefs']);
+const FIXED = new Set(['bible-highlights', 'reader-highlights', 'bible-bookmarks', 'bible-position', 'library-progress', 'prefs']);
 export const isSynced = (key: string) => FIXED.has(key) || /^plan-progress:[A-Za-z0-9._-]+:\d{4}$/.test(key);
 
 /** The settings that follow the person. */

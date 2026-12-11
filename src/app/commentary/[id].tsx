@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { PassageChip } from '@/components/Outline';
-import { Blocks, blockText } from '@/components/reader/Blocks';
+import { Blocks, blockText, type Span } from '@/components/reader/Blocks';
 import { useParagraphNotes } from '@/components/reader/ParagraphNotes';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
 import { Chip, Empty, Icon, IconButton, Row, Txt } from '@/components/ui';
@@ -179,6 +179,11 @@ function ChapterView({
     notes.blockProps.marks.forEach((n, k) => Math.floor(k / SECTION) === i && m.set(k % SECTION, n));
     return m;
   };
+  const localSpans = (i: number) => {
+    const m = new Map<number, Span[]>();
+    notes.blockProps.spans.forEach((s, k) => Math.floor(k / SECTION) === i && m.set(k % SECTION, s));
+    return m;
+  };
   const b = getBook(book);
   const name = `${b?.name === 'Psalms' ? 'Psalm' : b?.name} ${chapter}`;
 
@@ -321,6 +326,7 @@ function ChapterView({
                   <Blocks
                     blocks={e.blocks}
                     marks={local(i)}
+                    spans={localSpans(i)}
                     selected={
                       notes.blockProps.selected != null && Math.floor(notes.blockProps.selected / SECTION) === i ? notes.blockProps.selected % SECTION : null
                     }

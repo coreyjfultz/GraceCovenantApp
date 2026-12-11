@@ -71,6 +71,18 @@ and you'll find it under **Notes → Books**, grouped by book with the quote sho
 that chapter and paragraph, highlighted for a moment. Paragraphs you've written on show a small
 ✎ while you read; tap it to see your notes.
 
+**Choose words** on that bar picks out just part of the paragraph: tap the first word, then the
+last (or **The whole paragraph**). Then:
+
+- **Highlight** them in one of four colours, as in the Bible. Tap highlighted words again and
+  **Remove highlight** to take it off.
+- **Write a note on these words**: the note quotes just those words, and they are underlined
+  while you read.
+- Copy, share, or (for pastors) clip them into a sermon preparation.
+
+Highlights in books, devotionals and commentaries follow you to your other devices
+(docs/SYNC.md).
+
 ### Notes on sermons and the Bible
 
 - **During a sermon**: the top of the **Notes** tab shows this Sunday's outline once the pastor
