@@ -15,9 +15,16 @@ Workshop**, and only members with the **pastor** role can see it.
   *Skipped*. Nothing is locked, so you can skip any step or do it on paper.
 - **Quick mode** shows only the steps the workbook says never to skip when time is short
   (Appendix D). The other steps stay one tap away.
-- **Tools beside your work.** On a computer or tablet in landscape, the tools sit next to
-  your fields. On a phone, switch between "Your work" and "Tools". Each step opens the
-  tools the workbook suggests for it first. The tools are:
+- **Tools beside your work, in the columns you choose.** The **Columns** button (top right
+  of a step) sets how many columns that device shows:
+  - **3**: your work, the Bible (the text and its whole chapter) and the other tools side by side.
+  - **2**: your work beside the tools, with the Bible as one of the tools.
+  - **1**: one at a time, switching between "Your work" and "Tools".
+  - **Automatic** (the start): 3 on a computer, 2 on a tablet, 1 on a phone.
+
+  Each device keeps its own choice, so the phone can show two and the computer three. Move a
+  column with the ‹ › arrows at its top, or in the Columns list. Each step opens the tools the
+  workbook suggests for it first. The tools are:
 
   | Tool | What it shows |
   |---|---|

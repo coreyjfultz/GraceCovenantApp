@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 
 import { formatReference, parseReference, type BibleRef } from '@/lib/bible/books';
 import { getChapter } from '@/lib/bible/source';
@@ -50,20 +50,30 @@ type Props = {
   onClip?: OnClip;
   /** Tools to leave out (a Bible study shows the text and the commentaries in panes of their own). */
   exclude?: ToolId[];
+  /** Only these tools (a column of its own for the text and the chapter). */
+  only?: ToolId[];
 };
 
 /** The research tools for a passage, one at a time, chosen from a row of tabs. */
-export function ToolsPanel({ passage, unit, initial, step, work, insights, onInsights, onSuggestions, onClip, exclude = [] }: Props) {
+export function ToolsPanel({ passage, unit, initial, step, work, insights, onInsights, onSuggestions, onClip, exclude = [], only }: Props) {
   const { colors } = useTheme();
-  const tools = TOOLS.filter((t) => !exclude.includes(t.id));
-  const first = initial && initial !== 'notes' && !exclude.includes(initial) ? initial : tools[0].id;
+  const tools = TOOLS.filter((t) => !exclude.includes(t.id) && (!only || only.includes(t.id)));
+  const first = tools.find((t) => t.id === initial)?.id ?? tools[0].id;
   const [tool, setTool] = useState<Exclude<ToolId, 'notes'>>(first);
   useEffect(() => setTool(first), [first]);
   const label = formatReference(passage);
+  // Keep the chosen tool's tab in sight when the row is wider than the column.
+  const row = useRef<ScrollViewInstance>(null);
+  const tabX = useRef<Record<string, number>>({});
+  const reveal = (id: string) => {
+    const x = tabX.current[id];
+    if (x != null) row.current?.scrollTo({ x: Math.max(0, x - 24), animated: true });
+  };
+  useEffect(() => reveal(tool), [tool]);
 
   return (
     <View style={{ gap: space.md }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
+      <ScrollView ref={row} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 6, paddingVertical: 2 }}>
         {tools.map((t) => {
           const on = t.id === tool;
           const suggested = step?.tools.includes(t.id);
@@ -71,6 +81,10 @@ export function ToolsPanel({ passage, unit, initial, step, work, insights, onIns
             <Pressable
               key={t.id}
               onPress={() => setTool(t.id)}
+              onLayout={(e) => {
+                tabX.current[t.id] = e.nativeEvent.layout.x;
+                if (on) reveal(t.id);
+              }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               style={[styles.tab, { backgroundColor: on ? colors.primary : colors.card, borderColor: on ? colors.primary : suggested ? colors.accent : colors.border }]}>
