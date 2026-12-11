@@ -202,6 +202,10 @@ The same file sets the model (`SERMON_ASSIST_MODEL`) and each pastor's daily lim
 Claude buttons say Claude isn't set up. The server needs to reach `api.anthropic.com` (it can,
 unless the church firewall blocks outgoing connections).
 
+**Live streaming (optional).** To stream from OBS through the server to YouTube, Facebook and
+the rest at once, and to the app and website, run `bash deploy/selfhost/install-live.sh
+/opt/supabase-project` once after this step. See `docs/LIVE_STREAMING.md`.
+
 ## 6. Give it a secure web address (Cloudflare Tunnel)
 
 Phones only talk to servers over HTTPS. A Cloudflare Tunnel provides HTTPS without opening any

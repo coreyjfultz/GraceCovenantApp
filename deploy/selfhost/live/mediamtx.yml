@@ -1,0 +1,49 @@
+# MediaMTX settings for the church's live stream (docs/LIVE_STREAMING.md).
+#
+# OBS sends one stream here (RTMP, or SRT on a poor connection). The relay (relay/relay.mjs)
+# checks OBS's stream key, sends the stream on to YouTube, Facebook and the rest, and the app and
+# the website watch it here as HLS.
+#
+#   OBS → rtmp://<server>:1935  key: church?key=<stream key>
+#   App and website ← http://<server>:8888/church/index.m3u8 (public through the tunnel)
+
+logLevel: info
+
+# Who may do what: the relay decides (the stream key for OBS). Watching the church's stream is
+# open to anyone; the API is only reachable inside the server (its port isn't published).
+authMethod: http
+authHTTPAddress: http://live-relay:9990/auth
+authHTTPExclude:
+  - action: read
+    path: church
+  - action: api
+
+api: true
+apiAddress: :9997
+metrics: false
+pprof: false
+playback: false
+
+# OBS's usual way in.
+rtmp: true
+rtmpAddress: :1935
+# Steadier over the internet (OBS: srt://<server>:8890?streamid=publish:church:obs:<stream key>).
+srt: true
+srtAddress: :8890
+# Not needed.
+rtsp: false
+webrtc: false
+
+# For the app and the website. MPEG-TS segments play everywhere (phones, browsers, the Windows app).
+hls: true
+hlsAddress: :8888
+hlsAllowOrigins: ["*"]
+hlsVariant: mpegts
+hlsSegmentCount: 7
+hlsSegmentDuration: 2s
+hlsAlwaysRemux: false
+
+# One stream: "church". Anything else is refused.
+paths:
+  church:
+    source: publisher

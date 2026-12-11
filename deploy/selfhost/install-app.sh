@@ -9,7 +9,8 @@
 #   2. copies the app's server functions into Supabase and enables the church override,
 #   3. applies any database migrations not applied before,
 #   4. (re)creates the notification hooks (prayer, messages, serving, new members) and the daily-verse schedule,
-#   5. restarts sign-in, so it picks up the church's email wording (docker-compose.church.yml).
+#   5. restarts sign-in, so it picks up the church's email wording (docker-compose.church.yml),
+#   6. updates live streaming, if it has been turned on (install-live.sh).
 set -euo pipefail
 
 PROJECT=${1:?usage: install-app.sh <supabase-project-folder>}
@@ -131,6 +132,14 @@ SQL
 
 # ── 5. Sign-in, with the church's email templates ──────────────────────────────────────────
 sh run.sh recreate auth
+
+# ── 6. Live streaming, if it is on (install-live.sh): bring its files up to date ─────────────
+if [ -f docker-compose.live.yml ] && [ -f .env.live ]; then
+  cp "$HERE/live/mediamtx.yml" live/
+  cp "$HERE/live/relay/Dockerfile" "$HERE/live/relay/relay.mjs" live/relay/
+  cp "$HERE/docker-compose.live.yml" .
+  docker compose up -d --build mediamtx live-relay
+fi
 
 echo
 echo "Done. App server installed into $PROJECT."

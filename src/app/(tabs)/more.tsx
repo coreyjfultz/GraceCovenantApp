@@ -12,6 +12,7 @@ type Item = { title: string; subtitle?: string; icon: IconName; href: Href };
 
 const CHURCH: Item[] = [
   { title: 'Sermons', subtitle: 'Listen and watch', icon: 'headset-outline', href: '/sermons' },
+  { title: 'Watch live', subtitle: 'The service, while it’s being streamed', icon: 'videocam-outline', href: '/live' },
   { title: 'Events & Sign-ups', icon: 'calendar-outline', href: '/events' },
   { title: 'Calendar', icon: 'today-outline', href: '/calendar' },
   { title: 'Serve', subtitle: 'Sign up to serve, your schedule, supplies needed', icon: 'people-outline', href: '/volunteer' },
@@ -90,7 +91,8 @@ export default function More() {
             </Group>
           ) : null}
           <Group>
-            <ListItem title="Admin dashboard" subtitle="Sermons, events, volunteers, groups, members" icon="shield-checkmark-outline" iconColor={colors.accent} onPress={() => router.push('/admin')} last={!isPastor} />
+            <ListItem title="Admin dashboard" subtitle="Sermons, events, volunteers, groups, members" icon="shield-checkmark-outline" iconColor={colors.accent} onPress={() => router.push('/admin')} />
+            <ListItem title="Live streaming" subtitle="OBS to YouTube, Facebook, the website and app at once" icon="radio-outline" iconColor={colors.accent} onPress={() => router.push('/admin/live')} last={!isPastor} />
             {isPastor ? <ListItem title="Pastor’s Desk" subtitle="Today’s prayer list, the sermon week, reminders" icon="sunny-outline" iconColor={colors.accent} onPress={() => router.push('/pastor')} /> : null}
             {isPastor ? <ListItem title="Services" subtitle="Plan and lead the prayer meeting and the Lord’s Day" icon="calendar-number-outline" iconColor={colors.accent} onPress={() => router.push('/services')} /> : null}
             {isPastor ? <ListItem title="Pastor’s prayer inbox" subtitle="Every prayer request, including private ones" icon="mail-unread-outline" iconColor={colors.accent} onPress={() => router.push('/admin/prayer')} /> : null}

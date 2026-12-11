@@ -12,6 +12,7 @@ import { openBible } from '@/lib/bible/state';
 import { verseForDate } from '@/lib/dailyVerse';
 import { api } from '@/lib/data';
 import { availableDevotionals, currentPeriod, useDevotionalEntry } from '@/lib/devotionals';
+import { LIVE_RED, useLiveNow } from '@/lib/live';
 import { formatDate, formatLongDate, formatTime, formatTime24, parseLocalDate, WEEKDAYS } from '@/lib/format';
 import { scheduleDailyVerseReminders } from '@/lib/notifications';
 import { planDayForDate, usePlan, usePlanProgress } from '@/lib/plans';
@@ -56,6 +57,7 @@ export default function Home() {
 
   const events = useAsync(() => api.listEvents(new Date().toISOString(), new Date(Date.now() + 30 * 86400000).toISOString()), [], ['events']);
   const sermons = useAsync(() => api.listSermons(), [], ['sermons']);
+  const live = useLiveNow();
   const latest = sermons.data?.[0];
 
   useEffect(() => {
@@ -71,6 +73,19 @@ export default function Home() {
         <Txt variant="label" color={colors.accent}>{church.name}</Txt>
         <Txt variant="display" style={{ marginTop: 4 }}>{greeting()}{name}</Txt>
         <Txt variant="muted">{formatLongDate(today)}</Txt>
+
+        {live.live && live.now ? (
+          <Card style={{ marginTop: space.lg, borderColor: LIVE_RED, borderWidth: 2 }} onPress={() => router.push('/live')}>
+            <Row>
+              <View style={{ backgroundColor: LIVE_RED, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 }}>
+                <Text style={[styles.kicker, { color: '#fff' }]}>LIVE NOW</Text>
+              </View>
+              <Txt variant="h3" style={{ flex: 1 }} numberOfLines={1}>{live.now.title}</Txt>
+              <Icon name="play-circle" size={28} color={LIVE_RED} />
+            </Row>
+            <Txt variant="small" style={{ marginTop: 4 }}>Tap to watch the service.</Txt>
+          </Card>
+        ) : null}
 
         {verse ? (
           <Card accent style={{ marginTop: space.lg }} onPress={() => openBible(verse)}>

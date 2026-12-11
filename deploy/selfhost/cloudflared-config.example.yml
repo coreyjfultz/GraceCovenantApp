@@ -12,4 +12,11 @@ ingress:
   # Use the dashboard from inside the church network at http://<server-ip>:8000.
   - hostname: app.example.org
     service: http_status:404
+  # Live streaming (docs/LIVE_STREAMING.md), once it is on: the stream for the app and the website.
+  # Only the church's stream is published; MediaMTX's other addresses stay inside.
+  # - hostname: live.example.org
+  #   path: ^/church/
+  #   service: http://localhost:8888
+  # - hostname: live.example.org
+  #   service: http_status:404
   - service: http_status:404

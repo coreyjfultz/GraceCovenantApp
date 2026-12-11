@@ -45,6 +45,10 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 
 **Church life**
 - **Sermons**: audio player (background and lock-screen), video links, notes, series and search.
+- **Live streaming**: OBS streams once to the church's own server, which sends it on to YouTube,
+  Facebook, Twitch and others at the same time and plays it in the app (a LIVE NOW card on Home)
+  and on the website (the Grace Live WordPress plugin). Admins run it from the app. See
+  `docs/LIVE_STREAMING.md`.
 - **Events & calendar**: month calendar with weekly services, event details and RSVP with guests and capacity.
 - **Serve**: members sign up for needs (once or repeating), see their own serving schedule,
   answer when an admin puts them on, and promise supplies the church needs. Admins get a
@@ -95,7 +99,8 @@ content/                 Bible text, reading plan, devotionals, library books, h
 scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
 desktop/                 The Windows app (Electron around the web build)
-docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, syncing across devices, the Sermon Workshop, the Pastor's Desk, services and the bulletin, the Windows app, report and block, adding books, the hymnal, the audio Bible, the NASB, content format
+deploy/                  The church server (Supabase, live streaming) and the website's pages and plugin
+docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, syncing across devices, the Sermon Workshop, the Pastor's Desk, services and the bulletin, live streaming, the Windows app, report and block, adding books, the hymnal, the audio Bible, the NASB, content format
 ```
 
 ## Useful commands

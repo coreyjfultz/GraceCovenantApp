@@ -1,0 +1,31 @@
+# Live streaming (docs/LIVE_STREAMING.md): OBS in, YouTube/Facebook/… out, and the stream for the
+# app and the website. Turned on with deploy/selfhost/install-live.sh, which adds this file to
+# COMPOSE_FILE in Supabase's .env (sh run.sh config add live).
+services:
+  mediamtx:
+    container_name: church-live
+    image: bluenviron/mediamtx:1.22.1
+    restart: unless-stopped
+    volumes:
+      - ./live/mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      # OBS (RTMP). Open to the church network; forward it on the router only if OBS streams
+      # from somewhere else (docs/LIVE_STREAMING.md).
+      - "1935:1935"
+      # OBS (SRT), steadier over the internet.
+      - "8890:8890/udp"
+      # The stream for the app and the website (HLS). The Cloudflare tunnel publishes it.
+      - "8888:8888"
+    depends_on:
+      - live-relay
+
+  live-relay:
+    container_name: church-live-relay
+    build: ./live/relay
+    restart: unless-stopped
+    # SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, written by install-live.sh. Never commit it.
+    env_file:
+      - .env.live
+    environment:
+      MEDIAMTX_API: http://mediamtx:9997
+      MEDIAMTX_RTMP: rtmp://mediamtx:1935

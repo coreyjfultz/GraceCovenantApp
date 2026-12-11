@@ -6,7 +6,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
-import type { Backend, ChurchEvent, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, VolunteerOpportunity } from './types';
+import type { Backend, ChurchEvent, LiveDestination, LiveNow, LiveSettings, LiveStatus, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, VolunteerOpportunity } from './types';
 
 const PREP_BUCKET = 'sermon-prep';
 
@@ -538,6 +538,33 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       const me = await uid();
       if (!me || !rows.length) return;
       check(await sb.from('member_state').upsert(rows.map((r) => ({ user_id: me, key: r.key, value: r.value })), { onConflict: 'user_id,key' }));
+    },
+    async liveNow() {
+      const rows = check(await sb.rpc('live_now')) as LiveNow[] | null;
+      return rows?.[0] ?? null;
+    },
+    async liveSettings() {
+      return check(await sb.from('live_settings').select('title, ingest_url, playback_url, stream_key, updated_at').eq('id', 1).maybeSingle()) as LiveSettings | null;
+    },
+    async updateLiveSettings(patch) {
+      check(await sb.from('live_settings').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', 1));
+    },
+    async newStreamKey() {
+      return check(await sb.rpc('live_new_key')) as string;
+    },
+    async liveStatus() {
+      return check(await sb.from('live_status').select('is_live, started_at, ended_at, destinations, updated_at').eq('id', 1).maybeSingle()) as LiveStatus | null;
+    },
+    async liveDestinations() {
+      return check(await sb.from('live_destinations').select('id, name, platform, url, stream_key, enabled, created_at').order('created_at')) as LiveDestination[];
+    },
+    async saveLiveDestination(d) {
+      const { id, ...rest } = d;
+      if (id) check(await sb.from('live_destinations').update({ ...rest, updated_at: new Date().toISOString() }).eq('id', id));
+      else check(await sb.from('live_destinations').insert(rest));
+    },
+    async deleteLiveDestination(id) {
+      check(await sb.from('live_destinations').delete().eq('id', id));
     },
     async uploadPrepPhoto(prepId, file) {
       const me = await requireUid();

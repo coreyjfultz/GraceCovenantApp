@@ -213,6 +213,14 @@ export type PrayerItemRecord = {
 /** One kind of a member's own reading progress or settings, as stored on the server (src/lib/memberSync.ts). */
 export type MemberStateRecord = { key: string; value: unknown; updated_at: string };
 
+/** Live streaming (docs/LIVE_STREAMING.md). */
+export type LiveNow = { is_live: boolean; started_at: string | null; title: string; playback_url: string };
+export type LiveSettings = { title: string; ingest_url: string; playback_url: string; stream_key: string; updated_at: string };
+export type LivePlatform = 'youtube' | 'facebook' | 'twitch' | 'vimeo' | 'x' | 'kick' | 'custom';
+export type LiveDestination = { id: string; name: string; platform: LivePlatform; url: string; stream_key: string; enabled: boolean; created_at: string };
+export type LiveDestinationState = { name: string; state: 'starting' | 'live' | 'retrying' | 'off'; message: string; since: string };
+export type LiveStatus = { is_live: boolean; started_at: string | null; ended_at: string | null; destinations: Record<string, LiveDestinationState>; updated_at: string };
+
 /** A request to the Sermon Workshop's Claude assistant (supabase/functions/sermon-assist). */
 export type AssistRequest =
   | { action: 'passage'; ref: string; reference: string; text: string; unit?: string; refresh?: boolean }
@@ -366,6 +374,16 @@ export interface Backend {
   // A member's reading progress and settings (anyone's own, kept in step between their devices)
   pullMemberState(sinceISO: string | null): Promise<MemberStateRecord[]>;
   pushMemberState(rows: { key: string; value: unknown }[]): Promise<void>;
+
+  // Live streaming: whether the church is live (anyone), and its settings (admins)
+  liveNow(): Promise<LiveNow | null>;
+  liveSettings(): Promise<LiveSettings | null>;
+  updateLiveSettings(patch: Partial<Pick<LiveSettings, 'title' | 'ingest_url' | 'playback_url'>>): Promise<void>;
+  newStreamKey(): Promise<string>;
+  liveStatus(): Promise<LiveStatus | null>;
+  liveDestinations(): Promise<LiveDestination[]>;
+  saveLiveDestination(d: Omit<LiveDestination, 'id' | 'created_at'> & { id?: string }): Promise<void>;
+  deleteLiveDestination(id: string): Promise<void>;
 
   // push notifications
   registerPushToken(token: string, platform: string): Promise<void>;

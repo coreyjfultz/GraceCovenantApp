@@ -15,4 +15,9 @@ module.exports = defineConfig([
       'import/namespace': 'off',
     },
   },
+  {
+    // The website player is plain script for any browser a church member might use.
+    files: ['deploy/wordpress/**/*.js'],
+    rules: { 'no-var': 'off' },
+  },
 ]);

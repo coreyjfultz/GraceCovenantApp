@@ -4,12 +4,18 @@
  */
 import { getJSON, setJSON } from '../storage';
 import type {
-  Backend, ChurchEvent, Conversation, EventSignup, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
+  Backend, ChurchEvent, Conversation, EventSignup, LiveDestination, LiveSettings, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
 } from './types';
 
 const ME = 'demo-me';
 const uid = () => Math.random().toString(36).slice(2, 10);
 const now = () => new Date().toISOString();
+
+/** Live streaming settings in the demo (kept in memory). */
+const demoLive: { settings: LiveSettings; destinations: LiveDestination[] } = {
+  settings: { title: 'Lord’s Day Worship', ingest_url: 'rtmp://192.168.1.50:1935', playback_url: '', stream_key: 'demo0stream0key0not0real0', updated_at: new Date().toISOString() },
+  destinations: [],
+};
 
 function at(daysFromToday: number, hh: number, mm = 0) {
   const d = new Date();
@@ -685,6 +691,33 @@ export function createDemoBackend(): Backend {
       return [];
     },
     async pushMemberState() {},
+    // Live streaming: the demo has the settings screens but no server to stream through.
+    async liveNow() {
+      return { is_live: false, started_at: null, title: demoLive.settings.title, playback_url: demoLive.settings.playback_url };
+    },
+    async liveSettings() {
+      return { ...demoLive.settings };
+    },
+    async updateLiveSettings(patch) {
+      Object.assign(demoLive.settings, patch, { updated_at: new Date().toISOString() });
+    },
+    async newStreamKey() {
+      demoLive.settings.stream_key = Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2);
+      return demoLive.settings.stream_key;
+    },
+    async liveStatus() {
+      return { is_live: false, started_at: null, ended_at: null, destinations: {}, updated_at: new Date().toISOString() };
+    },
+    async liveDestinations() {
+      return demoLive.destinations.map((d) => ({ ...d }));
+    },
+    async saveLiveDestination(d) {
+      if (d.id) Object.assign(demoLive.destinations.find((x) => x.id === d.id) ?? {}, d);
+      else demoLive.destinations.push({ ...d, id: `dest-${Date.now()}`, created_at: new Date().toISOString() });
+    },
+    async deleteLiveDestination(id) {
+      demoLive.destinations = demoLive.destinations.filter((d) => d.id !== id);
+    },
     async uploadPrepPhoto(_prepId, file) {
       return file.uri;
     },

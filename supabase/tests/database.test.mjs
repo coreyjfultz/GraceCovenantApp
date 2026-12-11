@@ -206,6 +206,32 @@ await expectFail('a key with odd characters', () => as('alice', `insert into mem
 await expectFail('visitor without an account saving state', () => as(null, `insert into member_state (key, value) values ('prefs', '{}')`));
 await as('bob', `insert into member_state (key, value) values ('bible-bookmarks', '[]')`);
 
+// live streaming
+ok('members cannot read the stream key', (await as('alice', `select * from live_settings`)).rows.length === 0);
+ok('nor visitors', (await as(null, `select * from live_settings`)).rows.length === 0);
+const key1 = (await as('admin', `select stream_key from live_settings`)).rows[0]?.stream_key;
+ok('admins can read the stream key', typeof key1 === 'string' && key1.length >= 16);
+ok("a member's change to the settings has no effect", (await as('alice', `update live_settings set title = 'x' returning id`)).rows.length === 0);
+await as('admin', `update live_settings set title = 'Evening Worship', playback_url = 'https://live.example.org/church/index.m3u8'`);
+await expectFail('a playback address that is not https', () => as('admin', `update live_settings set playback_url = 'http://x/y.m3u8'`));
+const key2 = (await as('admin', `select live_new_key() k`)).rows[0].k;
+ok('admins can make a new stream key', key2 !== key1 && (await q(`select stream_key from live_settings`)).rows[0].stream_key === key2);
+await expectFail('a member making a new stream key', () => as('alice', `select live_new_key()`));
+await expectFail('a visitor making a new stream key', () => as(null, `select live_new_key()`));
+await as('admin', `insert into live_destinations (name, platform, url, stream_key) values ('YouTube', 'youtube', 'rtmp://a.rtmp.youtube.com/live2', 'abcd-1234')`);
+ok('members cannot see the destinations or their keys', (await as('alice', `select * from live_destinations`)).rows.length === 0);
+await expectFail('a member adding a destination', () => as('alice', `insert into live_destinations (name, url) values ('Mine', 'rtmp://evil.example/live')`));
+await expectFail('a destination that is not an RTMP address', () => as('admin', `insert into live_destinations (name, url) values ('Bad', 'https://example.org')`));
+ok('members cannot read the relay status', (await as('alice', `select * from live_status`)).rows.length === 0);
+ok("members can't change the status", (await as('admin', `update live_status set is_live = true returning id`)).rows.length === 0);
+let now = (await as(null, `select * from live_now()`)).rows[0];
+ok('visitors can ask whether the church is live: not yet', now.is_live === false && now.title === 'Evening Worship' && now.playback_url.startsWith('https://'));
+await q(`update live_status set is_live = true, started_at = now(), updated_at = now()`);
+now = (await as('alice', `select * from live_now()`)).rows[0];
+ok('live once the relay says so', now.is_live === true);
+await q(`update live_status set updated_at = now() - interval '5 minutes'`);
+ok('not live if the relay stopped reporting', (await as('alice', `select * from live_now()`)).rows[0].is_live === false);
+
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
 await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));
