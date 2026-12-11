@@ -527,6 +527,18 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       if (!items.length) return;
       check(await sb.from('prayer_items').upsert(items, { onConflict: 'id' }));
     },
+    async pullMemberState(since) {
+      const me = await uid();
+      if (!me) return [];
+      let q = sb.from('member_state').select('key, value, updated_at').order('updated_at').limit(1000);
+      if (since) q = q.gt('updated_at', since);
+      return check(await q);
+    },
+    async pushMemberState(rows) {
+      const me = await uid();
+      if (!me || !rows.length) return;
+      check(await sb.from('member_state').upsert(rows.map((r) => ({ user_id: me, key: r.key, value: r.value })), { onConflict: 'user_id,key' }));
+    },
     async uploadPrepPhoto(prepId, file) {
       const me = await requireUid();
       const type = file.mimeType || 'image/jpeg';

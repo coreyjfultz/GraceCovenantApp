@@ -105,7 +105,10 @@ export function hymnsSung(services: Service[]): string[] {
 
 // ── the service order as printed ──
 
-/** The service order in the bulletin's words: one item per paragraph, a second line for its passage. */
+/**
+ * The service order in the bulletin's words: one item per paragraph, a second line for its passage.
+ * Who reads or leads is left off the bulletin: that is on the printed service order (orderSheet.ts).
+ */
 export function orderFromPlan(s: Service): string {
   return s.parts
     .map((p) => {
@@ -118,8 +121,6 @@ export function orderFromPlan(s: Service): string {
           return p.reading ? `${p.title}\nChapter ${p.reading.chapter}: ${p.reading.chapterTitle}` : p.title;
         case 'sermon':
           return [p.subject ? `${p.title}: ${p.subject}` : p.title, p.passage].filter(Boolean).join('\n');
-        case 'assigned':
-          return [p.title, p.leader?.name].filter(Boolean).join('\n');
         default:
           return p.title;
       }

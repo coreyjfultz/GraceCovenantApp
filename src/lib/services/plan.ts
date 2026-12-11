@@ -107,14 +107,31 @@ export function nextPairing(services: Service[], date: string): 'A' | 'B' | 'C' 
   return PAIRINGS[(i + 1) % PAIRINGS.length].id;
 }
 
+/**
+ * Parts someone other than the pastor may be given: reading the Scripture or the call to worship,
+ * a confession reading, a prayer, the sermon (a visiting preacher), anything else. The brother
+ * leading in prayer ('assigned') has his own place, with his burden.
+ */
+export const PERSON_KINDS: PartKind[] = ['call', 'scripture', 'confession', 'prayer', 'sermon', 'other'];
+const READING_KINDS: PartKind[] = ['call', 'scripture', 'confession'];
+export const takesPerson = (k: PartKind) => k === 'assigned' || PERSON_KINDS.includes(k);
+
+/** How a part's person is spoken of: "Who reads?", "Read by", "last read". */
+export function personWords(k: PartKind) {
+  if (READING_KINDS.includes(k)) return { ask: 'Who reads?', by: 'Read by', did: 'read', history: READING_KINDS };
+  if (k === 'sermon') return { ask: 'Who preaches?', by: 'Preaching', did: 'preached', history: ['sermon'] as PartKind[] };
+  if (k === 'assigned') return { ask: 'Choose who leads', by: 'Call on', did: 'led', history: ['assigned'] as PartKind[] };
+  return { ask: 'Who leads?', by: 'Led by', did: 'led', history: [k] };
+}
+
 const sameLeader = (a: Leader | null | undefined, b: Leader | null | undefined) =>
   !!a && !!b && (a.member_id && b.member_id ? a.member_id === b.member_id : a.name.trim().toLowerCase() === b.name.trim().toLowerCase());
 
-/** When each man last led in prayer at a meeting (YYYY-MM-DD), and how many times. */
-export function ledHistory(services: Service[], man: Leader, beforeDate?: string) {
+/** When someone last took a kind of part (YYYY-MM-DD), and how many times: by default, leading in prayer. */
+export function ledHistory(services: Service[], man: Leader, beforeDate?: string, kinds: PartKind[] = ['assigned']) {
   const dates = services
     .filter((s) => !beforeDate || s.date < beforeDate)
-    .filter((s) => s.parts.some((p) => p.kind === 'assigned' && sameLeader(p.leader, man)))
+    .filter((s) => s.parts.some((p) => kinds.includes(p.kind) && sameLeader(p.leader, man)))
     .map((s) => s.date)
     .sort();
   return { last: dates[dates.length - 1] ?? null, count: dates.length };
@@ -124,10 +141,10 @@ export function ledHistory(services: Service[], man: Leader, beforeDate?: string
  * The men to ask next: those who have waited longest (or never led) first, so the asking goes round
  * all the faithful men rather than only the most eloquent.
  */
-export function suggestMen(services: Service[], men: Leader[], date: string, exclude: (Leader | null)[] = []) {
+export function suggestMen(services: Service[], men: Leader[], date: string, exclude: (Leader | null)[] = [], kinds: PartKind[] = ['assigned']) {
   return men
     .filter((m) => !exclude.some((x) => sameLeader(x, m)))
-    .map((m) => ({ man: m, ...ledHistory(services, m, date) }))
+    .map((m) => ({ man: m, ...ledHistory(services, m, date, kinds) }))
     .sort((a, b) => (a.last ?? '').localeCompare(b.last ?? '') || a.count - b.count || a.man.name.localeCompare(b.man.name));
 }
 
@@ -199,7 +216,7 @@ export function readiness(s: Service) {
   const todo: string[] = [];
   for (const p of s.parts) {
     if (p.kind === 'assigned' && !p.leader) todo.push(`Choose who leads: ${p.subject || p.title}`);
-    else if (p.kind === 'assigned' && p.leader && !p.told_at) todo.push(`Let ${p.leader.name} know`);
+    else if (p.leader && !p.told_at) todo.push(`Let ${p.leader.name} know: ${p.title}`);
     if ((p.kind === 'scripture' || p.kind === 'call') && !p.passage) todo.push(`Choose the passage: ${p.title}`);
     if (p.kind === 'hymn' && !p.hymn && p.title !== 'Doxology') todo.push(`Choose the hymn: ${p.title}`);
     if (p.kind === 'confession' && !p.reading) todo.push('Choose the confession paragraph');
@@ -222,8 +239,9 @@ export function planText(s: Service, when: string) {
   return lines.join('\n');
 }
 
-/** The note asking a brother to lead in prayer. */
+/** The note asking a brother to lead in prayer, or someone to read, pray or preach. */
 export function askText(s: Service, part: ServicePart, when: string, from: string) {
+  if (part.kind !== 'assigned') return askToTakePart(s, part, when, from);
   const first = part.leader?.name.split(/\s+/)[0] ?? 'Brother';
   return [
     `${first}, would you lead us in prayer at the ${s.title.toLowerCase().includes('prayer') ? 'prayer meeting' : s.title} ${when}?`,
@@ -231,6 +249,22 @@ export function askText(s: Service, part: ServicePart, when: string, from: strin
     'No need to cover everything: just bring that one burden before the Lord for the church, for a few minutes.',
     `Thank you, brother.${from ? ` ${from}` : ''}`,
   ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+function askToTakePart(s: Service, part: ServicePart, when: string, from: string) {
+  const first = part.leader?.name.split(/\s+/)[0] ?? 'Friend';
+  const r = part.reading;
+  const what =
+    part.kind === 'scripture' ? `read the Scripture${part.passage ? `, ${part.passage}` : ''}`
+    : part.kind === 'call' ? `read the call to worship${part.passage ? `, ${part.passage}` : ''}`
+    : part.kind === 'confession' ? `read from the London Baptist Confession${r ? `, chapter ${r.chapter}, paragraph ${r.paragraph} (${r.chapterTitle})` : ''}`
+    : part.kind === 'sermon' ? `bring the message${part.passage ? ` from ${part.passage}` : ''}`
+    : part.kind === 'prayer' ? `lead us in prayer (${part.title.toLowerCase()})`
+    : `take “${part.title}”`;
+  const service = s.title.toLowerCase().includes('prayer') ? 'the prayer meeting' : s.title;
+  return [`${first}, would you ${what} at ${service} ${when}?`, `Thank you!${from ? ` ${from}` : ''}`]
     .filter(Boolean)
     .join('\n\n');
 }

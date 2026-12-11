@@ -191,6 +191,21 @@ ok("admin cannot see the pastor's photos", (await as('admin', `select * from sto
 await expectFail('pastor uploading into another folder', () => as('pastor', `insert into storage.objects (bucket_id, name) values ('sermon-prep', $1)`, [`${U.alice}/x.jpg`]));
 await expectFail('member uploading a prep photo', () => as('alice', `insert into storage.objects (bucket_id, name) values ('sermon-prep', $1)`, [`${U.alice}/x.jpg`]));
 
+// a member's own reading progress and settings, synced between their devices
+await as('alice', `insert into member_state (key, value) values ('plan-progress:mcheyne:2026', '{"1:family":true}')`);
+const st1 = (await as('alice', `select updated_at from member_state where key = 'plan-progress:mcheyne:2026'`)).rows[0];
+ok('member saves their reading plan progress', !!st1);
+await as('alice', `insert into member_state (key, value) values ('plan-progress:mcheyne:2026', '{"1:family":true,"1:secret":true}') on conflict (user_id, key) do update set value = excluded.value`);
+const st2 = (await as('alice', `select value, updated_at from member_state where key = 'plan-progress:mcheyne:2026'`)).rows[0];
+ok('saving again replaces it, and the server moves its time on', Object.keys(st2.value).length === 2 && st2.updated_at > st1.updated_at);
+ok("another member can't read it", (await as('admin', `select * from member_state`)).rows.length === 0);
+ok("not even the pastor can read it", (await as('pastor', `select * from member_state`)).rows.length === 0);
+ok("another member's update has no effect", (await as('admin', `update member_state set value = '{}' returning key`)).rows.length === 0);
+await expectFail("writing into another member's state", () => as('admin', `insert into member_state (user_id, key, value) values ($1, 'bible-highlights', '{}')`, [U.alice]));
+await expectFail('a key with odd characters', () => as('alice', `insert into member_state (key, value) values ('bad key!', '{}')`));
+await expectFail('visitor without an account saving state', () => as(null, `insert into member_state (key, value) values ('prefs', '{}')`));
+await as('bob', `insert into member_state (key, value) values ('bible-bookmarks', '[]')`);
+
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
 await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));
@@ -199,6 +214,7 @@ await as('bob', `insert into notes (id, title) values ('44444444-4444-4444-8444-
 await as('bob', `select delete_my_account()`);
 ok('deleted account removes the sign-in and profile', (await q(`select count(*)::int n from auth.users where id = $1`, [U.bob])).rows[0].n === 0 && (await q(`select count(*)::int n from profiles where id = $1`, [U.bob])).rows[0].n === 0);
 ok('deleted account removes their notes and prayer requests', (await q(`select count(*)::int n from notes where user_id = $1`, [U.bob])).rows[0].n === 0 && (await q(`select count(*)::int n from prayer_requests where user_id = $1`, [U.bob])).rows[0].n === 0);
+ok('deleted account removes their synced reading progress', (await q(`select count(*)::int n from member_state where user_id = $1`, [U.bob])).rows[0].n === 0);
 ok('other members are untouched', (await q(`select count(*)::int n from profiles`)).rows[0].n === 4);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');

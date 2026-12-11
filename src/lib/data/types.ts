@@ -210,6 +210,9 @@ export type PrayerItemRecord = {
   updated_at: string;
 };
 
+/** One kind of a member's own reading progress or settings, as stored on the server (src/lib/memberSync.ts). */
+export type MemberStateRecord = { key: string; value: unknown; updated_at: string };
+
 /** A request to the Sermon Workshop's Claude assistant (supabase/functions/sermon-assist). */
 export type AssistRequest =
   | { action: 'passage'; ref: string; reference: string; text: string; unit?: string; refresh?: boolean }
@@ -359,6 +362,10 @@ export interface Backend {
   // Prayer closet (anyone's own; synced like notes, private to their author)
   pullPrayerItems(sinceISO: string | null): Promise<PrayerItemRecord[]>;
   pushPrayerItems(items: PrayerItemRecord[]): Promise<void>;
+
+  // A member's reading progress and settings (anyone's own, kept in step between their devices)
+  pullMemberState(sinceISO: string | null): Promise<MemberStateRecord[]>;
+  pushMemberState(rows: { key: string; value: unknown }[]): Promise<void>;
 
   // push notifications
   registerPushToken(token: string, platform: string): Promise<void>;

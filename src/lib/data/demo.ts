@@ -680,6 +680,11 @@ export function createDemoBackend(): Backend {
       return [];
     },
     async pushPrayerItems() {},
+    // Reading progress and settings: in the demo, they stay on this device.
+    async pullMemberState() {
+      return [];
+    },
+    async pushMemberState() {},
     async uploadPrepPhoto(_prepId, file) {
       return file.uri;
     },

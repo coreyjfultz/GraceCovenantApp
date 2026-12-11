@@ -102,6 +102,20 @@ last time is offered first, so the church can go through the Confession in order
 with the especially strong ones marked; the other worship passages follow, by part of the Bible.
 If a sermon is prepared in the Sermon Workshop for that Sunday, the sermon part offers its passage.
 
+### Who reads
+
+The Call to Worship, the Scripture Reading, the Confession, the Pastoral Prayer and the Message
+each have a place for who takes that part: **Who reads?** (or **Who leads?**, **Who preaches?**).
+Choose a member or type any name. Left empty, it is yours.
+
+**Ask first** writes a short note, for example *Tom, would you read the Scripture, John 3:1-21 at
+Lord's Day Worship on Sunday, Dec 13?*, which you can change. If he has an app account, send it as
+a message in the app (he gets a notification); otherwise share it by text or email. Or tap *I told
+them myself*. The plan shows who has been asked, and the plan's checklist reminds you of anyone
+not yet told. Changing the passage afterwards marks him as not yet told, so he hears of the change.
+
+The names are for you and the order sheet below. They are not printed in the bulletin.
+
 **Another service** (on the Services page) plans any other service: a Good Friday service, a
 funeral, a day of prayer.
 
@@ -125,6 +139,17 @@ the time so far and when the service should end. The screen stays on.
 - **Finish** shows how long each part took. The plan keeps it, with a place for notes afterwards.
 
 **Copy the plan** copies the order as text with the times, for an email.
+
+## The service order sheet
+
+**Print the service order** on a plan prints one plain page for the pulpit, the readers or the
+sound desk: each part with its time, the hymn, the reference of each passage (not its text), the
+Confession chapter and paragraph, the sermon title, and who reads or leads it. For the prayer
+meeting it gives each brother's burden, and the other burdens at the end. Prayer requests and your
+private notes are left off.
+
+On a phone or tablet it makes a PDF to print or send; in a browser or the Windows app it opens the
+print dialog.
 
 ## The bulletin
 
@@ -153,7 +178,8 @@ Print on both sides, flipping on the short edge.
 
 ## Setting it up on the server
 
-Update the server as usual. It adds the database change (`20261210000000_services.sql`) and the
+Update the server as usual. It adds the database changes (`20261210000000_services.sql`, and
+`20261216000000_member_state.sql` for syncing across devices) and the
 new Claude request (`devotional`) to the `sermon-assist` function:
 
 ```bash

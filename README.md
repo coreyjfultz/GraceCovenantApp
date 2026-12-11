@@ -13,6 +13,9 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   it is read, carrying on chapter to chapter, with speed and a sleep timer. See `docs/AUDIO_BIBLE.md`.
 - **M'Cheyne reading plan**: all 365 days with Family and Secret readings, check-offs, progress
   and catch-up. Each reading opens straight into the Bible.
+- **The same on every device**: reading-plan check marks, highlights, bookmarks, the place in the
+  Bible and in library books, and personal settings follow the member from phone to computer.
+  See `docs/SYNC.md`.
 - **Devotionals**: William Jay's *Morning and Evening Exercises* and Spurgeon's *Morning and
   Evening*, complete (every morning and evening of the year).
 - **Library**: 65 public-domain classics in a Kindle-style reader that remembers your place:
@@ -92,7 +95,7 @@ content/                 Bible text, reading plan, devotionals, library books, h
 scripts/                 Content builders and importers
 supabase/                Database schema, security rules + tests, server functions
 desktop/                 The Windows app (Electron around the web build)
-docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, the Sermon Workshop, the Pastor's Desk, services and the bulletin, the Windows app, report and block, adding books, the hymnal, the audio Bible, the NASB, content format
+docs/                    Guides: study tools, commentaries, notes & sermon outlines, the prayer closet, syncing across devices, the Sermon Workshop, the Pastor's Desk, services and the bulletin, the Windows app, report and block, adding books, the hymnal, the audio Bible, the NASB, content format
 ```
 
 ## Useful commands

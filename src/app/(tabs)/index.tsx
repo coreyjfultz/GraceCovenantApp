@@ -111,7 +111,7 @@ export default function Home() {
                       onPress={() => openBible({ book: r.book, chapter: r.chapter, verse: r.startVerse, endVerse: r.endChapter ? undefined : r.endVerse })}
                       onLongPress={() => progress.toggle(planDay.day, r.track)}
                       style={[styles.reading, { backgroundColor: done ? colors.success + '18' : colors.cardAlt }]}>
-                      <Pressable hitSlop={8} onPress={() => progress.toggle(planDay.day, r.track)} accessibilityRole="checkbox" accessibilityState={{ checked: done }}>
+                      <Pressable hitSlop={8} onPress={() => progress.toggle(planDay.day, r.track)} accessibilityRole="checkbox" accessibilityState={{ checked: done }} aria-checked={done}>
                         <Icon name={done ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={done ? colors.success : colors.textMuted} />
                       </Pressable>
                       <Txt variant="body" style={{ fontWeight: '600', flexShrink: 1 }} numberOfLines={1}>{r.label}</Txt>

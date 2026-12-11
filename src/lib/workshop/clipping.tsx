@@ -246,7 +246,7 @@ function StudySheet({ r, target, onDone }: { r: ClipRequest; target: StudyTarget
                   key={x.id}
                   onPress={() => setQ(x.id)}
                   accessibilityRole="radio"
-                  accessibilityState={{ checked: on }}
+                  accessibilityState={{ checked: on }} aria-checked={on}
                   style={[styles.question, { backgroundColor: on ? colors.primary : colors.background, borderColor: on ? colors.primary : colors.border }]}>
                   <Txt variant="small" color={on ? colors.primaryText : colors.text} style={{ fontWeight: on ? '700' : '500' }}>{x.title}</Txt>
                 </Pressable>

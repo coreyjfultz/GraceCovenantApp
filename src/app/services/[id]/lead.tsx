@@ -12,7 +12,7 @@ import { confirm } from '@/lib/dialogs';
 import { formatDuration, formatTime } from '@/lib/format';
 import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { Service, ServicePart, ServiceRun } from '@/lib/pastoral/types';
-import { PART_KINDS, totalMinutes } from '@/lib/services/plan';
+import { PART_KINDS, personWords, totalMinutes } from '@/lib/services/plan';
 import { radius, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
@@ -158,7 +158,7 @@ function Current({ s, part, index, inPart }: { s: Service; part: ServicePart; in
 
       {part.leader ? (
         <Card style={{ marginTop: space.lg }}>
-          <Txt variant="small" color={colors.accent} style={{ fontWeight: '700' }}>Call on</Txt>
+          <Txt variant="small" color={colors.accent} style={{ fontWeight: '700' }}>{personWords(part.kind).by}</Txt>
           <Txt variant="title">{part.leader.name}</Txt>
           {part.subject ? <Txt variant="h3" style={{ marginTop: 4 }}>{part.subject}</Txt> : null}
         </Card>

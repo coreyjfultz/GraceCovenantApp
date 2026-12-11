@@ -49,7 +49,7 @@ export function StatusPicker({ value, onChange }: { value: StepStatus; onChange:
             key={s}
             onPress={() => onChange(s)}
             accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
+            accessibilityState={{ checked: on }} aria-checked={on}
             style={[styles.status, { borderColor: on ? color(s) : colors.border, backgroundColor: on ? color(s) + '1F' : colors.card }]}>
             <Icon name={STATUS_ICONS[s]} size={14} color={on ? color(s) : colors.textMuted} />
             <Txt variant="small" color={on ? colors.text : colors.textMuted} style={{ fontWeight: on ? '700' : '500' }}>{STATUS_LABELS[s]}</Txt>

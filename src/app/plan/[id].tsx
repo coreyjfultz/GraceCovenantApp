@@ -74,7 +74,7 @@ export default function PlanScreen() {
                 const done = progress.isDone(day.day, r.track);
                 return (
                   <View key={r.track} style={[styles.reading, { borderBottomColor: colors.border, borderBottomWidth: i === readings.length - 1 ? 0 : StyleSheet.hairlineWidth }]}>
-                    <Pressable onPress={() => progress.toggle(day.day, r.track)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={`Mark ${r.label} as read`}>
+                    <Pressable onPress={() => progress.toggle(day.day, r.track)} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: done }} aria-checked={done} accessibilityLabel={`Mark ${r.label} as read`}>
                       <Icon name={done ? 'checkmark-circle' : 'ellipse-outline'} size={28} color={done ? colors.success : colors.textMuted} />
                     </Pressable>
                     <Pressable style={{ flex: 1 }} onPress={() => open(r)}>

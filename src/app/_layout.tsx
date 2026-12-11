@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { NotesBeside } from '@/components/workshop/NotesBeside';
 import { ClosetAlerts } from '@/lib/closet/alerts';
+import { MemberSync } from '@/lib/memberSync';
 import { NotesSync } from '@/lib/notes';
 import { setupNotifications } from '@/lib/notifications';
 import { PastoralAlerts } from '@/lib/pastoral/alerts';
@@ -34,6 +35,7 @@ export default function RootLayout() {
         <SessionProvider>
           <StatusBar style={isDark ? 'light' : 'dark'} />
           <NotesSync />
+          <MemberSync />
           <StudiesSync />
           <PastoralAlerts />
           <ClosetAlerts />

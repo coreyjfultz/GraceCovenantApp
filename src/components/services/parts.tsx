@@ -11,12 +11,12 @@ import { isTranslationAvailable } from '@/lib/bible/source';
 import { api, type Profile } from '@/lib/data';
 import { attempt, notify } from '@/lib/dialogs';
 import { formatDate, parseLocalDate } from '@/lib/format';
-import type { ConfessionReading, Leader, Service, ServicePart } from '@/lib/pastoral/types';
+import type { ConfessionReading, Leader, PartKind, Service, ServicePart } from '@/lib/pastoral/types';
 import { usePrefs } from '@/lib/prefs';
 import { followingParagraph, loadConfession, readingFrom } from '@/lib/services/bulletin';
 import { CALLS_TO_WORSHIP, PASSAGE_BANK, ROTATION, WORSHIP_PASSAGES } from '@/lib/services/banks';
 import { passageRefs, passageVerses } from '@/lib/services/passages';
-import { askText, suggestMen } from '@/lib/services/plan';
+import { askText, personWords, suggestMen } from '@/lib/services/plan';
 import { useSession } from '@/lib/session';
 import { radius, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
@@ -181,18 +181,19 @@ export function PassageText({ passage, large, collapsed: startCollapsed = true }
   );
 }
 
-const lastLabel = (last: string | null) => (last ? `Last led ${formatDate(parseLocalDate(last), { year: parseLocalDate(last).getFullYear() !== new Date().getFullYear() })}` : 'Hasn’t led yet');
+const lastLabel = (last: string | null, did = 'led') => (last ? `Last ${did} ${formatDate(parseLocalDate(last), { year: parseLocalDate(last).getFullYear() !== new Date().getFullYear() })}` : `Hasn’t ${did === 'led' ? 'led' : did === 'read' ? 'read' : 'done this'} yet`);
 
 /**
- * Choose who leads in prayer: the praying men first, those who have waited longest at the top;
- * then other members; or type a name.
+ * Choose who leads in prayer, or who reads, prays or preaches: the men on the pastor's list first,
+ * those who have waited longest at the top; then other members; or type a name.
  */
-export function LeaderPicker({ visible, service, men, services, exclude, onPick, onClose }: { visible: boolean; service: Service; men: Leader[]; services: Service[]; exclude: (Leader | null)[]; onPick: (l: Leader | null) => void; onClose: () => void }) {
+export function LeaderPicker({ visible, service, men, services, exclude, kind = 'assigned', onPick, onClose }: { visible: boolean; service: Service; men: Leader[]; services: Service[]; exclude: (Leader | null)[]; kind?: PartKind; onPick: (l: Leader | null) => void; onClose: () => void }) {
+  const words = personWords(kind);
   const { colors } = useTheme();
   const [q, setQ] = useState('');
   const [typed, setTyped] = useState('');
   const members = useAsync(() => (visible ? api.listMembers() : Promise.resolve([] as Profile[])), [visible]);
-  const ranked = suggestMen(services.filter((s) => s.id !== service.id), men, service.date, exclude);
+  const ranked = suggestMen(services.filter((s) => s.id !== service.id), men, service.date, exclude, words.history);
   const onList = (p: Profile) => men.some((m) => m.member_id === p.id);
   const others = (members.data ?? []).filter((p) => p.approved && !onList(p)).filter((p) => matches(q, p.full_name));
   const pick = (l: Leader | null) => {
@@ -202,11 +203,11 @@ export function LeaderPicker({ visible, service, men, services, exclude, onPick,
     onClose();
   };
   return (
-    <Sheet visible={visible} title="Who will lead?" onClose={onClose}>
+    <Sheet visible={visible} title={kind === 'assigned' ? 'Who will lead?' : words.ask} onClose={onClose}>
       <Search value={q} onChange={setQ} placeholder="Search by name" />
       {men.length ? (
         <View style={{ marginTop: space.lg }}>
-          <Txt variant="label" style={{ marginBottom: 6 }}>Praying men · longest waiting first</Txt>
+          <Txt variant="label" style={{ marginBottom: 6 }}>{kind === 'assigned' ? 'Praying men' : 'Men on your list'} · longest waiting first</Txt>
           <View style={[styles.group, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {ranked
               .filter((r) => matches(q, r.man.name))
@@ -217,13 +218,13 @@ export function LeaderPicker({ visible, service, men, services, exclude, onPick,
                       <Txt variant="h3">{r.man.name}</Txt>
                       {i < 2 && !q ? <Pill label="Suggested" /> : null}
                     </Row>
-                    <Txt variant="small">{lastLabel(r.last)}{r.count ? ` · ${r.count} time${r.count === 1 ? '' : 's'}` : ''}</Txt>
+                    <Txt variant="small">{lastLabel(r.last, words.did)}{r.count ? ` · ${r.count} time${r.count === 1 ? '' : 's'}` : ''}</Txt>
                   </View>
                 </Pressable>
               ))}
           </View>
         </View>
-      ) : (
+      ) : kind !== 'assigned' ? null : (
         <Card style={{ marginTop: space.lg }}>
           <Txt>Keep a list of the men you may ask to lead in prayer, and the app suggests those who have waited longest, so the asking goes round all of them.</Txt>
           <Button small icon="people-outline" title="Make the list" style={{ alignSelf: 'flex-start', marginTop: space.md }} onPress={() => { onClose(); router.push('/services/men'); }} />
@@ -285,20 +286,24 @@ export function AskSheet({ visible, service, part, onSent, onClose }: { visible:
     if (!r) {
       // No share sheet here (a computer's browser): copy it instead.
       await Clipboard.setStringAsync(body.trim());
-      notify('Copied', 'The note is copied: paste it into a text or an email to him.');
+      notify('Copied', 'The note is copied: paste it into a text or an email.');
       done();
     }
   };
   if (!part?.leader) return null;
   return (
     <Sheet visible={visible} title={`Ask ${part.leader.name}`} onClose={onClose}>
-      <Txt variant="muted" style={{ marginBottom: space.md }}>Telling him his burden beforehand lets him come prepared, without scripting a performance. Change the note as you like.</Txt>
+      <Txt variant="muted" style={{ marginBottom: space.md }}>
+        {part.kind === 'assigned'
+          ? 'Telling him his burden beforehand lets him come prepared, without scripting a performance. Change the note as you like.'
+          : 'Letting them know beforehand gives them time to prepare. Change the note as you like.'}
+      </Txt>
       <Field value={body} onChangeText={setText} multiline style={{ minHeight: 200 }} />
       <Row wrap>
         {part.leader.member_id ? <Button icon="chatbubble-outline" title="Send as a message in the app" loading={busy} onPress={sendInApp} /> : null}
         <Button icon="share-outline" variant={part.leader.member_id ? 'secondary' : 'primary'} title="Send by text or email" onPress={share} />
       </Row>
-      <Button small variant="ghost" icon="checkmark" title="I told him myself" style={{ alignSelf: 'flex-start', marginTop: space.md }} onPress={done} />
+      <Button small variant="ghost" icon="checkmark" title={part.kind === 'assigned' ? 'I told him myself' : 'I told them myself'} style={{ alignSelf: 'flex-start', marginTop: space.md }} onPress={done} />
     </Sheet>
   );
 }

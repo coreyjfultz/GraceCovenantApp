@@ -41,7 +41,7 @@ export function PersonRow({ p, requests = [], onPrayed, last }: { p: Person; req
   return (
     <View style={[styles.row, { borderBottomColor: colors.border, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth }]}>
       {onPrayed ? (
-        <Pressable onPress={onPrayed} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: prayed }} accessibilityLabel={`Prayed for ${p.name}`}>
+        <Pressable onPress={onPrayed} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: prayed }} aria-checked={prayed} accessibilityLabel={`Prayed for ${p.name}`}>
           <Icon name={prayed ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={prayed ? colors.success : colors.textMuted} />
         </Pressable>
       ) : null}
@@ -63,7 +63,7 @@ export function ReminderRow({ r, person, onDone, onPress, onDelete, last }: { r:
   const bits = [r.done_at ? `Done ${dueLabel(r.done_at.slice(0, 10))}` : dueLabel(r.due), r.time && !r.done_at ? formatTime24(r.time) : '', r.repeat !== 'none' ? (r.repeat === 'weekly' ? 'every week' : 'every month') : '', person?.name ?? ''].filter(Boolean);
   return (
     <View style={[styles.row, { borderBottomColor: colors.border, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth }]}>
-      <Pressable onPress={onDone} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: !!r.done_at }} accessibilityLabel={`Done: ${r.title}`}>
+      <Pressable onPress={onDone} hitSlop={8} accessibilityRole="checkbox" accessibilityState={{ checked: !!r.done_at }} aria-checked={!!r.done_at} accessibilityLabel={`Done: ${r.title}`}>
         <Icon name={r.done_at ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={r.done_at ? colors.success : colors.textMuted} />
       </Pressable>
       <Pressable style={{ flex: 1 }} onPress={onPress} disabled={!onPress}>

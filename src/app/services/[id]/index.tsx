@@ -1,14 +1,14 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { DeskScreen, Pill } from '@/components/pastoral/parts';
 import { AskSheet, ConfessionPicker, LeaderPicker, LiveField, PassagePicker, PassageText } from '@/components/services/parts';
 import { whenLabel } from '@/components/services/summary';
 import { Button, Card, Chip, Empty, ErrorNote, Field, Icon, IconButton, Loading, Note, Row, Section, Segmented, Txt } from '@/components/ui';
 import { api, type PrayerRequest } from '@/lib/data';
-import { confirm, notify } from '@/lib/dialogs';
+import { attempt, confirm, notify } from '@/lib/dialogs';
 import { formatDate, formatTime, parseLocalDate, timeAgo } from '@/lib/format';
 import { firstLine, hymnal, hymnCitation, isPsalm, type Hymn } from '@/lib/hymnal';
 import { addDays, ymd } from '@/lib/pastoral/rhythm';
@@ -16,8 +16,9 @@ import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { PartKind, Service, ServicePart } from '@/lib/pastoral/types';
 import { PAIRINGS, ROTATION, SUBJECTS } from '@/lib/services/banks';
 import { hymnsSung, lastReading } from '@/lib/services/bulletin';
+import { printOrderSheet, shareOrderSheetPdf } from '@/lib/services/exportBulletin';
 import { passagePlainText } from '@/lib/services/passages';
-import { blankPart, builtInOrder, nextWeekday, PART_KINDS, planText, readiness, toOrder, totalMinutes, typeInfo, withPairing, withWeek } from '@/lib/services/plan';
+import { blankPart, builtInOrder, nextWeekday, PART_KINDS, PERSON_KINDS, personWords, planText, readiness, toOrder, totalMinutes, typeInfo, withPairing, withWeek } from '@/lib/services/plan';
 import { space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 import { usePreps } from '@/lib/workshop/preps';
@@ -104,6 +105,7 @@ function Plan() {
             notify('Copied', 'Paste it into a bulletin, an email or a note.');
           }}
         />
+        <Button variant="secondary" icon="print-outline" title="Print the service order" onPress={() => attempt(() => (Platform.OS === 'web' ? printOrderSheet(s) : shareOrderSheetPdf(s)))} />
         {s.type !== 'prayer' ? (
           <Button variant="secondary" icon="newspaper-outline" title="Bulletin" onPress={() => router.push({ pathname: '/services/[id]/bulletin', params: { id: s.id } })} />
         ) : null}
@@ -250,7 +252,7 @@ function Plan() {
         mode={picking?.mode ?? 'any'}
         week={s.week}
         value={pickingPart?.passage ?? ''}
-        onPick={(passage) => pickingPart && setPart(pickingPart.id, { passage })}
+        onPick={(passage) => pickingPart && setPart(pickingPart.id, { passage, ...(pickingPart.leader && passage !== pickingPart.passage ? { told_at: null } : {}) })}
         onClose={() => setPicking(null)}
       />
       {leaderPart ? (
@@ -259,7 +261,8 @@ function Plan() {
           service={s}
           men={rhythm.praying_men}
           services={services}
-          exclude={s.parts.filter((p) => p.kind === 'assigned' && p.id !== leaderPart.id).map((p) => p.leader)}
+          kind={leaderPart.kind}
+          exclude={leaderPart.kind === 'assigned' ? s.parts.filter((p) => p.kind === 'assigned' && p.id !== leaderPart.id).map((p) => p.leader) : []}
           onPick={(leader) => setPart(leaderPart.id, { leader, told_at: null })}
           onClose={() => setLeaderFor(null)}
         />
@@ -268,7 +271,7 @@ function Plan() {
         visible={!!readingPart}
         value={readingPart?.reading ?? null}
         last={lastReading(services, s.date)}
-        onPick={(reading) => readingPart && setPart(readingPart.id, { reading })}
+        onPick={(reading) => readingPart && setPart(readingPart.id, { reading, ...(readingPart.leader ? { told_at: null } : {}) })}
         onClose={() => setReadingFor(null)}
       />
       <AskSheet visible={!!askingPart} service={s} part={askingPart} onSent={() => askingPart && setPart(askingPart.id, { told_at: new Date().toISOString() })} onClose={() => setAsking(null)} />
@@ -339,6 +342,7 @@ function PartCard({
         {p.kind === 'call' || p.kind === 'scripture' || p.kind === 'sermon' ? <PassageField s={s} p={p} onPick={onPickPassage} onChange={onChange} /> : null}
         {p.kind === 'scripture' && s.type === 'prayer' ? <Devotional s={s} p={p} onChange={onChange} /> : null}
         {p.kind === 'assigned' ? <Assigned s={s} p={p} onChange={onChange} onPickLeader={onPickLeader} onAsk={onAsk} /> : null}
+        {PERSON_KINDS.includes(p.kind) ? <Person p={p} onPick={onPickLeader} onAsk={onAsk} /> : null}
         {p.kind === 'open' ? (
           <Txt variant="small" color={colors.text} style={{ fontStyle: 'italic' }}>
             “We will now have an open season of prayer. Please feel free to pray as the Lord brings these matters to your heart.”
@@ -496,26 +500,38 @@ function Devotional({ s, p, onChange }: { s: Service; p: ServicePart; onChange: 
   );
 }
 
-function Assigned({ s, p, onChange, onPickLeader, onAsk }: { s: Service; p: ServicePart; onChange: (patch: Partial<ServicePart>) => void; onPickLeader: () => void; onAsk: () => void }) {
+/**
+ * Who takes the part, and whether they've been asked. A reading part shows only a quiet
+ * "Who reads?" until someone is chosen: most weeks the pastor reads himself.
+ */
+function Person({ p, onPick, onAsk }: { p: ServicePart; onPick: () => void; onAsk: () => void }) {
   const { colors } = useTheme();
+  const words = personWords(p.kind);
+  if (!p.leader && p.kind !== 'assigned') return <Button small variant="ghost" icon="person-add-outline" title={words.ask} style={{ alignSelf: 'flex-start' }} onPress={onPick} />;
+  return (
+    <Row wrap>
+      <Button small variant={p.leader ? 'secondary' : 'primary'} icon="person-outline" title={p.leader ? (p.kind === 'assigned' ? p.leader.name : `${words.by} ${p.leader.name}`) : words.ask} onPress={onPick} />
+      {p.leader ? (
+        p.told_at ? (
+          <Pressable onPress={onAsk}>
+            <Row gap={4}>
+              <Icon name="checkmark-circle" size={16} color={colors.success} />
+              <Txt variant="small" color={colors.success}>Asked {timeAgo(p.told_at)}</Txt>
+            </Row>
+          </Pressable>
+        ) : (
+          <Button small icon="paper-plane-outline" title={`Ask ${p.leader.name.split(/\s+/)[0]}`} onPress={onAsk} />
+        )
+      ) : null}
+    </Row>
+  );
+}
+
+function Assigned({ s, p, onChange, onPickLeader, onAsk }: { s: Service; p: ServicePart; onChange: (patch: Partial<ServicePart>) => void; onPickLeader: () => void; onAsk: () => void }) {
   const [subjects, setSubjects] = useState(false);
   return (
     <View style={{ gap: space.sm }}>
-      <Row wrap>
-        <Button small variant={p.leader ? 'secondary' : 'primary'} icon="person-outline" title={p.leader?.name ?? 'Choose who leads'} onPress={onPickLeader} />
-        {p.leader ? (
-          p.told_at ? (
-            <Pressable onPress={onAsk}>
-              <Row gap={4}>
-                <Icon name="checkmark-circle" size={16} color={colors.success} />
-                <Txt variant="small" color={colors.success}>Asked {timeAgo(p.told_at)}</Txt>
-              </Row>
-            </Pressable>
-          ) : (
-            <Button small icon="paper-plane-outline" title={`Ask ${p.leader.name.split(/\s+/)[0]}`} onPress={onAsk} />
-          )
-        ) : null}
-      </Row>
+      <Person p={p} onPick={onPickLeader} onAsk={onAsk} />
       <View>
         <LiveField label="His one burden" value={p.subject} onCommit={(t) => onChange({ subject: t, told_at: null })} placeholder="Church, holiness, preaching" style={{ marginBottom: 0 }} />
         <Button small variant="ghost" title={subjects ? 'Hide the usual burdens' : 'Choose from the usual burdens'} style={{ alignSelf: 'flex-start' }} onPress={() => setSubjects(!subjects)} />

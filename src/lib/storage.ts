@@ -20,6 +20,23 @@ export async function setJSON(key: string, value: unknown) {
   }
 }
 
+/** Every key saved with this app on the device (without the prefix). */
+export async function listStoredKeys(): Promise<string[]> {
+  try {
+    return (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length));
+  } catch {
+    return [];
+  }
+}
+
+/** Told about every change made on this device (not changes brought in from the account): see memberSync.ts. */
+const writeHooks = new Set<(key: string) => void>();
+export function onLocalWrite(fn: (key: string) => void) {
+  writeHooks.add(fn);
+  return () => writeHooks.delete(fn);
+}
+const wrote = (key: string) => writeHooks.forEach((f) => f(key));
+
 type Listener = (v: unknown) => void;
 const listeners = new Map<string, Set<Listener>>();
 const memory = new Map<string, unknown>();
@@ -64,6 +81,7 @@ export function useStoredState<T>(key: string, initial: T) {
       memory.set(key, v);
       listeners.get(key)?.forEach((l) => l(v));
       setJSON(key, v);
+      wrote(key);
     },
     [key],
   );
@@ -75,13 +93,18 @@ export function useStoredState<T>(key: string, initial: T) {
 export async function readStored<T>(key: string, initial: T): Promise<T> {
   if (memory.has(key)) return memory.get(key) as T;
   const v = await getJSON<T>(key, initial);
+  if (v === undefined) return v; // nothing saved: don't remember "nothing" in place of a screen's default
   if (!memory.has(key)) memory.set(key, v);
   return memory.get(key) as T;
 }
 
-/** Write a stored value outside React; every screen using the key updates. */
-export function writeStored<T>(key: string, value: T) {
+/**
+ * Write a stored value outside React; every screen using the key updates. `fromAccount` marks a
+ * value brought in from the member's other devices, so it isn't sent back as a new change.
+ */
+export function writeStored<T>(key: string, value: T, fromAccount = false) {
   memory.set(key, value);
   listeners.get(key)?.forEach((l) => l(value));
   setJSON(key, value);
+  if (!fromAccount) wrote(key);
 }
