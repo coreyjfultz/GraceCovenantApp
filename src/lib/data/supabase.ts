@@ -396,6 +396,13 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async setPrayerHidden(id, hidden) {
       check(await sb.from('prayer_requests').update({ hidden }).eq('id', id));
     },
+    async updatePrayerRequest(id, r) {
+      const rows = check(await sb.from('prayer_requests').update(r).eq('id', id).select('id')) as unknown[];
+      if (!rows.length) throw new Error('Only the person who sent a request can change it.');
+    },
+    async deletePrayerRequest(id) {
+      check(await sb.from('prayer_requests').delete().eq('id', id));
+    },
 
     async listConversations() {
       return check(await sb.rpc('my_conversations')) as Conversation[];

@@ -535,7 +535,7 @@ export function createDemoBackend(): Backend {
       if (scope === 'pastor' && me().role !== 'pastor') throw new Error('Only the pastor can see all prayer requests.');
       return list
         .sort((a, b) => b.created_at.localeCompare(a.created_at))
-        .map(({ prayedBy, ...p }) => ({ ...p, author_name: p.is_anonymous && scope !== 'pastor' ? null : name(p.user_id), i_prayed: prayedBy.includes(ME) }));
+        .map(({ prayedBy, ...p }) => ({ ...p, author_name: p.is_anonymous && scope !== 'pastor' ? null : name(p.user_id), i_prayed: prayedBy.includes(ME), is_mine: p.user_id === ME }));
     },
     async submitPrayerRequest(r) {
       await load();
@@ -562,6 +562,21 @@ export function createDemoBackend(): Backend {
       requirePastor();
       const p = db!.prayers.find((x) => x.id === id);
       if (p) p.hidden = hidden;
+      save();
+    },
+    async updatePrayerRequest(id, r) {
+      await load();
+      const p = db!.prayers.find((x) => x.id === id);
+      if (!p || p.user_id !== ME) throw new Error('Only the person who sent a request can change it.');
+      if (r.body !== p.body) p.edited_at = now();
+      Object.assign(p, r);
+      save();
+    },
+    async deletePrayerRequest(id) {
+      await load();
+      const p = db!.prayers.find((x) => x.id === id);
+      if (p && p.user_id !== ME && me().role !== 'pastor') throw new Error('Only the person who sent a request can delete it.');
+      db!.prayers = db!.prayers.filter((x) => x.id !== id);
       save();
     },
 

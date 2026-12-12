@@ -56,7 +56,8 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   serving-schedule dashboard. See `docs/SERVING.md`. Also **giving** and **resources**.
 - **Prayer requests**: always sent to the pastor. The member chooses whether the church
   prayer list sees it too, optionally anonymously, or keeps it to themselves in their prayer
-  closet. "I prayed" counts and answered-prayer reports.
+  closet. "I prayed" counts and answered-prayer reports. The member can edit a request after
+  sending it (its words, who sees it, the praise report) or delete it; edits are marked "edited".
 - **Prayer closet** (every member): a private prayer list with days for each name, reminders, a
   daily time to pray, a prayer journal and a record of answered prayer. Only the member can read
   it. See `docs/PRAYER_CLOSET.md`.

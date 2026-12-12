@@ -113,8 +113,11 @@ export type PrayerRequest = {
   hidden: boolean;
   prayed_count: number;
   i_prayed?: boolean;
+  is_mine?: boolean; // on the church prayer list: the signed-in member posted it
   created_at: string;
+  edited_at?: string | null; // when the words were last changed
 };
+export type PrayerRequestEdit = { body: string; visibility: PrayerVisibility; is_anonymous: boolean; answer_note?: string | null };
 
 export type Conversation = {
   id: string;
@@ -330,6 +333,9 @@ export interface Backend {
   submitPrayerRequest(r: { body: string; visibility: PrayerVisibility; is_anonymous: boolean }): Promise<void>;
   markPrayed(id: string): Promise<void>;
   markAnswered(id: string, note?: string): Promise<void>;
+  /** The author changes their request after sending it. */
+  updatePrayerRequest(id: string, r: PrayerRequestEdit): Promise<void>;
+  deletePrayerRequest(id: string): Promise<void>;
   setPrayerHidden(id: string, hidden: boolean): Promise<void>;
 
   // chat

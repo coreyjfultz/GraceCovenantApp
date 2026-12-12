@@ -86,6 +86,22 @@ ok('pray_for counts once per person', (await q(`select prayed_count from prayer_
 ok('i_prayed for bob', (await as('bob', `select i_prayed from prayer_list`)).rows[0].i_prayed === true);
 const priv = (await q(`select id from prayer_requests where visibility='pastor'`)).rows[0].id;
 await expectFail('alice praying on private request', () => as('alice', `select pray_for($1)`, [priv]));
+// editing a request after it is sent
+const mother = list[0].id;
+ok('alice can fix the words of her request', (await as('alice', `update prayer_requests set body = 'Pray for my mother, Jane' where id = $1 returning id`, [mother])).rows.length === 1);
+const edited = (await as('alice', `select body, edited_at, prayed_count from prayer_list where id = $1`, [mother])).rows[0];
+ok('the edited request shows the new words and is marked edited', edited.body.endsWith('Jane') && edited.edited_at !== null && edited.prayed_count === 1);
+await as('alice', `update prayer_requests set is_anonymous = false where id = $1`, [mother]);
+ok('changing only who sees it does not mark it edited', (await q(`select edited_at from prayer_requests where id = $1`, [mother])).rows[0].edited_at.getTime() === edited.edited_at.getTime());
+ok('bob cannot edit alice\'s request', (await as('bob', `update prayer_requests set body = 'x x x' where id = $1 returning id`, [mother])).rows.length === 0);
+await expectFail('alice adding to her prayed count', () => as('alice', `update prayer_requests set prayed_count = 99 where id = $1`, [mother]));
+await expectFail('alice taking her request out of the pastor\'s hands (hidden)', () => as('alice', `update prayer_requests set hidden = true where id = $1`, [mother]));
+await expectFail('alice handing her request to someone else', () => as('alice', `update prayer_requests set user_id = $2 where id = $1`, [mother, U.bob]));
+await as('admin', `select pray_for($1)`, [mother]);
+ok('praying still counts with the guard in place', (await q(`select prayed_count from prayer_requests where id = $1`, [mother])).rows[0].prayed_count === 2);
+ok('the pastor can still hide a request', (await as('pastor', `update prayer_requests set hidden = false where id = $1 returning id`, [mother])).rows.length === 1);
+const temp = (await as('bob', `insert into prayer_requests (body) values ('Delete me later') returning id`)).rows[0].id;
+ok('an author can delete their request', (await as('bob', `delete from prayer_requests where id = $1 returning id`, [temp])).rows.length === 1);
 
 // chat
 const dm = (await as('alice', `select start_direct_conversation($1) as id`, [U.bob])).rows[0].id;
