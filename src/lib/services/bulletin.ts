@@ -206,20 +206,21 @@ export function bulletinHtml(s: Service, b: Bulletin) {
   .left h2 { font-family: 'Arial Narrow', Arial, sans-serif; font-stretch: condensed; font-weight: 300; color: #0a70b7; font-size: 27pt; letter-spacing: -0.5px; margin-bottom: 0.12in; }
   .ann { font-size: 15pt; line-height: 1.3; margin-bottom: 0.1in; white-space: pre-line; }
   .mid { position: absolute; left: 3.25in; top: 0; bottom: 0.5in; width: 2.25in; background: #2d7c92; color: #fff; }
-  .mid .band { background: #047d90; margin-top: 0.1in; padding: 0.04in 0.05in; font-size: 15pt; text-align: center; }
-  .mid .body { background: #047d90; padding: 0.06in 0.05in; font-size: 12.5pt; letter-spacing: 0.6px; line-height: 1.22; }
-  .mid .code { width: 1.6in; height: 1.6in; background: #fff; margin: 0.1in auto 0.18in; padding: 0.16in; }
+  .mid .band { background: #047d90; margin-top: 0.28in; padding: 0.04in 0.05in; font-size: 15pt; text-align: center; }
+  .mid .body { background: #047d90; padding: 0.06in 0.03in; font-size: 11.5pt; letter-spacing: 0.6px; line-height: 1.2; }
+  .mid .code { width: 1.58in; height: 1.41in; background: #fff; margin: 0.1in auto 0; padding: 0.12in 0.2in; }
   .mid .code svg { width: 100%; height: 100%; display: block; }
-  .mid .gap { height: 0.28in; }
-  .cover { position: absolute; left: 5.5in; top: 0; bottom: 0.5in; right: 0; padding: 0.02in 0.06in 0 0.06in; }
-  .cover .logo { display: block; width: 5.4in; margin: 0 auto; }
-  .titles { display: flex; align-items: center; margin-top: 0.1in; }
+  .mid .gap { height: 0.14in; }
+  .cover { position: absolute; left: 5.5in; top: 0; bottom: 0.5in; right: 0; padding: 0 0.03in 0 0.03in; }
+  /* Drawn taller than the logo's own shape (5.47 × 3.89 in), as on the church's own bulletin cover. */
+  .cover .logo { display: block; width: 5.47in; height: 3.89in; object-fit: fill; margin: 0 auto; }
+  .titles { display: flex; align-items: center; margin-top: 0.18in; }
   .weekly { color: #0a70b7; font-weight: 300; letter-spacing: 6px; line-height: 1; }
   .weekly .w { font-size: 27pt; }
   .weekly .b { font-size: 38pt; }
   .date { color: #0a70b7; font-size: 17pt; margin-left: 0.35in; }
   .church { color: #5d5026; font-size: 25pt; font-weight: 300; letter-spacing: 1px; margin-top: 0.06in; }
-  .welcome { font-size: 17pt; line-height: 1.3; margin-top: 0.22in; }
+  .welcome { font-size: 17pt; line-height: 1.22; margin-top: 0.26in; }
   .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 0.5in; display: flex; color: #fff; font-size: 14pt; }
   .foot .a { width: 5.5in; background: #583d2c; display: flex; align-items: center; justify-content: space-between; padding: 0 0.15in; }
   .foot .b { flex: 1; background: #583d2c; display: flex; align-items: center; padding-left: 0.15in; letter-spacing: 0.6px; }

@@ -3,7 +3,7 @@
     "name": "Grace Covenant",
     "slug": "grace-covenant-app",
     "owner": "pastorcoreyfultz",
-    "version": "0.6.25",
+    "version": "0.6.26",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gracecovenant",
@@ -15,7 +15,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       },
-      "buildNumber": "40"
+      "buildNumber": "41"
     },
     "android": {
       "adaptiveIcon": {
@@ -27,7 +27,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.gracecovenantchurch.app",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 40
+      "versionCode": 41
     },
     "web": {
       "output": "single",
