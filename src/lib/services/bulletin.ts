@@ -12,6 +12,7 @@ import makeQr from 'qrcode-generator';
 
 import { church } from '@/church.config';
 
+import { parseReference } from '../bible/books';
 import { formatDate, MONTHS, parseLocalDate } from '../format';
 import { loadBook } from '../library';
 import type { Bulletin, ConfessionReading, Service } from '../pastoral/types';
@@ -23,7 +24,14 @@ const site = church.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 /** What the first bulletin starts with: the church's own wording. Later bulletins start from the last one. */
 export const DEFAULT_BULLETIN: Bulletin = {
-  announcements: 'Monthly Memory Verse:\nProverbs 23:17-18\n\nWednesday Study: Essentials of Reformed Theology',
+  memory_label: 'Monthly Memory Verse',
+  memory_verse: 'Proverbs 23:17-18',
+  memory_text: '',
+  memory_print: false,
+  study_label: 'Wednesday Study',
+  study: 'Essentials of Reformed Theology',
+  study_note: '',
+  announcements: '',
   welcome:
     'Thank you so much for joining us this Sunday at Grace Covenant Church! Our mission is to make disciples of Christ, equip them to grow in their faith, and support them toward Christian maturity. Together, we strive to follow Christ and fulfill His Great Commission.',
   connect_text: `New to Grace Covenant Church? We would love to connect with you. Please scan the QR code or fill out our connect card found on our website: www.${site}`,
@@ -35,7 +43,33 @@ export const DEFAULT_BULLETIN: Bulletin = {
 
 /** A new bulletin: the last one's announcements and wording, with the service order following the plan. */
 export function newBulletin(last: Bulletin | null | undefined): Bulletin {
-  return { ...DEFAULT_BULLETIN, ...(last ?? {}), order_text: null };
+  return { ...withSpotlight(last ?? DEFAULT_BULLETIN), order_text: null };
+}
+
+/**
+ * Bulletins made before the memory verse and book study had their own fields wrote them as the
+ * first announcements ("Monthly Memory Verse:\nProverbs 23:17-18", "Wednesday Study: …"). Lift
+ * them out into the fields, leaving the other announcements as they are.
+ */
+export function withSpotlight(b: Bulletin): Bulletin {
+  if (b.memory_verse !== undefined || b.study !== undefined) return b;
+  const out: Bulletin = { ...b, memory_label: 'Monthly Memory Verse', memory_verse: '', memory_text: '', memory_print: false, study_label: 'Wednesday Study', study: '', study_note: '' };
+  const rest: string[] = [];
+  for (const para of b.announcements.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)) {
+    const verse = !out.memory_verse && para.match(/^([^:\n]*memory verse[^:\n]*):\s*([\s\S]+)$/i);
+    const study = !out.study && para.match(/^([^:\n]*study[^:\n]*):\s*([\s\S]+)$/i);
+    if (verse) Object.assign(out, { memory_label: verse[1].trim(), memory_verse: verse[2].trim() });
+    else if (study) Object.assign(out, { study_label: study[1].trim(), study: study[2].trim() });
+    else rest.push(para);
+  }
+  out.announcements = rest.join('\n\n');
+  return out;
+}
+
+/** The memory verse as typed, if it is a Bible reference the app knows ("Prov 23:17-18" → Proverbs 23:17–18). */
+export function memoryRef(text: string | undefined) {
+  const ref = text?.trim() ? parseReference(text.replace(/[–—]/g, '-')) : null;
+  return ref?.verse ? ref : null;
 }
 
 // ── the confession ──
@@ -183,8 +217,24 @@ const longDate = (ymd: string) => {
   return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 };
 
+/** The memory verse and the book study, at the top of the announcements, worded as on the church's bulletin. */
+function spotlight(b: Bulletin) {
+  const label = (t: string | undefined) => (t?.trim() ? `${esc(t.trim().replace(/:$/, ''))}:` : '');
+  let out = '';
+  if (b.memory_verse?.trim()) {
+    const words = b.memory_print && b.memory_text?.trim() ? `<span class="words">“${esc(b.memory_text.trim())}”</span>` : '';
+    out += `<div class="ann">${label(b.memory_label)}${b.memory_label?.trim() ? '\n' : ''}${esc(b.memory_verse.trim())}${words}</div>\n    `;
+  }
+  if (b.study?.trim()) {
+    const note = b.study_note?.trim() ? `<span class="note">${esc(b.study_note.trim())}</span>` : '';
+    out += `<div class="ann">${label(b.study_label)}${b.study_label?.trim() ? ' ' : ''}${esc(b.study.trim())}${note}</div>\n    `;
+  }
+  return out;
+}
+
 /** The bulletin as a printable page: two landscape letter pages. */
-export function bulletinHtml(s: Service, b: Bulletin) {
+export function bulletinHtml(s: Service, bulletin: Bulletin) {
+  const b = withSpotlight(bulletin);
   const items = orderText(s, b).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   const reading = readingOf(s);
   const announcements = b.announcements.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
@@ -205,6 +255,8 @@ export function bulletinHtml(s: Service, b: Bulletin) {
   .left .logo { display: block; width: 3.05in; margin: 0 auto 0.04in; }
   .left h2 { font-family: 'Arial Narrow', Arial, sans-serif; font-stretch: condensed; font-weight: 300; color: #0a70b7; font-size: 27pt; letter-spacing: -0.5px; margin-bottom: 0.12in; }
   .ann { font-size: 15pt; line-height: 1.3; margin-bottom: 0.1in; white-space: pre-line; }
+  .ann .words { display: block; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-size: 12.5pt; line-height: 1.3; color: #333; margin-top: 0.05in; }
+  .ann .note { display: block; font-size: 13pt; color: #333; }
   .mid { position: absolute; left: 3.25in; top: 0; bottom: 0.5in; width: 2.25in; background: #2d7c92; color: #fff; }
   .mid .band { background: #047d90; margin-top: 0.28in; padding: 0.04in 0.05in; font-size: 15pt; text-align: center; }
   .mid .body { background: #047d90; padding: 0.06in 0.03in; font-size: 11.5pt; letter-spacing: 0.6px; line-height: 1.2; }
@@ -215,10 +267,10 @@ export function bulletinHtml(s: Service, b: Bulletin) {
   /* Drawn taller than the logo's own shape (5.47 × 3.89 in), as on the church's own bulletin cover. */
   .cover .logo { display: block; width: 5.47in; height: 3.89in; object-fit: fill; margin: 0 auto; }
   .titles { display: flex; align-items: center; margin-top: 0.18in; }
-  .weekly { color: #0a70b7; font-weight: 300; letter-spacing: 6px; line-height: 1; }
+  .weekly { color: #0a70b7; font-weight: 300; letter-spacing: 4px; line-height: 1; }
   .weekly .w { font-size: 27pt; }
   .weekly .b { font-size: 38pt; }
-  .date { color: #0a70b7; font-size: 17pt; margin-left: 0.35in; }
+  .date { color: #0a70b7; font-size: 16pt; margin-left: 0.3in; white-space: nowrap; }
   .church { color: #5d5026; font-size: 25pt; font-weight: 300; letter-spacing: 1px; margin-top: 0.06in; }
   .welcome { font-size: 17pt; line-height: 1.22; margin-top: 0.26in; }
   .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 0.5in; display: flex; color: #fff; font-size: 14pt; }
@@ -242,7 +294,7 @@ export function bulletinHtml(s: Service, b: Bulletin) {
   <div class="left">
     <img class="logo" src="${LOGO_JPEG}" alt="">
     <h2>Announcements</h2>
-    ${announcements.map((a) => `<div class="ann">${esc(a)}</div>`).join('\n    ')}
+    ${spotlight(b)}${announcements.map((a) => `<div class="ann">${esc(a)}</div>`).join('\n    ')}
   </div>
   <div class="mid">
     <div class="band">CONNECT WITH US!</div>

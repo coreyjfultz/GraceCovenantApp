@@ -157,7 +157,8 @@ print dialog.
 coming Sunday's, planning it first if needed), makes the weekly bulletin in the church's layout:
 two landscape letter pages, printed on both sides and folded in half.
 
-- **Outside:** the announcements; *Connect with us* and *Online giving* with their QR codes; the
+- **Outside:** the announcements, starting with the memory verse and the current book study;
+  *Connect with us* and *Online giving* with their QR codes; the
   cover with the logo, the date and the welcome; the phone, address and website along the bottom.
 - **Inside:** the service order, and beside it the Confession paragraph with its Scripture proofs.
   When the service has no Confession reading, that half has lines for sermon notes.
@@ -166,6 +167,12 @@ The service order comes from the plan: change a hymn or a passage in the plan an
 follows. **Word it differently** lets you change the wording for this bulletin only; **Follow the
 plan again** undoes that. The announcements, the welcome and the connect and giving wording and web
 addresses carry over from one week's bulletin to the next.
+
+**Memory verse and book study** have their own fields at the top of the announcements. Type the
+verse as a reference (*Proverbs 23:17-18*); turn on **Print the words of the verse** to print it in
+full (KJV) under the reference. The book study has its title and an optional line for this week
+(*Chapter 5: The Covenant of Grace*). Both headings (*Monthly Memory Verse*, *Wednesday Study*) can be
+changed, and both carry over until you change them. Leave a field empty to leave it off.
 
 - **On a phone or tablet:** **Share as PDF** makes the PDF (named like *Bulletin Dec 6 2026.pdf*)
   to email, text, save to Files or Drive, or send to the office. **Preview and print** opens the

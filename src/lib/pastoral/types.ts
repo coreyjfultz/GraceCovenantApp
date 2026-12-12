@@ -91,6 +91,17 @@ export type ConfessionReading = { chapter: number; chapterTitle: string; paragra
 
 /** The printed bulletin for a service (docs/BULLETIN.md). */
 export type Bulletin = {
+  /** Top of the first page's left side: "Monthly Memory Verse:" and its reference ("Proverbs 23:17-18"). */
+  memory_label?: string;
+  memory_verse?: string;
+  /** The verse's words (KJV), kept with the reference; printed under it when memory_print is on. */
+  memory_text?: string;
+  memory_print?: boolean;
+  /** The current book study: "Wednesday Study:" and its title, with an optional line for this week. */
+  study_label?: string;
+  study?: string;
+  study_note?: string;
+  /** Any other announcements, one to a paragraph. */
   announcements: string;
   welcome: string;
   connect_text: string;

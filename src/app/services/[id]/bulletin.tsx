@@ -6,11 +6,13 @@ import { DeskScreen } from '@/components/pastoral/parts';
 import { BulletinPreview, canPreview } from '@/components/services/BulletinPreview';
 import { ConfessionPicker, LiveField } from '@/components/services/parts';
 import { whenLabel } from '@/components/services/summary';
-import { Button, Card, Empty, Loading, Note, Row, Section, Txt } from '@/components/ui';
+import { Button, Card, Empty, Group, Loading, Note, Row, Section, ToggleRow, Txt } from '@/components/ui';
 import { attempt } from '@/lib/dialogs';
 import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { Bulletin, Service } from '@/lib/pastoral/types';
-import { bulletinHtml, lastReading, newBulletin, orderFromPlan, readingOf } from '@/lib/services/bulletin';
+import { formatReference } from '@/lib/bible/books';
+import { getPassageText } from '@/lib/bible/source';
+import { bulletinHtml, lastReading, memoryRef, newBulletin, orderFromPlan, readingOf, withSpotlight } from '@/lib/services/bulletin';
 import { printBulletin, shareBulletinPdf } from '@/lib/services/exportBulletin';
 import { space, useTheme } from '@/lib/theme';
 
@@ -43,8 +45,24 @@ function Editor() {
   if (!s) return <Empty icon="newspaper-outline" title="This plan isn’t here" message="It may have been deleted on another device." action={<Button title="Services" onPress={() => router.replace('/services')} />} />;
 
   // Nothing is saved until something is changed: until then it is the last bulletin's wording.
-  const b = s.bulletin ?? newBulletin(lastBulletin(services, s));
-  const set = (patch: Partial<Bulletin>) => update<Service>(s.id, (x) => ({ ...x, bulletin: { ...(x.bulletin ?? b), ...patch } }));
+  const b = s.bulletin ? withSpotlight(s.bulletin) : newBulletin(lastBulletin(services, s));
+  const set = (patch: Partial<Bulletin>) => update<Service>(s.id, (x) => ({ ...x, bulletin: { ...(x.bulletin ? withSpotlight(x.bulletin) : b), ...patch } }));
+  const ref = memoryRef(b.memory_verse);
+  const verseHint = !b.memory_verse?.trim() ? 'Leave empty to leave it off.' : ref ? formatReference(ref) : 'Not a reference the app recognizes; it will be printed as typed.';
+  // The verse's words are looked up (KJV, on this device) when the reference changes.
+  const wordsOf = async (t: string | undefined) => {
+    const r = memoryRef(t);
+    return r && (!r.endChapter || r.endChapter === r.chapter) ? getPassageText('kjv', r.book, r.chapter, r.verse, r.endVerse ?? r.verse).catch(() => '') : '';
+  };
+  const setVerse = async (t: string) => {
+    set({ memory_verse: t });
+    set({ memory_verse: t, memory_text: await wordsOf(t) });
+  };
+  // A verse carried over from an older bulletin may not have its words yet.
+  const setPrint = async (on: boolean) => {
+    set({ memory_print: on });
+    if (on && !b.memory_text) set({ memory_print: true, memory_text: await wordsOf(b.memory_verse) });
+  };
   const confession = s.parts.find((p) => p.kind === 'confession') ?? null;
   const reading = readingOf(s);
   const html = bulletinHtml(s, b);
@@ -82,8 +100,34 @@ function Editor() {
         </Section>
       ) : null}
 
-      <Section title="Announcements">
-        <LiveField value={b.announcements} onCommit={(t) => set({ announcements: t })} multiline placeholder="Monthly Memory Verse: …" style={{ minHeight: 140 }} hint="Leave a blank line between announcements. They carry over to next week’s bulletin." />
+      <Section title="Memory verse">
+        <Row wrap style={{ alignItems: 'flex-start' }}>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <LiveField label="Heading" value={b.memory_label ?? ''} onCommit={(t) => set({ memory_label: t })} placeholder="Monthly Memory Verse" />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <LiveField label="Verse" value={b.memory_verse ?? ''} onCommit={setVerse} placeholder="Proverbs 23:17-18" autoCorrect={false} hint={verseHint} />
+          </View>
+        </Row>
+        <Group>
+          <ToggleRow label="Print the words of the verse" hint={b.memory_text ? `“${b.memory_text.length > 90 ? `${b.memory_text.slice(0, 88)}…` : b.memory_text}” (KJV)` : 'From the King James Version, under the reference'} value={!!b.memory_print} onChange={setPrint} last />
+        </Group>
+      </Section>
+
+      <Section title="Book study">
+        <Row wrap style={{ alignItems: 'flex-start' }}>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <LiveField label="Heading" value={b.study_label ?? ''} onCommit={(t) => set({ study_label: t })} placeholder="Wednesday Study" />
+          </View>
+          <View style={{ flexGrow: 2, flexBasis: 260 }}>
+            <LiveField label="What we’re studying" value={b.study ?? ''} onCommit={(t) => set({ study: t })} placeholder="Essentials of Reformed Theology" />
+          </View>
+        </Row>
+        <LiveField label="This week (optional)" value={b.study_note ?? ''} onCommit={(t) => set({ study_note: t })} placeholder="Chapter 5: The Covenant of Grace" />
+      </Section>
+
+      <Section title="Other announcements">
+        <LiveField value={b.announcements} onCommit={(t) => set({ announcements: t })} multiline placeholder="Fellowship meal after the service on the 21st." style={{ minHeight: 120 }} hint="Printed under the memory verse and book study. Leave a blank line between announcements. All of these carry over to next week’s bulletin until you change them." />
       </Section>
 
       <Section title="Service order">
@@ -131,7 +175,7 @@ function Editor() {
         <LiveField label="Online giving" value={b.giving_text} onCommit={(t) => set({ giving_text: t })} multiline style={{ minHeight: 80 }} />
         <LiveField label="Giving web address (the QR code)" value={b.giving_url} onCommit={(t) => set({ giving_url: t.trim() })} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
         <View style={{ marginTop: space.sm }}>
-          <Note>These, the welcome and the announcements carry over from one bulletin to the next. The date, the service order and the reading come from this week’s plan.</Note>
+          <Note>These, the welcome, the memory verse, the book study and the announcements carry over from one bulletin to the next. The date, the service order and the reading come from this week’s plan.</Note>
         </View>
       </Section>
 
