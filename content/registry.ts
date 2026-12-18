@@ -928,7 +928,7 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
     books: {
       "JHN": {"path":"commentaries/ryle/JHN.e7e38698bc.cmt","bytes":3123746},
       "LUK": {"path":"commentaries/ryle/LUK.675f1747d2.cmt","bytes":1749399},
-      "MAT": {"path":"commentaries/ryle/MAT.a0aad28164.cmt","bytes":602236},
+      "MAT": {"path":"commentaries/ryle/MAT.3b8d819f80.cmt","bytes":602634},
       "MRK": {"path":"commentaries/ryle/MRK.af45e7410c.cmt","bytes":508211},
     },
   },
