@@ -927,7 +927,7 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
     meta: {"id":"ryle","title":"Expository Thoughts on the Gospels","shortTitle":"J. C. Ryle","author":"J. C. Ryle","year":1856,"description":"Ryle’s plain, practical expositions \"for family and private use\", passage by passage, drawing out a few searching lessons from each portion of the Gospels, with his verse-by-verse explanatory notes on Luke and John. Matthew (1856) from the 1860 Carter edition; Mark (1857), Luke (1858–59) and John (1865–73) transcribed from scans of 19th-century printings, each checked against other scans. Mark’s footnotes are omitted; expect occasional OCR misreadings.","source":"https://www.ccel.org/ccel/ryle/matthew.html","license":"public-domain","books":["JHN","LUK","MAT","MRK"]},
     books: {
       "JHN": {"path":"commentaries/ryle/JHN.e7e38698bc.cmt","bytes":3123746},
-      "LUK": {"path":"commentaries/ryle/LUK.675f1747d2.cmt","bytes":1749399},
+      "LUK": {"path":"commentaries/ryle/LUK.0a7231de18.cmt","bytes":1743678},
       "MAT": {"path":"commentaries/ryle/MAT.3b8d819f80.cmt","bytes":602634},
       "MRK": {"path":"commentaries/ryle/MRK.63b68b53c9.cmt","bytes":506993},
     },
