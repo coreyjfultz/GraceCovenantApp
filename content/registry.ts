@@ -830,7 +830,7 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
       "JUD": {"path":"commentaries/mhc/JUD.70b368a636.cmt","bytes":63207},
       "LAM": {"path":"commentaries/mhc/LAM.4197207805.cmt","bytes":192589},
       "LEV": {"path":"commentaries/mhc/LEV.efbe32141e.cmt","bytes":622860},
-      "LUK": {"path":"commentaries/mhc/LUK.9d0e4036f2.cmt","bytes":1524610},
+      "LUK": {"path":"commentaries/mhc/LUK.1d74a24347.cmt","bytes":1524453},
       "MAL": {"path":"commentaries/mhc/MAL.427214cd51.cmt","bytes":176282},
       "MAT": {"path":"commentaries/mhc/MAT.e9fe10aad9.cmt","bytes":2555310},
       "MIC": {"path":"commentaries/mhc/MIC.999fafc658.cmt","bytes":205723},
