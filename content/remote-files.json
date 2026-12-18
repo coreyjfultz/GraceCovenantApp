@@ -61,7 +61,7 @@
  },
  {
   "from": "library/spurgeon-sermons-vol-2.book",
-  "to": "library/spurgeon-sermons-vol-2.b4f2f667a9.book"
+  "to": "library/spurgeon-sermons-vol-2.169849fe75.book"
  },
  {
   "from": "library/spurgeon-sermons-vol-3.book",
@@ -4185,7 +4185,7 @@
  },
  {
   "from": "study/mentions/PSA/62.dat",
-  "to": "study/mentions/PSA/62.ea4a2daeb0.dat"
+  "to": "study/mentions/PSA/62.e2e04a220e.dat"
  },
  {
   "from": "study/mentions/PSA/63.dat",
@@ -4297,7 +4297,7 @@
  },
  {
   "from": "study/mentions/PSA/90.dat",
-  "to": "study/mentions/PSA/90.0c73a94273.dat"
+  "to": "study/mentions/PSA/90.e3e571386d.dat"
  },
  {
   "from": "study/mentions/PSA/91.dat",
@@ -4305,7 +4305,7 @@
  },
  {
   "from": "study/mentions/PSA/92.dat",
-  "to": "study/mentions/PSA/92.6f2b782acf.dat"
+  "to": "study/mentions/PSA/92.2979a7ae49.dat"
  },
  {
   "from": "study/mentions/PSA/93.dat",
@@ -4357,7 +4357,7 @@
  },
  {
   "from": "study/mentions/PSA/105.dat",
-  "to": "study/mentions/PSA/105.7a0b829f57.dat"
+  "to": "study/mentions/PSA/105.7379eebbcd.dat"
  },
  {
   "from": "study/mentions/PSA/106.dat",
@@ -7117,7 +7117,7 @@
  },
  {
   "from": "study/doctrines-by-verse/PSA.dat",
-  "to": "study/doctrines-by-verse/PSA.2154b3d813.dat"
+  "to": "study/doctrines-by-verse/PSA.3095df5f2a.dat"
  },
  {
   "from": "study/doctrines-by-verse/COL.dat",
@@ -9301,7 +9301,7 @@
  },
  {
   "from": "study/doctrine-places/PSA/90.dat",
-  "to": "study/doctrine-places/PSA/90.4a65412057.dat"
+  "to": "study/doctrine-places/PSA/90.b87cd8d8d3.dat"
  },
  {
   "from": "study/doctrine-places/PSA/91.dat",
@@ -11973,11 +11973,11 @@
  },
  {
   "from": "study/doctrines/trinity.dat",
-  "to": "study/doctrines/trinity.73eb8c577d.dat"
+  "to": "study/doctrines/trinity.4046d600ca.dat"
  },
  {
   "from": "study/doctrines/sovereignty.dat",
-  "to": "study/doctrines/sovereignty.a49f52caf9.dat"
+  "to": "study/doctrines/sovereignty.566a0ed290.dat"
  },
  {
   "from": "study/doctrines/holiness-of-god.dat",
@@ -12121,11 +12121,11 @@
  },
  {
   "from": "study/doctrines/conversion.dat",
-  "to": "study/doctrines/conversion.e00b110a32.dat"
+  "to": "study/doctrines/conversion.dfb69bf518.dat"
  },
  {
   "from": "study/doctrines/union-with-christ.dat",
-  "to": "study/doctrines/union-with-christ.9cce7ce0b5.dat"
+  "to": "study/doctrines/union-with-christ.fc13d3735c.dat"
  },
  {
   "from": "study/doctrines/justification.dat",
@@ -12133,7 +12133,7 @@
  },
  {
   "from": "study/doctrines/adoption.dat",
-  "to": "study/doctrines/adoption.3a1db5f3af.dat"
+  "to": "study/doctrines/adoption.af21288862.dat"
  },
  {
   "from": "study/doctrines/sanctification.dat",
@@ -12173,7 +12173,7 @@
  },
  {
   "from": "study/doctrines/contentment.dat",
-  "to": "study/doctrines/contentment.aa282c952b.dat"
+  "to": "study/doctrines/contentment.2dfe4f3113.dat"
  },
  {
   "from": "study/doctrines/temptation.dat",
@@ -12185,7 +12185,7 @@
  },
  {
   "from": "study/doctrines/meditation.dat",
-  "to": "study/doctrines/meditation.34cb46e251.dat"
+  "to": "study/doctrines/meditation.261de38074.dat"
  },
  {
   "from": "study/doctrines/love-to-god.dat",
@@ -12209,7 +12209,7 @@
  },
  {
   "from": "study/doctrines/sabbath.dat",
-  "to": "study/doctrines/sabbath.bc2e7d243b.dat"
+  "to": "study/doctrines/sabbath.21a09cb40d.dat"
  },
  {
   "from": "study/doctrines/church.dat",
@@ -12221,7 +12221,7 @@
  },
  {
   "from": "study/doctrines/baptism.dat",
-  "to": "study/doctrines/baptism.5d3ba94ebc.dat"
+  "to": "study/doctrines/baptism.036990bfc0.dat"
  },
  {
   "from": "study/doctrines/lords-supper.dat",
@@ -12253,6 +12253,6 @@
  },
  {
   "from": "study/doctrines/hell.dat",
-  "to": "study/doctrines/hell.9e3fbb3a9b.dat"
+  "to": "study/doctrines/hell.06b5435678.dat"
  }
 ]

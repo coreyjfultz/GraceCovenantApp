@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,348 of 9,710 pages, 236,686 corrections.  
-**Still to read:** 142 books, 2,361 pages.
+**Done:** 7,392 of 9,710 pages, 237,494 corrections.  
+**Still to read:** 141 books, 2,317 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-215 parts, 3,006 pages, 71,481 corrections
+216 parts, 3,050 pages, 72,289 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -536,6 +536,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Mute Christian under the Smarting Rod — Thomas Brooks | 10 | 79 |
 | The Mystery of Providence — John Flavel | 11 | 161 |
 | The New Park Street Pulpit, Volume 1 (1855) — C. H. Spurgeon | 45 | 803 |
+| The New Park Street Pulpit, Volume 2 (1856) — C. H. Spurgeon | 44 | 808 |
 | The Ninety-Five Theses — Martin Luther | 1 | 0 |
 | The Obedience of a Christian Man — William Tyndale | 11 | 387 |
 | The Plain Man's Pathway to Heaven — Arthur Dent | 14 | 200 |
@@ -703,7 +704,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Around the Wicket Gate — C. H. Spurgeon (3 pages)
 - Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (7 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
-- The New Park Street Pulpit, Volume 2 (1856) — C. H. Spurgeon (44 pages)
 - The New Park Street Pulpit, Volume 3 (1857) — C. H. Spurgeon (48 pages)
 - The New Park Street Pulpit, Volume 4 (1858) — C. H. Spurgeon (53 pages)
 - The New Park Street Pulpit, Volume 5 (1859) — C. H. Spurgeon (54 pages)
