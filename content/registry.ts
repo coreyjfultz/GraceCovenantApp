@@ -826,7 +826,7 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
       "JOB": {"path":"commentaries/mhc/JOB.40649558af.cmt","bytes":1373138},
       "JOL": {"path":"commentaries/mhc/JOL.941b8f76dc.cmt","bytes":120324},
       "JON": {"path":"commentaries/mhc/JON.36a8f4ea59.cmt","bytes":138025},
-      "JOS": {"path":"commentaries/mhc/JOS.3344cde9dd.cmt","bytes":666098},
+      "JOS": {"path":"commentaries/mhc/JOS.ebf50c9803.cmt","bytes":666111},
       "JUD": {"path":"commentaries/mhc/JUD.70b368a636.cmt","bytes":63207},
       "LAM": {"path":"commentaries/mhc/LAM.1101961aae.cmt","bytes":192578},
       "LEV": {"path":"commentaries/mhc/LEV.efbe32141e.cmt","bytes":622860},
