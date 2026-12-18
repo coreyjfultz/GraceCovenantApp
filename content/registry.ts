@@ -834,7 +834,7 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
       "MAL": {"path":"commentaries/mhc/MAL.427214cd51.cmt","bytes":176282},
       "MAT": {"path":"commentaries/mhc/MAT.e9fe10aad9.cmt","bytes":2555310},
       "MIC": {"path":"commentaries/mhc/MIC.999fafc658.cmt","bytes":205723},
-      "MRK": {"path":"commentaries/mhc/MRK.473dbb9421.cmt","bytes":684651},
+      "MRK": {"path":"commentaries/mhc/MRK.5cc638b5a9.cmt","bytes":684659},
       "NAM": {"path":"commentaries/mhc/NAM.80621a76d2.cmt","bytes":68818},
       "NEH": {"path":"commentaries/mhc/NEH.8712706951.cmt","bytes":287264},
       "NUM": {"path":"commentaries/mhc/NUM.2eefe81163.cmt","bytes":876638},
