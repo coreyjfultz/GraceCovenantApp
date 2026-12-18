@@ -929,7 +929,7 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
       "JHN": {"path":"commentaries/ryle/JHN.e7e38698bc.cmt","bytes":3123746},
       "LUK": {"path":"commentaries/ryle/LUK.675f1747d2.cmt","bytes":1749399},
       "MAT": {"path":"commentaries/ryle/MAT.3b8d819f80.cmt","bytes":602634},
-      "MRK": {"path":"commentaries/ryle/MRK.af45e7410c.cmt","bytes":508211},
+      "MRK": {"path":"commentaries/ryle/MRK.63b68b53c9.cmt","bytes":506993},
     },
   },
   "spurgeon-treasury": {
