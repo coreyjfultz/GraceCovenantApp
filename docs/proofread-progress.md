@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,298 of 9,710 pages, 235,848 corrections.  
-**Still to read:** 148 books, 2,411 pages.
+**Done:** 7,303 of 9,710 pages, 235,883 corrections.  
+**Still to read:** 143 books, 2,406 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-209 parts, 2,956 pages, 70,643 corrections
+214 parts, 2,961 pages, 70,678 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -377,6 +377,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Lifting Up for the Downcast — William Bridge | 16 | 136 |
 | A Method for Prayer — Matthew Henry | 10 | 690 |
 | A Plea for the Godly — Thomas Watson | 3 | 22 |
+| A Puritan Catechism — C. H. Spurgeon | 1 | 2 |
 | A Saint Indeed, or Keeping the Heart — John Flavel | 7 | 108 |
 | A Simple Way to Pray — Martin Luther | 2 | 14 |
 | A Soliloquy on the Art of Man-Fishing — Thomas Boston | 3 | 92 |
@@ -446,6 +447,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | How We May Read the Scriptures with Most Spiritual Profit — Thomas Watson | 1 | 6 |
 | Human Nature in Its Fourfold State — Thomas Boston | 26 | 2,438 |
 | Hymns of Praise: Hosannah to the Son of David and Gloria in Excelsis — William Williams (Pantycelyn) | 3 | 92 |
+| Keach's Catechism (The Baptist Catechism) — Benjamin Keach | 1 | 10 |
 | Knots Untied — J. C. Ryle | 25 | 1,195 |
 | Lectures on Female Scripture Characters — William Jay | 14 | 1,090 |
 | Lectures to My Students, First Series — C. H. Spurgeon | 13 | 453 |
@@ -533,6 +535,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Mischiefs of Self-Ignorance and the Benefits of Self-Acquaintance — Richard Baxter | 17 | 294 |
 | The Mute Christian under the Smarting Rod — Thomas Brooks | 10 | 79 |
 | The Mystery of Providence — John Flavel | 11 | 161 |
+| The Ninety-Five Theses — Martin Luther | 1 | 0 |
 | The Obedience of a Christian Man — William Tyndale | 11 | 387 |
 | The Plain Man's Pathway to Heaven — Arthur Dent | 14 | 200 |
 | The Pleasantness of a Religious Life — Matthew Henry | 5 | 516 |
@@ -547,6 +550,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Right Method for a Settled Peace of Conscience and Spiritual Comfort — Richard Baxter | 18 | 126 |
 | The Savoy Declaration of Faith and Order — Congregational Churches in England (John Owen, Thomas Goodwin and others) | 4 | 12 |
 | The Sincere Convert — Thomas Shepard | 8 | 101 |
+| The Small Catechism — Martin Luther | 1 | 5 |
 | The Soul's Conflict with Itself — Richard Sibbes | 15 | 208 |
 | The Soul-Winner — C. H. Spurgeon | 13 | 582 |
 | The State of Religion among the Protestant Dissenters in Virginia — Samuel Davies | 2 | 16 |
@@ -561,6 +565,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Wells of Salvation Opened: A Treatise on Gospel Promises — William Spurstowe | 9 | 115 |
 | The Westminster Confession of Faith — Westminster Assembly | 3 | 10 |
 | The Westminster Larger Catechism — Westminster Assembly | 4 | 26 |
+| The Westminster Shorter Catechism — Westminster Assembly | 1 | 18 |
 | The Work of the Holy Spirit — Octavius Winslow | 13 | 425 |
 | Thoughts on Family-Worship — James W. Alexander | 8 | 135 |
 | Thoughts on Marriage — William Jay | 7 | 416 |
@@ -629,7 +634,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge (11 pages)
 - The Scots Worthies — John Howie (35 pages)
-- Keach's Catechism (The Baptist Catechism) — Benjamin Keach (1 pages)
 - The Second London Baptist Confession of Faith (1689) — Particular Baptist Churches of England and Wales (3 pages)
 - To the Christian Nobility of the German Nation — Martin Luther (5 pages)
 - On the Babylonish Captivity of the Church — Martin Luther (7 pages)
@@ -639,10 +643,8 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
 - A Treatise on Good Works — Martin Luther (5 pages)
 - The Large Catechism — Martin Luther (7 pages)
-- The Ninety-Five Theses — Martin Luther (1 pages)
 - Selected Sermons — Martin Luther (5 pages)
 - The Smalcald Articles — Martin Luther (2 pages)
-- The Small Catechism — Martin Luther (1 pages)
 - Table Talk — Martin Luther (20 pages)
 - Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton (16 pages)
 - Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton (8 pages)
@@ -699,7 +701,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Life of God in the Soul of Man — Henry Scougal (4 pages)
 - Around the Wicket Gate — C. H. Spurgeon (3 pages)
 - Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (7 pages)
-- A Puritan Catechism — C. H. Spurgeon (1 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The New Park Street Pulpit, Volume 1 (1855) — C. H. Spurgeon (45 pages)
 - The New Park Street Pulpit, Volume 2 (1856) — C. H. Spurgeon (44 pages)
@@ -715,6 +716,5 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Studying the Holy Scriptures — Paul David Washer (6 pages)
 - The Beatitudes — Thomas Watson (18 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
-- The Westminster Shorter Catechism — Westminster Assembly (1 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
 - Selected Sermons, Volume 2 — George Whitefield (23 pages)
