@@ -935,7 +935,7 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
   "spurgeon-treasury": {
     meta: {"id":"spurgeon-treasury","title":"The Treasury of David","shortTitle":"Spurgeon","author":"C. H. Spurgeon","year":1869,"description":"Spurgeon’s verse-by-verse exposition of all 150 Psalms (1869–1885), with his “Explanatory Notes and Quaint Sayings” gathered from other writers and his “Hints to the Village Preacher”.","source":"https://www.blueletterbible.org/commentaries/spurgeon_charles/","license":"public-domain","books":["PSA"]},
     books: {
-      "PSA": {"path":"commentaries/spurgeon-treasury/PSA.fb485468d3.cmt","bytes":12685094},
+      "PSA": {"path":"commentaries/spurgeon-treasury/PSA.c35e6109cf.cmt","bytes":12684766},
     },
   },
   "gill": {
