@@ -1705,11 +1705,11 @@
  },
  {
   "from": "commentaries/mhc/PHM.cmt",
-  "to": "commentaries/mhc/PHM.a9a359bc5e.cmt"
+  "to": "commentaries/mhc/PHM.ab8a322ad7.cmt"
  },
  {
   "from": "commentaries/mhc/PHP.cmt",
-  "to": "commentaries/mhc/PHP.3c12afb623.cmt"
+  "to": "commentaries/mhc/PHP.07459a9342.cmt"
  },
  {
   "from": "commentaries/mhc/PRO.cmt",
@@ -1721,11 +1721,11 @@
  },
  {
   "from": "commentaries/mhc/REV.cmt",
-  "to": "commentaries/mhc/REV.e5b994eed3.cmt"
+  "to": "commentaries/mhc/REV.33a7bd80a6.cmt"
  },
  {
   "from": "commentaries/mhc/ROM.cmt",
-  "to": "commentaries/mhc/ROM.9e9303173d.cmt"
+  "to": "commentaries/mhc/ROM.e77a2030ed.cmt"
  },
  {
   "from": "commentaries/mhc/RUT.cmt",
@@ -1737,7 +1737,7 @@
  },
  {
   "from": "commentaries/mhc/TIT.cmt",
-  "to": "commentaries/mhc/TIT.4082e6a89d.cmt"
+  "to": "commentaries/mhc/TIT.b9642ded59.cmt"
  },
  {
   "from": "commentaries/mhc/ZEC.cmt",
@@ -2325,7 +2325,7 @@
  },
  {
   "from": "study/mentions/ROM/10.dat",
-  "to": "study/mentions/ROM/10.cf42094d18.dat"
+  "to": "study/mentions/ROM/10.f67648f7b9.dat"
  },
  {
   "from": "study/mentions/ROM/11.dat",
@@ -2345,7 +2345,7 @@
  },
  {
   "from": "study/mentions/ROM/15.dat",
-  "to": "study/mentions/ROM/15.ba926fee69.dat"
+  "to": "study/mentions/ROM/15.c45b0e5978.dat"
  },
  {
   "from": "study/mentions/ROM/16.dat",
@@ -2357,7 +2357,7 @@
  },
  {
   "from": "study/mentions/1CO/2.dat",
-  "to": "study/mentions/1CO/2.cef04f0368.dat"
+  "to": "study/mentions/1CO/2.b9941ba358.dat"
  },
  {
   "from": "study/mentions/1CO/3.dat",
@@ -2373,7 +2373,7 @@
  },
  {
   "from": "study/mentions/1CO/6.dat",
-  "to": "study/mentions/1CO/6.c73e031d33.dat"
+  "to": "study/mentions/1CO/6.a427c6a31e.dat"
  },
  {
   "from": "study/mentions/1CO/7.dat",
@@ -2469,7 +2469,7 @@
  },
  {
   "from": "study/mentions/MRK/14.dat",
-  "to": "study/mentions/MRK/14.6c12021d8c.dat"
+  "to": "study/mentions/MRK/14.6ff00bcc5b.dat"
  },
  {
   "from": "study/mentions/MRK/15.dat",
@@ -2553,7 +2553,7 @@
  },
  {
   "from": "study/mentions/LUK/19.dat",
-  "to": "study/mentions/LUK/19.c86343934c.dat"
+  "to": "study/mentions/LUK/19.289ebb9909.dat"
  },
  {
   "from": "study/mentions/LUK/20.dat",
@@ -2641,7 +2641,7 @@
  },
  {
   "from": "study/mentions/JHN/17.dat",
-  "to": "study/mentions/JHN/17.22881982ac.dat"
+  "to": "study/mentions/JHN/17.d2fff96a27.dat"
  },
  {
   "from": "study/mentions/JHN/18.dat",
@@ -2709,11 +2709,11 @@
  },
  {
   "from": "study/mentions/ACT/9.dat",
-  "to": "study/mentions/ACT/9.46a5869d1d.dat"
+  "to": "study/mentions/ACT/9.9f2ee91287.dat"
  },
  {
   "from": "study/mentions/ACT/10.dat",
-  "to": "study/mentions/ACT/10.99bc715d05.dat"
+  "to": "study/mentions/ACT/10.724b90ed43.dat"
  },
  {
   "from": "study/mentions/ACT/11.dat",
@@ -2737,7 +2737,7 @@
  },
  {
   "from": "study/mentions/ACT/16.dat",
-  "to": "study/mentions/ACT/16.7257e23c04.dat"
+  "to": "study/mentions/ACT/16.02f3cdd866.dat"
  },
  {
   "from": "study/mentions/ACT/17.dat",
@@ -2761,11 +2761,11 @@
  },
  {
   "from": "study/mentions/ACT/22.dat",
-  "to": "study/mentions/ACT/22.8fcc7051f9.dat"
+  "to": "study/mentions/ACT/22.3d32079585.dat"
  },
  {
   "from": "study/mentions/ACT/23.dat",
-  "to": "study/mentions/ACT/23.b878729b5d.dat"
+  "to": "study/mentions/ACT/23.693df5c63e.dat"
  },
  {
   "from": "study/mentions/ACT/24.dat",
@@ -2777,7 +2777,7 @@
  },
  {
   "from": "study/mentions/ACT/26.dat",
-  "to": "study/mentions/ACT/26.4f6b5114fe.dat"
+  "to": "study/mentions/ACT/26.a6762573ee.dat"
  },
  {
   "from": "study/mentions/ACT/27.dat",
@@ -2805,7 +2805,7 @@
  },
  {
   "from": "study/mentions/MAT/5.dat",
-  "to": "study/mentions/MAT/5.32c11e797c.dat"
+  "to": "study/mentions/MAT/5.4009e292a2.dat"
  },
  {
   "from": "study/mentions/MAT/6.dat",
@@ -2821,7 +2821,7 @@
  },
  {
   "from": "study/mentions/MAT/9.dat",
-  "to": "study/mentions/MAT/9.bb1eb16fb9.dat"
+  "to": "study/mentions/MAT/9.b11c984c7a.dat"
  },
  {
   "from": "study/mentions/MAT/10.dat",
@@ -2873,11 +2873,11 @@
  },
  {
   "from": "study/mentions/MAT/22.dat",
-  "to": "study/mentions/MAT/22.9fc869178d.dat"
+  "to": "study/mentions/MAT/22.5d1fbeea86.dat"
  },
  {
   "from": "study/mentions/MAT/23.dat",
-  "to": "study/mentions/MAT/23.37f8b4be94.dat"
+  "to": "study/mentions/MAT/23.684e31ad8d.dat"
  },
  {
   "from": "study/mentions/MAT/24.dat",
@@ -2937,11 +2937,11 @@
  },
  {
   "from": "study/mentions/HEB/10.dat",
-  "to": "study/mentions/HEB/10.d8f4c50e0f.dat"
+  "to": "study/mentions/HEB/10.5871143797.dat"
  },
  {
   "from": "study/mentions/HEB/11.dat",
-  "to": "study/mentions/HEB/11.ae096dd300.dat"
+  "to": "study/mentions/HEB/11.a738de5b56.dat"
  },
  {
   "from": "study/mentions/HEB/12.dat",
@@ -2965,7 +2965,7 @@
  },
  {
   "from": "study/mentions/DEU/4.dat",
-  "to": "study/mentions/DEU/4.8da5329411.dat"
+  "to": "study/mentions/DEU/4.eb545fdf94.dat"
  },
  {
   "from": "study/mentions/DEU/5.dat",
@@ -3005,7 +3005,7 @@
  },
  {
   "from": "study/mentions/DEU/14.dat",
-  "to": "study/mentions/DEU/14.e8b1e8613c.dat"
+  "to": "study/mentions/DEU/14.6664ae686b.dat"
  },
  {
   "from": "study/mentions/DEU/15.dat",
@@ -3077,7 +3077,7 @@
  },
  {
   "from": "study/mentions/DEU/32.dat",
-  "to": "study/mentions/DEU/32.1a7203d290.dat"
+  "to": "study/mentions/DEU/32.a53a31f198.dat"
  },
  {
   "from": "study/mentions/DEU/33.dat",
@@ -3237,7 +3237,7 @@
  },
  {
   "from": "study/mentions/2SA/2.dat",
-  "to": "study/mentions/2SA/2.1ac456fc4a.dat"
+  "to": "study/mentions/2SA/2.20930997aa.dat"
  },
  {
   "from": "study/mentions/2SA/3.dat",
@@ -3309,7 +3309,7 @@
  },
  {
   "from": "study/mentions/2SA/20.dat",
-  "to": "study/mentions/2SA/20.c4dd31a40c.dat"
+  "to": "study/mentions/2SA/20.bd71a96df7.dat"
  },
  {
   "from": "study/mentions/2SA/21.dat",
@@ -3629,7 +3629,7 @@
  },
  {
   "from": "study/mentions/1TH/2.dat",
-  "to": "study/mentions/1TH/2.a4a6c9d984.dat"
+  "to": "study/mentions/1TH/2.232501dce9.dat"
  },
  {
   "from": "study/mentions/1TH/3.dat",
@@ -3653,7 +3653,7 @@
  },
  {
   "from": "study/mentions/1JN/3.dat",
-  "to": "study/mentions/1JN/3.23bf7693dc.dat"
+  "to": "study/mentions/1JN/3.e6b792b7c7.dat"
  },
  {
   "from": "study/mentions/1JN/4.dat",
@@ -3693,7 +3693,7 @@
  },
  {
   "from": "study/mentions/ISA/8.dat",
-  "to": "study/mentions/ISA/8.3067c03fa4.dat"
+  "to": "study/mentions/ISA/8.2eee839f3d.dat"
  },
  {
   "from": "study/mentions/ISA/9.dat",
@@ -3729,7 +3729,7 @@
  },
  {
   "from": "study/mentions/ISA/17.dat",
-  "to": "study/mentions/ISA/17.bab593589d.dat"
+  "to": "study/mentions/ISA/17.42194ecb25.dat"
  },
  {
   "from": "study/mentions/ISA/18.dat",
@@ -3885,11 +3885,11 @@
  },
  {
   "from": "study/mentions/ISA/56.dat",
-  "to": "study/mentions/ISA/56.fb813a1bda.dat"
+  "to": "study/mentions/ISA/56.3122e3e8d4.dat"
  },
  {
   "from": "study/mentions/ISA/57.dat",
-  "to": "study/mentions/ISA/57.9ea19dee04.dat"
+  "to": "study/mentions/ISA/57.f806f9b3f2.dat"
  },
  {
   "from": "study/mentions/ISA/58.dat",
@@ -3925,7 +3925,7 @@
  },
  {
   "from": "study/mentions/ISA/66.dat",
-  "to": "study/mentions/ISA/66.85cd5972d6.dat"
+  "to": "study/mentions/ISA/66.fdd1a41002.dat"
  },
  {
   "from": "study/mentions/2PE/1.dat",
@@ -3933,7 +3933,7 @@
  },
  {
   "from": "study/mentions/2PE/2.dat",
-  "to": "study/mentions/2PE/2.a6d172a3a2.dat"
+  "to": "study/mentions/2PE/2.92f86f6460.dat"
  },
  {
   "from": "study/mentions/2PE/3.dat",
@@ -3945,11 +3945,11 @@
  },
  {
   "from": "study/mentions/COL/2.dat",
-  "to": "study/mentions/COL/2.007ae6d43b.dat"
+  "to": "study/mentions/COL/2.d2a36942c4.dat"
  },
  {
   "from": "study/mentions/COL/3.dat",
-  "to": "study/mentions/COL/3.6c81b17c90.dat"
+  "to": "study/mentions/COL/3.1075b0f119.dat"
  },
  {
   "from": "study/mentions/COL/4.dat",
@@ -3965,7 +3965,7 @@
  },
  {
   "from": "study/mentions/JAS/3.dat",
-  "to": "study/mentions/JAS/3.2cb6b01cce.dat"
+  "to": "study/mentions/JAS/3.60ef0a4ed0.dat"
  },
  {
   "from": "study/mentions/JAS/4.dat",
@@ -3981,7 +3981,7 @@
  },
  {
   "from": "study/mentions/GEN/2.dat",
-  "to": "study/mentions/GEN/2.67b6440de2.dat"
+  "to": "study/mentions/GEN/2.0e435a3a58.dat"
  },
  {
   "from": "study/mentions/GEN/3.dat",
@@ -4045,7 +4045,7 @@
  },
  {
   "from": "study/mentions/GEN/18.dat",
-  "to": "study/mentions/GEN/18.b631df269a.dat"
+  "to": "study/mentions/GEN/18.4f59512955.dat"
  },
  {
   "from": "study/mentions/GEN/19.dat",
@@ -4193,7 +4193,7 @@
  },
  {
   "from": "study/mentions/REV/5.dat",
-  "to": "study/mentions/REV/5.452981fe4e.dat"
+  "to": "study/mentions/REV/5.f1f4e0ba4e.dat"
  },
  {
   "from": "study/mentions/REV/6.dat",
@@ -4205,7 +4205,7 @@
  },
  {
   "from": "study/mentions/REV/8.dat",
-  "to": "study/mentions/REV/8.fe0fc1d082.dat"
+  "to": "study/mentions/REV/8.46915d3719.dat"
  },
  {
   "from": "study/mentions/REV/9.dat",
@@ -4217,7 +4217,7 @@
  },
  {
   "from": "study/mentions/REV/11.dat",
-  "to": "study/mentions/REV/11.b8c5bbe9e8.dat"
+  "to": "study/mentions/REV/11.8fbe5fd362.dat"
  },
  {
   "from": "study/mentions/REV/12.dat",
@@ -4457,11 +4457,11 @@
  },
  {
   "from": "study/mentions/PSA/49.dat",
-  "to": "study/mentions/PSA/49.020b05e23a.dat"
+  "to": "study/mentions/PSA/49.ed9c14b756.dat"
  },
  {
   "from": "study/mentions/PSA/50.dat",
-  "to": "study/mentions/PSA/50.13ba256054.dat"
+  "to": "study/mentions/PSA/50.32afab4fe8.dat"
  },
  {
   "from": "study/mentions/PSA/51.dat",
@@ -4697,7 +4697,7 @@
  },
  {
   "from": "study/mentions/PSA/109.dat",
-  "to": "study/mentions/PSA/109.56e0c91829.dat"
+  "to": "study/mentions/PSA/109.c5c497d19b.dat"
  },
  {
   "from": "study/mentions/PSA/110.dat",
@@ -4989,11 +4989,11 @@
  },
  {
   "from": "study/mentions/EXO/32.dat",
-  "to": "study/mentions/EXO/32.81709ba002.dat"
+  "to": "study/mentions/EXO/32.1c062ca535.dat"
  },
  {
   "from": "study/mentions/EXO/33.dat",
-  "to": "study/mentions/EXO/33.e70d6fb58e.dat"
+  "to": "study/mentions/EXO/33.496c5b5598.dat"
  },
  {
   "from": "study/mentions/EXO/34.dat",
@@ -5025,11 +5025,11 @@
  },
  {
   "from": "study/mentions/EPH/1.dat",
-  "to": "study/mentions/EPH/1.e0e4f5be25.dat"
+  "to": "study/mentions/EPH/1.1e9eab1ece.dat"
  },
  {
   "from": "study/mentions/EPH/2.dat",
-  "to": "study/mentions/EPH/2.f23624c2c9.dat"
+  "to": "study/mentions/EPH/2.3ad7fe6ddf.dat"
  },
  {
   "from": "study/mentions/EPH/3.dat",
@@ -5037,15 +5037,15 @@
  },
  {
   "from": "study/mentions/EPH/4.dat",
-  "to": "study/mentions/EPH/4.e1b05afba3.dat"
+  "to": "study/mentions/EPH/4.d512ff5f6b.dat"
  },
  {
   "from": "study/mentions/EPH/5.dat",
-  "to": "study/mentions/EPH/5.2840769246.dat"
+  "to": "study/mentions/EPH/5.c401b39dca.dat"
  },
  {
   "from": "study/mentions/EPH/6.dat",
-  "to": "study/mentions/EPH/6.7fb767d609.dat"
+  "to": "study/mentions/EPH/6.5e15c25f9c.dat"
  },
  {
   "from": "study/mentions/PRO/1.dat",
@@ -5201,7 +5201,7 @@
  },
  {
   "from": "study/mentions/NEH/8.dat",
-  "to": "study/mentions/NEH/8.a170da3511.dat"
+  "to": "study/mentions/NEH/8.e8c8e1188a.dat"
  },
  {
   "from": "study/mentions/NEH/9.dat",
@@ -5433,7 +5433,7 @@
  },
  {
   "from": "study/mentions/2CO/5.dat",
-  "to": "study/mentions/2CO/5.8afa56d5cb.dat"
+  "to": "study/mentions/2CO/5.0525395f6a.dat"
  },
  {
   "from": "study/mentions/2CO/6.dat",
@@ -5489,11 +5489,11 @@
  },
  {
   "from": "study/mentions/GAL/3.dat",
-  "to": "study/mentions/GAL/3.b86bc5190c.dat"
+  "to": "study/mentions/GAL/3.3e06b84f7b.dat"
  },
  {
   "from": "study/mentions/GAL/4.dat",
-  "to": "study/mentions/GAL/4.fc22595644.dat"
+  "to": "study/mentions/GAL/4.cb56276732.dat"
  },
  {
   "from": "study/mentions/GAL/5.dat",
@@ -5669,7 +5669,7 @@
  },
  {
   "from": "study/mentions/PHP/3.dat",
-  "to": "study/mentions/PHP/3.eeec9df265.dat"
+  "to": "study/mentions/PHP/3.aa798e2207.dat"
  },
  {
   "from": "study/mentions/PHP/4.dat",
@@ -5685,7 +5685,7 @@
  },
  {
   "from": "study/mentions/TIT/3.dat",
-  "to": "study/mentions/TIT/3.bf357d0d9e.dat"
+  "to": "study/mentions/TIT/3.29b8fe7a24.dat"
  },
  {
   "from": "study/mentions/1PE/1.dat",
@@ -5733,7 +5733,7 @@
  },
  {
   "from": "study/mentions/ECC/7.dat",
-  "to": "study/mentions/ECC/7.05752a9546.dat"
+  "to": "study/mentions/ECC/7.521e9e407d.dat"
  },
  {
   "from": "study/mentions/ECC/8.dat",
@@ -6149,7 +6149,7 @@
  },
  {
   "from": "study/mentions/2JN/1.dat",
-  "to": "study/mentions/2JN/1.3236cb049b.dat"
+  "to": "study/mentions/2JN/1.474aa20a18.dat"
  },
  {
   "from": "study/mentions/LAM/1.dat",
@@ -6517,7 +6517,7 @@
  },
  {
   "from": "study/mentions/MAL/1.dat",
-  "to": "study/mentions/MAL/1.a0b057fef8.dat"
+  "to": "study/mentions/MAL/1.88e6164d43.dat"
  },
  {
   "from": "study/mentions/MAL/2.dat",
@@ -6761,7 +6761,7 @@
  },
  {
   "from": "study/mentions/3JN/1.dat",
-  "to": "study/mentions/3JN/1.6580697443.dat"
+  "to": "study/mentions/3JN/1.4274f9f7a1.dat"
  },
  {
   "from": "study/mentions/JDG/1.dat",
@@ -7017,7 +7017,7 @@
  },
  {
   "from": "study/mentions/HAB/2.dat",
-  "to": "study/mentions/HAB/2.5198aa9f9b.dat"
+  "to": "study/mentions/HAB/2.e4a0db1d02.dat"
  },
  {
   "from": "study/mentions/HAB/3.dat",
@@ -7045,7 +7045,7 @@
  },
  {
   "from": "study/doctrines-by-verse/ROM.dat",
-  "to": "study/doctrines-by-verse/ROM.93df1afd44.dat"
+  "to": "study/doctrines-by-verse/ROM.a2999b8a70.dat"
  },
  {
   "from": "study/doctrines-by-verse/1CO.dat",
@@ -7061,7 +7061,7 @@
  },
  {
   "from": "study/doctrines-by-verse/JHN.dat",
-  "to": "study/doctrines-by-verse/JHN.fc3806134d.dat"
+  "to": "study/doctrines-by-verse/JHN.230b8fd328.dat"
  },
  {
   "from": "study/doctrines-by-verse/2TI.dat",
@@ -7069,7 +7069,7 @@
  },
  {
   "from": "study/doctrines-by-verse/ACT.dat",
-  "to": "study/doctrines-by-verse/ACT.e657d4e450.dat"
+  "to": "study/doctrines-by-verse/ACT.17a4c63926.dat"
  },
  {
   "from": "study/doctrines-by-verse/MAT.dat",
@@ -7077,7 +7077,7 @@
  },
  {
   "from": "study/doctrines-by-verse/HEB.dat",
-  "to": "study/doctrines-by-verse/HEB.9e2677fefd.dat"
+  "to": "study/doctrines-by-verse/HEB.a9a9db8ee4.dat"
  },
  {
   "from": "study/doctrines-by-verse/DEU.dat",
@@ -7105,11 +7105,11 @@
  },
  {
   "from": "study/doctrines-by-verse/1JN.dat",
-  "to": "study/doctrines-by-verse/1JN.77c0225e93.dat"
+  "to": "study/doctrines-by-verse/1JN.d767f3c004.dat"
  },
  {
   "from": "study/doctrines-by-verse/ISA.dat",
-  "to": "study/doctrines-by-verse/ISA.af69db66ea.dat"
+  "to": "study/doctrines-by-verse/ISA.98d9207f7b.dat"
  },
  {
   "from": "study/doctrines-by-verse/2PE.dat",
@@ -7117,7 +7117,7 @@
  },
  {
   "from": "study/doctrines-by-verse/COL.dat",
-  "to": "study/doctrines-by-verse/COL.afd0241421.dat"
+  "to": "study/doctrines-by-verse/COL.f7e51ea55f.dat"
  },
  {
   "from": "study/doctrines-by-verse/JAS.dat",
@@ -7133,7 +7133,7 @@
  },
  {
   "from": "study/doctrines-by-verse/PSA.dat",
-  "to": "study/doctrines-by-verse/PSA.e9303225dd.dat"
+  "to": "study/doctrines-by-verse/PSA.7f7ff66fe1.dat"
  },
  {
   "from": "study/doctrines-by-verse/EXO.dat",
@@ -7141,7 +7141,7 @@
  },
  {
   "from": "study/doctrines-by-verse/EPH.dat",
-  "to": "study/doctrines-by-verse/EPH.297f7837b8.dat"
+  "to": "study/doctrines-by-verse/EPH.fe2833f78b.dat"
  },
  {
   "from": "study/doctrines-by-verse/PRO.dat",
@@ -7177,7 +7177,7 @@
  },
  {
   "from": "study/doctrines-by-verse/PHP.dat",
-  "to": "study/doctrines-by-verse/PHP.c16389cc58.dat"
+  "to": "study/doctrines-by-verse/PHP.c339c383a7.dat"
  },
  {
   "from": "study/doctrines-by-verse/TIT.dat",
@@ -7337,15 +7337,15 @@
  },
  {
   "from": "study/doctrine-places/ROM/8.dat",
-  "to": "study/doctrine-places/ROM/8.e1145e8275.dat"
+  "to": "study/doctrine-places/ROM/8.50d883094d.dat"
  },
  {
   "from": "study/doctrine-places/ROM/9.dat",
-  "to": "study/doctrine-places/ROM/9.236685c4f5.dat"
+  "to": "study/doctrine-places/ROM/9.877dd70073.dat"
  },
  {
   "from": "study/doctrine-places/ROM/10.dat",
-  "to": "study/doctrine-places/ROM/10.697be73615.dat"
+  "to": "study/doctrine-places/ROM/10.56c82f795d.dat"
  },
  {
   "from": "study/doctrine-places/ROM/11.dat",
@@ -7357,7 +7357,7 @@
  },
  {
   "from": "study/doctrine-places/ROM/13.dat",
-  "to": "study/doctrine-places/ROM/13.9c26ea7eb6.dat"
+  "to": "study/doctrine-places/ROM/13.5799c875f1.dat"
  },
  {
   "from": "study/doctrine-places/ROM/14.dat",
@@ -7365,11 +7365,11 @@
  },
  {
   "from": "study/doctrine-places/ROM/15.dat",
-  "to": "study/doctrine-places/ROM/15.3e30e2b1d3.dat"
+  "to": "study/doctrine-places/ROM/15.909d1d108d.dat"
  },
  {
   "from": "study/doctrine-places/ROM/16.dat",
-  "to": "study/doctrine-places/ROM/16.1e3c6e6880.dat"
+  "to": "study/doctrine-places/ROM/16.a213ab0db7.dat"
  },
  {
   "from": "study/doctrine-places/1CO/1.dat",
@@ -9209,7 +9209,7 @@
  },
  {
   "from": "study/doctrine-places/REV/8.dat",
-  "to": "study/doctrine-places/REV/8.4fcd874853.dat"
+  "to": "study/doctrine-places/REV/8.d4e14ddb17.dat"
  },
  {
   "from": "study/doctrine-places/REV/9.dat",
@@ -10673,15 +10673,15 @@
  },
  {
   "from": "study/doctrine-places/PHP/3.dat",
-  "to": "study/doctrine-places/PHP/3.cef8071f14.dat"
+  "to": "study/doctrine-places/PHP/3.27b704c2cd.dat"
  },
  {
   "from": "study/doctrine-places/PHP/4.dat",
-  "to": "study/doctrine-places/PHP/4.c7f19968cf.dat"
+  "to": "study/doctrine-places/PHP/4.4fa945ca61.dat"
  },
  {
   "from": "study/doctrine-places/TIT/1.dat",
-  "to": "study/doctrine-places/TIT/1.2c37312630.dat"
+  "to": "study/doctrine-places/TIT/1.15ae06a72c.dat"
  },
  {
   "from": "study/doctrine-places/TIT/2.dat",
