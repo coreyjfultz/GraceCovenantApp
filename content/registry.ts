@@ -842,7 +842,7 @@ export const commentarySources: Record<string, { meta: any; books: Record<string
       "PHM": {"path":"commentaries/mhc/PHM.a9a359bc5e.cmt","bytes":55543},
       "PHP": {"path":"commentaries/mhc/PHP.3c12afb623.cmt","bytes":142792},
       "PRO": {"path":"commentaries/mhc/PRO.c6eaeaade6.cmt","bytes":1084175},
-      "PSA": {"path":"commentaries/mhc/PSA.db2d742be0.cmt","bytes":3205050},
+      "PSA": {"path":"commentaries/mhc/PSA.23d5e360df.cmt","bytes":3204854},
       "REV": {"path":"commentaries/mhc/REV.e5b994eed3.cmt","bytes":380603},
       "ROM": {"path":"commentaries/mhc/ROM.9e9303173d.cmt","bytes":773151},
       "RUT": {"path":"commentaries/mhc/RUT.c0d1c856e9.cmt","bytes":128174},
