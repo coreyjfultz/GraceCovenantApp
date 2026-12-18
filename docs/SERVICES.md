@@ -98,6 +98,12 @@ for that Sunday.
 **Choose the paragraph** opens the 1689 Confession by chapter. The paragraph after the one read
 last time is offered first, so the church can go through the Confession in order.
 
+**Keach's Catechism** (the Baptist Catechism of 1693) can be read instead, or as well: add it as a
+part, or press **Use Keach's Catechism instead** on the Confession part (and **Use the London
+Baptist Confession instead** to go back). **Choose the question** offers the question after the
+one asked last time, lists all 118 by thirties, and searches the questions and answers. Lead mode
+shows the question and answer, or the Confession paragraph, in large type.
+
 **Choose the call to worship** lists the Call to Worship passage bank. The direct calls come first,
 with the especially strong ones marked; the other worship passages follow, by part of the Bible.
 If a sermon is prepared in the Sermon Workshop for that Sunday, the sermon part offers its passage.
@@ -160,12 +166,27 @@ two landscape letter pages, printed on both sides and folded in half.
 - **Outside:** the announcements, starting with the memory verse and the current book study;
   *Connect with us* and *Online giving* with their QR codes; the
   cover with the logo, the date and the welcome; the phone, address and website along the bottom.
-- **Inside:** the service order, and beside it the Confession paragraph with its Scripture proofs.
-  When the service has no Confession reading, that half has lines for sermon notes.
+- **Inside:** the service order, and beside it the Confession paragraph with its Scripture proofs,
+  or the catechism question and answer (both, one under the other, when the service has both;
+  a short catechism answer leaves room for a few sermon-note lines under it). When there is no
+  reading, or you choose **Sermon notes lines** under *Beside the order*, that half has lines for
+  sermon notes.
 
-The service order comes from the plan: change a hymn or a passage in the plan and the bulletin
-follows. **Word it differently** lets you change the wording for this bulletin only; **Follow the
-plan again** undoes that. The announcements, the welcome and the connect and giving wording and web
+The service order comes from the plan, and the bulletin screen has the plan's order to build in
+place, for special services:
+
+- **Move** a part by dragging its handle (in a browser and the Windows app) or with the arrows.
+- **Take it out** with the bin: it leaves the plan and the bulletin.
+- **Leave it off the bulletin** with the eye: it stays in the service (and the order sheet and lead
+  mode) but isn't printed.
+- **Tap a part** to rename it, word its hymn, or change its passage, the sermon title, the
+  Confession paragraph or the catechism question, or swap the Confession for Keach's Catechism.
+- **Add a hymn**, or **Add something else** (a Scripture reading, the Confession, the catechism,
+  a prayer, anything): it goes after the part that is open, or at the end.
+
+These changes are for that service only. New plans still start from your usual order (the church's,
+or the one saved with **Use this order for new … plans**). **Word the printed order differently**
+lets you change the wording for this bulletin only; **Follow the plan again** undoes that. The announcements, the welcome and the connect and giving wording and web
 addresses carry over from one week's bulletin to the next.
 
 **Memory verse and book study** have their own fields at the top of the announcements. Type the

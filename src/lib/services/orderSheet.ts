@@ -31,6 +31,8 @@ function details(p: ServicePart): string[] {
       return [p.passage];
     case 'confession':
       return [p.reading ? `Chapter ${p.reading.chapter}, paragraph ${p.reading.paragraph}: ${p.reading.chapterTitle}` : ''];
+    case 'catechism':
+      return [p.catechism ? `Question ${p.catechism.n}: ${p.catechism.question}` : ''];
     case 'sermon':
       return [p.subject ? `“${p.subject}”` : '', p.passage];
     case 'assigned':

@@ -1,15 +1,16 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { PastorOnly } from '@/components/workshop/parts';
-import { Button, Card, Empty, Field, Group, ListItem, Loading, Note, Row, Screen, Section, Txt } from '@/components/ui';
+import { Button, Card, Empty, Field, Group, Icon, ListItem, Loading, Note, Row, Screen, Section, Txt } from '@/components/ui';
 import { formatReference } from '@/lib/bible/books';
 import { api } from '@/lib/data';
 import { notify } from '@/lib/dialogs';
 import { formatDate, parseLocalDate } from '@/lib/format';
-import { space } from '@/lib/theme';
-import { blankPrep, nextStep, passageRef, progress, usePrepSync, usePreps } from '@/lib/workshop/preps';
+import { useStoredState } from '@/lib/storage';
+import { space, useTheme } from '@/lib/theme';
+import { blankPrep, nextStep, passageRef, prepStage, progress, usePrepSync, usePreps, type Prep } from '@/lib/workshop/preps';
 import { hasStudyIndexes } from '@/lib/workshop/study';
 import { FLOW } from '@/lib/workshop/workbook';
 
@@ -34,6 +35,9 @@ function Preparations() {
   const [unit, setUnit] = useState('');
   const [title, setTitle] = useState('');
   const [date, setDate] = useState(params.preach_on ?? '');
+  const [showDone, setShowDone] = useStoredState('workshop:completed-open', false);
+  const { colors } = useTheme();
+  const groups = useMemo(() => groupPreps(preps), [preps]);
 
   const create = async () => {
     const r = passageRef(passage);
@@ -61,7 +65,7 @@ function Preparations() {
       {api.mode === 'demo' ? <Note icon="flask-outline">Demo mode: preparations are kept on this device only. Claude works once the app is connected to Supabase.</Note> : null}
       {!hasStudyIndexes() ? <Note>The study indexes haven’t been built yet (npm run content:index), so “Sermons on it”, “In the library” and Doctrines will be empty.</Note> : null}
 
-      <Section title="Your preparations" action={!adding ? <Button small title="New" icon="add" onPress={() => setAdding(true)} /> : undefined}>
+      <Section title="Working on" action={!adding ? <Button small title="New" icon="add" onPress={() => setAdding(true)} /> : undefined}>
         {adding ? (
           <Card>
             <Field label="Text" value={passage} onChangeText={setPassage} placeholder="Romans 8:28" autoFocus />
@@ -76,27 +80,29 @@ function Preparations() {
         ) : null}
         {!preps.length && !adding ? (
           <Empty icon="create-outline" title="No preparations yet" message="Start one from the text you will preach." action={<Button title="New preparation" icon="add" onPress={() => setAdding(true)} />} />
-        ) : null}
-        {preps.length ? (
-          <Group>
-            {preps.map((p, i) => {
-              const pr = progress(p);
-              const next = nextStep(p);
-              const when = p.preach_on ? ` · ${formatDate(parseLocalDate(p.preach_on), { weekday: true })}` : '';
-              return (
-                <ListItem
-                  key={p.id}
-                  icon="document-text-outline"
-                  title={p.title || p.passage}
-                  subtitle={`${p.title ? `${p.passage} · ` : ''}${pr.done} of ${pr.total} steps${p.quick ? ' (quick)' : ''}${when}${next ? ` · next: ${next.title}` : ' · ready to preach'}`}
-                  onPress={() => router.push({ pathname: '/workshop/[id]', params: { id: p.id } })}
-                  last={i === preps.length - 1}
-                />
-              );
-            })}
-          </Group>
+        ) : groups.working.length ? (
+          <PrepGroup preps={groups.working} />
+        ) : preps.length ? (
+          <Txt variant="small" style={{ marginLeft: 4 }}>{groups.waiting.length ? 'Nothing under way. Open a passage below to begin.' : 'Nothing under way.'}</Txt>
         ) : null}
       </Section>
+
+      <PrepList title="Not started yet" preps={groups.waiting} hint="Passages you have, waiting for their first step." />
+      {groups.completed.length ? (
+        <Section>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: showDone }}
+            onPress={() => setShowDone(!showDone)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6, paddingHorizontal: 4 }}
+          >
+            <Icon name={showDone ? 'chevron-down' : 'chevron-forward'} size={16} color={colors.textMuted} />
+            <Txt variant="label" style={{ flex: 1 }}>Completed ({groups.completed.length})</Txt>
+            <Txt variant="small">{showDone ? 'Hide' : 'Show'}</Txt>
+          </Pressable>
+          {showDone ? <PrepGroup preps={groups.completed} /> : null}
+        </Section>
+      ) : null}
 
       <Section title="Resources">
         <Group>
@@ -105,5 +111,58 @@ function Preparations() {
       </Section>
       <View style={{ height: space.xl }} />
     </>
+  );
+}
+
+/** Sooner sermons first; those without a date after, most recently touched first. */
+const byDate = (a: Prep, b: Prep) => (a.preach_on ?? '9999').localeCompare(b.preach_on ?? '9999') || b.updated_at.localeCompare(a.updated_at);
+
+function groupPreps(preps: Prep[]) {
+  const g: Record<'working' | 'waiting' | 'completed', Prep[]> = { working: [], waiting: [], completed: [] };
+  for (const p of preps) g[prepStage(p)].push(p);
+  g.working.sort(byDate);
+  g.waiting.sort(byDate);
+  g.completed.sort((a, b) => (b.completed_at ?? '').localeCompare(a.completed_at ?? ''));
+  return g;
+}
+
+function PrepList({ title, preps, hint }: { title: string; preps: Prep[]; hint?: string }) {
+  if (!preps.length) return null;
+  return (
+    <Section title={title}>
+      {hint ? <Txt variant="small" style={{ marginBottom: space.sm, marginLeft: 4 }}>{hint}</Txt> : null}
+      <PrepGroup preps={preps} />
+    </Section>
+  );
+}
+
+function PrepGroup({ preps }: { preps: Prep[] }) {
+  const { colors } = useTheme();
+  return (
+    <Group>
+      {preps.map((p, i) => {
+        const pr = progress(p);
+        const next = nextStep(p);
+        const when = p.preach_on ? formatDate(parseLocalDate(p.preach_on), { weekday: true }) : '';
+        const stage = prepStage(p);
+        const detail =
+          stage === 'completed'
+            ? [when ? `preached ${when}` : '', p.completed_at ? `completed ${formatDate(new Date(p.completed_at))}` : ''].filter(Boolean).join(' · ')
+            : stage === 'waiting'
+              ? when || 'no date yet'
+              : `${pr.done} of ${pr.total} steps${p.quick ? ' (quick)' : ''}${when ? ` · ${when}` : ''}${next ? ` · next: ${next.title}` : ' · ready to preach'}`;
+        return (
+          <ListItem
+            key={p.id}
+            icon={stage === 'completed' ? 'checkmark-circle-outline' : stage === 'waiting' ? 'bookmark-outline' : 'document-text-outline'}
+            iconColor={stage === 'completed' ? colors.success : undefined}
+            title={p.title || p.passage}
+            subtitle={`${p.title ? `${p.passage} · ` : ''}${detail}`}
+            onPress={() => router.push({ pathname: '/workshop/[id]', params: { id: p.id } })}
+            last={i === preps.length - 1}
+          />
+        );
+      })}
+    </Group>
   );
 }

@@ -15,10 +15,11 @@ import { church } from '@/church.config';
 import { parseReference } from '../bible/books';
 import { formatDate, MONTHS, parseLocalDate } from '../format';
 import { loadBook } from '../library';
-import type { Bulletin, ConfessionReading, Service } from '../pastoral/types';
+import type { Bulletin, CatechismAnswer, ConfessionReading, Service, ServicePart } from '../pastoral/types';
 import { LOGO_JPEG } from './logo';
 
 export const CONFESSION_BOOK = 'london-baptist-confession-1689';
+export const CATECHISM_BOOK = 'keachs-catechism';
 
 const site = church.website.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
@@ -43,7 +44,9 @@ export const DEFAULT_BULLETIN: Bulletin = {
 
 /** A new bulletin: the last one's announcements and wording, with the service order following the plan. */
 export function newBulletin(last: Bulletin | null | undefined): Bulletin {
-  return { ...withSpotlight(last ?? DEFAULT_BULLETIN), order_text: null };
+  // What is left off and what goes beside the order belong to that week's service, not this one's.
+  const { hidden: _h, beside: _b, ...rest } = withSpotlight(last ?? DEFAULT_BULLETIN);
+  return { ...rest, order_text: null };
 }
 
 /**
@@ -121,6 +124,47 @@ export function followingParagraph(chapters: ConfessionChapter[], r: ConfessionR
   return flat[(i + 1) % flat.length];
 }
 
+// ── the catechism ──
+
+/** Keach's Catechism, question by question, from the library. */
+export async function loadCatechism(): Promise<CatechismAnswer[]> {
+  const book = await loadBook(CATECHISM_BOOK);
+  if (!book) throw new Error('Keach’s Catechism isn’t in the library on this device.');
+  const out: CatechismAnswer[] = [];
+  for (const ch of book.chapters) {
+    for (const b of ch.blocks) {
+      if (typeof b !== 'string') {
+        const m = 'text' in b && typeof b.text === 'string' ? b.text.match(/^Q\.\s*(\d+)\.\s*([\s\S]+)$/) : null;
+        if (m) out.push({ n: Number(m[1]), question: m[2].trim(), answer: '', proofs: '' });
+        continue;
+      }
+      const q = out[out.length - 1];
+      if (!q) continue;
+      if (b.startsWith('Scripture proofs:')) q.proofs = b.replace(/^Scripture proofs:\s*/, '');
+      else q.answer = q.answer ? `${q.answer}\n${b}` : b;
+    }
+  }
+  return out;
+}
+
+/** The last catechism question asked before this date, in any plan. */
+export function lastCatechism(services: Service[], before: string): CatechismAnswer | null {
+  let best: { date: string; q: CatechismAnswer } | null = null;
+  for (const s of services) {
+    if (s.date >= before) continue;
+    for (const p of s.parts) if (p.kind === 'catechism' && p.catechism && (!best || s.date > best.date)) best = { date: s.date, q: p.catechism };
+  }
+  return best?.q ?? null;
+}
+
+/** The question after this one (back to the first after the last). */
+export function followingQuestion(all: CatechismAnswer[], q: CatechismAnswer | null) {
+  if (!all.length) return null;
+  if (!q) return all[0];
+  const i = all.findIndex((x) => x.n === q.n);
+  return all[(i + 1) % all.length];
+}
+
 /** Hymns written into earlier plans, most recent first, so "Holy, Holy, Holy - Hymn 48" is typed once. */
 export function hymnsSung(services: Service[]): string[] {
   const seen = new Set<string>();
@@ -143,8 +187,9 @@ export function hymnsSung(services: Service[]): string[] {
  * The service order in the bulletin's words: one item per paragraph, a second line for its passage.
  * Who reads or leads is left off the bulletin: that is on the printed service order (orderSheet.ts).
  */
-export function orderFromPlan(s: Service): string {
+export function orderFromPlan(s: Service, hidden: string[] = []): string {
   return s.parts
+    .filter((p) => !hidden.includes(p.id))
     .map((p) => {
       switch (p.kind) {
         case 'hymn':
@@ -153,6 +198,8 @@ export function orderFromPlan(s: Service): string {
           return [p.title, p.passage].filter(Boolean).join('\n');
         case 'confession':
           return p.reading ? `${p.title}\nChapter ${p.reading.chapter}: ${p.reading.chapterTitle}` : p.title;
+        case 'catechism':
+          return p.catechism ? `${p.title}\nQuestion ${p.catechism.n}` : p.title;
         case 'sermon':
           return [p.subject ? `${p.title}: ${p.subject}` : p.title, p.passage].filter(Boolean).join('\n');
         default:
@@ -162,10 +209,24 @@ export function orderFromPlan(s: Service): string {
     .join('\n\n');
 }
 
-export const orderText = (s: Service, b: Bulletin) => b.order_text ?? orderFromPlan(s);
+export const orderText = (s: Service, b: Bulletin) => b.order_text ?? orderFromPlan(s, b.hidden);
+
+/** A part printed in full beside the order: a confession paragraph or a catechism question. */
+export type BesideReading = { kind: 'confession'; reading: ConfessionReading } | { kind: 'catechism'; question: CatechismAnswer };
+const besideOf = (p: ServicePart): BesideReading | null =>
+  p.kind === 'confession' && p.reading ? { kind: 'confession', reading: p.reading } : p.kind === 'catechism' && p.catechism ? { kind: 'catechism', question: p.catechism } : null;
 
 /** The confession paragraph read in the service, if there is one. */
 export const readingOf = (s: Service) => s.parts.find((p) => p.kind === 'confession' && p.reading)?.reading ?? null;
+
+/**
+ * What the bulletin prints beside the order, in service order: each confession paragraph and
+ * catechism question on the bulletin. None (or the pastor's choice): lines for sermon notes.
+ */
+export function readingsOf(s: Service, b: Pick<Bulletin, 'hidden' | 'beside'>): BesideReading[] {
+  if (b.beside === 'notes') return [];
+  return s.parts.filter((p) => !b.hidden?.includes(p.id)).map(besideOf).filter((x): x is BesideReading => !!x);
+}
 
 // ── the page ──
 
@@ -232,14 +293,32 @@ function spotlight(b: Bulletin) {
   return out;
 }
 
+const besideChars = (r: BesideReading) => (r.kind === 'confession' ? r.reading.text.length : r.question.question.length + r.question.answer.length + 20);
+
+/** A confession paragraph ("Paragraph 4", as on the church's bulletin) or a catechism question, with its proofs. */
+function besideHtml(r: BesideReading, size: number, several: boolean) {
+  const proofSize = Math.max(12, size * 0.82);
+  if (r.kind === 'confession') {
+    const x = r.reading;
+    return `<div class="beside">${several ? `<div class="label">London Baptist Confession</div>` : ''}<h1>Paragraph ${x.paragraph}</h1>
+    <div class="reading" style="font-size:${size}pt">${withMarks(x.text)}</div>
+    <div class="proofs" style="font-size:${proofSize}pt">${proofLines(x.proofs)}</div></div>`;
+  }
+  const q = r.question;
+  return `<div class="beside"><div class="label">Keach’s Catechism</div><h1>Question ${q.n}</h1>
+    <div class="reading qa" style="font-size:${size}pt"><div class="q">Q. ${esc(q.question)}</div><div class="a">A. ${esc(q.answer).replace(/\n/g, '<br>')}</div></div>
+    ${q.proofs ? `<div class="proofs" style="font-size:${proofSize}pt"><div class="proof"><span>${esc(q.proofs)}</span></div></div>` : ''}</div>`;
+}
+
 /** The bulletin as a printable page: two landscape letter pages. */
 export function bulletinHtml(s: Service, bulletin: Bulletin) {
   const b = withSpotlight(bulletin);
   const items = orderText(s, b).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
-  const reading = readingOf(s);
+  const readings = readingsOf(s, b);
   const announcements = b.announcements.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   const phone = church.phone.replace(/\) ?(\d{3})-(\d{4})$/, ') $1 - $2');
-  const size = reading ? readingSize(reading.text.length) : 0;
+  const chars = readings.reduce((n, r) => n + besideChars(r), 0) + (readings.length - 1) * 120;
+  const size = readingSize(chars);
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Bulletin ${esc(s.date)}</title>
@@ -287,6 +366,11 @@ export function bulletinHtml(s: Service, bulletin: Bulletin) {
   .mark { color: #2c729e; }
   .proofs { margin-top: 0.14in; color: #2a2a2a; }
   .proof span { color: #2c729e; }
+  .beside + .beside { margin-top: 0.22in; }
+  .half h1.more { margin-top: 0.35in; }
+  .half.r .label { font-size: 11pt; letter-spacing: 1.5px; text-transform: uppercase; color: #2c729e; text-align: center; margin-bottom: 0.02in; }
+  .qa .q { font-weight: bold; }
+  .qa .a { margin-top: 0.1in; }
   .notes .line { border-bottom: 1px solid #bbb; height: 0.38in; }
 </style></head>
 <body>
@@ -328,10 +412,10 @@ export function bulletinHtml(s: Service, bulletin: Bulletin) {
   </div>
   <div class="half r">
     ${
-      reading
-        ? `<h1>Paragraph ${reading.paragraph}</h1>
-    <div class="reading" style="font-size:${size}pt">${withMarks(reading.text)}</div>
-    <div class="proofs" style="font-size:${Math.max(12, size * 0.82)}pt">${proofLines(reading.proofs)}</div>`
+      readings.length
+        ? readings.map((r) => besideHtml(r, size, readings.length > 1)).join('\n    ') +
+          // A short catechism answer leaves most of the half empty: the rest takes sermon notes.
+          (chars < 300 ? `\n    <h1 class="more">Sermon Notes</h1>\n    <div class="notes">${'<div class="line"></div>'.repeat(8)}</div>` : '')
         : `<h1>Sermon Notes</h1>
     <div class="notes">${'<div class="line"></div>'.repeat(18)}</div>`
     }

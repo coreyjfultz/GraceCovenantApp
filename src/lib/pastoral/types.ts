@@ -66,7 +66,7 @@ export type Rhythm = Meta & {
 export type Leader = { name: string; member_id: string | null };
 
 export type ServiceType = 'prayer' | 'lords-day' | 'other';
-export type PartKind = 'hymn' | 'call' | 'scripture' | 'confession' | 'prayer' | 'assigned' | 'open' | 'sermon' | 'other';
+export type PartKind = 'hymn' | 'call' | 'scripture' | 'confession' | 'catechism' | 'prayer' | 'assigned' | 'open' | 'sermon' | 'other';
 /** A part of the order of service, as a template. */
 export type OrderPart = { kind: PartKind; title: string; minutes: number; purpose: string };
 /** A part of a planned service. */
@@ -82,12 +82,16 @@ export type ServicePart = OrderPart & {
   subject: string;
   /** A confession reading: the paragraph of the 1689 read in the service, with its proofs. */
   reading?: ConfessionReading | null;
+  /** A catechism part: the question of Keach's Catechism asked in the service, with its answer. */
+  catechism?: CatechismAnswer | null;
   /** The pastor's notes: the devotional, points for prayer. */
   notes: string;
   /** When the one leading it was told (ISO). */
   told_at: string | null;
 };
 export type ConfessionReading = { chapter: number; chapterTitle: string; paragraph: number; text: string; proofs: string };
+/** A question of Keach's Catechism (1693), with its answer and Scripture proofs. */
+export type CatechismAnswer = { n: number; question: string; answer: string; proofs: string };
 
 /** The printed bulletin for a service (docs/BULLETIN.md). */
 export type Bulletin = {
@@ -110,6 +114,13 @@ export type Bulletin = {
   giving_url: string;
   /** The service order as printed, when the pastor has reworded it; null follows the plan. */
   order_text: string | null;
+  /** Parts of the service left off the printed bulletin (part ids): they still happen, and stay on the plan. */
+  hidden?: string[];
+  /**
+   * What fills the second page beside the order: the confession paragraph or catechism question
+   * read in the service ('reading', the default when there is one), or lines for sermon notes.
+   */
+  beside?: 'reading' | 'notes';
 };
 
 /** How the service went when the pastor led it from the app. */

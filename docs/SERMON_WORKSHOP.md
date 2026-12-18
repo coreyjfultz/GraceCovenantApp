@@ -9,6 +9,11 @@ Workshop**, and only members with the **pastor** role can see it.
 - **Preparations.** Each sermon is a preparation with a text, a preaching unit, a working
   title and a date. The overview shows the workbook's 20 steps in five phases, each with its
   status.
+- **Three lists.** The Workshop lists preparations under **Working on** (some step marked or
+  written in, or some of the sermon written out), **Not started yet** (passages you have added
+  but not begun), both with the soonest Sunday first, and **Completed**. When a sermon is done,
+  **Mark complete** on its preparation moves it to Completed, which is folded away behind its
+  arrow (tap to show or hide it; the choice is remembered). **Reopen** puts it back.
 - **Steps.** A step has the workbook's guidance (which you can collapse), its questions as
   fields to fill in, the clips you have gathered for it, and photos of handwritten pages.
   Each step's status can be *Not started*, *In progress*, *Done*, *Done on paper* or

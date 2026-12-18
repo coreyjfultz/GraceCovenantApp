@@ -176,6 +176,23 @@ function Current({ s, part, index, inPart }: { s: Service; part: ServicePart; in
         </Card>
       ) : null}
 
+      {part.kind === 'confession' && part.reading ? (
+        <Card style={{ marginTop: space.lg }}>
+          <Txt variant="small" color={colors.accent} style={{ fontWeight: '700' }}>Chapter {part.reading.chapter}: {part.reading.chapterTitle} · Paragraph {part.reading.paragraph}</Txt>
+          <Txt variant="serif" selectable style={{ marginTop: 6, fontSize: 20, lineHeight: 31 }}>{part.reading.text}</Txt>
+          {part.reading.proofs ? <Txt variant="small" style={{ marginTop: space.sm }}>{part.reading.proofs}</Txt> : null}
+        </Card>
+      ) : null}
+
+      {part.kind === 'catechism' && part.catechism ? (
+        <Card style={{ marginTop: space.lg }}>
+          <Txt variant="small" color={colors.accent} style={{ fontWeight: '700' }}>Keach’s Catechism · Question {part.catechism.n}</Txt>
+          <Txt variant="serif" selectable style={{ marginTop: 6, fontSize: 20, lineHeight: 31, fontWeight: '700' }}>Q. {part.catechism.question}</Txt>
+          <Txt variant="serif" selectable style={{ marginTop: 8, fontSize: 20, lineHeight: 31 }}>A. {part.catechism.answer}</Txt>
+          {part.catechism.proofs ? <Txt variant="small" style={{ marginTop: space.sm }}>{part.catechism.proofs}</Txt> : null}
+        </Card>
+      ) : null}
+
       {part.kind === 'open' ? (
         <Card style={{ marginTop: space.lg }}>
           <Txt variant="serif" style={{ fontSize: 20, lineHeight: 30 }}>“We will now have an open season of prayer. Please feel free to pray as the Lord brings these matters to your heart.”</Txt>

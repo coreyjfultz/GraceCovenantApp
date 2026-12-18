@@ -69,7 +69,7 @@ export const insightKey = (r: BibleRef) => refKey(cleanRef(r));
 
 export function blankPrep(init: Partial<Prep> = {}): Prep {
   const now = new Date().toISOString();
-  return { id: newId(), title: '', passage: '', unit: '', preach_on: null, quick: false, steps: {}, insights: null, sermon_id: null, deleted: false, created_at: now, updated_at: now, ...init };
+  return { id: newId(), title: '', passage: '', unit: '', preach_on: null, quick: false, steps: {}, insights: null, sermon_id: null, completed_at: null, deleted: false, created_at: now, updated_at: now, ...init };
 }
 
 export const hasWork = (w: StepWork) => Object.values(w.fields).some((v) => v?.trim()) || w.clips.length > 0 || w.photos.length > 0;
@@ -82,6 +82,14 @@ export function progress(p: Prep) {
   const done = steps.filter((s) => isFinished(stepWork(p, s.n).status)).length;
   return { done, total: steps.length };
 }
+/** Begun: a step marked or written in, or some of the sermon written out. */
+export const isStarted = (p: Prep) =>
+  !!p.manuscript?.trim() || Object.values(p.steps).some((w) => (w?.status && w.status !== 'not-started') || hasWork({ ...emptyStep(), ...w }));
+
+/** Where a preparation sits in the Workshop's list. */
+export type PrepStage = 'working' | 'waiting' | 'completed';
+export const prepStage = (p: Prep): PrepStage => (p.completed_at ? 'completed' : isStarted(p) ? 'working' : 'waiting');
+
 /** The next step to work on: the first not finished. */
 export function nextStep(p: Prep) {
   return visibleSteps(p).find((s) => !isFinished(stepWork(p, s.n).status)) ?? null;

@@ -196,6 +196,9 @@ await expectFail('another pastor taking over a prep via upsert', () => as('admin
 await as('admin', `update profiles set role = 'admin' where id = $1`, [U.admin]);
 await as('pastor', `update sermon_preps set manuscript = '<h1>All Things for Good</h1><p>Beloved…</p>' where id = $1`, [prepId]);
 ok('pastor writes the manuscript', (await as('pastor', `select manuscript from sermon_preps where id = $1`, [prepId])).rows[0].manuscript.startsWith('<h1>'));
+await as('pastor', `update sermon_preps set completed_at = now() where id = $1`, [prepId]);
+ok('pastor closes a preparation as completed', (await as('pastor', `select completed_at from sermon_preps where id = $1`, [prepId])).rows[0].completed_at !== null);
+await as('pastor', `update sermon_preps set completed_at = null where id = $1`, [prepId]);
 await expectFail('a manuscript over a million characters', () => as('pastor', `update sermon_preps set manuscript = repeat('x', 1000001) where id = $1`, [prepId]));
 await q(`insert into passage_insights (ref_key, data) values ('ROM.8.28', '{"doctrines":["providence"]}')`);
 ok('pastor reads shared passage insights', (await as('pastor', `select * from passage_insights`)).rows.length === 1);

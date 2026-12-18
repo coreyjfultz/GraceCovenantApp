@@ -179,6 +179,8 @@ export type PrepRecord = {
   insights: unknown | null;
   /** The sermon written out in full (src/lib/workshop/manuscript.ts). */
   manuscript?: string | null;
+  /** When the pastor closed it as finished; null while it is still being worked on. */
+  completed_at?: string | null;
   sermon_id: string | null;
   deleted: boolean;
   created_at: string;

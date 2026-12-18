@@ -530,13 +530,16 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     },
     async pushPreps(preps) {
       if (!preps.length) return;
-      const r = await sb.from('sermon_preps').upsert(preps, { onConflict: 'id' });
-      // A server not yet updated has no manuscript column: keep syncing everything else.
-      if (r.error && /manuscript/.test(r.error.message)) {
-        check(await sb.from('sermon_preps').upsert(preps.map(({ manuscript: _m, ...p }) => p), { onConflict: 'id' }));
-        return;
+      // A server not yet updated lacks the newer columns: leave out each one it names and keep
+      // syncing everything else.
+      let rows: Record<string, unknown>[] = preps;
+      const newer = ['manuscript', 'completed_at'];
+      for (;;) {
+        const r = await sb.from('sermon_preps').upsert(rows, { onConflict: 'id' });
+        const missing = r.error && newer.find((c) => r.error!.message.includes(c) && c in (rows[0] ?? {}));
+        if (!missing) return void check(r);
+        rows = rows.map(({ [missing]: _x, ...p }) => p);
       }
-      check(r);
     },
     async pullPastoral(since) {
       const me = await uid();
