@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,609 of 9,710 pages, 241,355 corrections.  
+**Done:** 7,611 of 9,710 pages, 241,360 corrections.  
 **Still to read:** 133 books, 2,098 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-223 parts, 3,267 pages, 76,150 corrections
+224 parts, 3,269 pages, 76,155 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -548,6 +548,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Plain Man's Pathway to Heaven — Arthur Dent | 14 | 200 |
 | The Pleasantness of a Religious Life — Matthew Henry | 5 | 516 |
 | The Practice of Piety — Lewis Bayly | 17 | 107 |
+| The Principles of the Doctrine of Christ: Two Short Catechisms — John Owen | 2 | 5 |
 | The Privy Key of Heaven — Thomas Brooks | 5 | 49 |
 | The Rare Jewel of Christian Contentment — Jeremiah Burroughs | 12 | 96 |
 | The Redeemer’s Tears Wept over Lost Souls — John Howe | 6 | 26 |
