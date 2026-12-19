@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,547 of 9,710 pages, 240,013 corrections.  
-**Still to read:** 138 books, 2,149 pages.
+**Done:** 7,603 of 9,710 pages, 241,338 corrections.  
+**Still to read:** 137 books, 2,106 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-219 parts, 3,205 pages, 74,808 corrections
+220 parts, 3,261 pages, 76,133 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -540,6 +540,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The New Park Street Pulpit, Volume 3 (1857) — C. H. Spurgeon | 48 | 634 |
 | The New Park Street Pulpit, Volume 4 (1858) — C. H. Spurgeon | 53 | 782 |
 | The New Park Street Pulpit, Volume 5 (1859) — C. H. Spurgeon | 54 | 1,103 |
+| The New Park Street Pulpit, Volume 6 (1860) — C. H. Spurgeon | 56 | 1,325 |
 | The Ninety-Five Theses — Martin Luther | 1 | 0 |
 | The Obedience of a Christian Man — William Tyndale | 11 | 387 |
 | The Plain Man's Pathway to Heaven — Arthur Dent | 14 | 200 |
@@ -707,7 +708,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Around the Wicket Gate — C. H. Spurgeon (3 pages)
 - Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (7 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
-- The New Park Street Pulpit, Volume 6 (1860) — C. H. Spurgeon (43 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
 - Discerning the Plight of Man — Paul David Washer (6 pages)
 - Discovering the Glorious Gospel — Paul David Washer (9 pages)

@@ -165,7 +165,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "spurgeon-sermons-vol-3": {"path":"library/spurgeon-sermons-vol-3.2174639ee4.book","bytes":1911543},
   "spurgeon-sermons-vol-4": {"path":"library/spurgeon-sermons-vol-4.6014c27ea0.book","bytes":2116031},
   "spurgeon-sermons-vol-5": {"path":"library/spurgeon-sermons-vol-5.c37e470457.book","bytes":2152318},
-  "spurgeon-sermons-vol-6": {"path":"library/spurgeon-sermons-vol-6.9e68fd51bf.book","bytes":2226926},
+  "spurgeon-sermons-vol-6": {"path":"library/spurgeon-sermons-vol-6.9611f96d91.book","bytes":2227057},
   "spurgeon-soul-winner": {"path":"library/spurgeon-soul-winner.ccf17103f5.book","bytes":490306},
   "bridges-psalm-119": {"path":"library/bridges-psalm-119.69a3739189.book","bytes":820759},
   "bridges-christian-ministry": {"path":"library/bridges-christian-ministry.ffe172d48c.book","bytes":1055447},
