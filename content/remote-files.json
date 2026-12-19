@@ -73,7 +73,7 @@
  },
  {
   "from": "library/spurgeon-sermons-vol-5.book",
-  "to": "library/spurgeon-sermons-vol-5.e08fef4c1a.book"
+  "to": "library/spurgeon-sermons-vol-5.c37e470457.book"
  },
  {
   "from": "library/spurgeon-sermons-vol-6.book",
@@ -2321,7 +2321,7 @@
  },
  {
   "from": "study/mentions/ROM/9.dat",
-  "to": "study/mentions/ROM/9.cfc798c68e.dat"
+  "to": "study/mentions/ROM/9.30415b2f9e.dat"
  },
  {
   "from": "study/mentions/ROM/10.dat",
@@ -3801,7 +3801,7 @@
  },
  {
   "from": "study/mentions/ISA/35.dat",
-  "to": "study/mentions/ISA/35.5face8e801.dat"
+  "to": "study/mentions/ISA/35.8d5eede483.dat"
  },
  {
   "from": "study/mentions/ISA/36.dat",
@@ -4257,7 +4257,7 @@
  },
  {
   "from": "study/mentions/PSA/80.dat",
-  "to": "study/mentions/PSA/80.fd33c79932.dat"
+  "to": "study/mentions/PSA/80.c3c2e7659a.dat"
  },
  {
   "from": "study/mentions/PSA/81.dat",
@@ -4845,7 +4845,7 @@
  },
  {
   "from": "study/mentions/REV/18.dat",
-  "to": "study/mentions/REV/18.ab5bd5b1a1.dat"
+  "to": "study/mentions/REV/18.9759b8d432.dat"
  },
  {
   "from": "study/mentions/REV/19.dat",
@@ -11989,7 +11989,7 @@
  },
  {
   "from": "study/doctrines/love-of-god.dat",
-  "to": "study/doctrines/love-of-god.2421192dbe.dat"
+  "to": "study/doctrines/love-of-god.45f52e9966.dat"
  },
  {
   "from": "study/doctrines/faithfulness-of-god.dat",
@@ -11997,11 +11997,11 @@
  },
  {
   "from": "study/doctrines/wisdom-of-god.dat",
-  "to": "study/doctrines/wisdom-of-god.6fe1222421.dat"
+  "to": "study/doctrines/wisdom-of-god.8fabda034e.dat"
  },
  {
   "from": "study/doctrines/power-of-god.dat",
-  "to": "study/doctrines/power-of-god.7edd4a0033.dat"
+  "to": "study/doctrines/power-of-god.5139a27fd8.dat"
  },
  {
   "from": "study/doctrines/glory-of-god.dat",
@@ -12017,7 +12017,7 @@
  },
  {
   "from": "study/doctrines/reprobation.dat",
-  "to": "study/doctrines/reprobation.ee0954af5a.dat"
+  "to": "study/doctrines/reprobation.6d26032a88.dat"
  },
  {
   "from": "study/doctrines/creation.dat",
@@ -12101,7 +12101,7 @@
  },
  {
   "from": "study/doctrines/gospel-call.dat",
-  "to": "study/doctrines/gospel-call.842999dc6c.dat"
+  "to": "study/doctrines/gospel-call.855c8f84f9.dat"
  },
  {
   "from": "study/doctrines/effectual-calling.dat",
@@ -12141,7 +12141,7 @@
  },
  {
   "from": "study/doctrines/good-works.dat",
-  "to": "study/doctrines/good-works.2a55d7be3d.dat"
+  "to": "study/doctrines/good-works.7727deb964.dat"
  },
  {
   "from": "study/doctrines/perseverance.dat",
@@ -12181,11 +12181,11 @@
  },
  {
   "from": "study/doctrines/communion-with-god.dat",
-  "to": "study/doctrines/communion-with-god.a11bf6a0e1.dat"
+  "to": "study/doctrines/communion-with-god.110301b36b.dat"
  },
  {
   "from": "study/doctrines/meditation.dat",
-  "to": "study/doctrines/meditation.261de38074.dat"
+  "to": "study/doctrines/meditation.7b8f9ad73f.dat"
  },
  {
   "from": "study/doctrines/love-to-god.dat",
@@ -12193,7 +12193,7 @@
  },
  {
   "from": "study/doctrines/fear-of-god.dat",
-  "to": "study/doctrines/fear-of-god.9f3aa6e0bb.dat"
+  "to": "study/doctrines/fear-of-god.9d48b1f0b6.dat"
  },
  {
   "from": "study/doctrines/hope.dat",
@@ -12213,7 +12213,7 @@
  },
  {
   "from": "study/doctrines/church.dat",
-  "to": "study/doctrines/church.e0fcf7870b.dat"
+  "to": "study/doctrines/church.6b911d172f.dat"
  },
  {
   "from": "study/doctrines/means-of-grace.dat",
@@ -12229,7 +12229,7 @@
  },
  {
   "from": "study/doctrines/ministry.dat",
-  "to": "study/doctrines/ministry.33626dee23.dat"
+  "to": "study/doctrines/ministry.c73149dff5.dat"
  },
  {
   "from": "study/doctrines/death.dat",
@@ -12241,7 +12241,7 @@
  },
  {
   "from": "study/doctrines/judgment.dat",
-  "to": "study/doctrines/judgment.797110aee4.dat"
+  "to": "study/doctrines/judgment.b0945b3da1.dat"
  },
  {
   "from": "study/doctrines/second-coming.dat",
@@ -12253,6 +12253,6 @@
  },
  {
   "from": "study/doctrines/hell.dat",
-  "to": "study/doctrines/hell.0375574430.dat"
+  "to": "study/doctrines/hell.3f05d570e5.dat"
  }
 ]
