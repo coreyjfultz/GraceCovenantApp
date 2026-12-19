@@ -3,9 +3,10 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { View } from 'react-native';
+import { View, type ColorValue } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { UpButton } from '@/components/UpButton';
 import { NotesBeside } from '@/components/workshop/NotesBeside';
 import { ClosetAlerts } from '@/lib/closet/alerts';
 import { MemberSync } from '@/lib/memberSync';
@@ -48,13 +49,15 @@ export default function RootLayout() {
               <NotesBeside />
               <View style={{ flex: 1 }}>
                 <Stack
-                  screenOptions={{
+                  screenOptions={({ navigation }) => ({
                     headerStyle: { backgroundColor: colors.card },
                     headerTintColor: colors.primary,
                     headerTitleStyle: { color: colors.text, fontWeight: '600' },
                     headerBackButtonDisplayMode: 'minimal',
                     contentStyle: { backgroundColor: colors.background },
-                  }}>
+                    // A page opened directly (a reload or a link) has nothing to go back to: go up instead.
+                    ...(navigation.canGoBack() ? {} : { headerLeft: ({ tintColor }: { tintColor?: ColorValue }) => <UpButton tint={tintColor} /> }),
+                  })}>
                   <Stack.Screen name="(tabs)" options={{ headerShown: false, title: 'Home' }} />
                   <Stack.Screen name="sign-in" options={{ title: 'Sign In', presentation: 'modal' }} />
                   <Stack.Screen name="bible" options={{ headerShown: false }} />
