@@ -4,11 +4,11 @@ import { Platform, Pressable, StyleSheet, TextInput, View, type TextInputInstanc
 
 import { ClipList, Photos, StatusPicker } from '@/components/workshop/parts';
 import { hasExample } from '@/components/workshop/WorkedExample';
-import { Button, Card, Icon, Note, Row, Txt } from '@/components/ui';
+import { Button, Card, Icon, IconButton, Note, Row, Txt } from '@/components/ui';
 import { useDropTidy } from '@/lib/dragDrop';
 import { confirm } from '@/lib/dialogs';
 import { radius, space, useTheme } from '@/lib/theme';
-import { usePreps, type StepWork } from '@/lib/workshop/preps';
+import { addDivision, divisionCount, divisionHasWork, divisionHeading, divisionOf, fieldsFor, MAX_DIVISIONS, removeDivision, roman, stepWork, usePreps, USES, type Prep, type StepWork } from '@/lib/workshop/preps';
 import { PHASES, STEPS, type StepDef, type StepField } from '@/lib/workshop/workbook';
 
 /** The pastor's own side of a step: status, guidance, the workbook's questions, clips and photos. */
@@ -17,7 +17,7 @@ import { PHASES, STEPS, type StepDef, type StepField } from '@/lib/workshop/work
  * onExample: show the workbook's worked example (where it opens is up to the screen); exampleOpen: it is showing.
  */
 export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExample, exampleOpen }: { prepId: string; step: StepDef; work: StepWork; onSkeleton: () => string; compact?: boolean; onExample?: () => void; exampleOpen?: boolean }) {
-  const { updateStep, byId } = usePreps();
+  const { updateStep, update, byId } = usePreps();
   const { colors } = useTheme();
   const [guide, setGuide] = useState(false);
   const [fields, setFields] = useState<Record<string, string>>(work.fields);
@@ -30,12 +30,17 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExampl
     timer.current = null;
     const changed = pending.current;
     pending.current = null;
-    if (!changed) return;
-    updateStep(prepId, n, (w) => ({ ...w, fields: { ...w.fields, ...changed }, status: w.status === 'not-started' ? 'in-progress' : w.status }));
+    if (!changed) return Promise.resolve(null);
+    return updateStep(prepId, n, (w) => ({ ...w, fields: { ...w.fields, ...changed }, status: w.status === 'not-started' ? 'in-progress' : w.status }));
   }, [prepId, n, updateStep]);
 
   // Save on leaving the step.
-  useEffect(() => flush, [flush]);
+  useEffect(
+    () => () => {
+      flush();
+    },
+    [flush],
+  );
 
   const edit = (fid: string, v: string) => {
     setFields((cur) => ({ ...cur, [fid]: v }));
@@ -54,10 +59,38 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExampl
     router.replace({ pathname: '/workshop/[id]/[step]', params: { id: prepId, step: String(s.n) } });
   };
 
-  const fieldGroups: { title?: string; fields: StepField[] }[] =
-    n === 13
-      ? [1, 2, 3, 4].map((i) => ({ title: `Division ${['I', 'II', 'III', 'IV'][i - 1]}`, fields: step.fields.filter((f) => f.id.startsWith(`d${i}`)) }))
-      : [{ fields: step.fields }];
+  // Steps 13 and 14 have a set of boxes for each division; add or take away divisions on either.
+  const prep = byId[prepId];
+  const all = prep ? fieldsFor(step, prep) : step.fields;
+  const byDivision = n === 13 || n === 14;
+  const count = prep && byDivision ? divisionCount(prep) : 0;
+  type Group = { title?: string; sub?: string; division?: number; fields: StepField[] };
+  const isWhole = (f: StepField) => n === 14 && USES.some((u) => u.id === f.id);
+  const fieldGroups: Group[] = byDivision
+    ? ([
+        ...Array.from({ length: count }, (_, k) => {
+          const i = k + 1;
+          const heading = prep ? divisionHeading(prep, i) : '';
+          return { title: `Division ${roman(i)}`, sub: n === 14 ? heading || 'Its heading is written on Step 13.' : undefined, division: i, fields: all.filter((f) => divisionOf(f.id) === i) };
+        }),
+        { title: 'The whole sermon', sub: 'Uses you wrote before they were asked of each division.', fields: all.filter(isWhole) },
+        { fields: all.filter((f) => divisionOf(f.id) == null && !isWhole(f)) },
+      ] as Group[]).filter((g) => g.fields.length || g.division)
+    : [{ fields: all }];
+
+  /** Add or take away a division: save what is typed first, then show the boxes as they now are. */
+  const restructure = async (change: (p: Prep) => Prep) => {
+    await flush();
+    const saved = await update(prepId, change);
+    if (saved) setFields(stepWork(saved, n).fields);
+  };
+  const takeAway = async (i: number) => {
+    if (!prep) return;
+    if (divisionHasWork(prep, i) && !(await confirm(`Take away Division ${roman(i)}?`, `What you wrote for it in Steps 13 and 14 will be deleted${i < count ? ', and the divisions after it move up' : ''}.`, 'Take away', true))) return;
+    restructure((p) => removeDivision(p, i));
+  };
+  const fieldLabel = (f: StepField) => f.label.replace(/^(Division \d+|The whole sermon):\s*/, '').replace(/^heading$/, 'Heading');
+  const placeholder = (f: StepField) => (n === 14 ? USES.find((u) => f.id === u.id || f.id.endsWith(`_${u.id}`))?.hint : undefined);
 
   return (
     <View style={{ gap: space.lg }}>
@@ -130,15 +163,26 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExampl
       ) : null}
 
       {fieldGroups.map((g, gi) => (
-        <View key={gi} style={{ gap: space.md }}>
-          {g.title ? <Txt variant="h3" style={{ marginTop: gi ? space.md : 0 }}>{g.title}</Txt> : null}
+        <View key={g.division ? `d${g.division}` : `g${gi}`} style={[{ gap: space.md }, g.division ? [styles.division, { borderColor: colors.border, backgroundColor: colors.card }] : null]}>
+          {g.title ? (
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
+              <View style={{ flex: 1 }}>
+                <Txt variant="h3">{g.title}</Txt>
+                {g.sub ? <Txt variant="small" color={g.sub.startsWith('Its heading') ? colors.textMuted : colors.text}>{g.sub}</Txt> : null}
+              </View>
+              {g.division && count > 1 ? <IconButton name="remove-circle-outline" size={24} color={colors.textMuted} label={`Take away Division ${roman(g.division)}`} onPress={() => takeAway(g.division!)} /> : null}
+            </View>
+          ) : null}
           {g.fields.map((f) => (
             <View key={f.id} style={{ gap: 6 }}>
-              <Txt variant="label" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 14 }}>{n === 13 ? f.label.replace(/^Division \d+:\s*/, '') : f.label}</Txt>
+              <Txt variant="label" style={{ textTransform: 'none', letterSpacing: 0, fontSize: 14 }}>{byDivision ? fieldLabel(f) : f.label}</Txt>
               <AnswerBox
                 value={fields[f.id] ?? ''}
                 onChangeText={(v) => edit(f.id, v)}
-                onBlur={flush}
+                onBlur={() => {
+                  flush();
+                }}
+                placeholder={placeholder(f)}
                 multiline={f.lines > 1}
                 placeholderTextColor={colors.textMuted}
                 style={[
@@ -152,6 +196,10 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExampl
           ))}
         </View>
       ))}
+
+      {byDivision && count < MAX_DIVISIONS ? (
+        <Button small variant="secondary" icon="add-circle-outline" title={`Add a division (Division ${roman(count + 1)})`} style={{ alignSelf: 'flex-start' }} onPress={() => restructure(addDivision)} />
+      ) : null}
 
       {work.clips.length ? (
         <View style={{ gap: space.sm }}>
@@ -185,6 +233,7 @@ export function StepWorkPane({ prepId, step, work, onSkeleton, compact, onExampl
 }
 
 const styles = StyleSheet.create({
+  division: { borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg, padding: space.md },
   badge: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 2 },
   input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: 10, fontSize: 16, lineHeight: 22 },
 });

@@ -13,7 +13,7 @@ import { MONTHS } from '@/lib/format';
 import { citationsFor, crossRefs, studyNumbers, taggedVerse, type Segment } from '@/lib/study';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
-import { insightKey, type ClipSource, type PassageInsights, type StepWork } from '@/lib/workshop/preps';
+import { insightKey, labelFor, type ClipSource, type PassageInsights, type StepWork } from '@/lib/workshop/preps';
 import {
   doctrineList, doctrinesFor, MENTION_KINDS, mentionHref, mentionPlace, mentionsFor, sourceInfo, type Mention, type MentionKind,
 } from '@/lib/workshop/study';
@@ -510,7 +510,7 @@ function Claude({ passage, unit, label, step, work, insights, onInsights, onSugg
     setBusy('step');
     setErr(null);
     try {
-      const fields = Object.fromEntries(step.fields.map((f) => [f.label, work?.fields[f.id] ?? '']).filter(([, v]) => v.trim()));
+      const fields = Object.fromEntries(Object.entries(work?.fields ?? {}).filter(([, v]) => v?.trim()).map(([id, v]) => [labelFor(step, id), v]));
       const clips = (work?.clips ?? []).map((c) => `“${c.text}” (${c.source})`).join('\n');
       if (clips) fields['Quotations he has gathered'] = clips;
       const transcripts = (work?.photos ?? []).map((p) => p.transcript).filter(Boolean).join('\n\n');

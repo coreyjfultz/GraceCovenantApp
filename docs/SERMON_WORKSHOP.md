@@ -18,6 +18,14 @@ Workshop**, and only members with the **pastor** role can see it.
   fields to fill in, the clips you have gathered for it, and photos of handwritten pages.
   Each step's status can be *Not started*, *In progress*, *Done*, *Done on paper* or
   *Skipped*. Nothing is locked, so you can skip any step or do it on paper.
+- **Divisions (Steps 13 and 14).** Step 13 has a set of boxes for each division (heading,
+  biblical, doctrinal, experiential, practical). It starts with as many divisions as Step 12
+  lists, or four. **Add a division** adds one; the minus by a division takes it away, and the
+  ones after it move up (if anything is written in it, you're asked first). Step 14 asks the six
+  uses (instruction, confutation, exhortation, dehortation, comfort, trial) of each division in
+  its own box, under that division's heading; the notes of trial stay at the end. Uses written
+  before this change are kept under *The whole sermon*. The first draft on Step 19 puts each
+  division's uses under it.
 - **Quick mode** shows only the steps the workbook says never to skip when time is short
   (Appendix D). The other steps stay one tap away.
 - **Tools beside your work, in the columns you choose.** The **Columns** button (top right
