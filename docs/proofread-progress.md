@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,607 of 9,710 pages, 241,350 corrections.  
-**Still to read:** 135 books, 2,102 pages.
+**Done:** 7,609 of 9,710 pages, 241,355 corrections.  
+**Still to read:** 133 books, 2,098 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-222 parts, 3,265 pages, 76,145 corrections
+223 parts, 3,267 pages, 76,150 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -558,6 +558,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Right Method for a Settled Peace of Conscience and Spiritual Comfort — Richard Baxter | 18 | 126 |
 | The Savoy Declaration of Faith and Order — Congregational Churches in England (John Owen, Thomas Goodwin and others) | 4 | 12 |
 | The Sincere Convert — Thomas Shepard | 8 | 101 |
+| The Smalcald Articles — Martin Luther | 2 | 5 |
 | The Small Catechism — Martin Luther | 1 | 5 |
 | The Soul's Conflict with Itself — Richard Sibbes | 15 | 208 |
 | The Soul-Winner — C. H. Spurgeon | 13 | 582 |
@@ -650,7 +651,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Treatise on Good Works — Martin Luther (5 pages)
 - The Large Catechism — Martin Luther (7 pages)
 - Selected Sermons — Martin Luther (5 pages)
-- The Smalcald Articles — Martin Luther (2 pages)
 - Table Talk — Martin Luther (20 pages)
 - Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton (16 pages)
 - Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton (8 pages)
@@ -694,7 +694,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen (15 pages)
 - The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
 - A Brief Declaration and Vindication of the Doctrine of the Trinity — John Owen (7 pages)
-- The Principles of the Doctrine of Christ: Two Short Catechisms — John Owen (2 pages)
 - A Brief Instruction in the Worship of God — John Owen (7 pages)
 - The Pilgrim's Progress — John Bunyan (15 pages)
 - The Reformed Pastor — Richard Baxter (12 pages)
