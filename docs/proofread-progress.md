@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,603 of 9,710 pages, 241,338 corrections.  
-**Still to read:** 137 books, 2,106 pages.
+**Done:** 7,605 of 9,710 pages, 241,345 corrections.  
+**Still to read:** 135 books, 2,102 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-220 parts, 3,261 pages, 76,133 corrections
+221 parts, 3,263 pages, 76,140 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -493,6 +493,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Art of Prophesying — William Perkins | 4 | 53 |
 | The Autobiography of Richard Baxter — Richard Baxter | 15 | 309 |
 | The Autobiography of William Jay — William Jay | 29 | 1,661 |
+| The Belgic Confession — Guido de Brès | 2 | 7 |
 | The Blessedness of the Righteous — John Howe | 18 | 212 |
 | The Bruised Reed — Richard Sibbes | 6 | 122 |
 | The Canons of Dort, with the Rejection of Errors — Synod of Dort | 2 | 2 |
@@ -589,7 +590,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- The Belgic Confession — Guido de Brès (2 pages)
 - New Testament Introduction — Louis Berkhof (17 pages)
 - Summary of Christian Doctrine — Louis Berkhof (6 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
@@ -631,7 +631,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Grace Abounding to the Chief of Sinners — John Bunyan (6 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
-- The Heidelberg Catechism — Zacharias Ursinus and Caspar Olevianus (2 pages)
 - A Commentary on the Epistle to the Ephesians — Charles Hodge (15 pages)
 - Systematic Theology, Volume I, Part A: Introduction — Charles Hodge (13 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
