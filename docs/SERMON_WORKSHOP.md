@@ -13,7 +13,9 @@ Workshop**, and only members with the **pastor** role can see it.
   written in, or some of the sermon written out), **Not started yet** (passages you have added
   but not begun), both with the soonest Sunday first, and **Completed**. When a sermon is done,
   **Mark complete** on its preparation moves it to Completed, which is folded away behind its
-  arrow (tap to show or hide it; the choice is remembered). **Reopen** puts it back.
+  arrow (tap to show or hide it; the choice is remembered). A preparation with every step
+  finished, or whose Sunday has come, has a **Done** button beside it in the list that does the
+  same. Nothing moves by itself. **Reopen** puts it back.
 - **Steps.** A step has the workbook's guidance (which you can collapse), its questions as
   fields to fill in, the clips you have gathered for it, and photos of handwritten pages.
   Each step's status can be *Not started*, *In progress*, *Done*, *Done on paper* or

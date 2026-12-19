@@ -7,7 +7,7 @@ import { Button, Card, Empty, Field, Group, Icon, ListItem, Loading, Note, Row, 
 import { formatReference } from '@/lib/bible/books';
 import { api } from '@/lib/data';
 import { notify } from '@/lib/dialogs';
-import { formatDate, parseLocalDate } from '@/lib/format';
+import { formatDate, parseLocalDate, toYMD } from '@/lib/format';
 import { useStoredState } from '@/lib/storage';
 import { space, useTheme } from '@/lib/theme';
 import { blankPrep, nextStep, passageRef, prepStage, progress, usePrepSync, usePreps, type Prep } from '@/lib/workshop/preps';
@@ -88,7 +88,7 @@ function Preparations() {
       </Section>
 
       <PrepList title="Not started yet" preps={groups.waiting} hint="Passages you have, waiting for their first step." />
-      {groups.completed.length ? (
+      {preps.length ? (
         <Section>
           <Pressable
             accessibilityRole="button"
@@ -100,7 +100,13 @@ function Preparations() {
             <Txt variant="label" style={{ flex: 1 }}>Completed ({groups.completed.length})</Txt>
             <Txt variant="small">{showDone ? 'Hide' : 'Show'}</Txt>
           </Pressable>
-          {showDone ? <PrepGroup preps={groups.completed} /> : null}
+          {showDone ? (
+            groups.completed.length ? (
+              <PrepGroup preps={groups.completed} />
+            ) : (
+              <Txt variant="small" style={{ marginLeft: 4 }}>None yet. When a sermon is done, press Done beside it above, or Mark complete on the preparation, and it moves here.</Txt>
+            )
+          ) : null}
         </Section>
       ) : null}
 
@@ -138,6 +144,8 @@ function PrepList({ title, preps, hint }: { title: string; preps: Prep[]; hint?:
 
 function PrepGroup({ preps }: { preps: Prep[] }) {
   const { colors } = useTheme();
+  const { save } = usePreps();
+  const today = toYMD(new Date());
   return (
     <Group>
       {preps.map((p, i) => {
@@ -145,6 +153,8 @@ function PrepGroup({ preps }: { preps: Prep[] }) {
         const next = nextStep(p);
         const when = p.preach_on ? formatDate(parseLocalDate(p.preach_on), { weekday: true }) : '';
         const stage = prepStage(p);
+        // Every step finished, or its Sunday has come: offer to put it away.
+        const ready = stage !== 'completed' && (!next || (!!p.preach_on && p.preach_on <= today));
         const detail =
           stage === 'completed'
             ? [when ? `preached ${when}` : '', p.completed_at ? `completed ${formatDate(new Date(p.completed_at))}` : ''].filter(Boolean).join(' · ')
@@ -159,6 +169,7 @@ function PrepGroup({ preps }: { preps: Prep[] }) {
             title={p.title || p.passage}
             subtitle={`${p.title ? `${p.passage} · ` : ''}${detail}`}
             onPress={() => router.push({ pathname: '/workshop/[id]', params: { id: p.id } })}
+            right={ready ? <Button small variant="secondary" icon="checkmark-done-outline" title="Done" onPress={() => save({ ...p, completed_at: new Date().toISOString() })} /> : undefined}
             last={i === preps.length - 1}
           />
         );
