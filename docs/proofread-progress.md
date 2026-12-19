@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,605 of 9,710 pages, 241,345 corrections.  
+**Done:** 7,607 of 9,710 pages, 241,350 corrections.  
 **Still to read:** 135 books, 2,102 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-221 parts, 3,263 pages, 76,140 corrections
+222 parts, 3,265 pages, 76,145 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -525,6 +525,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Gospel Mystery of Sanctification — Walter Marshall | 15 | 192 |
 | The Great Duty of Resignation to the Divine Will in Afflictions — William Bates | 4 | 15 |
 | The Harmony of the Divine Attributes in the Contrivance and Accomplishment of Man’s Redemption — William Bates | 21 | 156 |
+| The Heidelberg Catechism — Zacharias Ursinus and Caspar Olevianus | 2 | 5 |
 | The Holy Eucharist, or The Mystery of the Lord’s Supper — Thomas Watson | 4 | 54 |
 | The Letters of John Hus — John Hus | 7 | 237 |
 | The Life and Death of Joseph Alleine, with His Christian Letters — Joseph Alleine | 16 | 312 |
