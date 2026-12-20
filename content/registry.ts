@@ -274,7 +274,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "owen-hebrews-6-2": {"path":"library/owen-hebrews-6-2.f6f8f1d12b.book","bytes":866207},
   "owen-hebrews-7-1": {"path":"library/owen-hebrews-7-1.83ce3dee7f.book","bytes":595505},
   "owen-hebrews-7-2": {"path":"library/owen-hebrews-7-2.ad71718c3c.book","bytes":739139},
-  "owen-eshcol": {"path":"library/owen-eshcol.a0d1c2c799.book","bytes":95187},
+  "owen-eshcol": {"path":"library/owen-eshcol.df1cee88d6.book","bytes":95198},
   "owen-gospel-grounds": {"path":"library/owen-gospel-grounds.b251cf789d.book","bytes":154023},
   "owen-indwelling-sin": {"path":"library/owen-indwelling-sin.7554840853.book","bytes":481740},
   "owen-glory-of-christ": {"path":"library/owen-glory-of-christ.551e176bce.book","bytes":537694},

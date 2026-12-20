@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,620 of 9,710 pages, 241,394 corrections.  
-**Still to read:** 130 books, 2,089 pages.
+**Done:** 7,623 of 9,710 pages, 241,417 corrections.  
+**Still to read:** 128 books, 2,083 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-227 parts, 3,278 pages, 76,189 corrections
+228 parts, 3,281 pages, 76,212 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -433,6 +433,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Directions for Daily Communion with God — Matthew Henry | 8 | 308 |
 | Directions for Weak Distempered Christians — Richard Baxter | 15 | 113 |
 | Dying Thoughts — Richard Baxter | 18 | 133 |
+| Eshcol: A Cluster of the Fruit of Canaan — John Owen | 3 | 23 |
 | Expository Discourses on 1 Peter, Part 1 (Discourses I–XI) — John Brown (of Edinburgh) | 21 | 573 |
 | Expository Discourses on 1 Peter, Part 2 (Discourses XII–XVI) — John Brown (of Edinburgh) | 20 | 546 |
 | Expository Discourses on 1 Peter, Part 3 (Discourses XVII–XXIV) — John Brown (of Edinburgh) | 19 | 548 |
@@ -675,7 +676,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Dissertation on Divine Justice — John Owen (11 pages)
 - A Treatise of the Dominion of Sin and Grace — John Owen (5 pages)
 - The Duty of Pastors and People Distinguished — John Owen (4 pages)
-- Eshcol: A Cluster of the Fruit of Canaan — John Owen (3 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
 - Gospel Grounds and Evidences of the Faith of God’s Elect — John Owen (4 pages)
@@ -705,7 +705,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Practical Religion — J. C. Ryle (24 pages)
 - The Saints' Everlasting Rest — Richard Baxter (16 pages)
 - The Life of God in the Soul of Man — Henry Scougal (4 pages)
-- Around the Wicket Gate — C. H. Spurgeon (3 pages)
 - Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (7 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
