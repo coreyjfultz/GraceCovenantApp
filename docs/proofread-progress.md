@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,634 of 9,710 pages, 241,455 corrections.  
+**Done:** 7,638 of 9,710 pages, 241,472 corrections.  
 **Still to read:** 123 books, 2,063 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-231 parts, 3,292 pages, 76,250 corrections
+232 parts, 3,296 pages, 76,267 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -516,6 +516,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Directory for Family Worship — General Assembly of the Church of Scotland | 1 | 1 |
 | The Divine Life — Richard Baxter | 22 | 258 |
 | The Doctrine of Repentance — Thomas Watson | 5 | 37 |
+| The Duty of Pastors and People Distinguished — John Owen | 4 | 17 |
 | The Duty of Self-Denial — Thomas Watson | 2 | 10 |
 | The Everlasting Righteousness — Horatius Bonar | 7 | 290 |
 | The Evil of Evils, or the Exceeding Sinfulness of Sin — Jeremiah Burroughs | 16 | 168 |
