@@ -153,7 +153,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "spurgeon-defence-of-calvinism": {"path":"library/spurgeon-defence-of-calvinism.cd56f46d51.book","bytes":36267},
   "spurgeon-puritan-catechism": require("./library/spurgeon-puritan-catechism.book"),
   "all-of-grace": require("./library/all-of-grace.book"),
-  "spurgeon-around-the-wicket-gate": {"path":"library/spurgeon-around-the-wicket-gate.b22dc1f408.book","bytes":103411},
+  "spurgeon-around-the-wicket-gate": {"path":"library/spurgeon-around-the-wicket-gate.25e563cd52.book","bytes":103414},
   "spurgeon-prayers": {"path":"library/spurgeon-prayers.8da0e48e4d.book","bytes":229493},
   "spurgeon-lectures-to-my-students-1": {"path":"library/spurgeon-lectures-to-my-students-1.a83d90b661.book","bytes":516367},
   "spurgeon-lectures-to-my-students-2": {"path":"library/spurgeon-lectures-to-my-students-2.367667579f.book","bytes":467991},

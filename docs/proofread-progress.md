@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,623 of 9,710 pages, 241,417 corrections.  
+**Done:** 7,626 of 9,710 pages, 241,420 corrections.  
 **Still to read:** 128 books, 2,083 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-228 parts, 3,281 pages, 76,212 corrections
+229 parts, 3,284 pages, 76,215 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -413,6 +413,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | An Exposition of the Westminster Confession of Faith — Robert Shaw | 22 | 636 |
 | An Exposition on the Lord’s Prayer — Ezekiel Hopkins | 16 | 82 |
 | Apples of Gold for Young Men and Women — Thomas Brooks | 9 | 53 |
+| Around the Wicket Gate — C. H. Spurgeon | 3 | 3 |
 | Bowels Opened: Sermons on the Song of Songs 4–6 — Richard Sibbes | 18 | 230 |
 | By Faith: Sermons on Hebrews 11, Part 1 (Verses 1–5) — Thomas Manton | 21 | 686 |
 | By Faith: Sermons on Hebrews 11, Part 2 (Verses 6–10) — Thomas Manton | 17 | 572 |
