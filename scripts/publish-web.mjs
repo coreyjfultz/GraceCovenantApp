@@ -6,6 +6,7 @@
  *   npm run web:publish            # builds into .content-publish/webapp/ and uploads what's new
  *   npm run web:publish -- --dry-run
  *   npm run web:publish -- --upload-only   # upload the last build again, without rebuilding
+ *   npm run web:publish -- --upload-only --only index.html,.htaccess   # just these files, no checks of the rest
  *
  * It builds with the church's live server (.env.production) and the folder as the app's base path,
  * then uploads with Hostinger's file-upload link, like `npm run content:publish`:
@@ -26,6 +27,12 @@ const SITE = 'https://gracecovenant-church.com';
 const OUT = path.join(ROOT, '.content-publish', FOLDER);
 const DRY = process.argv.includes('--dry-run');
 const BUILD = !process.argv.includes('--upload-only');
+// After a run cut short by the host's rate limit: upload only these (checking the whole site again
+// is ~500 requests, which is what the limit counts).
+const ONLY = (() => {
+  const i = process.argv.indexOf('--only');
+  return i > 0 ? process.argv[i + 1].split(',').map((f) => f.trim()).filter(Boolean) : null;
+})();
 
 // ── Build, with the folder as the base path (set only for this export) ──
 const appJson = path.join(ROOT, 'app.json');
@@ -128,7 +135,10 @@ async function upload(rel) {
 }
 
 const todo = [];
-for (const rel of files) if (always(rel) || !(await published(rel))) todo.push(rel);
+if (ONLY) {
+  for (const rel of ONLY) if (!files.includes(rel)) throw new Error(`${rel} isn't in the build.`);
+  todo.push(...ONLY);
+} else for (const rel of files) if (always(rel) || !(await published(rel))) todo.push(rel);
 // The page last, so it never points at bundles that aren't there yet.
 todo.sort((a, b) => (a === 'index.html') - (b === 'index.html'));
 console.log(`${todo.length} file(s) to upload${DRY ? ' (dry run)' : ''}.`);
@@ -153,6 +163,6 @@ for (const rel of todo) {
 }
 // Check the site has every file, as built.
 const wrong = [];
-for (const rel of files) if (rel !== '.htaccess' && !(await published(rel))) wrong.push(rel);
+for (const rel of ONLY ?? files) if (rel !== '.htaccess' && !(await published(rel))) wrong.push(rel);
 if (wrong.length) throw new Error(`${wrong.length} file(s) not on the site as built, e.g. ${wrong.slice(0, 3).join(', ')}`);
 console.log(`Done, and checked: ${SITE}/${FOLDER}/`);
