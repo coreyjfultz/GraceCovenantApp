@@ -89,13 +89,22 @@ if (!UPLOAD || !AUTH || !REST) {
   process.exit(0);
 }
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Hostinger answers 429 when asked too much too fast: wait as long as it says (or longer each time). */
+const pause = (res, tries) => sleep(Math.max(Number(res.headers.get('retry-after')) * 1000 || 0, 15000 * tries));
+
 const always = (rel) => rel === 'index.html' || rel === '.htaccess' || rel.endsWith('.json') || !/[.-][0-9a-f]{8,}\./.test(rel);
 // On the site: really there, not the app's page answering in its place (as it did for a missing file
 // before the .htaccess above). A one-byte request also gives the size for scripts to compare.
 const published = async (rel) => {
   try {
-    const r = await fetch(`${SITE}/${FOLDER}/${rel}`, { headers: { Range: 'bytes=0-0', 'Accept-Encoding': 'identity' } });
-    await r.arrayBuffer();
+    let r;
+    for (let tries = 1; ; tries++) {
+      r = await fetch(`${SITE}/${FOLDER}/${rel}`, { headers: { Range: 'bytes=0-0', 'Accept-Encoding': 'identity' } });
+      await r.arrayBuffer();
+      if (r.status !== 429 || tries >= 6) break;
+      await pause(r, tries);
+    }
     if (!r.ok || (/text\/html/.test(r.headers.get('content-type') ?? '') && !rel.endsWith('.html'))) return false;
     const total = Number(r.headers.get('content-range')?.split('/')[1]);
     return !rel.endsWith('.js') || !total || total === fs.statSync(path.join(OUT, rel)).size;
@@ -104,10 +113,15 @@ const published = async (rel) => {
   }
 };
 const headers = { 'X-Auth': AUTH, 'X-Auth-Rest': REST, 'Tus-Resumable': '1.0.0' };
+class TooFast extends Error {}
 async function upload(rel) {
   const data = fs.readFileSync(path.join(OUT, rel));
   const url = `${UPLOAD}/${FOLDER}/${rel}?override=true`;
   const make = await fetch(url, { method: 'POST', headers: { ...headers, 'Upload-Length': String(data.length), 'Upload-Offset': '0' } });
+  if (make.status === 429) {
+    await make.text();
+    throw Object.assign(new TooFast(`${rel}: create failed (429, too many requests)`), { res: make });
+  }
   if (make.status !== 201) throw new Error(`${rel}: create failed (${make.status} ${await make.text()})`);
   const put = await fetch(url, { method: 'PATCH', headers: { ...headers, 'Content-Type': 'application/offset+octet-stream', 'Upload-Offset': '0' }, body: data });
   if (put.status !== 204) throw new Error(`${rel}: upload failed (${put.status} ${await put.text()})`);
@@ -126,8 +140,13 @@ for (const rel of todo) {
       await upload(rel);
       break;
     } catch (e) {
+      if (e instanceof TooFast && tries < 8) {
+        console.log(`  the host asks to slow down: waiting (${rel})`);
+        await pause(e.res, tries);
+        continue;
+      }
       if (tries >= 3) throw e;
-      await new Promise((r) => setTimeout(r, 2000 * tries));
+      await sleep(2000 * tries);
     }
   }
   if (++done % 25 === 0 || done === todo.length) console.log(`  uploaded ${done}/${todo.length}`);
