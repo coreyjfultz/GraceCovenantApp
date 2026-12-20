@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,638 of 9,710 pages, 241,472 corrections.  
+**Done:** 7,642 of 9,710 pages, 241,477 corrections.  
 **Still to read:** 123 books, 2,063 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-232 parts, 3,296 pages, 76,267 corrections
+233 parts, 3,300 pages, 76,272 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -441,6 +441,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Faith and Life — B. B. Warfield | 16 | 221 |
 | Fisher’s Catechism: The Assembly’s Shorter Catechism Explained — James Fisher and Ebenezer Erskine | 27 | 894 |
 | God's Goodness Vindicated — Richard Baxter | 2 | 12 |
+| Gospel Grounds and Evidences of the Faith of God’s Elect — John Owen | 4 | 5 |
 | Gospel Worship — Jeremiah Burroughs | 14 | 167 |
 | Grace: The Truth, Growth, and Different Degrees Thereof — Christopher Love | 8 | 148 |
 | Heaven Opened: The Riches of God’s Covenant of Grace — Richard Alleine | 15 | 99 |
