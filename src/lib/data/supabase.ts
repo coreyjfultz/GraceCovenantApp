@@ -487,6 +487,59 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       check(await sb.rpc('mark_conversation_read', { conversation: id }));
     },
 
+    async listHouseholds() {
+      const rows = check(await sb.from('households').select('*, members:household_members(*)').order('name')) as any[];
+      return rows.map((h) => ({ ...h, members: [...(h.members ?? [])].sort((a: any, b: any) => a.sort - b.sort) }));
+    },
+    async saveHousehold({ id, ...h }) {
+      if (id) {
+        check(await sb.from('households').update(h).eq('id', id));
+        return id;
+      }
+      return (check(await sb.from('households').insert(h).select('id').single()) as { id: string }).id;
+    },
+    async deleteHousehold(id) {
+      check(await sb.from('households').delete().eq('id', id));
+    },
+    async saveHouseholdMember({ id, ...m }) {
+      if (id) {
+        check(await sb.from('household_members').update(m).eq('id', id));
+        return id;
+      }
+      return (check(await sb.from('household_members').insert(m).select('id').single()) as { id: string }).id;
+    },
+    async deleteHouseholdMember(id) {
+      check(await sb.from('household_members').delete().eq('id', id));
+    },
+
+    async listAttendance(from, to) {
+      const rows = check(
+        await sb.from('attendance_services').select('*, marks:attendance_marks(person_id)').gte('date', from).lte('date', to).order('date', { ascending: false }).order('kind'),
+      ) as any[];
+      return rows.map(({ marks, created_by: _c, created_at: _a, updated_at: _u, ...s }) => ({ ...s, present: (marks ?? []).map((m: any) => m.person_id) }));
+    },
+    async getAttendance(id) {
+      const row = check(await sb.from('attendance_services').select('*, marks:attendance_marks(person_id)').eq('id', id).maybeSingle()) as any;
+      if (!row) return null;
+      const { marks, created_by: _c, created_at: _a, updated_at: _u, ...s } = row;
+      return { ...s, present: (marks ?? []).map((m: any) => m.person_id) };
+    },
+    async saveAttendanceService({ id, ...s }) {
+      if (id) {
+        check(await sb.from('attendance_services').update(s).eq('id', id));
+        return id;
+      }
+      return (check(await sb.from('attendance_services').insert(s).select('id').single()) as { id: string }).id;
+    },
+    async deleteAttendanceService(id) {
+      check(await sb.from('attendance_services').delete().eq('id', id));
+    },
+    async setPresent(serviceId, personIds, present) {
+      if (!personIds.length) return;
+      if (present) check(await sb.from('attendance_marks').upsert(personIds.map((p) => ({ service_id: serviceId, person_id: p })), { onConflict: 'service_id,person_id', ignoreDuplicates: true }));
+      else check(await sb.from('attendance_marks').delete().eq('service_id', serviceId).in('person_id', personIds));
+    },
+
     async listResources() {
       return check(await sb.from('resources').select('*').order('category').order('sort').order('title'));
     },

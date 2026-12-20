@@ -7,6 +7,8 @@ export type Person = Meta & {
   name: string;
   /** Who else is in the household: "Tom and Anne; Ben (9), Lucy (6)". */
   household: string;
+  /** Their family in the church directory (docs/DIRECTORY.md), when the pastor has made one: who is in it comes from there. */
+  household_id?: string | null;
   /** Private notes: what to pray for, what is going on. */
   notes: string;
   /** Their app account, if they have one, so their prayer requests show with them. */

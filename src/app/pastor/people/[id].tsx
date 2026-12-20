@@ -6,6 +6,7 @@ import { DayChips, DeskScreen, ReminderRow } from '@/components/pastoral/parts';
 import { PrayerCard } from '@/components/PrayerCard';
 import { Button, Chip, Empty, Field, Group, ListItem, Loading, Row, Section, Txt } from '@/components/ui';
 import { api } from '@/lib/data';
+import { ageOf, byFamily, familySummary, fullName, relationLabel, sortMembers, statusLabel, useDirectory } from '@/lib/directory';
 import { confirm } from '@/lib/dialogs';
 import { formatDate, parseLocalDate, WEEKDAYS } from '@/lib/format';
 import { addDays, ymd } from '@/lib/pastoral/rhythm';
@@ -35,6 +36,14 @@ function PersonView() {
   const [linking, setLinking] = useState(false);
   const members = useAsync(() => (linking || p?.member_id ? api.listMembers() : Promise.resolve([])), [linking, p?.member_id], ['members']);
   const requests = useAsync(() => (p?.member_id ? api.listPrayerRequests('pastor') : Promise.resolve([])), [p?.member_id], ['prayer']);
+  const [choosing, setChoosing] = useState(false);
+  const dir = useDirectory(!!p?.household_id || choosing);
+  const family = p?.household_id ? dir.data?.find((h) => h.id === p.household_id) : undefined;
+  const summary = family ? familySummary(family) : null;
+  // The family was changed in the directory (by the pastor or an administrator): keep the list's line in step.
+  useEffect(() => {
+    if (p && summary !== null && summary !== p.household) update<Person>(p.id, (x) => ({ ...x, household: summary }));
+  }, [p, summary, update]);
 
   if (!ready) return <Loading />;
   if (!p) return <Empty icon="person-outline" title="Not found" action={<Button title="Congregation" onPress={() => router.replace('/pastor/people')} />} />;
@@ -48,7 +57,78 @@ function PersonView() {
 
   return (
     <>
-      <Details key={p.id} p={p} onSave={set} />
+      <Details key={p.id} p={p} onSave={set} linked={!!p.household_id} />
+
+      <Section title="Family">
+        {p.household_id ? (
+          family ? (
+            <>
+              <Group>
+                {sortMembers(family.members.filter((m) => !m.archived)).map((m, i, all) => {
+                  const age = ageOf(m.birth_date);
+                  return (
+                    <ListItem
+                      key={m.id}
+                      icon={m.relation === 'head' ? 'person' : m.relation === 'wife' || m.relation === 'husband' ? 'person-outline' : 'happy-outline'}
+                      title={fullName(m)}
+                      subtitle={[relationLabel(m.relation), age !== null ? String(age) : '', m.status === 'member' ? '' : statusLabel(m.status)].filter(Boolean).join(' · ')}
+                      last={i === all.length - 1}
+                    />
+                  );
+                })}
+              </Group>
+              <Row wrap style={{ marginTop: space.sm }}>
+                <Button small variant="secondary" icon="create-outline" title="Edit the family" onPress={() => router.push({ pathname: '/directory/[id]', params: { id: family.id } })} />
+                <Button small variant="ghost" title="Unlink" onPress={() => set((x) => ({ ...x, household_id: null }))} />
+              </Row>
+            </>
+          ) : dir.data ? (
+            <Row wrap>
+              <Txt variant="small" style={{ flex: 1 }}>The family is no longer in the church directory.</Txt>
+              <Button small variant="ghost" title="Unlink" onPress={() => set((x) => ({ ...x, household_id: null }))} />
+            </Row>
+          ) : dir.error ? (
+            <Txt variant="small">{dir.error}</Txt>
+          ) : (
+            <Loading />
+          )
+        ) : choosing ? (
+          dir.data ? (
+            <>
+              <Group>
+                {dir.data
+                  .filter((h) => !h.archived && !people.some((x) => x.household_id === h.id))
+                  .sort(byFamily)
+                  .map((h, i, all) => (
+                    <ListItem
+                      key={h.id}
+                      title={h.name}
+                      subtitle={familySummary(h) || null}
+                      onPress={() => {
+                        set((x) => ({ ...x, household_id: h.id, household: familySummary(h) }));
+                        setChoosing(false);
+                      }}
+                      last={i === all.length - 1}
+                    />
+                  ))}
+              </Group>
+              <Button small variant="ghost" title="Cancel" style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => setChoosing(false)} />
+            </>
+          ) : (
+            <Loading />
+          )
+        ) : (
+          <>
+            <Txt variant="small" style={{ marginBottom: space.sm }}>
+              Put them in the church directory as a family: the head of the household, his wife and their children, with birthdays. Administrators see the family and take attendance by it; your notes here stay private.
+            </Txt>
+            <Row wrap>
+              <Button small icon="people-outline" title="Make a family record" onPress={() => router.push({ pathname: '/directory/[id]', params: { id: 'new', person: p.id } })} />
+              <Button small variant="secondary" icon="link-outline" title="Link to a family in the directory" onPress={() => setChoosing(true)} />
+            </Row>
+          </>
+        )}
+      </Section>
 
       <Section title="Prayed for on">
         <DayChips value={p.day} onChange={(d) => d !== null && set((x) => ({ ...x, day: d }))} />
@@ -132,7 +212,7 @@ function PersonView() {
 }
 
 /** Name, household and notes, saved as you type. */
-function Details({ p, onSave }: { p: Person; onSave: (change: (x: Person) => Person) => void }) {
+function Details({ p, onSave, linked }: { p: Person; onSave: (change: (x: Person) => Person) => void; linked: boolean }) {
   const [v, setV] = useState({ name: p.name, household: p.household, notes: p.notes });
   const pending = useRef<Partial<Person> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -156,7 +236,7 @@ function Details({ p, onSave }: { p: Person; onSave: (change: (x: Person) => Per
   return (
     <>
       <Field label="Name" value={v.name} onChangeText={(t) => edit('name', t)} onBlur={flush} />
-      <Field label="Household" value={v.household} onChangeText={(t) => edit('household', t)} onBlur={flush} placeholder="Tom and Anne; Ben (9), Lucy (6)" />
+      {linked ? null : <Field label="Household" value={v.household} onChangeText={(t) => edit('household', t)} onBlur={flush} placeholder="Tom and Anne; Ben (9), Lucy (6)" />}
       <Field label="Notes (private)" value={v.notes} onChangeText={(t) => edit('notes', t)} onBlur={flush} multiline placeholder="What to pray for, what is going on, what they asked you to remember" style={{ minHeight: 140 }} />
     </>
   );

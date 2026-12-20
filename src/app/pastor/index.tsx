@@ -68,6 +68,8 @@ function Today() {
       <Txt variant="title">{formatLongDate(now)}</Txt>
       <Row wrap style={{ marginTop: space.md }}>
         <Chip icon="people-outline" label={`Congregation · ${people.filter((p) => !p.archived).length}`} onPress={() => router.push('/pastor/people')} />
+        <Chip icon="home-outline" label="Directory" onPress={() => router.push('/directory')} />
+        <Chip icon="checkbox-outline" label="Attendance" onPress={() => router.push('/attendance')} />
         <Chip icon="alarm-outline" label="Reminders" onPress={() => router.push('/pastor/reminders')} />
         <Chip icon="options-outline" label="Rhythm & notifications" onPress={() => router.push('/pastor/rhythm')} />
         <Chip icon="calendar-number-outline" label="Services" onPress={() => router.push('/services')} />

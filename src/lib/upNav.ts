@@ -6,7 +6,7 @@
 
 /** Folders with a page of their own ([x]: any one segment). */
 const LISTS = [
-  'admin', 'closet', 'closet/journal', 'doctrine', 'events', 'hymnal', 'library/[x]', 'live', 'pastor', 'pastor/people',
+  'admin', 'attendance', 'closet', 'closet/journal', 'directory', 'doctrine', 'events', 'hymnal', 'library/[x]', 'live', 'pastor', 'pastor/people',
   'prayer', 'sermons', 'services', 'services/[x]', 'study', 'topics', 'workshop', 'workshop/[x]',
 ].map((p) => p.split('/'));
 

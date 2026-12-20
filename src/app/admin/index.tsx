@@ -12,6 +12,8 @@ export default function Admin() {
 
   const items: { title: string; subtitle: string; icon: IconName; href: Href; badge?: number }[] = [
     { title: 'Members', subtitle: 'Approve new accounts, guests, assign roles', icon: 'people-outline', href: '/admin/members', badge: pending || undefined },
+    { title: 'Church directory', subtitle: 'Families: heads of households, wives, children, birthdays', icon: 'home-outline', href: '/directory' },
+    { title: 'Attendance', subtitle: 'Take attendance at services; who hasn’t been seen lately', icon: 'checkbox-outline', href: '/attendance' },
     { title: 'Roles', subtitle: 'Let members do some admin jobs: sermons, live streaming…', icon: 'key-outline', href: '/admin/roles' },
     { title: 'Live streaming', subtitle: 'OBS to YouTube, Facebook, the website and app at once', icon: 'radio-outline', href: '/admin/live' },
     { title: 'Post a sermon outline', subtitle: 'Before the service, for members to take notes with', icon: 'headset-outline', href: '/admin/sermon' },

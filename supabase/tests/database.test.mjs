@@ -306,7 +306,35 @@ await as('admin', `insert into member_roles (user_id, role_id) values ($1, $2)`,
 ok('a role does nothing for a guest', (await as('gina', `select my_permissions() p`)).rows[0].p.length === 0 && (await as('gina', `select * from live_settings`)).rows.length === 0);
 await as('admin', `delete from custom_roles where id = $1`, [tech]);
 ok('deleting the role takes it away', (await as('bob', `select can('livestream') c`)).rows[0].c === false && (await q(`select count(*)::int n from member_roles`)).rows[0].n === 0);
-ok('admins may do everything', (await as('admin', `select my_permissions() p`)).rows[0].p.length === 5);
+ok('admins may do everything', (await as('admin', `select my_permissions() p`)).rows[0].p.length === 7);
+
+// the church directory of families, and attendance
+const fam = (await as('pastor', `insert into households (name, phone) values ('The Reed family', '555-0101') returning id`)).rows[0].id;
+const tom = (await as('pastor', `insert into household_members (household_id, first_name, last_name, relation) values ($1, 'Tom', 'Reed', 'head') returning id`, [fam])).rows[0].id;
+const anne = (await as('admin', `insert into household_members (household_id, first_name, last_name, relation, birth_date) values ($1, 'Anne', 'Reed', 'wife', '1988-04-02') returning id`, [fam])).rows[0].id;
+ok('the pastor and admins keep the families', (await as('admin', `select * from household_members where household_id = $1`, [fam])).rows.length === 2);
+await expectFail('a place in the household that does not exist', () => as('pastor', `insert into household_members (household_id, first_name, relation) values ($1, 'X', 'cousin')`, [fam]));
+ok('members do not see the directory', (await as('alice', `select * from households`)).rows.length === 0 && (await as('alice', `select * from household_members`)).rows.length === 0);
+await expectFail('a member adding a family', () => as('alice', `insert into households (name) values ('Mine')`));
+const svc = (await as('admin', `insert into attendance_services (date, kind) values ('2026-12-20', 'lords-day-am') returning id`)).rows[0].id;
+await as('admin', `insert into attendance_marks (service_id, person_id) values ($1, $2), ($1, $3)`, [svc, tom, anne]);
+ok('two marked present', (await as('pastor', `select count(*)::int n from attendance_marks where service_id = $1`, [svc])).rows[0].n === 2);
+await expectFail('the same service twice', () => as('admin', `insert into attendance_services (date, kind) values ('2026-12-20', 'lords-day-am')`));
+ok('members do not see attendance', (await as('alice', `select * from attendance_services`)).rows.length === 0 && (await as('alice', `select * from attendance_marks`)).rows.length === 0);
+await expectFail('a member taking attendance', () => as('alice', `insert into attendance_marks (service_id, person_id) values ($1, $2)`, [svc, tom]));
+const door = (await as('admin', `insert into custom_roles (name, permissions) values ('Door', '{attendance}') returning id`)).rows[0].id;
+await as('admin', `insert into member_roles (user_id, role_id) values ($1, $2)`, [U.alice, door]);
+ok('with the attendance role: the names show', (await as('alice', `select * from household_members`)).rows.length === 2);
+await as('alice', `delete from attendance_marks where service_id = $1 and person_id = $2`, [svc, anne]);
+ok('the door team takes attendance', (await q(`select count(*)::int n from attendance_marks where service_id = $1`, [svc])).rows[0].n === 1);
+ok('the door team cannot change a family', (await as('alice', `update households set name = 'Changed' where id = $1 returning id`, [fam])).rows.length === 0);
+const vis = (await as('alice', `insert into households (name) values ('The Visiting family') returning id`)).rows[0].id;
+await as('alice', `insert into household_members (household_id, first_name, status) values ($1, 'Val', 'visitor')`, [vis]);
+await expectFail('the door team adding someone as a member', () => as('alice', `insert into household_members (household_id, first_name, status) values ($1, 'Mo', 'member')`, [vis]));
+await as('admin', `delete from custom_roles where id = $1`, [door]);
+ok('without the role the directory is gone again', (await as('alice', `select * from households`)).rows.length === 0);
+await as('pastor', `delete from household_members where id = $1`, [tom]);
+ok('removing someone removes their attendance', (await q(`select count(*)::int n from attendance_marks where service_id = $1`, [svc])).rows[0].n === 0);
 
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));

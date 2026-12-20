@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { DeskScreen } from '@/components/pastoral/parts';
 import { Button, Card, Field, Group, ListItem, Loading, Note, Row, Section, Txt } from '@/components/ui';
 import { api } from '@/lib/data';
+import { byFamily, familySummary, useDirectory } from '@/lib/directory';
 import { confirm, notify } from '@/lib/dialogs';
 import { formatDate, parseLocalDate, WEEKDAYS } from '@/lib/format';
 import { rebalance, ymd } from '@/lib/pastoral/rhythm';
@@ -37,7 +38,7 @@ function PeopleList() {
   const { people, rhythm, addPerson, update, ready } = usePastoral();
   const { colors } = useTheme();
   const [q, setQ] = useState('');
-  const [mode, setMode] = useState<null | 'one' | 'many' | 'members'>(null);
+  const [mode, setMode] = useState<null | 'one' | 'many' | 'members' | 'directory'>(null);
   const [name, setName] = useState('');
   const [household, setHousehold] = useState('');
   const [notes, setNotes] = useState('');
@@ -45,6 +46,7 @@ function PeopleList() {
   const [busy, setBusy] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const members = useAsync(() => (mode === 'members' ? api.listMembers() : Promise.resolve([])), [mode], ['members']);
+  const dir = useDirectory(mode === 'directory');
 
   if (!ready) return <Loading />;
   const active = people.filter((p) => !p.archived);
@@ -87,7 +89,9 @@ function PeopleList() {
       </Txt>
 
       <Row wrap style={{ marginTop: space.md }}>
-        <Button small icon="person-add-outline" title="Add someone" variant={mode === 'one' ? 'primary' : 'secondary'} onPress={() => setMode(mode === 'one' ? null : 'one')} />
+        <Button small icon="people-outline" title="Add a family" onPress={() => router.push({ pathname: '/directory/[id]', params: { id: 'new', prayer: '1' } })} />
+        <Button small icon="person-add-outline" title="Add one person" variant={mode === 'one' ? 'primary' : 'secondary'} onPress={() => setMode(mode === 'one' ? null : 'one')} />
+        <Button small icon="home-outline" title="From the directory" variant={mode === 'directory' ? 'primary' : 'secondary'} onPress={() => setMode(mode === 'directory' ? null : 'directory')} />
         <Button small icon="list-outline" title="Add several at once" variant={mode === 'many' ? 'primary' : 'secondary'} onPress={() => setMode(mode === 'many' ? null : 'many')} />
         <Button small icon="phone-portrait-outline" title="From app members" variant={mode === 'members' ? 'primary' : 'secondary'} onPress={() => setMode(mode === 'members' ? null : 'members')} />
       </Row>
@@ -113,13 +117,45 @@ function PeopleList() {
             multiline
             style={{ minHeight: 180 }}
             placeholder={'The Reed family: Tom, Anne, Ben, Lucy\nMargaret Ellis\nThe Carters: James and Ruth'}
-            hint="Copy them from the church directory if you like. Anything after a colon is kept as the household."
+            hint="Anything after a colon is kept as the household. Each one’s page can then make it a family in the church directory."
           />
           <Row>
             <Button title="Add them" icon="add" onPress={addMany} loading={busy} disabled={!many.trim()} />
             <Button title="Cancel" variant="ghost" onPress={() => setMode(null)} />
           </Row>
         </Card>
+      ) : null}
+
+      {mode === 'directory' ? (
+        <Section title="Families in the church directory">
+          {dir.error && !dir.data ? <Txt variant="small">{dir.error}</Txt> : null}
+          {dir.loading && !dir.data ? <Loading /> : null}
+          {dir.data ? (
+            (() => {
+              const linked = new Set(people.map((p) => p.household_id).filter(Boolean));
+              const left = dir.data.filter((h) => !h.archived && !linked.has(h.id)).sort(byFamily);
+              return left.length ? (
+                <Group>
+                  {left.map((h, i) => (
+                    <ListItem
+                      key={h.id}
+                      icon="person-add-outline"
+                      title={h.name}
+                      subtitle={familySummary(h) || 'Add to my list'}
+                      onPress={async () => {
+                        const p = await addPerson({ name: h.name, household: familySummary(h), household_id: h.id, member_id: h.members.find((m) => m.relation === 'head')?.member_id ?? null });
+                        notify('Added', `${p.name} will be prayed for on ${WEEKDAYS[p.day]}s.`);
+                      }}
+                      last={i === left.length - 1}
+                    />
+                  ))}
+                </Group>
+              ) : (
+                <Txt variant="small">{dir.data.length ? 'Every family in the directory is on your list.' : 'The directory is empty. “Add a family” puts a family in it and on your list.'}</Txt>
+              );
+            })()
+          ) : null}
+        </Section>
       ) : null}
 
       {mode === 'members' ? (
@@ -176,7 +212,7 @@ function PeopleList() {
           </View>
         </>
       ) : mode === null ? (
-        <Note icon="people-outline">Start with “Add several at once” and paste in the church directory. Families are spread across Monday to Saturday for you.</Note>
+        <Note icon="people-outline">Start with “Add a family”: the head of the household, his wife and their children go into the church directory and onto your list. Or paste a list with “Add several at once”. Families are spread across Monday to Saturday for you.</Note>
       ) : null}
 
       {archived.length ? (
