@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,617 of 9,710 pages, 241,371 corrections.  
+**Done:** 7,620 of 9,710 pages, 241,394 corrections.  
 **Still to read:** 130 books, 2,089 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-226 parts, 3,275 pages, 76,166 corrections
+227 parts, 3,278 pages, 76,189 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -560,6 +560,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Returning Backslider — Richard Sibbes | 17 | 91 |
 | The Right Method for a Settled Peace of Conscience and Spiritual Comfort — Richard Baxter | 18 | 126 |
 | The Savoy Declaration of Faith and Order — Congregational Churches in England (John Owen, Thomas Goodwin and others) | 4 | 12 |
+| The Second London Baptist Confession of Faith (1689) — Particular Baptist Churches of England and Wales | 3 | 23 |
 | The Sincere Convert — Thomas Shepard | 8 | 101 |
 | The Smalcald Articles — Martin Luther | 2 | 5 |
 | The Small Catechism — Martin Luther | 1 | 5 |
