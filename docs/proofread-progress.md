@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,626 of 9,710 pages, 241,420 corrections.  
-**Still to read:** 128 books, 2,083 pages.
+**Done:** 7,630 of 9,710 pages, 241,431 corrections.  
+**Still to read:** 123 books, 2,063 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-229 parts, 3,284 pages, 76,215 corrections
+230 parts, 3,288 pages, 76,226 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -473,6 +473,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Of Domestical Duties — William Gouge | 37 | 253 |
 | Only a Prayer-Meeting! — C. H. Spurgeon | 13 | 200 |
 | Personal Declension and Revival of Religion in the Soul — Octavius Winslow | 10 | 355 |
+| Power Through Prayer — E. M. Bounds | 4 | 11 |
 | Prayers for the Use of Families — William Jay | 13 | 916 |
 | Precious Remedies Against Satan's Devices — Thomas Brooks | 7 | 463 |
 | Religion Our True Interest — Thomas Watson | 6 | 44 |
@@ -604,7 +605,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - God’s Way of Peace — Horatius Bonar (5 pages)
 - The Essentials of Prayer — E. M. Bounds (5 pages)
 - The Necessity of Prayer — E. M. Bounds (5 pages)
-- Power Through Prayer — E. M. Bounds (4 pages)
 - Prayer and Praying Men — E. M. Bounds (5 pages)
 - Purpose in Prayer — E. M. Bounds (5 pages)
 - The Reality of Prayer — E. M. Bounds (5 pages)
@@ -629,7 +629,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
-- Resolutions, Diary and Personal Narrative — Jonathan Edwards (4 pages)
 - Selected Sermons — Jonathan Edwards (8 pages)
 - The Fountain of Life Opened Up, Volume 1 — John Flavel (15 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
@@ -676,10 +675,8 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Display of Arminianism — John Owen (9 pages)
 - A Dissertation on Divine Justice — John Owen (11 pages)
 - A Treatise of the Dominion of Sin and Grace — John Owen (5 pages)
-- The Duty of Pastors and People Distinguished — John Owen (4 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
-- Gospel Grounds and Evidences of the Faith of God’s Elect — John Owen (4 pages)
 - The Work of the Holy Spirit in Prayer — John Owen (9 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - Indwelling Sin in Believers — John Owen (13 pages)
@@ -705,7 +702,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - The Saints' Everlasting Rest — Richard Baxter (16 pages)
-- The Life of God in the Soul of Man — Henry Scougal (4 pages)
 - Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (7 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
