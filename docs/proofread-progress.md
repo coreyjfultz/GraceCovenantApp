@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,611 of 9,710 pages, 241,360 corrections.  
-**Still to read:** 133 books, 2,098 pages.
+**Done:** 7,614 of 9,710 pages, 241,366 corrections.  
+**Still to read:** 130 books, 2,089 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-224 parts, 3,269 pages, 76,155 corrections
+225 parts, 3,272 pages, 76,161 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -447,6 +447,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | How We May Read the Scriptures with Most Spiritual Profit — Thomas Watson | 1 | 6 |
 | Human Nature in Its Fourfold State — Thomas Boston | 26 | 2,438 |
 | Hymns of Praise: Hosannah to the Son of David and Gloria in Excelsis — William Williams (Pantycelyn) | 3 | 92 |
+| I Will Pray with the Spirit (A Discourse Touching Prayer) — John Bunyan | 3 | 6 |
 | Keach's Catechism (The Baptist Catechism) — Benjamin Keach | 1 | 10 |
 | Knots Untied — J. C. Ryle | 25 | 1,195 |
 | Lectures on Female Scripture Characters — William Jay | 14 | 1,090 |
@@ -609,7 +610,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Treatise of the Fear of God — John Bunyan (8 pages)
 - The Holy War — John Bunyan (14 pages)
 - The Jerusalem Sinner Saved — John Bunyan (5 pages)
-- I Will Pray with the Spirit (A Discourse Touching Prayer) — John Bunyan (3 pages)
 - A Call to the Unconverted — Richard Baxter (7 pages)
 - Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (14 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
@@ -642,11 +642,9 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge (11 pages)
 - The Scots Worthies — John Howie (35 pages)
-- The Second London Baptist Confession of Faith (1689) — Particular Baptist Churches of England and Wales (3 pages)
 - To the Christian Nobility of the German Nation — Martin Luther (5 pages)
 - On the Babylonish Captivity of the Church — Martin Luther (7 pages)
 - The Bondage of the Will — Martin Luther (17 pages)
-- Concerning Christian Liberty — Martin Luther (3 pages)
 - A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther (12 pages)
 - The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
 - A Treatise on Good Works — Martin Luther (5 pages)

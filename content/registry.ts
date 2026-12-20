@@ -225,7 +225,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "bunyan-fear-of-god": {"path":"library/bunyan-fear-of-god.ec18dda45b.book","bytes":296499},
   "bunyan-come-and-welcome": {"path":"library/bunyan-come-and-welcome.78cde7f718.book","bytes":326220},
   "grace-abounding": require("./library/grace-abounding.book"),
-  "bunyan-prayer": {"path":"library/bunyan-prayer.1b05c3e1c9.book","bytes":102108},
+  "bunyan-prayer": {"path":"library/bunyan-prayer.9255270f3c.book","bytes":102111},
   "bunyan-holy-war": {"path":"library/bunyan-holy-war.31b75032ba.book","bytes":543911},
   "bunyan-jerusalem-sinner-saved": {"path":"library/bunyan-jerusalem-sinner-saved.512009f797.book","bytes":192954},
   "pilgrims-progress": require("./library/pilgrims-progress.book"),
