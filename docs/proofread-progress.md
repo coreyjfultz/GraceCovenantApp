@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,630 of 9,710 pages, 241,431 corrections.  
+**Done:** 7,634 of 9,710 pages, 241,455 corrections.  
 **Still to read:** 123 books, 2,063 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-230 parts, 3,288 pages, 76,226 corrections
+231 parts, 3,292 pages, 76,250 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -477,6 +477,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Prayers for the Use of Families — William Jay | 13 | 916 |
 | Precious Remedies Against Satan's Devices — Thomas Brooks | 7 | 463 |
 | Religion Our True Interest — Thomas Watson | 6 | 44 |
+| Resolutions, Diary and Personal Narrative — Jonathan Edwards | 4 | 24 |
 | Secret Prayer Successfully Managed — Samuel Lee | 3 | 18 |
 | Selected Works — Ulrich Zwingli | 5 | 66 |
 | Sermons on 2 Corinthians 5 — Thomas Manton | 32 | 297 |
