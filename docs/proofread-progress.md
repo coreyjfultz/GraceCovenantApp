@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,642 of 9,710 pages, 241,477 corrections.  
+**Done:** 7,646 of 9,710 pages, 241,510 corrections.  
 **Still to read:** 123 books, 2,063 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-233 parts, 3,300 pages, 76,272 corrections
+234 parts, 3,304 pages, 76,305 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -539,6 +539,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Life and Death of Joseph Alleine, with His Christian Letters — Joseph Alleine | 16 | 312 |
 | The Life of Faith, Volume 1 — Richard Baxter | 18 | 120 |
 | The Life of Faith, Volume 2 — Richard Baxter | 17 | 134 |
+| The Life of God in the Soul of Man — Henry Scougal | 4 | 33 |
 | The Marrow of Modern Divinity, with Notes by Thomas Boston — Edward Fisher | 24 | 825 |
 | The Marrow of Sacred Divinity — William Ames | 18 | 298 |
 | The Mischief of Sin — Thomas Watson | 3 | 7 |

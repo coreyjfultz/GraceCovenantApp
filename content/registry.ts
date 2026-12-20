@@ -194,7 +194,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "whitefield-sermons-1": {"path":"library/whitefield-sermons-1.921e52245a.book","bytes":948328},
   "whitefield-sermons-2": {"path":"library/whitefield-sermons-2.ccc03dcc11.book","bytes":910855},
   "belgic-confession": require("./library/belgic-confession.book"),
-  "scougal-life-of-god": {"path":"library/scougal-life-of-god.da933dae7c.book","bytes":127052},
+  "scougal-life-of-god": {"path":"library/scougal-life-of-god.8c58033c10.book","bytes":127067},
   "scudder-christians-daily-walk": {"path":"library/scudder-christians-daily-walk.2a51832cb2.book","bytes":671641},
   "bavinck-philosophy-of-revelation": {"path":"library/bavinck-philosophy-of-revelation.565c727e31.book","bytes":565775},
   "bonar-gods-way-of-peace": {"path":"library/bonar-gods-way-of-peace.cd5a676779.book","bytes":169687},

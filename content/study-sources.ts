@@ -2496,7 +2496,7 @@ export const doctrineSources: Record<string, ContentSource> = {
   "love-to-god": {"path":"study/doctrines/love-to-god.6a990ea53e.dat","bytes":112190},
   "fear-of-god": {"path":"study/doctrines/fear-of-god.9d48b1f0b6.dat","bytes":70879},
   "hope": {"path":"study/doctrines/hope.cc72f2119d.dat","bytes":31978},
-  "humility": {"path":"study/doctrines/humility.1de0706a09.dat","bytes":112777},
+  "humility": {"path":"study/doctrines/humility.42526b4eca.dat","bytes":112777},
   "backsliding": {"path":"study/doctrines/backsliding.5797b21bc3.dat","bytes":58621},
   "sabbath": {"path":"study/doctrines/sabbath.30593a42b6.dat","bytes":128326},
   "church": {"path":"study/doctrines/church.575adef2e1.dat","bytes":142018},
