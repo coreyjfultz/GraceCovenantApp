@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,614 of 9,710 pages, 241,366 corrections.  
+**Done:** 7,617 of 9,710 pages, 241,371 corrections.  
 **Still to read:** 130 books, 2,089 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-225 parts, 3,272 pages, 76,161 corrections
+226 parts, 3,275 pages, 76,166 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -425,6 +425,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Christ the Fountain of Life — John Cotton | 14 | 70 |
 | Colloquia Peripatetica — John Duncan | 9 | 232 |
 | Commentary on the Heidelberg Catechism — Zacharias Ursinus | 57 | 3,131 |
+| Concerning Christian Liberty — Martin Luther | 3 | 5 |
 | Confirmation and Restauration the Necessary Means of Reformation and Reconciliation — Richard Baxter | 12 | 183 |
 | Considerations of the Existence of God and of the Immortality of the Soul — William Bates | 6 | 36 |
 | Correction, Instruction: A Treatise of Afflictions — Thomas Case | 7 | 92 |

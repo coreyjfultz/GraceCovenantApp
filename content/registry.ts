@@ -319,7 +319,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "luther-commentary-on-galatians": {"path":"library/luther-commentary-on-galatians.b02ab2635f.book","bytes":476930},
   "luther-simple-way-to-pray": {"path":"library/luther-simple-way-to-pray.aee12726c2.book","bytes":42151},
   "luther-good-works": {"path":"library/luther-good-works.61d971d08a.book","bytes":195722},
-  "luther-christian-liberty": {"path":"library/luther-christian-liberty.f06556d644.book","bytes":100977},
+  "luther-christian-liberty": {"path":"library/luther-christian-liberty.b816230587.book","bytes":100985},
   "luther-babylonian-captivity": {"path":"library/luther-babylonian-captivity.70c431b527.book","bytes":246002},
   "luther-sermons": {"path":"library/luther-sermons.39f83f8b23.book","bytes":172445},
   "luther-table-talk": {"path":"library/luther-table-talk.e4ba944faa.book","bytes":776304},
