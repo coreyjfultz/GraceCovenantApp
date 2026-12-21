@@ -197,7 +197,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "scougal-life-of-god": {"path":"library/scougal-life-of-god.8c58033c10.book","bytes":127067},
   "scudder-christians-daily-walk": {"path":"library/scudder-christians-daily-walk.2a51832cb2.book","bytes":671641},
   "bavinck-philosophy-of-revelation": {"path":"library/bavinck-philosophy-of-revelation.565c727e31.book","bytes":565775},
-  "bonar-gods-way-of-peace": {"path":"library/bonar-gods-way-of-peace.cd5a676779.book","bytes":169687},
+  "bonar-gods-way-of-peace": {"path":"library/bonar-gods-way-of-peace.5899c7e086.book","bytes":169644},
   "bonar-everlasting-righteousness": {"path":"library/bonar-everlasting-righteousness.dc4367d010.book","bytes":273970},
   "ambrose-looking-unto-jesus-1": {"path":"library/ambrose-looking-unto-jesus-1.88d47a3865.book","bytes":799007},
   "ambrose-looking-unto-jesus-2": {"path":"library/ambrose-looking-unto-jesus-2.ef40e85a69.book","bytes":1011094},
