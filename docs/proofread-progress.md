@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,656 of 9,710 pages, 241,578 corrections.  
+**Done:** 7,661 of 9,710 pages, 241,602 corrections.  
 **Still to read:** 119 books, 2,043 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-236 parts, 3,314 pages, 76,373 corrections
+237 parts, 3,319 pages, 76,397 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -521,6 +521,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Doctrine of Repentance — Thomas Watson | 5 | 37 |
 | The Duty of Pastors and People Distinguished — John Owen | 4 | 17 |
 | The Duty of Self-Denial — Thomas Watson | 2 | 10 |
+| The Essentials of Prayer — E. M. Bounds | 5 | 24 |
 | The Everlasting Righteousness — Horatius Bonar | 7 | 290 |
 | The Evil of Evils, or the Exceeding Sinfulness of Sin — Jeremiah Burroughs | 16 | 168 |
 | The Existence and Attributes of God, Part 1 — Stephen Charnock | 48 | 302 |

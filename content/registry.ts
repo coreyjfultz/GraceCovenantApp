@@ -182,7 +182,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "bounds-power-through-prayer": require("./library/bounds-power-through-prayer.book"),
   "bounds-prayer-and-praying-men": {"path":"library/bounds-prayer-and-praying-men.0fa9af88bc.book","bytes":195067},
   "bounds-purpose-in-prayer": {"path":"library/bounds-purpose-in-prayer.bba5b35b04.book","bytes":199215},
-  "bounds-essentials-of-prayer": {"path":"library/bounds-essentials-of-prayer.5db97b38fe.book","bytes":186584},
+  "bounds-essentials-of-prayer": {"path":"library/bounds-essentials-of-prayer.4d0a3e657f.book","bytes":186595},
   "bounds-necessity-of-prayer": {"path":"library/bounds-necessity-of-prayer.d83adbd989.book","bytes":183968},
   "bounds-reality-of-prayer": {"path":"library/bounds-reality-of-prayer.32f8edd3c4.book","bytes":180012},
   "bounds-weapon-of-prayer": {"path":"library/bounds-weapon-of-prayer.6cfd378b6d.book","bytes":215581},
