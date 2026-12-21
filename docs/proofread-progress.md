@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,661 of 9,710 pages, 241,602 corrections.  
+**Done:** 7,666 of 9,710 pages, 241,614 corrections.  
 **Still to read:** 119 books, 2,043 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-237 parts, 3,319 pages, 76,397 corrections
+238 parts, 3,324 pages, 76,409 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -549,6 +549,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Mischiefs of Self-Ignorance and the Benefits of Self-Acquaintance — Richard Baxter | 17 | 294 |
 | The Mute Christian under the Smarting Rod — Thomas Brooks | 10 | 79 |
 | The Mystery of Providence — John Flavel | 11 | 161 |
+| The Necessity of Prayer — E. M. Bounds | 5 | 12 |
 | The New Park Street Pulpit, Volume 1 (1855) — C. H. Spurgeon | 45 | 803 |
 | The New Park Street Pulpit, Volume 2 (1856) — C. H. Spurgeon | 44 | 808 |
 | The New Park Street Pulpit, Volume 3 (1857) — C. H. Spurgeon | 48 | 634 |
