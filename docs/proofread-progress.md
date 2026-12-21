@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,646 of 9,710 pages, 241,510 corrections.  
-**Still to read:** 123 books, 2,063 pages.
+**Done:** 7,651 of 9,710 pages, 241,533 corrections.  
+**Still to read:** 119 books, 2,043 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-234 parts, 3,304 pages, 76,305 corrections
+235 parts, 3,309 pages, 76,328 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -389,6 +389,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Treatise of Knowledge and Love Compared — Richard Baxter | 17 | 47 |
 | A Treatise of Self-Denial — Richard Baxter | 22 | 263 |
 | A View of the Covenant of Grace — Thomas Boston | 16 | 354 |
+| All of Grace — C. H. Spurgeon | 5 | 23 |
 | An Alarm to the Unconverted — Joseph Alleine | 10 | 126 |
 | An Antidote against Distractions — Richard Steele | 7 | 32 |
 | An Earnest Ministry the Want of the Times — John Angell James | 13 | 216 |
@@ -595,7 +596,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Still to read
 
-- All of Grace — C. H. Spurgeon (5 pages)
 - All Things for Good — Thomas Watson (6 pages)
 - The Art of Divine Contentment — Thomas Watson (6 pages)
 - The Philosophy of Revelation — Herman Bavinck (15 pages)
@@ -606,9 +606,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - New Testament Introduction — Louis Berkhof (17 pages)
 - Summary of Christian Doctrine — Louis Berkhof (6 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
-- God’s Way of Peace — Horatius Bonar (5 pages)
-- The Essentials of Prayer — E. M. Bounds (5 pages)
-- The Necessity of Prayer — E. M. Bounds (5 pages)
 - Prayer and Praying Men — E. M. Bounds (5 pages)
 - Purpose in Prayer — E. M. Bounds (5 pages)
 - The Reality of Prayer — E. M. Bounds (5 pages)
