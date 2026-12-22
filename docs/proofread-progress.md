@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,805 of 9,710 pages, 242,635 corrections.  
-**Still to read:** 93 books, 1,888 pages.
+**Done:** 7,812 of 9,710 pages, 242,649 corrections.  
+**Still to read:** 92 books, 1,877 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,11 +354,12 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-262 parts, 3,463 pages, 77,430 corrections
+263 parts, 3,470 pages, 77,444 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
 | A Brief Declaration and Vindication of the Doctrine of the Trinity — John Owen | 7 | 19 |
+| A Brief Instruction in the Worship of God — John Owen | 7 | 14 |
 | A Brief and Necessary Instruction, Very Needful to Be Known of All Householders — Edward Dering | 2 | 38 |
 | A Cabinet of Choice Jewels — Thomas Brooks | 23 | 143 |
 | A Call to the Unconverted — Richard Baxter | 7 | 86 |
@@ -644,7 +645,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
-- Selected Sermons — Jonathan Edwards (7 pages)
 - The Fountain of Life Opened Up, Volume 1 — John Flavel (15 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
@@ -706,7 +706,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - The Saints' Everlasting Rest — Richard Baxter (16 pages)
-- Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (7 pages)
+- Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (3 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
 - Discovering the Glorious Gospel — Paul David Washer (9 pages)
