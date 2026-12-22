@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,932 of 9,710 pages, 243,221 corrections.  
-**Still to read:** 80 books, 1,768 pages.
+**Done:** 7,943 of 9,710 pages, 243,330 corrections.  
+**Still to read:** 78 books, 1,755 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-277 parts, 3,590 pages, 78,016 corrections
+278 parts, 3,601 pages, 78,125 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -380,6 +380,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Golden Chain — William Perkins | 16 | 130 |
 | A Grain of Mustard Seed — William Perkins | 2 | 21 |
 | A History of the Work of Redemption, Volume 1 — Jonathan Edwards | 9 | 72 |
+| A History of the Work of Redemption, Volume 2 — Jonathan Edwards | 11 | 109 |
 | A Lifting Up for the Downcast — William Bridge | 16 | 136 |
 | A Method for Prayer — Matthew Henry | 10 | 690 |
 | A Plea for the Godly — Thomas Watson | 3 | 22 |
@@ -653,7 +654,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Rise and Progress of Religion in the Soul — Philip Doddridge (16 pages)
 - Freedom of the Will — Jonathan Edwards (18 pages)
-- A History of the Work of Redemption, Volume 2 — Jonathan Edwards (2 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
@@ -689,7 +689,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (12 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
-- A Dissertation on Divine Justice — John Owen (11 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
