@@ -305,6 +305,9 @@ export function createDemoBackend(): Backend {
       authListeners.forEach((l) => l());
     },
 
+    async nasbReport() {
+      return { readers: 0, chapters: 0 };
+    },
     async listMembers() {
       await load();
       return [...db!.profiles].sort((a, b) => a.full_name.localeCompare(b.full_name));

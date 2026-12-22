@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 import { KeyboardScroll } from '@/components/KeyboardScroll';
 
+import { BibleNotice } from '@/components/BibleNotice';
 import { Pill } from '@/components/pastoral/parts';
 import { Button, Card, Chip, Field, Icon, IconButton, Loading, Row, Txt } from '@/components/ui';
 import { parseReference } from '@/lib/bible/books';
 import { openBible } from '@/lib/bible/state';
-import { isTranslationAvailable } from '@/lib/bible/source';
+import { isTranslationAvailable, NASB_QUOTE_NOTICE } from '@/lib/bible/source';
 import { api, type Profile } from '@/lib/data';
 import { attempt, notify } from '@/lib/dialogs';
 import { formatDate, parseLocalDate } from '@/lib/format';
@@ -177,7 +178,7 @@ export function PassageText({ passage, large, collapsed: startCollapsed = true }
         {data.verses.length > 4 ? <Button small variant="ghost" title={clip ? `Read all ${data.verses.length} verses` : 'Show less'} onPress={() => setCollapsed(!collapsed)} /> : null}
         {ref ? <Button small variant="ghost" icon="book-outline" title="Open in the Bible" onPress={() => openBible(ref)} /> : null}
       </Row>
-      {data.copyright ? <Txt variant="small" style={{ fontSize: 11 }}>{data.copyright}</Txt> : null}
+      <BibleNotice text={data.copyright ? NASB_QUOTE_NOTICE : undefined} />
     </View>
   );
 }

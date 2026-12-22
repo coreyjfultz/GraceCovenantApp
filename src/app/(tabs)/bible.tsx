@@ -1,17 +1,18 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BibleNotice } from '@/components/BibleNotice';
 import { BibleAudioBar } from '@/components/reader/BibleAudioBar';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
 import { StudySheet } from '@/components/StudySheet';
 import { ChapterBanner, NotesSheet, verseSheetItems } from '@/components/VerseNotes';
-import { Icon, IconButton, Loading, Note } from '@/components/ui';
+import { Button, Icon, IconButton, Loading, Note } from '@/components/ui';
 import { bibleAudio, hasBibleAudio, setBibleAudioAdvance, useBibleAudio } from '@/lib/bible/audio';
 import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
-import { COPYRIGHT_LINKS, getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
+import { getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
 import { HIGHLIGHT_COLORS, registerBibleNavigator, useBiblePosition, useBookmarks, useHighlights, type HighlightColor } from '@/lib/bible/state';
 import { touchesChapter, findReferences } from '@/lib/bible/refs';
 import { commentariesFor } from '@/lib/commentaries';
@@ -139,8 +140,9 @@ export default function BibleScreen() {
     }
     const ref = `${book?.name === 'Psalms' ? 'Psalm' : book?.name} ${pos.chapter}:${ranges.join(', ')}`;
     const body = selected.map((v) => (selected.length > 1 ? `${v} ` : '') + chapter.verses[v - 1]).join(' ');
-    return `“${body}”\n— ${ref} (${abbrev})`;
-  }, [selected, chapter, book, pos.chapter, abbrev]);
+    // Lockman's license: verses passed on carry the NASB 1995 tag and its address.
+    return `“${body}”\n— ${ref} (${abbrev}${translation === 'nasb1995' ? ', www.Lockman.org' : ''})`;
+  }, [selected, chapter, book, pos.chapter, abbrev, translation]);
 
   const highlight = (c: HighlightColor | null) => {
     setHighlights((h) => {
@@ -228,7 +230,7 @@ export default function BibleScreen() {
           onPress={() => setPref('translation', prefs.translation === 'kjv' ? 'nasb1995' : 'kjv')}
           style={[styles.transChip, { borderColor: app.border }]}
           accessibilityLabel="Switch translation">
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{wanted === 'kjv' ? 'KJV' : 'NASB95'}</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{wanted === 'kjv' ? 'KJV' : 'NASB 1995'}</Text>
         </Pressable>
         <View style={{ flex: 1 }} />
         {canListen ? (
@@ -253,7 +255,7 @@ export default function BibleScreen() {
         scrollEventThrottle={200}>
         <View style={styles.column}>
           {wanted !== translation ? (
-            <Note>The NASB 1995 will appear here once the church’s license with The Lockman Foundation is in place. Showing the KJV for now.</Note>
+            <Note>The NASB 1995 isn’t available in this copy of the app. Showing the KJV.</Note>
           ) : null}
           <Text style={[styles.bookName, { color: colors.muted }]}>{book?.name}</Text>
           <Text style={[styles.chapterNum, { color: colors.text }]}>{pos.chapter}</Text>
@@ -269,6 +271,9 @@ export default function BibleScreen() {
             />
           ) : null}
           {error ? <Note icon="alert-circle-outline">{error}</Note> : null}
+          {error && translation !== 'kjv' ? (
+            <Button small variant="secondary" icon="book-outline" title="Read this chapter in the KJV" onPress={() => setPref('translation', 'kjv')} style={{ alignSelf: 'flex-start', marginTop: space.sm }} />
+          ) : null}
           {!chapter && !error ? <Loading /> : null}
 
           {chapter && prefs.paragraphMode ? (
@@ -295,19 +300,7 @@ export default function BibleScreen() {
               ))
             : null}
 
-          {chapter?.copyright ? (
-            <Text style={[styles.copyright, { color: colors.muted }]}>
-              {chapter.copyright.split(/(www\.Lockman\.org)/).map((part, i) =>
-                COPYRIGHT_LINKS[part] ? (
-                  <Text key={i} style={{ color: colors.verseNum, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(COPYRIGHT_LINKS[part])} accessibilityRole="link">
-                    {part}
-                  </Text>
-                ) : (
-                  part
-                ),
-              )}
-            </Text>
-          ) : null}
+          <BibleNotice text={chapter?.copyright} style={[styles.copyright, { color: colors.muted }]} />
           {chapter ? (
             <View style={styles.chapterNav}>
               <Pressable onPress={() => go(-1)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Previous chapter">

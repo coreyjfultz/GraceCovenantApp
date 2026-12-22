@@ -323,6 +323,8 @@ export interface Backend {
 
   // directory / admin
   listMembers(): Promise<Profile[]>;
+  /** How many people read the NASB 1995 in a year, and how many chapters: Lockman asks each February (docs/NASB.md). */
+  nasbReport(year: number): Promise<{ readers: number; chapters: number }>;
   setMemberRole(userId: string, role: Role): Promise<void>;
   setMemberApproved(userId: string, approved: boolean): Promise<void>;
   /** Someone waiting for approval uses the app as a guest instead (true), or a guest asks to become a member (false). */

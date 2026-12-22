@@ -336,6 +336,19 @@ ok('without the role the directory is gone again', (await as('alice', `select * 
 await as('pastor', `delete from household_members where id = $1`, [tom]);
 ok('removing someone removes their attendance', (await q(`select count(*)::int n from attendance_marks where service_id = $1`, [svc])).rows[0].n === 0);
 
+// the NASB's daily limit and yearly report
+await expectFail('a visitor counting NASB chapters', () => as(null, `select count_nasb_chapter()`));
+ok('a chapter within the day’s limit', (await as('alice', `select count_nasb_chapter() ok`)).rows[0].ok === true);
+await q(`update nasb_use set chapters = 149 where user_id = $1`, [U.alice]);
+ok('the 150th chapter is allowed', (await as('alice', `select count_nasb_chapter() ok`)).rows[0].ok === true);
+ok('the 151st is not', (await as('alice', `select count_nasb_chapter() ok`)).rows[0].ok === false);
+await as('bob', `select count_nasb_chapter()`);
+ok('members cannot see or reset the counts', (await as('alice', `select * from nasb_use`)).rows.length === 0 && (await as('alice', `update nasb_use set chapters = 0 returning day`)).rows.length === 0);
+await expectFail('a member seeing the NASB report', () => as('alice', `select * from nasb_report(extract(year from current_date)::int)`));
+const nasbRep = (await as('admin', `select * from nasb_report(extract(year from current_date)::int)`)).rows[0];
+ok('the report counts people and chapters', Number(nasbRep.readers) === 2 && Number(nasbRep.chapters) === 152);
+ok('another year is empty', Number((await as('pastor', `select * from nasb_report(2020)`)).rows[0].readers) === 0);
+
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
 await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));

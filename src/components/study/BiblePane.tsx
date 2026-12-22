@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { BibleNotice } from '@/components/BibleNotice';
 import { Button, IconButton, Txt } from '@/components/ui';
 import { adjacentChapter, formatReference, type BibleRef } from '@/lib/bible/books';
 import { getChapter, isTranslationAvailable, TRANSLATIONS, type TranslationId } from '@/lib/bible/source';
@@ -87,6 +88,7 @@ export function BiblePane({ passage, onClip }: { passage: BibleRef; onClip: OnCl
       )}
 
       {error ? <Txt variant="small">{error}</Txt> : null}
+      {error && translation !== 'kjv' ? <Button small variant="secondary" title="Read it in the KJV" onPress={() => setPref('translation', 'kjv')} style={{ alignSelf: 'center' }} /> : null}
       {data && fold ? (
         <Button small variant="ghost" icon="chevron-up" title={`Show verses 1–${fold}, before the passage`} onPress={() => setEarlier(true)} style={{ alignSelf: 'center' }} />
       ) : null}
@@ -111,7 +113,7 @@ export function BiblePane({ passage, onClip }: { passage: BibleRef; onClip: OnCl
           })}
         </Text>
       ) : null}
-      {data?.copyright ? <Txt variant="small" style={{ fontSize: 11 }}>{data.copyright}</Txt> : null}
+      <BibleNotice text={data?.copyright} />
       <Button small variant="ghost" icon="open-outline" title="Open in the Bible" onPress={() => openBible(here ? passage : at)} style={{ alignSelf: 'center' }} />
     </View>
   );

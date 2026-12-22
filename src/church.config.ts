@@ -51,11 +51,10 @@ export const church = {
     /** Translation used when someone opens the app the first time: 'kjv' or 'nasb1995' */
     defaultTranslation: 'kjv' as 'kjv' | 'nasb1995',
     /**
-     * NASB 1995 is copyrighted by The Lockman Foundation. Once licensed through
-     * API.Bible, put the API.Bible Bible ID here (looks like "b8ee27bcd1cae43a-01").
-     * The API key itself is kept on the server (see docs/NASB.md).
+     * The NASB 1995, by license from The Lockman Foundation through YouVersion (docs/NASB.md).
+     * Needs the church's server with YouVersion's App Key on it; false hides it.
      */
-    nasb1995BibleId: '',
+    nasb1995: true as boolean,
   },
 
   social: [

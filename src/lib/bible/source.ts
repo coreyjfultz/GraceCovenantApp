@@ -10,10 +10,9 @@ export const TRANSLATIONS: { id: TranslationId; name: string; abbreviation: stri
   {
     id: 'nasb1995',
     name: 'New American Standard Bible (1995)',
-    abbreviation: 'NASB95',
-    // Lockman's required notice for the 1995 edition (lockman.org, "Permission to Quote"): apps
-    // must show it in full with www.Lockman.org as a tappable link — see COPYRIGHT_LINKS.
-    note: 'Scripture quotations taken from the (NASB®) New American Standard Bible®, Copyright © 1960, 1971, 1977, 1995 by The Lockman Foundation. Used by permission. All rights reserved. www.Lockman.org',
+    // The tag the license asks for beside verses.
+    abbreviation: 'NASB 1995',
+    note: 'Read online, when signed in',
   },
 ];
 
@@ -24,55 +23,60 @@ export function loadKJVBook(book: string): Promise<BookData> {
   return loadOnce<BookData>(`kjv:${book}`, loader);
 }
 
+/**
+ * Lockman's notices, word for word from the license (docs/NASB.md): one for reading the Bible, one
+ * for verses quoted elsewhere. Shown with <BibleNotice>, which makes the address a link.
+ */
+const NASB_NOTICE = 'New American Standard Bible – NASB 1995 Copyright © 1960, 1971, 1977, 1995 by The Lockman Foundation, La Habra, Calif. Used by permission. All rights reserved. For Permission to Quote Information visit www.Lockman.org';
+export const NASB_QUOTE_NOTICE = 'Scripture quotations from the New American Standard Bible – NASB 1995 Copyright © 1960, 1971, 1977, 1995 by The Lockman Foundation. All rights reserved. Used by permission. https://www.Lockman.org';
+
 export class TranslationUnavailableError extends Error {}
 
 export function isTranslationAvailable(id: TranslationId) {
   if (id === 'kjv') return !!bibleSources.kjv;
-  return !!church.bible.nasb1995BibleId && !!getSupabase();
+  return church.bible.nasb1995 && !!getSupabase();
 }
 
 export type Chapter = { verses: string[]; copyright?: string };
 
-/** Web addresses in a copyright notice that must be tappable links. */
-export const COPYRIGHT_LINKS: Record<string, string> = { 'www.Lockman.org': 'https://www.lockman.org' };
-
-const cache = new Map<string, Chapter>();
+// Licensed text is kept only as long as YouVersion says it may be, and never on the device.
+const cache = new Map<string, { chapter: Chapter; until: number }>();
 
 export async function getChapter(translation: TranslationId, book: string, chapter: number): Promise<Chapter> {
   const key = `${translation}:${book}:${chapter}`;
   const hit = cache.get(key);
-  if (hit) return hit;
+  if (hit && hit.until > Date.now()) return hit.chapter;
 
   let result: Chapter;
+  let until = Infinity;
   if (translation === 'kjv') {
     const loader = bibleSources.kjv?.books[book];
     if (!loader) throw new TranslationUnavailableError('The KJV text has not been added to this build yet.');
     const data = await loadKJVBook(book);
     result = { verses: data.chapters[chapter - 1] ?? [] };
   } else {
-    result = await fetchLicensedChapter(book, chapter);
+    const { maxAge, ...licensed } = await fetchLicensedChapter(book, chapter);
+    result = licensed;
+    until = Date.now() + maxAge * 1000;
   }
-  cache.set(key, result);
+  cache.set(key, { chapter: result, until });
   return result;
 }
 
 /**
- * NASB 1995 comes from API.Bible through our own Supabase Edge Function (`bible`),
- * so the API key stays secret on the server. See docs/NASB.md.
+ * The NASB 1995 comes from YouVersion through our own Supabase Edge Function (`bible`), so the
+ * App Key stays secret on the server. See docs/NASB.md.
  */
-async function fetchLicensedChapter(book: string, chapter: number): Promise<Chapter> {
+async function fetchLicensedChapter(book: string, chapter: number): Promise<Chapter & { maxAge: number }> {
   const sb = getSupabase();
-  if (!church.bible.nasb1995BibleId || !sb) {
-    throw new TranslationUnavailableError(
-      'The NASB 1995 will appear here once the church’s Lockman Foundation license is set up. Showing KJV for now.',
-    );
-  }
-  const { data, error } = await sb.functions.invoke('bible', {
-    body: { bibleId: church.bible.nasb1995BibleId, chapterId: `${book}.${chapter}` },
-  });
-  if (error || !data?.verses) throw new TranslationUnavailableError('Could not load the NASB right now. Check your connection.');
-  // always Lockman's own wording, whatever notice the API sends
-  return { verses: data.verses, copyright: TRANSLATIONS.find((t) => t.id === 'nasb1995')!.note };
+  if (!church.bible.nasb1995 || !sb) throw new TranslationUnavailableError('The NASB 1995 isn’t available in this copy of the app.');
+  const { data, error } = await sb.functions.invoke('bible', { body: { book, chapter } });
+  if (!error && data?.verses?.length) return { verses: data.verses, copyright: NASB_NOTICE, maxAge: Number(data.maxAge) || 0 };
+  // The function says what is wrong (not signed in, the day's limit…) in its answer.
+  const said = await (error?.context as Response | undefined)?.json?.().catch(() => null);
+  throw new TranslationUnavailableError(
+    said?.code && said.error ? said.error : 'Couldn’t load the NASB 1995. It needs an internet connection; the KJV works without one.',
+  );
 }
 
 /** Text of a verse range, for sharing and the daily verse. */

@@ -35,6 +35,7 @@ if [ ! -f .env.functions ]; then
 fi
 # Settings added in later app versions, for servers set up before them.
 grep -q '^ANTHROPIC_API_KEY=' .env.functions || sed -n '/^# ── Sermon Workshop/,$p' "$HERE/env.functions.example" >> .env.functions
+grep -q '^YOUVERSION_APP_KEY=' .env.functions || printf '\n# The NASB 1995: the App Key from platform.youversion.com (docs/NASB.md).\nYOUVERSION_APP_KEY=\n' >> .env.functions
 WEBHOOK_SECRET=$(envget .env.functions WEBHOOK_SECRET)
 CRON_SECRET=$(envget .env.functions CRON_SECRET)
 [ -n "$WEBHOOK_SECRET" ] && [ -n "$CRON_SECRET" ] || { echo "WEBHOOK_SECRET and CRON_SECRET must be set in .env.functions" >&2; exit 1; }
@@ -150,5 +151,6 @@ echo
 echo "Done. App server installed into $PROJECT."
 echo "Publishable key for the app (EXPO_PUBLIC_SUPABASE_ANON_KEY): $(envget .env SUPABASE_PUBLISHABLE_KEY)"
 echo "Server address for the app (EXPO_PUBLIC_SUPABASE_URL):        $(envget .env SUPABASE_PUBLIC_URL)"
+[ -n "$(envget .env.functions YOUVERSION_APP_KEY)" ] || echo "The NASB 1995 is off: run  bash $HERE/set-secret.sh $PROJECT YOUVERSION_APP_KEY"
 [ -n "$(envget .env.functions ANTHROPIC_API_KEY)" ] || echo "Claude (Sermon Workshop) is off: put an API key in ANTHROPIC_API_KEY in $PROJECT/.env.functions, then run this again."
 

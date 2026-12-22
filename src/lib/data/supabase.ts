@@ -196,6 +196,10 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       check(await sb.from('profiles').update(patch).eq('id', id));
     },
 
+    async nasbReport(year) {
+      const rows = check(await sb.rpc('nasb_report', { for_year: year })) as { readers: number; chapters: number }[] | null;
+      return rows?.[0] ?? { readers: 0, chapters: 0 };
+    },
     async listMembers() {
       return check(await sb.from('profiles').select('*').order('full_name')) as Profile[];
     },

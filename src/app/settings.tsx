@@ -45,7 +45,7 @@ export default function Settings() {
             <ListItem
               key={t.id}
               title={t.name}
-              subtitle={t.id === 'nasb1995' && !isTranslationAvailable('nasb1995') ? 'Coming soon — awaiting license' : t.id === 'kjv' ? t.note : 'Requires an internet connection'}
+              subtitle={t.id === 'nasb1995' && !isTranslationAvailable('nasb1995') ? 'Not in this copy of the app' : t.note}
               icon={prefs.translation === t.id ? 'radio-button-on' : 'radio-button-off'}
               onPress={() => setPref('translation', t.id)}
               last={i === TRANSLATIONS.length - 1}
