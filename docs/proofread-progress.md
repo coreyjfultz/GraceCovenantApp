@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,716 of 9,710 pages, 241,943 corrections.  
+**Done:** 7,722 of 9,710 pages, 242,000 corrections.  
 **Still to read:** 107 books, 1,981 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-248 parts, 3,374 pages, 76,738 corrections
+249 parts, 3,380 pages, 76,795 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -392,6 +392,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Treatise of the Dominion of Sin and Grace — John Owen | 5 | 11 |
 | A Treatise on Good Works — Martin Luther | 5 | 21 |
 | A View of the Covenant of Grace — Thomas Boston | 16 | 354 |
+| All Things for Good — Thomas Watson | 6 | 57 |
 | All of Grace — C. H. Spurgeon | 5 | 23 |
 | An Alarm to the Unconverted — Joseph Alleine | 10 | 126 |
 | An Antidote against Distractions — Richard Steele | 7 | 32 |

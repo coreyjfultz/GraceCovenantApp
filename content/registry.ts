@@ -444,7 +444,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "vincent-love-to-the-unseen-christ": {"path":"library/vincent-love-to-the-unseen-christ.1237b3b92e.book","bytes":259918},
   "body-of-divinity": require("./library/body-of-divinity.book"),
   "watson-plea-for-the-godly": {"path":"library/watson-plea-for-the-godly.ffdb376a2f.book","bytes":88559},
-  "all-things-for-good": {"path":"library/all-things-for-good.a31603ee97.book","bytes":212162},
+  "all-things-for-good": {"path":"library/all-things-for-good.f62f190546.book","bytes":212158},
   "watson-heaven-taken-by-storm": {"path":"library/watson-heaven-taken-by-storm.8cb821a271.book","bytes":230392},
   "watson-reading-the-scriptures": {"path":"library/watson-reading-the-scriptures.d481ab8d33.book","bytes":39755},
   "watson-religion-our-true-interest": {"path":"library/watson-religion-our-true-interest.5487ddfcb6.book","bytes":229899},
