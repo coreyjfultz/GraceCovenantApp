@@ -297,7 +297,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "owen-apostasy-2": {"path":"library/owen-apostasy-2.d6e0b45a72.book","bytes":290607},
   "owen-two-short-catechisms": require("./library/owen-two-short-catechisms.book"),
   "owen-gospel-church": {"path":"library/owen-gospel-church.73554f4337.book","bytes":607753},
-  "owen-holy-spirit-in-prayer": {"path":"library/owen-holy-spirit-in-prayer.9ef48e1d2f.book","bytes":338983},
+  "owen-holy-spirit-in-prayer": {"path":"library/owen-holy-spirit-in-prayer.322b60ecac.book","bytes":338993},
   "preston-golden-sceptre": {"path":"library/preston-golden-sceptre.56086be058.book","bytes":462357},
   "edwards-faithful-narrative": {"path":"library/edwards-faithful-narrative.3be7d849d2.book","bytes":176490},
   "edwards-history-of-redemption-1": {"path":"library/edwards-history-of-redemption-1.819fcd2071.book","bytes":340634},

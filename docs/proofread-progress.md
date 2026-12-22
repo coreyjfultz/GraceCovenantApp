@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,894 of 9,710 pages, 243,029 corrections.  
-**Still to read:** 83 books, 1,804 pages.
+**Done:** 7,903 of 9,710 pages, 243,079 corrections.  
+**Still to read:** 82 books, 1,797 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-273 parts, 3,552 pages, 77,824 corrections
+274 parts, 3,561 pages, 77,874 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -624,6 +624,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Westminster Confession of Faith — Westminster Assembly | 3 | 10 |
 | The Westminster Larger Catechism — Westminster Assembly | 4 | 26 |
 | The Westminster Shorter Catechism — Westminster Assembly | 1 | 18 |
+| The Work of the Holy Spirit in Prayer — John Owen | 9 | 50 |
 | The Work of the Holy Spirit — Octavius Winslow | 13 | 425 |
 | Thoughts on Family-Worship — James W. Alexander | 8 | 135 |
 | Thoughts on Marriage — William Jay | 7 | 416 |
@@ -710,7 +711,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Saints' Everlasting Rest — Richard Baxter (16 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
-- Discovering the Glorious Gospel — Paul David Washer (7 pages)
 - Sermon Transcripts from HeartCry — Paul David Washer (11 pages)
 - Knowing the Living God — Paul David Washer (10 pages)
 - The Beatitudes — Thomas Watson (18 pages)
