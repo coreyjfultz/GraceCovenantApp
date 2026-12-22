@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,784 of 9,710 pages, 242,575 corrections.  
-**Still to read:** 96 books, 1,908 pages.
+**Done:** 7,791 of 9,710 pages, 242,580 corrections.  
+**Still to read:** 95 books, 1,898 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-259 parts, 3,442 pages, 77,370 corrections
+260 parts, 3,449 pages, 77,375 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -483,6 +483,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Of Domestical Duties — William Gouge | 37 | 253 |
 | Of Temptation — John Owen | 5 | 24 |
 | Of the Mortification of Sin in Believers — John Owen | 6 | 11 |
+| On the Babylonish Captivity of the Church — Martin Luther | 7 | 5 |
 | Only a Prayer-Meeting! — C. H. Spurgeon | 13 | 200 |
 | Personal Declension and Revival of Religion in the Soul — Octavius Winslow | 10 | 355 |
 | Power Through Prayer — E. M. Bounds | 4 | 11 |
@@ -696,8 +697,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen (15 pages)
 - The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
-- A Brief Declaration and Vindication of the Doctrine of the Trinity — John Owen (4 pages)
-- A Brief Instruction in the Worship of God — John Owen (7 pages)
+- A Brief Instruction in the Worship of God — John Owen (1 pages)
 - The Pilgrim's Progress — John Bunyan (15 pages)
 - The Reformed Pastor — Richard Baxter (12 pages)
 - The Annals of the Poor — Legh Richmond (8 pages)
