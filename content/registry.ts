@@ -318,7 +318,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "berkhof-summary-of-christian-doctrine": {"path":"library/berkhof-summary-of-christian-doctrine.9c01fb6887.book","bytes":213047},
   "luther-commentary-on-galatians": {"path":"library/luther-commentary-on-galatians.b02ab2635f.book","bytes":476930},
   "luther-simple-way-to-pray": {"path":"library/luther-simple-way-to-pray.aee12726c2.book","bytes":42151},
-  "luther-good-works": {"path":"library/luther-good-works.61d971d08a.book","bytes":195722},
+  "luther-good-works": {"path":"library/luther-good-works.f08f1993d9.book","bytes":195709},
   "luther-christian-liberty": {"path":"library/luther-christian-liberty.b816230587.book","bytes":100985},
   "luther-babylonian-captivity": {"path":"library/luther-babylonian-captivity.70c431b527.book","bytes":246002},
   "luther-sermons": {"path":"library/luther-sermons.39f83f8b23.book","bytes":172445},

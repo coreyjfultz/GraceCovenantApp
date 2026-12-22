@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,691 of 9,710 pages, 241,841 corrections.  
+**Done:** 7,696 of 9,710 pages, 241,862 corrections.  
 **Still to read:** 111 books, 2,003 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-243 parts, 3,349 pages, 76,636 corrections
+244 parts, 3,354 pages, 76,657 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -389,6 +389,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Treatise of Earthly-Mindedness, and of Heavenly Conversation — Jeremiah Burroughs | 12 | 179 |
 | A Treatise of Knowledge and Love Compared — Richard Baxter | 17 | 47 |
 | A Treatise of Self-Denial — Richard Baxter | 22 | 263 |
+| A Treatise on Good Works — Martin Luther | 5 | 21 |
 | A View of the Covenant of Grace — Thomas Boston | 16 | 354 |
 | All of Grace — C. H. Spurgeon | 5 | 23 |
 | An Alarm to the Unconverted — Joseph Alleine | 10 | 126 |
