@@ -422,7 +422,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "manton-hebrews-11-2": {"path":"library/manton-hebrews-11-2.e012901ba5.book","bytes":676493},
   "manton-hebrews-11-3": {"path":"library/manton-hebrews-11-3.69693fee2b.book","bytes":864727},
   "manton-christs-eternal-existence": {"path":"library/manton-christs-eternal-existence.aba4c96b7a.book","bytes":292651},
-  "manton-temptation-and-transfiguration": {"path":"library/manton-temptation-and-transfiguration.7ebb6ac9b6.book","bytes":508114},
+  "manton-temptation-and-transfiguration": {"path":"library/manton-temptation-and-transfiguration.87b9ce614a.book","bytes":508013},
   "manton-2-thessalonians-2": {"path":"library/manton-2-thessalonians-2.45c6cb153f.book","bytes":612309},
   "manton-2-corinthians-5": {"path":"library/manton-2-corinthians-5.9992fd9bd0.book","bytes":1269409},
   "manton-john-17-1": {"path":"library/manton-john-17-1.977fa89e19.book","bytes":843858},

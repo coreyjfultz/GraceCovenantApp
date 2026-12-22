@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,063 of 9,710 pages, 244,150 corrections.  
-**Still to read:** 69 books, 1,625 pages.
+**Done:** 8,076 of 9,710 pages, 244,330 corrections.  
+**Still to read:** 67 books, 1,613 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-288 parts, 3,721 pages, 78,945 corrections
+289 parts, 3,734 pages, 79,125 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -439,6 +439,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Christ Set Forth, and The Heart of Christ in Heaven towards Sinners on Earth — Thomas Goodwin | 13 | 87 |
 | Christ the Fountain of Life — John Cotton | 14 | 70 |
 | Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton | 8 | 103 |
+| Christ’s Temptation and Transfiguration — Thomas Manton | 13 | 180 |
 | Colloquia Peripatetica — John Duncan | 9 | 232 |
 | Come and Welcome to Jesus Christ — John Bunyan | 9 | 36 |
 | Commentary on the Heidelberg Catechism — Zacharias Ursinus | 57 | 3,131 |
@@ -657,8 +658,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - New Testament Introduction — Louis Berkhof (17 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
-- The Holy War — John Bunyan (2 pages)
-- Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (14 pages)
+- Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (8 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
@@ -690,7 +690,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
-- Christ’s Temptation and Transfiguration — Thomas Manton (4 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
