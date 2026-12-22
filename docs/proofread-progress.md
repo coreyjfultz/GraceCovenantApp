@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,104 of 9,710 pages, 244,536 corrections.  
-**Still to read:** 65 books, 1,591 pages.
+**Done:** 8,118 of 9,710 pages, 244,591 corrections.  
+**Still to read:** 65 books, 1,581 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-291 parts, 3,762 pages, 79,331 corrections
+292 parts, 3,776 pages, 79,386 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -488,6 +488,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Looking unto Jesus, Volume 3 — Isaac Ambrose | 20 | 145 |
 | Making Light of Christ and Salvation — Richard Baxter | 2 | 16 |
 | Manual of Theology — John L. Dagg | 21 | 457 |
+| Meditations and Discourses on the Glory of Christ — John Owen | 14 | 55 |
 | Memoir of the Early Life of William Cowper — William Cowper | 2 | 141 |
 | Memoir of the Rev. Robert Murray M'Cheyne — Andrew A. Bonar | 11 | 348 |
 | Memoirs of Thomas Boston — Thomas Boston | 31 | 1,571 |
@@ -699,7 +700,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 2 — John Owen (15 pages)
-- The Doctrine of the Saints’ Perseverance, Volume 3 — John Owen (14 pages)
+- The Doctrine of the Saints’ Perseverance, Volume 3 — John Owen (4 pages)
 - Sermons, Volume 1: Sermons on Public Occasions, 1646–1652 — John Owen (20 pages)
 - Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen (17 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)

@@ -277,7 +277,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "owen-eshcol": {"path":"library/owen-eshcol.df1cee88d6.book","bytes":95198},
   "owen-gospel-grounds": {"path":"library/owen-gospel-grounds.ffe8057255.book","bytes":154026},
   "owen-indwelling-sin": {"path":"library/owen-indwelling-sin.9b70ceaa5f.book","bytes":481734},
-  "owen-glory-of-christ": {"path":"library/owen-glory-of-christ.551e176bce.book","bytes":537694},
+  "owen-glory-of-christ": {"path":"library/owen-glory-of-christ.eb8c0c7e57.book","bytes":537676},
   "owen-communion-with-god": require("./library/owen-communion-with-god.book"),
   "owen-of-temptation": {"path":"library/owen-of-temptation.f2bb159af2.book","bytes":178038},
   "mortification-of-sin": require("./library/mortification-of-sin.book"),
