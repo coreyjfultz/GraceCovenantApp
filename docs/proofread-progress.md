@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,912 of 9,710 pages, 243,090 corrections.  
-**Still to read:** 82 books, 1,790 pages.
+**Done:** 7,922 of 9,710 pages, 243,216 corrections.  
+**Still to read:** 80 books, 1,777 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-275 parts, 3,570 pages, 77,885 corrections
+276 parts, 3,580 pages, 78,011 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -492,6 +492,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Of Domestical Duties — William Gouge | 37 | 253 |
 | Of Temptation — John Owen | 5 | 24 |
 | Of the Mortification of Sin in Believers — John Owen | 6 | 11 |
+| Olney Hymns — John Newton and William Cowper | 10 | 126 |
 | On the Babylonish Captivity of the Church — Martin Luther | 7 | 5 |
 | Only a Prayer-Meeting! — C. H. Spurgeon | 13 | 200 |
 | Personal Declension and Revival of Religion in the Soul — Octavius Winslow | 10 | 355 |
@@ -684,7 +685,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - Christ’s Temptation and Transfiguration — Thomas Manton (13 pages)
-- Olney Hymns — John Newton and William Cowper (3 pages)
 - The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (12 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
@@ -713,7 +713,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
 - Sermon Transcripts from HeartCry — Paul David Washer (11 pages)
-- Knowing the Living God — Paul David Washer (10 pages)
 - The Beatitudes — Thomas Watson (18 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
