@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,791 of 9,710 pages, 242,580 corrections.  
-**Still to read:** 95 books, 1,898 pages.
+**Done:** 7,798 of 9,710 pages, 242,616 corrections.  
+**Still to read:** 94 books, 1,905 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-260 parts, 3,449 pages, 77,375 corrections
+261 parts, 3,456 pages, 77,411 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -556,6 +556,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Heidelberg Catechism — Zacharias Ursinus and Caspar Olevianus | 2 | 5 |
 | The Holy Eucharist, or The Mystery of the Lord’s Supper — Thomas Watson | 4 | 54 |
 | The Jerusalem Sinner Saved — John Bunyan | 5 | 25 |
+| The Large Catechism — Martin Luther | 7 | 36 |
 | The Letters of John Hus — John Hus | 7 | 237 |
 | The Life and Death of Joseph Alleine, with His Christian Letters — Joseph Alleine | 16 | 312 |
 | The Life of Faith, Volume 1 — Richard Baxter | 18 | 120 |
@@ -643,7 +644,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
-- Selected Sermons — Jonathan Edwards (8 pages)
+- Selected Sermons — Jonathan Edwards (16 pages)
 - The Fountain of Life Opened Up, Volume 1 — John Flavel (15 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
@@ -697,7 +698,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen (15 pages)
 - The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
-- A Brief Instruction in the Worship of God — John Owen (1 pages)
 - The Pilgrim's Progress — John Bunyan (15 pages)
 - The Reformed Pastor — Richard Baxter (12 pages)
 - The Annals of the Poor — Legh Richmond (8 pages)
