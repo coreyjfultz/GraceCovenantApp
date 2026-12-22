@@ -1109,7 +1109,7 @@
  },
  {
   "from": "library/art-of-divine-contentment.book",
-  "to": "library/art-of-divine-contentment.43b9020a9e.book"
+  "to": "library/art-of-divine-contentment.c2138b400f.book"
  },
  {
   "from": "library/watson-beatitudes.book",
@@ -3493,7 +3493,7 @@
  },
  {
   "from": "study/mentions/JER/20.dat",
-  "to": "study/mentions/JER/20.5d00c771d1.dat"
+  "to": "study/mentions/JER/20.a9065554c0.dat"
  },
  {
   "from": "study/mentions/JER/21.dat",
@@ -4157,7 +4157,7 @@
  },
  {
   "from": "study/mentions/PSA/55.dat",
-  "to": "study/mentions/PSA/55.ae2c3e1d25.dat"
+  "to": "study/mentions/PSA/55.4604641848.dat"
  },
  {
   "from": "study/mentions/PSA/56.dat",
@@ -4505,7 +4505,7 @@
  },
  {
   "from": "study/mentions/PSA/142.dat",
-  "to": "study/mentions/PSA/142.1a07ebccac.dat"
+  "to": "study/mentions/PSA/142.93e66a46cc.dat"
  },
  {
   "from": "study/mentions/PSA/143.dat",
@@ -7045,7 +7045,7 @@
  },
  {
   "from": "study/doctrines-by-verse/ROM.dat",
-  "to": "study/doctrines-by-verse/ROM.d1584801b9.dat"
+  "to": "study/doctrines-by-verse/ROM.fcbc54bb9c.dat"
  },
  {
   "from": "study/doctrines-by-verse/1CO.dat",
@@ -7057,11 +7057,11 @@
  },
  {
   "from": "study/doctrines-by-verse/LUK.dat",
-  "to": "study/doctrines-by-verse/LUK.da5309d476.dat"
+  "to": "study/doctrines-by-verse/LUK.2ff2cb2e76.dat"
  },
  {
   "from": "study/doctrines-by-verse/JHN.dat",
-  "to": "study/doctrines-by-verse/JHN.5c0c21c32f.dat"
+  "to": "study/doctrines-by-verse/JHN.6b84de63cb.dat"
  },
  {
   "from": "study/doctrines-by-verse/2TI.dat",
@@ -7069,27 +7069,27 @@
  },
  {
   "from": "study/doctrines-by-verse/ACT.dat",
-  "to": "study/doctrines-by-verse/ACT.68e7d23c9b.dat"
+  "to": "study/doctrines-by-verse/ACT.ac269cdedb.dat"
  },
  {
   "from": "study/doctrines-by-verse/MAT.dat",
-  "to": "study/doctrines-by-verse/MAT.200981a979.dat"
+  "to": "study/doctrines-by-verse/MAT.33c70c5400.dat"
  },
  {
   "from": "study/doctrines-by-verse/HEB.dat",
-  "to": "study/doctrines-by-verse/HEB.562b81490b.dat"
+  "to": "study/doctrines-by-verse/HEB.811d735572.dat"
  },
  {
   "from": "study/doctrines-by-verse/DEU.dat",
-  "to": "study/doctrines-by-verse/DEU.e161c36c9e.dat"
+  "to": "study/doctrines-by-verse/DEU.d380cc9f62.dat"
  },
  {
   "from": "study/doctrines-by-verse/NUM.dat",
-  "to": "study/doctrines-by-verse/NUM.5022e19a10.dat"
+  "to": "study/doctrines-by-verse/NUM.7a3d2fbec9.dat"
  },
  {
   "from": "study/doctrines-by-verse/2SA.dat",
-  "to": "study/doctrines-by-verse/2SA.d073727e9c.dat"
+  "to": "study/doctrines-by-verse/2SA.1b53798349.dat"
  },
  {
   "from": "study/doctrines-by-verse/1KI.dat",
@@ -7097,7 +7097,7 @@
  },
  {
   "from": "study/doctrines-by-verse/JER.dat",
-  "to": "study/doctrines-by-verse/JER.d528f89682.dat"
+  "to": "study/doctrines-by-verse/JER.1d73d93575.dat"
  },
  {
   "from": "study/doctrines-by-verse/1TH.dat",
@@ -7109,15 +7109,15 @@
  },
  {
   "from": "study/doctrines-by-verse/ISA.dat",
-  "to": "study/doctrines-by-verse/ISA.03ed8918b5.dat"
+  "to": "study/doctrines-by-verse/ISA.1424f59bb1.dat"
  },
  {
   "from": "study/doctrines-by-verse/2PE.dat",
-  "to": "study/doctrines-by-verse/2PE.c95e249980.dat"
+  "to": "study/doctrines-by-verse/2PE.93312f2e59.dat"
  },
  {
   "from": "study/doctrines-by-verse/PSA.dat",
-  "to": "study/doctrines-by-verse/PSA.f0c50394c5.dat"
+  "to": "study/doctrines-by-verse/PSA.563b39c3d1.dat"
  },
  {
   "from": "study/doctrines-by-verse/COL.dat",
@@ -7137,7 +7137,7 @@
  },
  {
   "from": "study/doctrines-by-verse/EXO.dat",
-  "to": "study/doctrines-by-verse/EXO.c4b3848edf.dat"
+  "to": "study/doctrines-by-verse/EXO.157e4a12b5.dat"
  },
  {
   "from": "study/doctrines-by-verse/EPH.dat",
@@ -7157,7 +7157,7 @@
  },
  {
   "from": "study/doctrines-by-verse/2CO.dat",
-  "to": "study/doctrines-by-verse/2CO.af3058e59f.dat"
+  "to": "study/doctrines-by-verse/2CO.4b443d147e.dat"
  },
  {
   "from": "study/doctrines-by-verse/HAB.dat",
@@ -7189,7 +7189,7 @@
  },
  {
   "from": "study/doctrines-by-verse/1PE.dat",
-  "to": "study/doctrines-by-verse/1PE.028513774c.dat"
+  "to": "study/doctrines-by-verse/1PE.653a8f1653.dat"
  },
  {
   "from": "study/doctrines-by-verse/ECC.dat",
@@ -7197,7 +7197,7 @@
  },
  {
   "from": "study/doctrines-by-verse/JOB.dat",
-  "to": "study/doctrines-by-verse/JOB.0dda067c6f.dat"
+  "to": "study/doctrines-by-verse/JOB.e83727568e.dat"
  },
  {
   "from": "study/doctrines-by-verse/2CH.dat",
@@ -7205,7 +7205,7 @@
  },
  {
   "from": "study/doctrines-by-verse/1TI.dat",
-  "to": "study/doctrines-by-verse/1TI.30905694d6.dat"
+  "to": "study/doctrines-by-verse/1TI.9391107721.dat"
  },
  {
   "from": "study/doctrines-by-verse/ZEC.dat",
@@ -7225,7 +7225,7 @@
  },
  {
   "from": "study/doctrines-by-verse/JUD.dat",
-  "to": "study/doctrines-by-verse/JUD.e7411978ac.dat"
+  "to": "study/doctrines-by-verse/JUD.3d0e098d12.dat"
  },
  {
   "from": "study/doctrines-by-verse/EZR.dat",
@@ -7245,7 +7245,7 @@
  },
  {
   "from": "study/doctrines-by-verse/MAL.dat",
-  "to": "study/doctrines-by-verse/MAL.7383e3af2d.dat"
+  "to": "study/doctrines-by-verse/MAL.a84217a4a8.dat"
  },
  {
   "from": "study/doctrines-by-verse/SNG.dat",
@@ -8501,7 +8501,7 @@
  },
  {
   "from": "study/doctrine-places/JER/20.dat",
-  "to": "study/doctrine-places/JER/20.b00461f1df.dat"
+  "to": "study/doctrine-places/JER/20.7ebbfd0963.dat"
  },
  {
   "from": "study/doctrine-places/JER/21.dat",
@@ -9161,7 +9161,7 @@
  },
  {
   "from": "study/doctrine-places/PSA/55.dat",
-  "to": "study/doctrine-places/PSA/55.b14878f4e3.dat"
+  "to": "study/doctrine-places/PSA/55.acc34f2cb1.dat"
  },
  {
   "from": "study/doctrine-places/PSA/56.dat",
@@ -9509,7 +9509,7 @@
  },
  {
   "from": "study/doctrine-places/PSA/142.dat",
-  "to": "study/doctrine-places/PSA/142.e3585ebf38.dat"
+  "to": "study/doctrine-places/PSA/142.25beca39cb.dat"
  },
  {
   "from": "study/doctrine-places/PSA/143.dat",
@@ -12173,7 +12173,7 @@
  },
  {
   "from": "study/doctrines/contentment.dat",
-  "to": "study/doctrines/contentment.da6d34dbae.dat"
+  "to": "study/doctrines/contentment.d7e0a3ee7b.dat"
  },
  {
   "from": "study/doctrines/temptation.dat",
