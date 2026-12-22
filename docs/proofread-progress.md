@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,147 of 9,710 pages, 244,860 corrections.  
-**Still to read:** 62 books, 1,547 pages.
+**Done:** 8,162 of 9,710 pages, 245,001 corrections.  
+**Still to read:** 62 books, 1,541 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-294 parts, 3,805 pages, 79,655 corrections
+295 parts, 3,820 pages, 79,796 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -559,6 +559,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Directory for Family Worship — General Assembly of the Church of Scotland | 1 | 1 |
 | The Divine Life — Richard Baxter | 22 | 258 |
 | The Doctrine of Repentance — Thomas Watson | 5 | 37 |
+| The Doctrine of the Saints’ Perseverance, Volume 2 — John Owen | 15 | 141 |
 | The Doctrine of the Saints’ Perseverance, Volume 3 — John Owen | 14 | 93 |
 | The Duty of Pastors and People Distinguished — John Owen | 4 | 17 |
 | The Duty of Self-Denial — Thomas Watson | 2 | 10 |
@@ -670,7 +671,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
-- The Fountain of Life Opened Up, Volume 1 — John Flavel (15 pages)
+- The Fountain of Life Opened Up, Volume 1 — John Flavel (9 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
