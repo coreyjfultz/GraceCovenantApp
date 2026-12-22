@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,722 of 9,710 pages, 242,000 corrections.  
+**Done:** 7,728 of 9,710 pages, 242,078 corrections.  
 **Still to read:** 107 books, 1,981 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-249 parts, 3,380 pages, 76,795 corrections
+250 parts, 3,386 pages, 76,873 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -507,6 +507,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Spiritual Perfection Unfolded and Enforced — William Bates | 15 | 126 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
 | The Anxious Inquirer after Salvation Directed and Encouraged — John Angell James | 6 | 403 |
+| The Art of Divine Contentment — Thomas Watson | 6 | 78 |
 | The Art of Prophesying — William Perkins | 4 | 53 |
 | The Autobiography of Richard Baxter — Richard Baxter | 15 | 309 |
 | The Autobiography of William Jay — William Jay | 29 | 1,661 |
