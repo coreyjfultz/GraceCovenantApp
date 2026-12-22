@@ -149,7 +149,7 @@
  },
  {
   "from": "library/bounds-weapon-of-prayer.book",
-  "to": "library/bounds-weapon-of-prayer.6cfd378b6d.book"
+  "to": "library/bounds-weapon-of-prayer.7fe5172521.book"
  },
  {
   "from": "library/marrow-of-modern-divinity.book",
@@ -2809,11 +2809,11 @@
  },
  {
   "from": "study/mentions/MAT/6.dat",
-  "to": "study/mentions/MAT/6.451ef419e9.dat"
+  "to": "study/mentions/MAT/6.e58195d7bb.dat"
  },
  {
   "from": "study/mentions/MAT/7.dat",
-  "to": "study/mentions/MAT/7.bda41d5c56.dat"
+  "to": "study/mentions/MAT/7.418aecc646.dat"
  },
  {
   "from": "study/mentions/MAT/8.dat",
@@ -6081,11 +6081,11 @@
  },
  {
   "from": "study/mentions/1TI/1.dat",
-  "to": "study/mentions/1TI/1.580d176086.dat"
+  "to": "study/mentions/1TI/1.b22ef804cc.dat"
  },
  {
   "from": "study/mentions/1TI/2.dat",
-  "to": "study/mentions/1TI/2.10c4b5a580.dat"
+  "to": "study/mentions/1TI/2.4186f170af.dat"
  },
  {
   "from": "study/mentions/1TI/3.dat",
@@ -7073,7 +7073,7 @@
  },
  {
   "from": "study/doctrines-by-verse/MAT.dat",
-  "to": "study/doctrines-by-verse/MAT.341e1475de.dat"
+  "to": "study/doctrines-by-verse/MAT.de607e5e62.dat"
  },
  {
   "from": "study/doctrines-by-verse/HEB.dat",
@@ -7829,11 +7829,11 @@
  },
  {
   "from": "study/doctrine-places/MAT/6.dat",
-  "to": "study/doctrine-places/MAT/6.b055895826.dat"
+  "to": "study/doctrine-places/MAT/6.4f41c27134.dat"
  },
  {
   "from": "study/doctrine-places/MAT/7.dat",
-  "to": "study/doctrine-places/MAT/7.8a5d9514d2.dat"
+  "to": "study/doctrine-places/MAT/7.0913369976.dat"
  },
  {
   "from": "study/doctrine-places/MAT/8.dat",
@@ -12165,7 +12165,7 @@
  },
  {
   "from": "study/doctrines/prayer.dat",
-  "to": "study/doctrines/prayer.2bff0c1843.dat"
+  "to": "study/doctrines/prayer.c45b842b53.dat"
  },
  {
   "from": "study/doctrines/affliction.dat",

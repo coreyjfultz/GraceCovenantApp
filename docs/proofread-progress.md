@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,734 of 9,710 pages, 242,292 corrections.  
-**Still to read:** 103 books, 1,957 pages.
+**Done:** 7,740 of 9,710 pages, 242,320 corrections.  
+**Still to read:** 103 books, 1,956 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-251 parts, 3,392 pages, 77,087 corrections
+252 parts, 3,398 pages, 77,115 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -598,6 +598,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Unsearchable Riches of Christ — Thomas Brooks | 18 | 115 |
 | The Utility and Importance of Creeds and Confessions — Samuel Miller | 4 | 20 |
 | The Way of Life — Charles Hodge | 11 | 159 |
+| The Weapon of Prayer — E. M. Bounds | 6 | 28 |
 | The Wells of Salvation Opened: A Treatise on Gospel Promises — William Spurstowe | 9 | 115 |
 | The Westminster Confession of Faith — Westminster Assembly | 3 | 10 |
 | The Westminster Larger Catechism — Westminster Assembly | 4 | 26 |
@@ -669,7 +670,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - Christ’s Temptation and Transfiguration — Thomas Manton (13 pages)
-- Of the Mortification of Sin in Believers — John Owen (6 pages)
+- Of the Mortification of Sin in Believers — John Owen (5 pages)
 - Olney Hymns — John Newton and William Cowper (10 pages)
 - The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (12 pages)
 - The Nature and Causes of Apostasy from the Gospel, Volume 2 — John Owen (8 pages)
