@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,764 of 9,710 pages, 242,465 corrections.  
+**Done:** 7,770 of 9,710 pages, 242,479 corrections.  
 **Still to read:** 100 books, 1,939 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-256 parts, 3,422 pages, 77,260 corrections
+257 parts, 3,428 pages, 77,274 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -508,6 +508,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on Titus 2:11–14 — Thomas Manton | 22 | 47 |
 | Sin, the Plague of Plagues (The Sinfulness of Sin) — Ralph Venning | 14 | 204 |
 | Spiritual Perfection Unfolded and Enforced — William Bates | 15 | 126 |
+| Studying the Holy Scriptures — Paul David Washer | 6 | 14 |
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
 | The Anxious Inquirer after Salvation Directed and Encouraged — John Angell James | 6 | 403 |
