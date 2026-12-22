@@ -184,7 +184,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "bounds-purpose-in-prayer": {"path":"library/bounds-purpose-in-prayer.613e8277fa.book","bytes":199201},
   "bounds-essentials-of-prayer": {"path":"library/bounds-essentials-of-prayer.4d0a3e657f.book","bytes":186595},
   "bounds-necessity-of-prayer": {"path":"library/bounds-necessity-of-prayer.e9785ea34a.book","bytes":183966},
-  "bounds-reality-of-prayer": {"path":"library/bounds-reality-of-prayer.32f8edd3c4.book","bytes":180012},
+  "bounds-reality-of-prayer": {"path":"library/bounds-reality-of-prayer.64d414f580.book","bytes":180017},
   "bounds-weapon-of-prayer": {"path":"library/bounds-weapon-of-prayer.6cfd378b6d.book","bytes":215581},
   "dering-catechism": require("./library/dering-catechism.book"),
   "marrow-of-modern-divinity": {"path":"library/marrow-of-modern-divinity.45d4b7e6e2.book","bytes":956194},

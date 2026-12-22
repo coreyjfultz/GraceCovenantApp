@@ -2470,7 +2470,7 @@ export const doctrineSources: Record<string, ContentSource> = {
   "resurrection-of-christ": {"path":"study/doctrines/resurrection-of-christ.b691a97ec7.dat","bytes":32600},
   "intercession": {"path":"study/doctrines/intercession.a17025d84d.dat","bytes":35122},
   "obedience-of-christ": {"path":"study/doctrines/obedience-of-christ.757be56c41.dat","bytes":18195},
-  "holy-spirit": {"path":"study/doctrines/holy-spirit.736acc3851.dat","bytes":119836},
+  "holy-spirit": {"path":"study/doctrines/holy-spirit.a9922bab24.dat","bytes":119835},
   "gospel-call": {"path":"study/doctrines/gospel-call.3cea016169.dat","bytes":39427},
   "effectual-calling": {"path":"study/doctrines/effectual-calling.c9e765be50.dat","bytes":32783},
   "regeneration": {"path":"study/doctrines/regeneration.742dc04b99.dat","bytes":112224},

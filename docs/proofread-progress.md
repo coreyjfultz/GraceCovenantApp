@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,676 of 9,710 pages, 241,704 corrections.  
+**Done:** 7,681 of 9,710 pages, 241,740 corrections.  
 **Still to read:** 115 books, 2,023 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-240 parts, 3,334 pages, 76,499 corrections
+241 parts, 3,339 pages, 76,535 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -566,6 +566,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Principles of the Doctrine of Christ: Two Short Catechisms — John Owen | 2 | 5 |
 | The Privy Key of Heaven — Thomas Brooks | 5 | 49 |
 | The Rare Jewel of Christian Contentment — Jeremiah Burroughs | 12 | 96 |
+| The Reality of Prayer — E. M. Bounds | 5 | 36 |
 | The Redeemer’s Tears Wept over Lost Souls — John Howe | 6 | 26 |
 | The Reign of Grace, from Its Rise to Its Consummation — Abraham Booth | 14 | 1,002 |
 | The Remains of the Rev. Robert Murray M'Cheyne — Robert Murray M'Cheyne | 26 | 1,102 |
