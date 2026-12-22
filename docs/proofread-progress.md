@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,706 of 9,710 pages, 241,908 corrections.  
-**Still to read:** 111 books, 2,003 pages.
+**Done:** 7,711 of 9,710 pages, 241,919 corrections.  
+**Still to read:** 107 books, 1,981 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-246 parts, 3,364 pages, 76,703 corrections
+247 parts, 3,369 pages, 76,714 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -389,6 +389,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Treatise of Earthly-Mindedness, and of Heavenly Conversation — Jeremiah Burroughs | 12 | 179 |
 | A Treatise of Knowledge and Love Compared — Richard Baxter | 17 | 47 |
 | A Treatise of Self-Denial — Richard Baxter | 22 | 263 |
+| A Treatise of the Dominion of Sin and Grace — John Owen | 5 | 11 |
 | A Treatise on Good Works — Martin Luther | 5 | 21 |
 | A View of the Covenant of Grace — Thomas Boston | 16 | 354 |
 | All of Grace — C. H. Spurgeon | 5 | 23 |
@@ -607,8 +608,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Still to read
 
-- All Things for Good — Thomas Watson (6 pages)
-- The Art of Divine Contentment — Thomas Watson (6 pages)
 - The Philosophy of Revelation — Herman Bavinck (15 pages)
 - A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter (33 pages)
 - A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
@@ -678,14 +677,12 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Death of Death in the Death of Christ — John Owen (21 pages)
 - A Display of Arminianism — John Owen (9 pages)
 - A Dissertation on Divine Justice — John Owen (11 pages)
-- A Treatise of the Dominion of Sin and Grace — John Owen (5 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
 - The Work of the Holy Spirit in Prayer — John Owen (9 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - Indwelling Sin in Believers — John Owen (13 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
-- Of Temptation — John Owen (5 pages)
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - Sacramental Discourses — John Owen (8 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
