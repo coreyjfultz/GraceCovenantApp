@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,770 of 9,710 pages, 242,479 corrections.  
-**Still to read:** 100 books, 1,939 pages.
+**Done:** 7,777 of 9,710 pages, 242,565 corrections.  
+**Still to read:** 97 books, 1,918 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,12 +354,13 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-257 parts, 3,428 pages, 77,274 corrections
+258 parts, 3,435 pages, 77,360 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
 | A Brief and Necessary Instruction, Very Needful to Be Known of All Householders — Edward Dering | 2 | 38 |
 | A Cabinet of Choice Jewels — Thomas Brooks | 23 | 143 |
+| A Call to the Unconverted — Richard Baxter | 7 | 86 |
 | A Case of Conscience — William Perkins | 3 | 15 |
 | A Child of Light Walking in Darkness — Thomas Goodwin | 10 | 110 |
 | A Choice Drop of Honey from the Rock Christ — Thomas Wilcox | 1 | 17 |
@@ -629,12 +630,10 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Come and Welcome to Jesus Christ — John Bunyan (9 pages)
 - A Treatise of the Fear of God — John Bunyan (8 pages)
 - The Holy War — John Bunyan (14 pages)
-- A Call to the Unconverted — Richard Baxter (7 pages)
 - Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (14 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
-- The Task and Other Poems — William Cowper (7 pages)
 - The Rise and Progress of Religion in the Soul — Philip Doddridge (16 pages)
 - Freedom of the Will — Jonathan Edwards (18 pages)
 - A History of the Work of Redemption, Volume 1 — Jonathan Edwards (9 pages)
@@ -657,7 +656,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge (11 pages)
 - The Scots Worthies — John Howie (35 pages)
-- On the Babylonish Captivity of the Church — Martin Luther (7 pages)
 - The Bondage of the Will — Martin Luther (17 pages)
 - A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther (12 pages)
 - The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
