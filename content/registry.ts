@@ -181,7 +181,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "savoy-declaration": require("./library/savoy-declaration.book"),
   "bounds-power-through-prayer": require("./library/bounds-power-through-prayer.book"),
   "bounds-prayer-and-praying-men": {"path":"library/bounds-prayer-and-praying-men.4554b6070c.book","bytes":195078},
-  "bounds-purpose-in-prayer": {"path":"library/bounds-purpose-in-prayer.bba5b35b04.book","bytes":199215},
+  "bounds-purpose-in-prayer": {"path":"library/bounds-purpose-in-prayer.613e8277fa.book","bytes":199201},
   "bounds-essentials-of-prayer": {"path":"library/bounds-essentials-of-prayer.4d0a3e657f.book","bytes":186595},
   "bounds-necessity-of-prayer": {"path":"library/bounds-necessity-of-prayer.e9785ea34a.book","bytes":183966},
   "bounds-reality-of-prayer": {"path":"library/bounds-reality-of-prayer.32f8edd3c4.book","bytes":180012},
