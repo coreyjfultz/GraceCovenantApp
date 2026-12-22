@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,076 of 9,710 pages, 244,330 corrections.  
-**Still to read:** 67 books, 1,613 pages.
+**Done:** 8,090 of 9,710 pages, 244,349 corrections.  
+**Still to read:** 66 books, 1,604 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-289 parts, 3,734 pages, 79,125 corrections
+290 parts, 3,748 pages, 79,144 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -578,6 +578,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Harmony of the Divine Attributes in the Contrivance and Accomplishment of Man’s Redemption — William Bates | 21 | 156 |
 | The Heidelberg Catechism — Zacharias Ursinus and Caspar Olevianus | 2 | 5 |
 | The Holy Eucharist, or The Mystery of the Lord’s Supper — Thomas Watson | 4 | 54 |
+| The Holy War — John Bunyan | 14 | 19 |
 | The Jerusalem Sinner Saved — John Bunyan | 5 | 25 |
 | The Large Catechism — Martin Luther | 7 | 36 |
 | The Letters of John Hus — John Hus | 7 | 237 |
@@ -658,7 +659,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - New Testament Introduction — Louis Berkhof (17 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
-- Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (8 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
@@ -692,7 +692,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
-- Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
+- Meditations and Discourses on the Glory of Christ — John Owen (13 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
