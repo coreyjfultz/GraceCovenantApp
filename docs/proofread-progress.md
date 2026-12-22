@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,835 of 9,710 pages, 242,692 corrections.  
-**Still to read:** 89 books, 1,858 pages.
+**Done:** 7,843 of 9,710 pages, 242,795 corrections.  
+**Still to read:** 88 books, 1,850 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-266 parts, 3,493 pages, 77,487 corrections
+267 parts, 3,501 pages, 77,590 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -433,6 +433,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Charity and Its Fruits — Jonathan Edwards | 16 | 494 |
 | Christ Set Forth, and The Heart of Christ in Heaven towards Sinners on Earth — Thomas Goodwin | 13 | 87 |
 | Christ the Fountain of Life — John Cotton | 14 | 70 |
+| Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton | 8 | 103 |
 | Colloquia Peripatetica — John Duncan | 9 | 232 |
 | Commentary on the Heidelberg Catechism — Zacharias Ursinus | 57 | 3,131 |
 | Concerning Christian Liberty — Martin Luther | 3 | 5 |
@@ -690,7 +691,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Indwelling Sin in Believers — John Owen (13 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
-- Sacramental Discourses — John Owen (8 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 2 — John Owen (15 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 3 — John Owen (14 pages)
