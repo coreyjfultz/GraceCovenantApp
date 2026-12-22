@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,037 of 9,710 pages, 243,991 corrections.  
-**Still to read:** 71 books, 1,661 pages.
+**Done:** 8,050 of 9,710 pages, 244,059 corrections.  
+**Still to read:** 69 books, 1,637 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-286 parts, 3,695 pages, 78,786 corrections
+287 parts, 3,708 pages, 78,854 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -472,6 +472,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Human Nature in Its Fourfold State — Thomas Boston | 26 | 2,438 |
 | Hymns of Praise: Hosannah to the Son of David and Gloria in Excelsis — William Williams (Pantycelyn) | 3 | 92 |
 | I Will Pray with the Spirit (A Discourse Touching Prayer) — John Bunyan | 3 | 6 |
+| Indwelling Sin in Believers — John Owen | 13 | 68 |
 | Keach's Catechism (The Baptist Catechism) — Benjamin Keach | 1 | 10 |
 | Knots Untied — J. C. Ryle | 25 | 1,195 |
 | Knowing the Living God — Paul David Washer | 10 | 5 |
@@ -671,7 +672,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - A Commentary on the Epistle to the Ephesians — Charles Hodge (15 pages)
-- Systematic Theology, Volume I, Part A: Introduction — Charles Hodge (13 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
 - Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge (20 pages)
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
@@ -689,13 +689,12 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
-- Christ’s Temptation and Transfiguration — Thomas Manton (13 pages)
+- Christ’s Temptation and Transfiguration — Thomas Manton (4 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
-- Indwelling Sin in Believers — John Owen (2 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
