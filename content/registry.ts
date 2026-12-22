@@ -329,7 +329,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "luther-ninety-five-theses": {"path":"library/luther-ninety-five-theses.e38cc2a005.book","bytes":22620},
   "luther-smalcald-articles": require("./library/luther-smalcald-articles.book"),
   "luther-small-catechism": require("./library/luther-small-catechism.book"),
-  "luther-address-to-the-christian-nobility": {"path":"library/luther-address-to-the-christian-nobility.8d081c40de.book","bytes":170054},
+  "luther-address-to-the-christian-nobility": {"path":"library/luther-address-to-the-christian-nobility.c064f598a3.book","bytes":170057},
   "henry-method-for-prayer": {"path":"library/henry-method-for-prayer.d9bb753cdc.book","bytes":389447},
   "henry-daily-communion-with-god": {"path":"library/henry-daily-communion-with-god.d9d87a9d6f.book","bytes":294468},
   "henry-communicants-companion": {"path":"library/henry-communicants-companion.37842d18ce.book","bytes":552861},

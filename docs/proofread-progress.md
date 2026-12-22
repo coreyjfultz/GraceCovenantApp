@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,696 of 9,710 pages, 241,862 corrections.  
+**Done:** 7,701 of 9,710 pages, 241,870 corrections.  
 **Still to read:** 111 books, 2,003 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-244 parts, 3,354 pages, 76,657 corrections
+245 parts, 3,359 pages, 76,665 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -601,6 +601,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Thoughts on Marriage — William Jay | 7 | 416 |
 | Thoughts on Public Prayer — Samuel Miller | 9 | 271 |
 | Thoughts on Religious Experience — Archibald Alexander | 18 | 457 |
+| To the Christian Nobility of the German Nation — Martin Luther | 5 | 8 |
 | Vital Godliness: A Treatise on Experimental and Practical Piety — William S. Plumer | 18 | 353 |
 
 ## Still to read
