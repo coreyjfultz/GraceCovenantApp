@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,965 of 9,710 pages, 243,448 corrections.  
-**Still to read:** 76 books, 1,733 pages.
+**Done:** 7,976 of 9,710 pages, 243,484 corrections.  
+**Still to read:** 75 books, 1,721 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-280 parts, 3,623 pages, 78,243 corrections
+281 parts, 3,634 pages, 78,279 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -511,6 +511,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Selected Sermons — Jonathan Edwards | 8 | 16 |
 | Selected Sermons — Martin Luther | 5 | 38 |
 | Selected Works — Ulrich Zwingli | 5 | 66 |
+| Sermon Transcripts from HeartCry — Paul David Washer | 11 | 36 |
 | Sermons on 2 Corinthians 5 — Thomas Manton | 32 | 297 |
 | Sermons on Important Subjects, Volume 1 — Samuel Davies | 32 | 748 |
 | Sermons on Important Subjects, Volume 2 — Samuel Davies | 32 | 791 |
@@ -673,7 +674,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
 - The Bondage of the Will — Martin Luther (17 pages)
-- A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther (12 pages)
 - The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
 - Table Talk — Martin Luther (20 pages)
 - Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton (16 pages)
