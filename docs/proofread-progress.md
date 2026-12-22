@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,885 of 9,710 pages, 243,010 corrections.  
-**Still to read:** 84 books, 1,815 pages.
+**Done:** 7,894 of 9,710 pages, 243,029 corrections.  
+**Still to read:** 83 books, 1,804 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-272 parts, 3,543 pages, 77,805 corrections
+273 parts, 3,552 pages, 77,824 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -374,6 +374,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Discourse of the Two Covenants, Book I: Of the Covenant of Works — William Strong | 17 | 56 |
 | A Discourse of the Two Covenants, Book II: The Covenant of Grace, Its Author and Parties — William Strong | 19 | 38 |
 | A Discourse of the Two Covenants, Book III: The Covenant of Grace, Its Nature and Benefits — William Strong | 28 | 65 |
+| A Display of Arminianism — John Owen | 9 | 19 |
 | A Faithful Narrative of the Surprising Work of God — Jonathan Edwards | 5 | 76 |
 | A Funeral Sermon for Mr. Richard Baxter, with an Account of His Life — William Bates | 3 | 7 |
 | A Golden Chain — William Perkins | 16 | 130 |
@@ -688,7 +689,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Dissertation on Divine Justice — John Owen (11 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
-- The Work of the Holy Spirit in Prayer — John Owen (9 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - Indwelling Sin in Believers — John Owen (13 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
@@ -710,7 +710,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Saints' Everlasting Rest — Richard Baxter (16 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
-- Discovering the Glorious Gospel — Paul David Washer (9 pages)
+- Discovering the Glorious Gospel — Paul David Washer (7 pages)
 - Sermon Transcripts from HeartCry — Paul David Washer (11 pages)
 - Knowing the Living God — Paul David Washer (10 pages)
 - The Beatitudes — Thomas Watson (18 pages)
