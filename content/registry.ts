@@ -312,7 +312,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "edwards-life-of-brainerd": {"path":"library/edwards-life-of-brainerd.8cbeb756bf.book","bytes":1110158},
   "alleine-alarm-to-the-unconverted": {"path":"library/alleine-alarm-to-the-unconverted.fe323cbe27.book","bytes":367246},
   "alleine-life-and-letters": {"path":"library/alleine-life-and-letters.e097b5186b.book","bytes":616720},
-  "richmond-annals-of-the-poor": {"path":"library/richmond-annals-of-the-poor.37c82d1625.book","bytes":318861},
+  "richmond-annals-of-the-poor": {"path":"library/richmond-annals-of-the-poor.921edf2738.book","bytes":318877},
   "bayly-practice-of-piety": {"path":"library/bayly-practice-of-piety.2a8269d3c3.book","bytes":649868},
   "berkhof-new-testament-introduction": {"path":"library/berkhof-new-testament-introduction.c91a7e1287.book","bytes":670416},
   "berkhof-summary-of-christian-doctrine": {"path":"library/berkhof-summary-of-christian-doctrine.8fd580acbb.book","bytes":213068},

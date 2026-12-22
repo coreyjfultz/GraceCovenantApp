@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,859 of 9,710 pages, 242,876 corrections.  
+**Done:** 7,867 of 9,710 pages, 242,902 corrections.  
 **Still to read:** 86 books, 1,833 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-269 parts, 3,517 pages, 77,671 corrections
+270 parts, 3,525 pages, 77,697 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -520,6 +520,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Studying the Holy Scriptures — Paul David Washer | 6 | 14 |
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
+| The Annals of the Poor — Legh Richmond | 8 | 26 |
 | The Anxious Inquirer after Salvation Directed and Encouraged — John Angell James | 6 | 403 |
 | The Art of Divine Contentment — Thomas Watson | 6 | 78 |
 | The Art of Prophesying — William Perkins | 4 | 53 |
