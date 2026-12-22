@@ -300,7 +300,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "owen-holy-spirit-in-prayer": {"path":"library/owen-holy-spirit-in-prayer.9ef48e1d2f.book","bytes":338983},
   "preston-golden-sceptre": {"path":"library/preston-golden-sceptre.56086be058.book","bytes":462357},
   "edwards-faithful-narrative": {"path":"library/edwards-faithful-narrative.3be7d849d2.book","bytes":176490},
-  "edwards-history-of-redemption-1": {"path":"library/edwards-history-of-redemption-1.ce0d94353c.book","bytes":340630},
+  "edwards-history-of-redemption-1": {"path":"library/edwards-history-of-redemption-1.819fcd2071.book","bytes":340634},
   "edwards-history-of-redemption-2": {"path":"library/edwards-history-of-redemption-2.0e69305dcd.book","bytes":409480},
   "edwards-religious-affections": {"path":"library/edwards-religious-affections.b8c83e20cd.book","bytes":889166},
   "edwards-charity-and-its-fruits": {"path":"library/edwards-charity-and-its-fruits.caf8824b02.book","bytes":619452},

@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,876 of 9,710 pages, 242,938 corrections.  
-**Still to read:** 85 books, 1,824 pages.
+**Done:** 7,885 of 9,710 pages, 243,010 corrections.  
+**Still to read:** 84 books, 1,815 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-271 parts, 3,534 pages, 77,733 corrections
+272 parts, 3,543 pages, 77,805 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -378,6 +378,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Funeral Sermon for Mr. Richard Baxter, with an Account of His Life — William Bates | 3 | 7 |
 | A Golden Chain — William Perkins | 16 | 130 |
 | A Grain of Mustard Seed — William Perkins | 2 | 21 |
+| A History of the Work of Redemption, Volume 1 — Jonathan Edwards | 9 | 72 |
 | A Lifting Up for the Downcast — William Bridge | 16 | 136 |
 | A Method for Prayer — Matthew Henry | 10 | 690 |
 | A Plea for the Godly — Thomas Watson | 3 | 22 |
@@ -684,7 +685,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (12 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
-- A Display of Arminianism — John Owen (9 pages)
 - A Dissertation on Divine Justice — John Owen (11 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
