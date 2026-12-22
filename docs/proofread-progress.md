@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,686 of 9,710 pages, 241,765 corrections.  
-**Still to read:** 115 books, 2,023 pages.
+**Done:** 7,691 of 9,710 pages, 241,841 corrections.  
+**Still to read:** 111 books, 2,003 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-242 parts, 3,344 pages, 76,560 corrections
+243 parts, 3,349 pages, 76,636 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -371,6 +371,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Discourse of the Two Covenants, Book I: Of the Covenant of Works — William Strong | 17 | 56 |
 | A Discourse of the Two Covenants, Book II: The Covenant of Grace, Its Author and Parties — William Strong | 19 | 38 |
 | A Discourse of the Two Covenants, Book III: The Covenant of Grace, Its Nature and Benefits — William Strong | 28 | 65 |
+| A Faithful Narrative of the Surprising Work of God — Jonathan Edwards | 5 | 76 |
 | A Funeral Sermon for Mr. Richard Baxter, with an Account of His Life — William Bates | 3 | 7 |
 | A Golden Chain — William Perkins | 16 | 130 |
 | A Grain of Mustard Seed — William Perkins | 2 | 21 |
@@ -626,7 +627,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Task and Other Poems — William Cowper (7 pages)
 - The Rise and Progress of Religion in the Soul — Philip Doddridge (16 pages)
 - The End for Which God Created the World — Jonathan Edwards (6 pages)
-- A Faithful Narrative of the Surprising Work of God — Jonathan Edwards (5 pages)
 - Freedom of the Will — Jonathan Edwards (18 pages)
 - A History of the Work of Redemption, Volume 1 — Jonathan Edwards (9 pages)
 - A History of the Work of Redemption, Volume 2 — Jonathan Edwards (11 pages)
@@ -649,14 +649,11 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge (11 pages)
 - The Scots Worthies — John Howie (35 pages)
-- To the Christian Nobility of the German Nation — Martin Luther (5 pages)
 - On the Babylonish Captivity of the Church — Martin Luther (7 pages)
 - The Bondage of the Will — Martin Luther (17 pages)
 - A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther (12 pages)
 - The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
-- A Treatise on Good Works — Martin Luther (5 pages)
 - The Large Catechism — Martin Luther (7 pages)
-- Selected Sermons — Martin Luther (5 pages)
 - Table Talk — Martin Luther (20 pages)
 - Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton (16 pages)
 - Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton (8 pages)
