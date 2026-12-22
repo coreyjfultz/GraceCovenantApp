@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,740 of 9,710 pages, 242,320 corrections.  
-**Still to read:** 103 books, 1,956 pages.
+**Done:** 7,746 of 9,710 pages, 242,391 corrections.  
+**Still to read:** 101 books, 1,944 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-252 parts, 3,398 pages, 77,115 corrections
+253 parts, 3,404 pages, 77,186 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -531,6 +531,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Doctrine of Repentance — Thomas Watson | 5 | 37 |
 | The Duty of Pastors and People Distinguished — John Owen | 4 | 17 |
 | The Duty of Self-Denial — Thomas Watson | 2 | 10 |
+| The End for Which God Created the World — Jonathan Edwards | 6 | 71 |
 | The Essentials of Prayer — E. M. Bounds | 5 | 24 |
 | The Everlasting Righteousness — Horatius Bonar | 7 | 290 |
 | The Evil of Evils, or the Exceeding Sinfulness of Sin — Jeremiah Burroughs | 16 | 168 |
@@ -670,7 +671,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - Christ’s Temptation and Transfiguration — Thomas Manton (13 pages)
-- Of the Mortification of Sin in Believers — John Owen (5 pages)
 - Olney Hymns — John Newton and William Cowper (10 pages)
 - The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (12 pages)
 - The Nature and Causes of Apostasy from the Gospel, Volume 2 — John Owen (8 pages)
@@ -707,11 +707,10 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (7 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
-- Discerning the Plight of Man — Paul David Washer (6 pages)
 - Discovering the Glorious Gospel — Paul David Washer (9 pages)
 - Sermon Transcripts from HeartCry — Paul David Washer (11 pages)
 - Knowing the Living God — Paul David Washer (10 pages)
-- Studying the Holy Scriptures — Paul David Washer (6 pages)
+- Studying the Holy Scriptures — Paul David Washer (5 pages)
 - The Beatitudes — Thomas Watson (18 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)

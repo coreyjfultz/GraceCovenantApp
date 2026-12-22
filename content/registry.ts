@@ -307,7 +307,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "edwards-freedom-of-the-will": {"path":"library/edwards-freedom-of-the-will.ebd03cc120.book","bytes":716918},
   "edwards-resolutions-and-personal-narrative": {"path":"library/edwards-resolutions-and-personal-narrative.9d491d89b0.book","bytes":123598},
   "edwards-sermons": {"path":"library/edwards-sermons.5542b77d21.book","bytes":298095},
-  "edwards-end-of-creation": {"path":"library/edwards-end-of-creation.07141aaece.book","bytes":228370},
+  "edwards-end-of-creation": {"path":"library/edwards-end-of-creation.f5e8c3231b.book","bytes":228282},
   "edwards-original-sin": {"path":"library/edwards-original-sin.6b4d0b9771.book","bytes":743685},
   "edwards-life-of-brainerd": {"path":"library/edwards-life-of-brainerd.8cbeb756bf.book","bytes":1110158},
   "alleine-alarm-to-the-unconverted": {"path":"library/alleine-alarm-to-the-unconverted.fe323cbe27.book","bytes":367246},
