@@ -340,7 +340,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "london-baptist-confession-1689": require("./library/london-baptist-confession-1689.book"),
   "washer-discerning-the-plight-of-man": {"path":"library/washer-discerning-the-plight-of-man.58ba71cf1c.book","bytes":237993},
   "washer-discovering-the-glorious-gospel": {"path":"library/washer-discovering-the-glorious-gospel.dca49f7ecd.book","bytes":360973},
-  "washer-knowing-the-living-god": {"path":"library/washer-knowing-the-living-god.960bf5fb01.book","bytes":394522},
+  "washer-knowing-the-living-god": {"path":"library/washer-knowing-the-living-god.ec9c727ce9.book","bytes":394529},
   "washer-heartcry-sermon-transcripts": {"path":"library/washer-heartcry-sermon-transcripts.fab4d84759.book","bytes":430364},
   "washer-studying-the-holy-scriptures": {"path":"library/washer-studying-the-holy-scriptures.55ac59583d.book","bytes":245439},
   "doddridge-rise-and-progress": {"path":"library/doddridge-rise-and-progress.e2889883b0.book","bytes":630339},
