@@ -196,7 +196,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "belgic-confession": require("./library/belgic-confession.book"),
   "scougal-life-of-god": {"path":"library/scougal-life-of-god.8c58033c10.book","bytes":127067},
   "scudder-christians-daily-walk": {"path":"library/scudder-christians-daily-walk.2a51832cb2.book","bytes":671641},
-  "bavinck-philosophy-of-revelation": {"path":"library/bavinck-philosophy-of-revelation.565c727e31.book","bytes":565775},
+  "bavinck-philosophy-of-revelation": {"path":"library/bavinck-philosophy-of-revelation.2ea22978b1.book","bytes":565199},
   "bonar-gods-way-of-peace": {"path":"library/bonar-gods-way-of-peace.5899c7e086.book","bytes":169644},
   "bonar-everlasting-righteousness": {"path":"library/bonar-everlasting-righteousness.dc4367d010.book","bytes":273970},
   "ambrose-looking-unto-jesus-1": {"path":"library/ambrose-looking-unto-jesus-1.88d47a3865.book","bytes":799007},

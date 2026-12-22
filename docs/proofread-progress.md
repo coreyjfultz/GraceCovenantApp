@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,132 of 9,710 pages, 244,684 corrections.  
-**Still to read:** 64 books, 1,565 pages.
+**Done:** 8,147 of 9,710 pages, 244,860 corrections.  
+**Still to read:** 62 books, 1,547 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-293 parts, 3,790 pages, 79,479 corrections
+294 parts, 3,805 pages, 79,655 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -607,6 +607,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The New Park Street Pulpit, Volume 6 (1860) — C. H. Spurgeon | 56 | 1,325 |
 | The Ninety-Five Theses — Martin Luther | 1 | 0 |
 | The Obedience of a Christian Man — William Tyndale | 11 | 387 |
+| The Philosophy of Revelation — Herman Bavinck | 15 | 176 |
 | The Plain Man's Pathway to Heaven — Arthur Dent | 14 | 200 |
 | The Pleasantness of a Religious Life — Matthew Henry | 5 | 516 |
 | The Practice of Piety — Lewis Bayly | 17 | 107 |
@@ -654,7 +655,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Still to read
 
-- The Philosophy of Revelation — Herman Bavinck (3 pages)
 - A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter (33 pages)
 - A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
@@ -700,7 +700,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
-- The Doctrine of the Saints’ Perseverance, Volume 2 — John Owen (15 pages)
 - Sermons, Volume 1: Sermons on Public Occasions, 1646–1652 — John Owen (20 pages)
 - Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen (17 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
