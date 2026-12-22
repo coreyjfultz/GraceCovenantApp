@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,758 of 9,710 pages, 242,445 corrections.  
+**Done:** 7,764 of 9,710 pages, 242,465 corrections.  
 **Still to read:** 100 books, 1,939 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-255 parts, 3,416 pages, 77,240 corrections
+256 parts, 3,422 pages, 77,260 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -438,6 +438,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Directions and Persuasions to a Sound Conversion — Richard Baxter | 16 | 238 |
 | Directions for Daily Communion with God — Matthew Henry | 8 | 308 |
 | Directions for Weak Distempered Christians — Richard Baxter | 15 | 113 |
+| Discerning the Plight of Man — Paul David Washer | 6 | 20 |
 | Dying Thoughts — Richard Baxter | 18 | 133 |
 | Eshcol: A Cluster of the Fruit of Canaan — John Owen | 3 | 23 |
 | Expository Discourses on 1 Peter, Part 1 (Discourses I–XI) — John Brown (of Edinburgh) | 21 | 573 |
