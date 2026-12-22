@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,867 of 9,710 pages, 242,902 corrections.  
-**Still to read:** 86 books, 1,833 pages.
+**Done:** 7,876 of 9,710 pages, 242,938 corrections.  
+**Still to read:** 85 books, 1,824 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-270 parts, 3,525 pages, 77,697 corrections
+271 parts, 3,534 pages, 77,733 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -435,6 +435,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Christ the Fountain of Life — John Cotton | 14 | 70 |
 | Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton | 8 | 103 |
 | Colloquia Peripatetica — John Duncan | 9 | 232 |
+| Come and Welcome to Jesus Christ — John Bunyan | 9 | 36 |
 | Commentary on the Heidelberg Catechism — Zacharias Ursinus | 57 | 3,131 |
 | Concerning Christian Liberty — Martin Luther | 3 | 5 |
 | Confirmation and Restauration the Necessary Means of Reformation and Reconciliation — Richard Baxter | 12 | 183 |
@@ -646,7 +647,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Rise and Progress of Religion in the Soul — Philip Doddridge (16 pages)
 - Freedom of the Will — Jonathan Edwards (18 pages)
-- A History of the Work of Redemption, Volume 1 — Jonathan Edwards (9 pages)
 - A History of the Work of Redemption, Volume 2 — Jonathan Edwards (11 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
