@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,681 of 9,710 pages, 241,740 corrections.  
+**Done:** 7,686 of 9,710 pages, 241,765 corrections.  
 **Still to read:** 115 books, 2,023 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-241 parts, 3,339 pages, 76,535 corrections
+242 parts, 3,344 pages, 76,560 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -540,6 +540,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Harmony of the Divine Attributes in the Contrivance and Accomplishment of Man’s Redemption — William Bates | 21 | 156 |
 | The Heidelberg Catechism — Zacharias Ursinus and Caspar Olevianus | 2 | 5 |
 | The Holy Eucharist, or The Mystery of the Lord’s Supper — Thomas Watson | 4 | 54 |
+| The Jerusalem Sinner Saved — John Bunyan | 5 | 25 |
 | The Letters of John Hus — John Hus | 7 | 237 |
 | The Life and Death of Joseph Alleine, with His Christian Letters — Joseph Alleine | 16 | 312 |
 | The Life of Faith, Volume 1 — Richard Baxter | 18 | 120 |
