@@ -241,7 +241,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "flavel-fountain-of-life-1": {"path":"library/flavel-fountain-of-life-1.5930455fa2.book","bytes":574569},
   "flavel-fountain-of-life-2": {"path":"library/flavel-fountain-of-life-2.0cfe0afc4e.book","bytes":820641},
   "flavel-method-of-grace-1": {"path":"library/flavel-method-of-grace-1.53a1ccb5d0.book","bytes":735311},
-  "flavel-method-of-grace-2": {"path":"library/flavel-method-of-grace-2.8bad937be8.book","bytes":493777},
+  "flavel-method-of-grace-2": {"path":"library/flavel-method-of-grace-2.f4b211a74f.book","bytes":493628},
   "flavel-mystery-of-providence": {"path":"library/flavel-mystery-of-providence.6ef61e4e80.book","bytes":422148},
   "gill-cause-of-god-and-truth": {"path":"library/gill-cause-of-god-and-truth.bfd7128e11.book","bytes":1823581},
   "howe-delighting-in-god": {"path":"library/howe-delighting-in-god.148e05e2c3.book","bytes":538572},

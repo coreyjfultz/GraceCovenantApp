@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,024 of 9,710 pages, 243,690 corrections.  
-**Still to read:** 72 books, 1,680 pages.
+**Done:** 8,037 of 9,710 pages, 243,991 corrections.  
+**Still to read:** 71 books, 1,661 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-285 parts, 3,682 pages, 78,485 corrections
+286 parts, 3,695 pages, 78,786 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -584,6 +584,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Life of God in the Soul of Man — Henry Scougal | 4 | 33 |
 | The Marrow of Modern Divinity, with Notes by Thomas Boston — Edward Fisher | 24 | 825 |
 | The Marrow of Sacred Divinity — William Ames | 18 | 298 |
+| The Method of Grace, Volume 2 — John Flavel | 13 | 301 |
 | The Mischief of Sin — Thomas Watson | 3 | 7 |
 | The Mischiefs of Self-Ignorance and the Benefits of Self-Acquaintance — Richard Baxter | 17 | 294 |
 | The Mute Christian under the Smarting Rod — Thomas Brooks | 10 | 79 |
@@ -667,7 +668,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Fountain of Life Opened Up, Volume 1 — John Flavel (15 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
-- The Method of Grace, Volume 2 — John Flavel (8 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - A Commentary on the Epistle to the Ephesians — Charles Hodge (15 pages)
@@ -695,7 +695,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
-- Indwelling Sin in Believers — John Owen (13 pages)
+- Indwelling Sin in Believers — John Owen (2 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
