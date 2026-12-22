@@ -625,7 +625,7 @@
  },
  {
   "from": "library/luther-commentary-on-galatians.book",
-  "to": "library/luther-commentary-on-galatians.b02ab2635f.book"
+  "to": "library/luther-commentary-on-galatians.6eed74f8c7.book"
  },
  {
   "from": "library/luther-simple-way-to-pray.book",
@@ -2289,7 +2289,7 @@
  },
  {
   "from": "study/mentions/ROM/1.dat",
-  "to": "study/mentions/ROM/1.b84fd70d22.dat"
+  "to": "study/mentions/ROM/1.4015e85238.dat"
  },
  {
   "from": "study/mentions/ROM/2.dat",
@@ -2325,7 +2325,7 @@
  },
  {
   "from": "study/mentions/ROM/10.dat",
-  "to": "study/mentions/ROM/10.56b2bb9bf4.dat"
+  "to": "study/mentions/ROM/10.d3132918c3.dat"
  },
  {
   "from": "study/mentions/ROM/11.dat",
@@ -2341,7 +2341,7 @@
  },
  {
   "from": "study/mentions/ROM/14.dat",
-  "to": "study/mentions/ROM/14.8d7c1743ba.dat"
+  "to": "study/mentions/ROM/14.db62547e5d.dat"
  },
  {
   "from": "study/mentions/ROM/15.dat",
@@ -5037,7 +5037,7 @@
  },
  {
   "from": "study/mentions/EPH/4.dat",
-  "to": "study/mentions/EPH/4.4d94633b65.dat"
+  "to": "study/mentions/EPH/4.bd9218b1d5.dat"
  },
  {
   "from": "study/mentions/EPH/5.dat",
@@ -5501,19 +5501,19 @@
  },
  {
   "from": "study/mentions/GAL/3.dat",
-  "to": "study/mentions/GAL/3.59c70c770c.dat"
+  "to": "study/mentions/GAL/3.6552b48bc2.dat"
  },
  {
   "from": "study/mentions/GAL/4.dat",
-  "to": "study/mentions/GAL/4.156c770db6.dat"
+  "to": "study/mentions/GAL/4.139e1f9a7b.dat"
  },
  {
   "from": "study/mentions/GAL/5.dat",
-  "to": "study/mentions/GAL/5.31cc187f64.dat"
+  "to": "study/mentions/GAL/5.79d2e974ac.dat"
  },
  {
   "from": "study/mentions/GAL/6.dat",
-  "to": "study/mentions/GAL/6.fbbd98542c.dat"
+  "to": "study/mentions/GAL/6.eb73c28ea6.dat"
  },
  {
   "from": "study/mentions/LEV/1.dat",
@@ -7045,7 +7045,7 @@
  },
  {
   "from": "study/doctrines-by-verse/ROM.dat",
-  "to": "study/doctrines-by-verse/ROM.76fbc9333f.dat"
+  "to": "study/doctrines-by-verse/ROM.4c01e44c48.dat"
  },
  {
   "from": "study/doctrines-by-verse/1CO.dat",
@@ -7141,7 +7141,7 @@
  },
  {
   "from": "study/doctrines-by-verse/EPH.dat",
-  "to": "study/doctrines-by-verse/EPH.3f5768c5ac.dat"
+  "to": "study/doctrines-by-verse/EPH.c1f3c0a108.dat"
  },
  {
   "from": "study/doctrines-by-verse/PRO.dat",
@@ -10041,7 +10041,7 @@
  },
  {
   "from": "study/doctrine-places/EPH/4.dat",
-  "to": "study/doctrine-places/EPH/4.e39b792ba8.dat"
+  "to": "study/doctrine-places/EPH/4.c9b506a4c1.dat"
  },
  {
   "from": "study/doctrine-places/EPH/5.dat",
@@ -12029,7 +12029,7 @@
  },
  {
   "from": "study/doctrines/angels.dat",
-  "to": "study/doctrines/angels.97acfa7404.dat"
+  "to": "study/doctrines/angels.374c98775f.dat"
  },
  {
   "from": "study/doctrines/image-of-god.dat",
@@ -12109,7 +12109,7 @@
  },
  {
   "from": "study/doctrines/regeneration.dat",
-  "to": "study/doctrines/regeneration.467e672154.dat"
+  "to": "study/doctrines/regeneration.aa6a2f25da.dat"
  },
  {
   "from": "study/doctrines/faith.dat",
@@ -12129,7 +12129,7 @@
  },
  {
   "from": "study/doctrines/justification.dat",
-  "to": "study/doctrines/justification.519213694f.dat"
+  "to": "study/doctrines/justification.8f003ef6a3.dat"
  },
  {
   "from": "study/doctrines/adoption.dat",
@@ -12161,7 +12161,7 @@
  },
  {
   "from": "study/doctrines/law-and-gospel.dat",
-  "to": "study/doctrines/law-and-gospel.9533f61bac.dat"
+  "to": "study/doctrines/law-and-gospel.dce8181712.dat"
  },
  {
   "from": "study/doctrines/prayer.dat",
@@ -12169,7 +12169,7 @@
  },
  {
   "from": "study/doctrines/affliction.dat",
-  "to": "study/doctrines/affliction.f59b6dcbc7.dat"
+  "to": "study/doctrines/affliction.08386efed2.dat"
  },
  {
   "from": "study/doctrines/contentment.dat",

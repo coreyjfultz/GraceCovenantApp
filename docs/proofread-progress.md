@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,976 of 9,710 pages, 243,484 corrections.  
-**Still to read:** 75 books, 1,721 pages.
+**Done:** 7,988 of 9,710 pages, 243,512 corrections.  
+**Still to read:** 74 books, 1,709 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-281 parts, 3,634 pages, 78,279 corrections
+282 parts, 3,646 pages, 78,307 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -366,6 +366,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Case of Conscience — William Perkins | 3 | 15 |
 | A Child of Light Walking in Darkness — Thomas Goodwin | 10 | 110 |
 | A Choice Drop of Honey from the Rock Christ — Thomas Wilcox | 1 | 17 |
+| A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther | 12 | 28 |
 | A Commentary on the Confession of Faith — A. A. Hodge | 22 | 1,095 |
 | A Compendious View of Natural and Revealed Religion, Part 1 (Books I–III) — John Brown (of Haddington) | 19 | 964 |
 | A Compendious View of Natural and Revealed Religion, Part 2 (Books IV–VII) — John Brown (of Haddington) | 23 | 1,202 |
@@ -674,7 +675,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
 - The Bondage of the Will — Martin Luther (17 pages)
-- The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
 - Table Talk — Martin Luther (20 pages)
 - Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton (16 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)

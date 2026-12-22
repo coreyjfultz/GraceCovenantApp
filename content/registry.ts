@@ -316,7 +316,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "bayly-practice-of-piety": {"path":"library/bayly-practice-of-piety.2a8269d3c3.book","bytes":649868},
   "berkhof-new-testament-introduction": {"path":"library/berkhof-new-testament-introduction.c91a7e1287.book","bytes":670416},
   "berkhof-summary-of-christian-doctrine": {"path":"library/berkhof-summary-of-christian-doctrine.8fd580acbb.book","bytes":213068},
-  "luther-commentary-on-galatians": {"path":"library/luther-commentary-on-galatians.b02ab2635f.book","bytes":476930},
+  "luther-commentary-on-galatians": {"path":"library/luther-commentary-on-galatians.6eed74f8c7.book","bytes":476933},
   "luther-simple-way-to-pray": {"path":"library/luther-simple-way-to-pray.aee12726c2.book","bytes":42151},
   "luther-good-works": {"path":"library/luther-good-works.f08f1993d9.book","bytes":195709},
   "luther-christian-liberty": {"path":"library/luther-christian-liberty.b816230587.book","bytes":100985},
