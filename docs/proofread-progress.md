@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,943 of 9,710 pages, 243,330 corrections.  
-**Still to read:** 78 books, 1,755 pages.
+**Done:** 7,954 of 9,710 pages, 243,344 corrections.  
+**Still to read:** 78 books, 1,747 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-278 parts, 3,601 pages, 78,125 corrections
+279 parts, 3,612 pages, 78,139 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -375,6 +375,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Discourse of the Two Covenants, Book II: The Covenant of Grace, Its Author and Parties — William Strong | 19 | 38 |
 | A Discourse of the Two Covenants, Book III: The Covenant of Grace, Its Nature and Benefits — William Strong | 28 | 65 |
 | A Display of Arminianism — John Owen | 9 | 19 |
+| A Dissertation on Divine Justice — John Owen | 11 | 14 |
 | A Faithful Narrative of the Surprising Work of God — Jonathan Edwards | 5 | 76 |
 | A Funeral Sermon for Mr. Richard Baxter, with an Account of His Life — William Bates | 3 | 7 |
 | A Golden Chain — William Perkins | 16 | 130 |
@@ -669,7 +670,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge (20 pages)
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
-- Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge (11 pages)
+- Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge (3 pages)
 - The Scots Worthies — John Howie (35 pages)
 - The Bondage of the Will — Martin Luther (17 pages)
 - A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther (12 pages)
