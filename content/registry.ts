@@ -180,7 +180,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "love-grace-truth-and-growth": {"path":"library/love-grace-truth-and-growth.f1666955cf.book","bytes":312063},
   "savoy-declaration": require("./library/savoy-declaration.book"),
   "bounds-power-through-prayer": require("./library/bounds-power-through-prayer.book"),
-  "bounds-prayer-and-praying-men": {"path":"library/bounds-prayer-and-praying-men.0fa9af88bc.book","bytes":195067},
+  "bounds-prayer-and-praying-men": {"path":"library/bounds-prayer-and-praying-men.4554b6070c.book","bytes":195078},
   "bounds-purpose-in-prayer": {"path":"library/bounds-purpose-in-prayer.bba5b35b04.book","bytes":199215},
   "bounds-essentials-of-prayer": {"path":"library/bounds-essentials-of-prayer.4d0a3e657f.book","bytes":186595},
   "bounds-necessity-of-prayer": {"path":"library/bounds-necessity-of-prayer.e9785ea34a.book","bytes":183966},

@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,666 of 9,710 pages, 241,614 corrections.  
-**Still to read:** 119 books, 2,043 pages.
+**Done:** 7,671 of 9,710 pages, 241,643 corrections.  
+**Still to read:** 115 books, 2,023 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-238 parts, 3,324 pages, 76,409 corrections
+239 parts, 3,329 pages, 76,438 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -477,6 +477,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Only a Prayer-Meeting! — C. H. Spurgeon | 13 | 200 |
 | Personal Declension and Revival of Religion in the Soul — Octavius Winslow | 10 | 355 |
 | Power Through Prayer — E. M. Bounds | 4 | 11 |
+| Prayer and Praying Men — E. M. Bounds | 5 | 29 |
 | Prayers for the Use of Families — William Jay | 13 | 916 |
 | Precious Remedies Against Satan's Devices — Thomas Brooks | 7 | 463 |
 | Religion Our True Interest — Thomas Watson | 6 | 44 |
@@ -609,15 +610,11 @@ Each book is read line by line, page by page, and then its corrections are writt
 - New Testament Introduction — Louis Berkhof (17 pages)
 - Summary of Christian Doctrine — Louis Berkhof (6 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
-- Prayer and Praying Men — E. M. Bounds (5 pages)
-- Purpose in Prayer — E. M. Bounds (5 pages)
-- The Reality of Prayer — E. M. Bounds (5 pages)
 - The Weapon of Prayer — E. M. Bounds (6 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Come and Welcome to Jesus Christ — John Bunyan (9 pages)
 - A Treatise of the Fear of God — John Bunyan (8 pages)
 - The Holy War — John Bunyan (14 pages)
-- The Jerusalem Sinner Saved — John Bunyan (5 pages)
 - A Call to the Unconverted — Richard Baxter (7 pages)
 - Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (14 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)

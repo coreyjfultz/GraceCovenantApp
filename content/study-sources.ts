@@ -2487,7 +2487,7 @@ export const doctrineSources: Record<string, ContentSource> = {
   "glorification": {"path":"study/doctrines/glorification.832f19b677.dat","bytes":110597},
   "christian-liberty": {"path":"study/doctrines/christian-liberty.7b818a945a.dat","bytes":16055},
   "law-and-gospel": {"path":"study/doctrines/law-and-gospel.9533f61bac.dat","bytes":17609},
-  "prayer": {"path":"study/doctrines/prayer.41737eceed.dat","bytes":137057},
+  "prayer": {"path":"study/doctrines/prayer.13c49e3bbe.dat","bytes":137054},
   "affliction": {"path":"study/doctrines/affliction.0c192926db.dat","bytes":120243},
   "contentment": {"path":"study/doctrines/contentment.2dfe4f3113.dat","bytes":115379},
   "temptation": {"path":"study/doctrines/temptation.f52a5ccbe8.dat","bytes":116903},
