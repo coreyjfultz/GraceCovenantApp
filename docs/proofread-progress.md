@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,819 of 9,710 pages, 242,657 corrections.  
-**Still to read:** 91 books, 1,874 pages.
+**Done:** 7,827 of 9,710 pages, 242,676 corrections.  
+**Still to read:** 91 books, 1,868 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-264 parts, 3,477 pages, 77,452 corrections
+265 parts, 3,485 pages, 77,471 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -393,6 +393,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Treatise of Knowledge and Love Compared — Richard Baxter | 17 | 47 |
 | A Treatise of Self-Denial — Richard Baxter | 22 | 263 |
 | A Treatise of the Dominion of Sin and Grace — John Owen | 5 | 11 |
+| A Treatise of the Fear of God — John Bunyan | 8 | 19 |
 | A Treatise on Good Works — Martin Luther | 5 | 21 |
 | A View of the Covenant of Grace — Thomas Boston | 16 | 354 |
 | All Things for Good — Thomas Watson | 6 | 57 |
@@ -665,7 +666,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
 - Table Talk — Martin Luther (20 pages)
 - Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton (16 pages)
-- Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton (8 pages)
+- Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton (2 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - A Practical Exposition of the Lord’s Prayer — Thomas Manton (21 pages)

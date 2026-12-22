@@ -277,7 +277,7 @@
  },
  {
   "from": "library/bunyan-fear-of-god.book",
-  "to": "library/bunyan-fear-of-god.ec18dda45b.book"
+  "to": "library/bunyan-fear-of-god.09aab937e6.book"
  },
  {
   "from": "library/bunyan-come-and-welcome.book",
@@ -2309,7 +2309,7 @@
  },
  {
   "from": "study/mentions/ROM/6.dat",
-  "to": "study/mentions/ROM/6.95eb17255f.dat"
+  "to": "study/mentions/ROM/6.f2857c7b86.dat"
  },
  {
   "from": "study/mentions/ROM/7.dat",
@@ -2373,7 +2373,7 @@
  },
  {
   "from": "study/mentions/1CO/6.dat",
-  "to": "study/mentions/1CO/6.130d82ba1c.dat"
+  "to": "study/mentions/1CO/6.ab61138262.dat"
  },
  {
   "from": "study/mentions/1CO/7.dat",
@@ -2549,7 +2549,7 @@
  },
  {
   "from": "study/mentions/LUK/18.dat",
-  "to": "study/mentions/LUK/18.259390bd69.dat"
+  "to": "study/mentions/LUK/18.f81648c918.dat"
  },
  {
   "from": "study/mentions/LUK/19.dat",
@@ -2589,7 +2589,7 @@
  },
  {
   "from": "study/mentions/JHN/4.dat",
-  "to": "study/mentions/JHN/4.729c7188ab.dat"
+  "to": "study/mentions/JHN/4.8d73192422.dat"
  },
  {
   "from": "study/mentions/JHN/5.dat",
@@ -2885,7 +2885,7 @@
  },
  {
   "from": "study/mentions/MAT/25.dat",
-  "to": "study/mentions/MAT/25.9620c1271e.dat"
+  "to": "study/mentions/MAT/25.6a7a4f2fc6.dat"
  },
  {
   "from": "study/mentions/MAT/26.dat",
@@ -2945,7 +2945,7 @@
  },
  {
   "from": "study/mentions/HEB/12.dat",
-  "to": "study/mentions/HEB/12.f9db7f9185.dat"
+  "to": "study/mentions/HEB/12.e2461fffb2.dat"
  },
  {
   "from": "study/mentions/HEB/13.dat",
@@ -3913,7 +3913,7 @@
  },
  {
   "from": "study/mentions/ISA/63.dat",
-  "to": "study/mentions/ISA/63.1151e1b5fb.dat"
+  "to": "study/mentions/ISA/63.7203ce3c3d.dat"
  },
  {
   "from": "study/mentions/ISA/64.dat",
@@ -4413,7 +4413,7 @@
  },
  {
   "from": "study/mentions/PSA/119.dat",
-  "to": "study/mentions/PSA/119.df7c4dc5a4.dat"
+  "to": "study/mentions/PSA/119.c4c177f3f7.dat"
  },
  {
   "from": "study/mentions/PSA/120.dat",
@@ -4569,7 +4569,7 @@
  },
  {
   "from": "study/mentions/JAS/4.dat",
-  "to": "study/mentions/JAS/4.52aa1bf918.dat"
+  "to": "study/mentions/JAS/4.3371a4ae06.dat"
  },
  {
   "from": "study/mentions/JAS/5.dat",
@@ -5677,7 +5677,7 @@
  },
  {
   "from": "study/mentions/PHP/2.dat",
-  "to": "study/mentions/PHP/2.9324e010de.dat"
+  "to": "study/mentions/PHP/2.8882893249.dat"
  },
  {
   "from": "study/mentions/PHP/3.dat",
@@ -6625,7 +6625,7 @@
  },
  {
   "from": "study/mentions/HOS/13.dat",
-  "to": "study/mentions/HOS/13.e907ffb3a7.dat"
+  "to": "study/mentions/HOS/13.2ed248fcbc.dat"
  },
  {
   "from": "study/mentions/HOS/14.dat",
@@ -7061,7 +7061,7 @@
  },
  {
   "from": "study/doctrines-by-verse/JHN.dat",
-  "to": "study/doctrines-by-verse/JHN.b407c1f124.dat"
+  "to": "study/doctrines-by-verse/JHN.64bec73165.dat"
  },
  {
   "from": "study/doctrines-by-verse/2TI.dat",
@@ -7117,7 +7117,7 @@
  },
  {
   "from": "study/doctrines-by-verse/PSA.dat",
-  "to": "study/doctrines-by-verse/PSA.d8d321755d.dat"
+  "to": "study/doctrines-by-verse/PSA.319fb3c80b.dat"
  },
  {
   "from": "study/doctrines-by-verse/COL.dat",
@@ -7125,7 +7125,7 @@
  },
  {
   "from": "study/doctrines-by-verse/JAS.dat",
-  "to": "study/doctrines-by-verse/JAS.8ba79e4450.dat"
+  "to": "study/doctrines-by-verse/JAS.4dc446cb78.dat"
  },
  {
   "from": "study/doctrines-by-verse/GEN.dat",
@@ -7181,7 +7181,7 @@
  },
  {
   "from": "study/doctrines-by-verse/PHP.dat",
-  "to": "study/doctrines-by-verse/PHP.0db6d48bff.dat"
+  "to": "study/doctrines-by-verse/PHP.6b7bf3f980.dat"
  },
  {
   "from": "study/doctrines-by-verse/TIT.dat",
@@ -7609,7 +7609,7 @@
  },
  {
   "from": "study/doctrine-places/JHN/4.dat",
-  "to": "study/doctrine-places/JHN/4.eb0465f3c7.dat"
+  "to": "study/doctrine-places/JHN/4.c175276a0b.dat"
  },
  {
   "from": "study/doctrine-places/JHN/5.dat",
@@ -9417,7 +9417,7 @@
  },
  {
   "from": "study/doctrine-places/PSA/119.dat",
-  "to": "study/doctrine-places/PSA/119.5389cbf911.dat"
+  "to": "study/doctrine-places/PSA/119.c0f9e27812.dat"
  },
  {
   "from": "study/doctrine-places/PSA/120.dat",
@@ -9573,7 +9573,7 @@
  },
  {
   "from": "study/doctrine-places/JAS/4.dat",
-  "to": "study/doctrine-places/JAS/4.7279def959.dat"
+  "to": "study/doctrine-places/JAS/4.b2fe6a4ef4.dat"
  },
  {
   "from": "study/doctrine-places/JAS/5.dat",
@@ -10681,7 +10681,7 @@
  },
  {
   "from": "study/doctrine-places/PHP/2.dat",
-  "to": "study/doctrine-places/PHP/2.c1ef5fc167.dat"
+  "to": "study/doctrine-places/PHP/2.631b1fe885.dat"
  },
  {
   "from": "study/doctrine-places/PHP/3.dat",
@@ -12193,7 +12193,7 @@
  },
  {
   "from": "study/doctrines/fear-of-god.dat",
-  "to": "study/doctrines/fear-of-god.2ec7ba6830.dat"
+  "to": "study/doctrines/fear-of-god.53b735d655.dat"
  },
  {
   "from": "study/doctrines/hope.dat",

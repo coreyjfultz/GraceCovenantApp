@@ -222,7 +222,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "brown-1-peter-3": {"path":"library/brown-1-peter-3.82d195b778.book","bytes":740225},
   "brown-haddington-systematic-theology-1": {"path":"library/brown-haddington-systematic-theology-1.fd5c7d1933.book","bytes":749554},
   "brown-haddington-systematic-theology-2": {"path":"library/brown-haddington-systematic-theology-2.668e08f1e5.book","bytes":912490},
-  "bunyan-fear-of-god": {"path":"library/bunyan-fear-of-god.ec18dda45b.book","bytes":296499},
+  "bunyan-fear-of-god": {"path":"library/bunyan-fear-of-god.09aab937e6.book","bytes":296496},
   "bunyan-come-and-welcome": {"path":"library/bunyan-come-and-welcome.78cde7f718.book","bytes":326220},
   "grace-abounding": require("./library/grace-abounding.book"),
   "bunyan-prayer": {"path":"library/bunyan-prayer.9255270f3c.book","bytes":102111},
