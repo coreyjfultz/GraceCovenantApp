@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,090 of 9,710 pages, 244,349 corrections.  
-**Still to read:** 66 books, 1,604 pages.
+**Done:** 8,104 of 9,710 pages, 244,536 corrections.  
+**Still to read:** 65 books, 1,591 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-290 parts, 3,748 pages, 79,144 corrections
+291 parts, 3,762 pages, 79,331 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -474,6 +474,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Hymns of Praise: Hosannah to the Son of David and Gloria in Excelsis — William Williams (Pantycelyn) | 3 | 92 |
 | I Will Pray with the Spirit (A Discourse Touching Prayer) — John Bunyan | 3 | 6 |
 | Indwelling Sin in Believers — John Owen | 13 | 68 |
+| Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin | 14 | 187 |
 | Keach's Catechism (The Baptist Catechism) — Benjamin Keach | 1 | 10 |
 | Knots Untied — J. C. Ryle | 25 | 1,195 |
 | Knowing the Living God — Paul David Washer | 10 | 5 |
@@ -692,7 +693,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
-- Meditations and Discourses on the Glory of Christ — John Owen (13 pages)
 - The True Nature of a Gospel Church and Its Government — John Owen (16 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
