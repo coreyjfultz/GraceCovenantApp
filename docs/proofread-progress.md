@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,000 of 9,710 pages, 243,533 corrections.  
-**Still to read:** 74 books, 1,698 pages.
+**Done:** 8,012 of 9,710 pages, 243,603 corrections.  
+**Still to read:** 72 books, 1,685 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-283 parts, 3,658 pages, 78,328 corrections
+284 parts, 3,670 pages, 78,398 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -588,6 +588,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Mischiefs of Self-Ignorance and the Benefits of Self-Acquaintance — Richard Baxter | 17 | 294 |
 | The Mute Christian under the Smarting Rod — Thomas Brooks | 10 | 79 |
 | The Mystery of Providence — John Flavel | 11 | 161 |
+| The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen | 12 | 70 |
 | The Nature and Causes of Apostasy from the Gospel, Volume 2 — John Owen | 8 | 57 |
 | The Necessity of Prayer — E. M. Bounds | 5 | 12 |
 | The New Park Street Pulpit, Volume 1 (1855) — C. H. Spurgeon | 45 | 803 |
@@ -688,7 +689,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - Christ’s Temptation and Transfiguration — Thomas Manton (13 pages)
-- The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (1 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)
@@ -706,7 +706,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen (15 pages)
 - The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
 - The Pilgrim's Progress — John Bunyan (15 pages)
-- The Reformed Pastor — Richard Baxter (12 pages)
 - Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (21 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
