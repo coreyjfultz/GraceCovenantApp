@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,711 of 9,710 pages, 241,919 corrections.  
+**Done:** 7,716 of 9,710 pages, 241,943 corrections.  
 **Still to read:** 107 books, 1,981 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-247 parts, 3,369 pages, 76,714 corrections
+248 parts, 3,374 pages, 76,738 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -477,6 +477,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Now or Never — Richard Baxter | 7 | 86 |
 | Occasional Sermons — Samuel Davies | 4 | 39 |
 | Of Domestical Duties — William Gouge | 37 | 253 |
+| Of Temptation — John Owen | 5 | 24 |
 | Only a Prayer-Meeting! — C. H. Spurgeon | 13 | 200 |
 | Personal Declension and Revival of Religion in the Soul — Octavius Winslow | 10 | 355 |
 | Power Through Prayer — E. M. Bounds | 4 | 11 |
