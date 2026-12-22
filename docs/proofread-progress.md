@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,903 of 9,710 pages, 243,079 corrections.  
-**Still to read:** 82 books, 1,797 pages.
+**Done:** 7,912 of 9,710 pages, 243,090 corrections.  
+**Still to read:** 82 books, 1,790 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-274 parts, 3,561 pages, 77,874 corrections
+275 parts, 3,570 pages, 77,885 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -447,6 +447,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Directions for Daily Communion with God — Matthew Henry | 8 | 308 |
 | Directions for Weak Distempered Christians — Richard Baxter | 15 | 113 |
 | Discerning the Plight of Man — Paul David Washer | 6 | 20 |
+| Discovering the Glorious Gospel — Paul David Washer | 9 | 11 |
 | Dying Thoughts — Richard Baxter | 18 | 133 |
 | Eshcol: A Cluster of the Fruit of Canaan — John Owen | 3 | 23 |
 | Expository Discourses on 1 Peter, Part 1 (Discourses I–XI) — John Brown (of Edinburgh) | 21 | 573 |
@@ -683,7 +684,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - Christ’s Temptation and Transfiguration — Thomas Manton (13 pages)
-- Olney Hymns — John Newton and William Cowper (10 pages)
+- Olney Hymns — John Newton and William Cowper (3 pages)
 - The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (12 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)

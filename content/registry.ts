@@ -339,7 +339,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "winslow-work-of-the-holy-spirit": {"path":"library/winslow-work-of-the-holy-spirit.f3f2d8a4d1.book","bytes":513318},
   "london-baptist-confession-1689": require("./library/london-baptist-confession-1689.book"),
   "washer-discerning-the-plight-of-man": {"path":"library/washer-discerning-the-plight-of-man.58ba71cf1c.book","bytes":237993},
-  "washer-discovering-the-glorious-gospel": {"path":"library/washer-discovering-the-glorious-gospel.0b4a687d7c.book","bytes":360970},
+  "washer-discovering-the-glorious-gospel": {"path":"library/washer-discovering-the-glorious-gospel.dca49f7ecd.book","bytes":360973},
   "washer-knowing-the-living-god": {"path":"library/washer-knowing-the-living-god.960bf5fb01.book","bytes":394522},
   "washer-heartcry-sermon-transcripts": {"path":"library/washer-heartcry-sermon-transcripts.fab4d84759.book","bytes":430364},
   "washer-studying-the-holy-scriptures": {"path":"library/washer-studying-the-holy-scriptures.55ac59583d.book","bytes":245439},
