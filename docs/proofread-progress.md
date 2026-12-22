@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,746 of 9,710 pages, 242,391 corrections.  
-**Still to read:** 101 books, 1,944 pages.
+**Done:** 7,752 of 9,710 pages, 242,434 corrections.  
+**Still to read:** 100 books, 1,939 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-253 parts, 3,404 pages, 77,186 corrections
+254 parts, 3,410 pages, 77,229 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -449,6 +449,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | God’s Way of Peace — Horatius Bonar | 5 | 45 |
 | Gospel Grounds and Evidences of the Faith of God’s Elect — John Owen | 4 | 5 |
 | Gospel Worship — Jeremiah Burroughs | 14 | 167 |
+| Grace Abounding to the Chief of Sinners — John Bunyan | 6 | 43 |
 | Grace: The Truth, Growth, and Different Degrees Thereof — Christopher Love | 8 | 148 |
 | Heaven Opened: The Riches of God’s Covenant of Grace — Richard Alleine | 15 | 99 |
 | Heaven Taken by Storm — Thomas Watson | 6 | 92 |
@@ -710,7 +711,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Discovering the Glorious Gospel — Paul David Washer (9 pages)
 - Sermon Transcripts from HeartCry — Paul David Washer (11 pages)
 - Knowing the Living God — Paul David Washer (10 pages)
-- Studying the Holy Scriptures — Paul David Washer (5 pages)
 - The Beatitudes — Thomas Watson (18 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
