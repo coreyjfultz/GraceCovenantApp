@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,777 of 9,710 pages, 242,565 corrections.  
-**Still to read:** 97 books, 1,918 pages.
+**Done:** 7,784 of 9,710 pages, 242,575 corrections.  
+**Still to read:** 96 books, 1,908 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-258 parts, 3,435 pages, 77,360 corrections
+259 parts, 3,442 pages, 77,370 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -598,6 +598,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The State of Religion among the Protestant Dissenters in Virginia — Samuel Davies | 2 | 16 |
 | The Sure Trial of Uprightness — William Bates | 5 | 31 |
 | The Surest and Safest Way of Thriving — Thomas Gouge | 5 | 54 |
+| The Task and Other Poems — William Cowper | 7 | 10 |
 | The Throne of Grace — Robert Traill | 13 | 175 |
 | The Tradesman's Calling — Richard Steele | 10 | 105 |
 | The True Christian’s Love to the Unseen Christ — Thomas Vincent | 7 | 69 |
@@ -659,7 +660,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Bondage of the Will — Martin Luther (17 pages)
 - A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther (12 pages)
 - The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
-- The Large Catechism — Martin Luther (7 pages)
 - Table Talk — Martin Luther (20 pages)
 - Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton (16 pages)
 - Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton (8 pages)
@@ -696,7 +696,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen (15 pages)
 - The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
-- A Brief Declaration and Vindication of the Doctrine of the Trinity — John Owen (7 pages)
+- A Brief Declaration and Vindication of the Doctrine of the Trinity — John Owen (4 pages)
 - A Brief Instruction in the Worship of God — John Owen (7 pages)
 - The Pilgrim's Progress — John Bunyan (15 pages)
 - The Reformed Pastor — Richard Baxter (12 pages)

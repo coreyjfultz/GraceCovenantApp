@@ -475,7 +475,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "bates-sure-trial-of-uprightness": {"path":"library/bates-sure-trial-of-uprightness.3624b7893a.book","bytes":167157},
   "bridge-lifting-up-for-the-downcast": {"path":"library/bridge-lifting-up-for-the-downcast.373583173a.book","bytes":631218},
   "cowper-memoir-of-early-life": {"path":"library/cowper-memoir-of-early-life.585138ab3c.book","bytes":78387},
-  "cowper-the-task": {"path":"library/cowper-the-task.398a2a667e.book","bytes":245270},
+  "cowper-the-task": {"path":"library/cowper-the-task.a4c97d196e.book","bytes":245271},
   "gouge-domestical-duties": {"path":"library/gouge-domestical-duties.89d3cc4af7.book","bytes":1468412},
   "gurnall-complete-armour-1": {"path":"library/gurnall-complete-armour-1.32d5de873b.book","bytes":1990014},
   "gurnall-complete-armour-2": {"path":"library/gurnall-complete-armour-2.6e8b735f23.book","bytes":2052522},
