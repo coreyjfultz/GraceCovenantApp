@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,812 of 9,710 pages, 242,649 corrections.  
-**Still to read:** 92 books, 1,877 pages.
+**Done:** 7,819 of 9,710 pages, 242,657 corrections.  
+**Still to read:** 91 books, 1,874 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-263 parts, 3,470 pages, 77,444 corrections
+264 parts, 3,477 pages, 77,452 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -468,6 +468,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Lectures on Female Scripture Characters — William Jay | 14 | 1,090 |
 | Lectures to My Students, First Series — C. H. Spurgeon | 13 | 453 |
 | Lectures to My Students, Second Series — C. H. Spurgeon | 12 | 263 |
+| Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon | 7 | 8 |
 | Light from Old Times — J. C. Ryle | 21 | 878 |
 | Looking unto Jesus, Volume 1 — Isaac Ambrose | 21 | 168 |
 | Looking unto Jesus, Volume 2 — Isaac Ambrose | 26 | 202 |
@@ -706,7 +707,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - The Saints' Everlasting Rest — Richard Baxter (16 pages)
-- Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon (3 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
 - Discovering the Glorious Gospel — Paul David Washer (9 pages)
