@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,954 of 9,710 pages, 243,344 corrections.  
-**Still to read:** 78 books, 1,747 pages.
+**Done:** 7,965 of 9,710 pages, 243,448 corrections.  
+**Still to read:** 76 books, 1,733 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-279 parts, 3,612 pages, 78,139 corrections
+280 parts, 3,623 pages, 78,243 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -527,6 +527,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Spiritual Perfection Unfolded and Enforced — William Bates | 15 | 126 |
 | Studying the Holy Scriptures — Paul David Washer | 6 | 14 |
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
+| Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge | 11 | 104 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
 | The Annals of the Poor — Legh Richmond | 8 | 26 |
 | The Anxious Inquirer after Salvation Directed and Encouraged — John Angell James | 6 | 403 |
@@ -670,7 +671,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge (20 pages)
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
-- Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge (3 pages)
 - The Scots Worthies — John Howie (35 pages)
 - The Bondage of the Will — Martin Luther (17 pages)
 - A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther (12 pages)
@@ -713,7 +713,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Saints' Everlasting Rest — Richard Baxter (16 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
-- Sermon Transcripts from HeartCry — Paul David Washer (11 pages)
 - The Beatitudes — Thomas Watson (18 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)

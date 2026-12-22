@@ -175,7 +175,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "hodge-systematic-theology-3": {"path":"library/hodge-systematic-theology-3.d9f7bc2684.book","bytes":798456},
   "hodge-systematic-theology-4": {"path":"library/hodge-systematic-theology-4.a419c81784.book","bytes":1066420},
   "hodge-systematic-theology-5": {"path":"library/hodge-systematic-theology-5.84ec9ae86c.book","bytes":1746893},
-  "hodge-systematic-theology-6": {"path":"library/hodge-systematic-theology-6.eff985a29b.book","bytes":414659},
+  "hodge-systematic-theology-6": {"path":"library/hodge-systematic-theology-6.352327c959.book","bytes":414677},
   "hodge-way-of-life": {"path":"library/hodge-way-of-life.25fec5e00b.book","bytes":437343},
   "love-grace-truth-and-growth": {"path":"library/love-grace-truth-and-growth.f1666955cf.book","bytes":312063},
   "savoy-declaration": require("./library/savoy-declaration.book"),
