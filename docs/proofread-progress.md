@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,050 of 9,710 pages, 244,059 corrections.  
-**Still to read:** 69 books, 1,637 pages.
+**Done:** 8,063 of 9,710 pages, 244,150 corrections.  
+**Still to read:** 69 books, 1,625 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-287 parts, 3,708 pages, 78,854 corrections
+288 parts, 3,721 pages, 78,945 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -530,6 +530,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Spiritual Perfection Unfolded and Enforced — William Bates | 15 | 126 |
 | Studying the Holy Scriptures — Paul David Washer | 6 | 14 |
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
+| Systematic Theology, Volume I, Part A: Introduction — Charles Hodge | 13 | 91 |
 | Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge | 11 | 104 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
 | The Annals of the Poor — Legh Richmond | 8 | 26 |
@@ -656,7 +657,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - New Testament Introduction — Louis Berkhof (17 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
-- The Holy War — John Bunyan (14 pages)
+- The Holy War — John Bunyan (2 pages)
 - Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (14 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)

@@ -170,7 +170,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "bridges-psalm-119": {"path":"library/bridges-psalm-119.69a3739189.book","bytes":820759},
   "bridges-christian-ministry": {"path":"library/bridges-christian-ministry.ffe172d48c.book","bytes":1055447},
   "hodge-ephesians": {"path":"library/hodge-ephesians.523f388723.book","bytes":614059},
-  "hodge-systematic-theology-1": {"path":"library/hodge-systematic-theology-1.b078019587.book","bytes":493265},
+  "hodge-systematic-theology-1": {"path":"library/hodge-systematic-theology-1.520bb3f0e7.book","bytes":493254},
   "hodge-systematic-theology-2": {"path":"library/hodge-systematic-theology-2.98c0228298.book","bytes":1147207},
   "hodge-systematic-theology-3": {"path":"library/hodge-systematic-theology-3.d9f7bc2684.book","bytes":798456},
   "hodge-systematic-theology-4": {"path":"library/hodge-systematic-theology-4.a419c81784.book","bytes":1066420},
