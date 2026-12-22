@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,988 of 9,710 pages, 243,512 corrections.  
-**Still to read:** 74 books, 1,709 pages.
+**Done:** 8,000 of 9,710 pages, 243,533 corrections.  
+**Still to read:** 74 books, 1,698 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-282 parts, 3,646 pages, 78,307 corrections
+283 parts, 3,658 pages, 78,328 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -557,6 +557,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Duty of Pastors and People Distinguished — John Owen | 4 | 17 |
 | The Duty of Self-Denial — Thomas Watson | 2 | 10 |
 | The End for Which God Created the World — Jonathan Edwards | 6 | 71 |
+| The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther | 12 | 21 |
 | The Essentials of Prayer — E. M. Bounds | 5 | 24 |
 | The Everlasting Righteousness — Horatius Bonar | 7 | 290 |
 | The Evil of Evils, or the Exceeding Sinfulness of Sin — Jeremiah Burroughs | 16 | 168 |
@@ -687,7 +688,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - Christ’s Temptation and Transfiguration — Thomas Manton (13 pages)
-- The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (12 pages)
+- The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (1 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
 - Meditations and Discourses on the Glory of Christ — John Owen (14 pages)

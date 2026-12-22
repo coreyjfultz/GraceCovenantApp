@@ -324,7 +324,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "luther-sermons": {"path":"library/luther-sermons.44af95dfa5.book","bytes":172434},
   "luther-table-talk": {"path":"library/luther-table-talk.e4ba944faa.book","bytes":776304},
   "luther-bondage-of-the-will": {"path":"library/luther-bondage-of-the-will.85631dc9e8.book","bytes":680911},
-  "luther-epistles-of-peter-and-jude": {"path":"library/luther-epistles-of-peter-and-jude.af14f98d6c.book","bytes":469024},
+  "luther-epistles-of-peter-and-jude": {"path":"library/luther-epistles-of-peter-and-jude.c3f2c63330.book","bytes":469027},
   "luther-large-catechism": require("./library/luther-large-catechism.book"),
   "luther-ninety-five-theses": {"path":"library/luther-ninety-five-theses.e38cc2a005.book","bytes":22620},
   "luther-smalcald-articles": require("./library/luther-smalcald-articles.book"),
