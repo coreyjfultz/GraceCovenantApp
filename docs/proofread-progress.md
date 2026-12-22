@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,843 of 9,710 pages, 242,795 corrections.  
-**Still to read:** 88 books, 1,850 pages.
+**Done:** 7,851 of 9,710 pages, 242,852 corrections.  
+**Still to read:** 88 books, 1,842 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-267 parts, 3,501 pages, 77,590 corrections
+268 parts, 3,509 pages, 77,647 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -574,6 +574,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Mischiefs of Self-Ignorance and the Benefits of Self-Acquaintance — Richard Baxter | 17 | 294 |
 | The Mute Christian under the Smarting Rod — Thomas Brooks | 10 | 79 |
 | The Mystery of Providence — John Flavel | 11 | 161 |
+| The Nature and Causes of Apostasy from the Gospel, Volume 2 — John Owen | 8 | 57 |
 | The Necessity of Prayer — E. M. Bounds | 5 | 12 |
 | The New Park Street Pulpit, Volume 1 (1855) — C. H. Spurgeon | 45 | 803 |
 | The New Park Street Pulpit, Volume 2 (1856) — C. H. Spurgeon | 44 | 808 |
@@ -636,7 +637,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - New Testament Introduction — Louis Berkhof (17 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
-- Come and Welcome to Jesus Christ — John Bunyan (9 pages)
+- Come and Welcome to Jesus Christ — John Bunyan (1 pages)
 - The Holy War — John Bunyan (14 pages)
 - Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (14 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)

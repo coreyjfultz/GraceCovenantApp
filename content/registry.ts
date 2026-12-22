@@ -294,7 +294,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "owen-duty-of-pastors-and-people": {"path":"library/owen-duty-of-pastors-and-people.78d48da54b.book","bytes":128306},
   "owen-spiritually-minded": {"path":"library/owen-spiritually-minded.9e0e857908.book","bytes":670581},
   "owen-apostasy-1": {"path":"library/owen-apostasy-1.7b23821be0.book","bytes":454762},
-  "owen-apostasy-2": {"path":"library/owen-apostasy-2.3c63172d90.book","bytes":290600},
+  "owen-apostasy-2": {"path":"library/owen-apostasy-2.d6e0b45a72.book","bytes":290607},
   "owen-two-short-catechisms": require("./library/owen-two-short-catechisms.book"),
   "owen-gospel-church": {"path":"library/owen-gospel-church.73554f4337.book","bytes":607753},
   "owen-holy-spirit-in-prayer": {"path":"library/owen-holy-spirit-in-prayer.9ef48e1d2f.book","bytes":338983},
