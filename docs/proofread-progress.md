@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,851 of 9,710 pages, 242,852 corrections.  
-**Still to read:** 88 books, 1,842 pages.
+**Done:** 7,859 of 9,710 pages, 242,876 corrections.  
+**Still to read:** 86 books, 1,833 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-268 parts, 3,509 pages, 77,647 corrections
+269 parts, 3,517 pages, 77,671 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -498,6 +498,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Purpose in Prayer — E. M. Bounds | 5 | 61 |
 | Religion Our True Interest — Thomas Watson | 6 | 44 |
 | Resolutions, Diary and Personal Narrative — Jonathan Edwards | 4 | 24 |
+| Sacramental Discourses — John Owen | 8 | 24 |
 | Secret Prayer Successfully Managed — Samuel Lee | 3 | 18 |
 | Selected Sermons — Jonathan Edwards | 8 | 16 |
 | Selected Sermons — Martin Luther | 5 | 38 |
@@ -637,7 +638,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - New Testament Introduction — Louis Berkhof (17 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
-- Come and Welcome to Jesus Christ — John Bunyan (1 pages)
 - The Holy War — John Bunyan (14 pages)
 - Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin (14 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
@@ -702,7 +702,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
 - The Pilgrim's Progress — John Bunyan (15 pages)
 - The Reformed Pastor — Richard Baxter (12 pages)
-- The Annals of the Poor — Legh Richmond (8 pages)
 - Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (21 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
