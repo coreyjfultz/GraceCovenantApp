@@ -585,7 +585,7 @@
  },
  {
   "from": "library/edwards-sermons.book",
-  "to": "library/edwards-sermons.5542b77d21.book"
+  "to": "library/edwards-sermons.d76cf7e7a5.book"
  },
  {
   "from": "library/edwards-end-of-creation.book",
@@ -2365,7 +2365,7 @@
  },
  {
   "from": "study/mentions/1CO/4.dat",
-  "to": "study/mentions/1CO/4.738038f6d2.dat"
+  "to": "study/mentions/1CO/4.86ec6dc0ac.dat"
  },
  {
   "from": "study/mentions/1CO/5.dat",
@@ -2377,11 +2377,11 @@
  },
  {
   "from": "study/mentions/1CO/7.dat",
-  "to": "study/mentions/1CO/7.7738916eba.dat"
+  "to": "study/mentions/1CO/7.864442590c.dat"
  },
  {
   "from": "study/mentions/1CO/8.dat",
-  "to": "study/mentions/1CO/8.9afa0906fd.dat"
+  "to": "study/mentions/1CO/8.e9fb9ed573.dat"
  },
  {
   "from": "study/mentions/1CO/9.dat",
@@ -4833,7 +4833,7 @@
  },
  {
   "from": "study/mentions/REV/15.dat",
-  "to": "study/mentions/REV/15.d0b0c543d7.dat"
+  "to": "study/mentions/REV/15.547f7f321e.dat"
  },
  {
   "from": "study/mentions/REV/16.dat",
@@ -4841,7 +4841,7 @@
  },
  {
   "from": "study/mentions/REV/17.dat",
-  "to": "study/mentions/REV/17.bb75bb8001.dat"
+  "to": "study/mentions/REV/17.10a3cfb156.dat"
  },
  {
   "from": "study/mentions/REV/18.dat",
@@ -5505,7 +5505,7 @@
  },
  {
   "from": "study/mentions/GAL/4.dat",
-  "to": "study/mentions/GAL/4.c0b75a94d6.dat"
+  "to": "study/mentions/GAL/4.156c770db6.dat"
  },
  {
   "from": "study/mentions/GAL/5.dat",
@@ -6177,7 +6177,7 @@
  },
  {
   "from": "study/mentions/LAM/4.dat",
-  "to": "study/mentions/LAM/4.8ad374d26a.dat"
+  "to": "study/mentions/LAM/4.c32cf8ab18.dat"
  },
  {
   "from": "study/mentions/LAM/5.dat",
@@ -6789,7 +6789,7 @@
  },
  {
   "from": "study/mentions/JDG/8.dat",
-  "to": "study/mentions/JDG/8.b2a726123d.dat"
+  "to": "study/mentions/JDG/8.b6bef1f31d.dat"
  },
  {
   "from": "study/mentions/JDG/9.dat",
@@ -7049,7 +7049,7 @@
  },
  {
   "from": "study/doctrines-by-verse/1CO.dat",
-  "to": "study/doctrines-by-verse/1CO.c9c5251fc2.dat"
+  "to": "study/doctrines-by-verse/1CO.450b5edc09.dat"
  },
  {
   "from": "study/doctrines-by-verse/MRK.dat",
@@ -7117,7 +7117,7 @@
  },
  {
   "from": "study/doctrines-by-verse/PSA.dat",
-  "to": "study/doctrines-by-verse/PSA.319fb3c80b.dat"
+  "to": "study/doctrines-by-verse/PSA.ac616a6b49.dat"
  },
  {
   "from": "study/doctrines-by-verse/COL.dat",
@@ -7133,7 +7133,7 @@
  },
  {
   "from": "study/doctrines-by-verse/REV.dat",
-  "to": "study/doctrines-by-verse/REV.1099280bc4.dat"
+  "to": "study/doctrines-by-verse/REV.a6f42bf15a.dat"
  },
  {
   "from": "study/doctrines-by-verse/EXO.dat",
@@ -7217,7 +7217,7 @@
  },
  {
   "from": "study/doctrines-by-verse/LAM.dat",
-  "to": "study/doctrines-by-verse/LAM.139478219e.dat"
+  "to": "study/doctrines-by-verse/LAM.8ecd4f95fb.dat"
  },
  {
   "from": "study/doctrines-by-verse/MIC.dat",
@@ -7385,7 +7385,7 @@
  },
  {
   "from": "study/doctrine-places/1CO/4.dat",
-  "to": "study/doctrine-places/1CO/4.2ed1c307dd.dat"
+  "to": "study/doctrine-places/1CO/4.179e45f2bd.dat"
  },
  {
   "from": "study/doctrine-places/1CO/5.dat",
@@ -9845,7 +9845,7 @@
  },
  {
   "from": "study/doctrine-places/REV/17.dat",
-  "to": "study/doctrine-places/REV/17.77c18ac534.dat"
+  "to": "study/doctrine-places/REV/17.8152e667a0.dat"
  },
  {
   "from": "study/doctrine-places/REV/18.dat",
@@ -11165,7 +11165,7 @@
  },
  {
   "from": "study/doctrine-places/LAM/4.dat",
-  "to": "study/doctrine-places/LAM/4.7e4fc9cb22.dat"
+  "to": "study/doctrine-places/LAM/4.1f44c023aa.dat"
  },
  {
   "from": "study/doctrine-places/LAM/5.dat",
@@ -12029,7 +12029,7 @@
  },
  {
   "from": "study/doctrines/angels.dat",
-  "to": "study/doctrines/angels.1bb0240399.dat"
+  "to": "study/doctrines/angels.33573dd3a4.dat"
  },
  {
   "from": "study/doctrines/image-of-god.dat",
@@ -12101,7 +12101,7 @@
  },
  {
   "from": "study/doctrines/gospel-call.dat",
-  "to": "study/doctrines/gospel-call.3a90ee1bef.dat"
+  "to": "study/doctrines/gospel-call.7149d49a44.dat"
  },
  {
   "from": "study/doctrines/effectual-calling.dat",
@@ -12121,7 +12121,7 @@
  },
  {
   "from": "study/doctrines/conversion.dat",
-  "to": "study/doctrines/conversion.28cb3c2723.dat"
+  "to": "study/doctrines/conversion.efd4354844.dat"
  },
  {
   "from": "study/doctrines/union-with-christ.dat",
@@ -12213,7 +12213,7 @@
  },
  {
   "from": "study/doctrines/church.dat",
-  "to": "study/doctrines/church.575adef2e1.dat"
+  "to": "study/doctrines/church.239acb4bc2.dat"
  },
  {
   "from": "study/doctrines/means-of-grace.dat",

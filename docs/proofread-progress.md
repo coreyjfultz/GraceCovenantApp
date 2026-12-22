@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,827 of 9,710 pages, 242,676 corrections.  
-**Still to read:** 91 books, 1,868 pages.
+**Done:** 7,835 of 9,710 pages, 242,692 corrections.  
+**Still to read:** 89 books, 1,858 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-265 parts, 3,485 pages, 77,471 corrections
+266 parts, 3,493 pages, 77,487 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -498,6 +498,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Religion Our True Interest — Thomas Watson | 6 | 44 |
 | Resolutions, Diary and Personal Narrative — Jonathan Edwards | 4 | 24 |
 | Secret Prayer Successfully Managed — Samuel Lee | 3 | 18 |
+| Selected Sermons — Jonathan Edwards | 8 | 16 |
 | Selected Sermons — Martin Luther | 5 | 38 |
 | Selected Works — Ulrich Zwingli | 5 | 66 |
 | Sermons on 2 Corinthians 5 — Thomas Manton | 32 | 297 |
@@ -666,7 +667,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Epistles of St. Peter and St. Jude Preached and Explained — Martin Luther (12 pages)
 - Table Talk — Martin Luther (20 pages)
 - Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton (16 pages)
-- Christ’s Eternal Existence and the Dignity of His Person — Thomas Manton (2 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - A Practical Exposition of the Lord’s Prayer — Thomas Manton (21 pages)
@@ -679,7 +679,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Christ’s Temptation and Transfiguration — Thomas Manton (13 pages)
 - Olney Hymns — John Newton and William Cowper (10 pages)
 - The Nature and Causes of Apostasy from the Gospel, Volume 1 — John Owen (12 pages)
-- The Nature and Causes of Apostasy from the Gospel, Volume 2 — John Owen (8 pages)
 - Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
 - A Display of Arminianism — John Owen (9 pages)
