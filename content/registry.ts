@@ -367,7 +367,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "baxter-life-of-faith-1": {"path":"library/baxter-life-of-faith-1.d123342ae6.book","bytes":701167},
   "baxter-life-of-faith-2": {"path":"library/baxter-life-of-faith-2.4258f825ad.book","bytes":636533},
   "baxter-self-ignorance": {"path":"library/baxter-self-ignorance.4e1fe86b45.book","bytes":659643},
-  "reformed-pastor": {"path":"library/reformed-pastor.7dd94d220a.book","bytes":479900},
+  "reformed-pastor": {"path":"library/reformed-pastor.9e29a1891d.book","bytes":479924},
   "baxter-peace-of-conscience": {"path":"library/baxter-peace-of-conscience.d43714c5f6.book","bytes":681154},
   "saints-everlasting-rest": {"path":"library/saints-everlasting-rest.4236c4159b.book","bytes":630944},
   "sibbes-description-of-christ": {"path":"library/sibbes-description-of-christ.3e5fb40f29.book","bytes":105737},

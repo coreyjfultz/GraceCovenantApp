@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,012 of 9,710 pages, 243,603 corrections.  
-**Still to read:** 72 books, 1,685 pages.
+**Done:** 8,024 of 9,710 pages, 243,690 corrections.  
+**Still to read:** 72 books, 1,680 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-284 parts, 3,670 pages, 78,398 corrections
+285 parts, 3,682 pages, 78,485 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -607,6 +607,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Rare Jewel of Christian Contentment — Jeremiah Burroughs | 12 | 96 |
 | The Reality of Prayer — E. M. Bounds | 5 | 36 |
 | The Redeemer’s Tears Wept over Lost Souls — John Howe | 6 | 26 |
+| The Reformed Pastor — Richard Baxter | 12 | 87 |
 | The Reign of Grace, from Its Rise to Its Consummation — Abraham Booth | 14 | 1,002 |
 | The Remains of the Rev. Robert Murray M'Cheyne — Robert Murray M'Cheyne | 26 | 1,102 |
 | The Return of Prayers — Thomas Goodwin | 7 | 57 |
@@ -666,7 +667,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Fountain of Life Opened Up, Volume 1 — John Flavel (15 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
-- The Method of Grace, Volume 2 — John Flavel (13 pages)
+- The Method of Grace, Volume 2 — John Flavel (8 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - A Commentary on the Epistle to the Ephesians — Charles Hodge (15 pages)
