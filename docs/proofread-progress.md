@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 7,728 of 9,710 pages, 242,078 corrections.  
-**Still to read:** 107 books, 1,981 pages.
+**Done:** 7,734 of 9,710 pages, 242,292 corrections.  
+**Still to read:** 103 books, 1,957 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-250 parts, 3,386 pages, 76,873 corrections
+251 parts, 3,392 pages, 77,087 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -505,6 +505,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on Titus 2:11–14 — Thomas Manton | 22 | 47 |
 | Sin, the Plague of Plagues (The Sinfulness of Sin) — Ralph Venning | 14 | 204 |
 | Spiritual Perfection Unfolded and Enforced — William Bates | 15 | 126 |
+| Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
 | The Anxious Inquirer after Salvation Directed and Encouraged — John Angell James | 6 | 403 |
 | The Art of Divine Contentment — Thomas Watson | 6 | 78 |
@@ -617,9 +618,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
 - New Testament Introduction — Louis Berkhof (17 pages)
-- Summary of Christian Doctrine — Louis Berkhof (6 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
-- The Weapon of Prayer — E. M. Bounds (6 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Come and Welcome to Jesus Christ — John Bunyan (9 pages)
 - A Treatise of the Fear of God — John Bunyan (8 pages)
@@ -631,7 +630,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Task and Other Poems — William Cowper (7 pages)
 - The Rise and Progress of Religion in the Soul — Philip Doddridge (16 pages)
-- The End for Which God Created the World — Jonathan Edwards (6 pages)
 - Freedom of the Will — Jonathan Edwards (18 pages)
 - A History of the Work of Redemption, Volume 1 — Jonathan Edwards (9 pages)
 - A History of the Work of Redemption, Volume 2 — Jonathan Edwards (11 pages)
@@ -643,7 +641,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
 - The Method of Grace, Volume 2 — John Flavel (13 pages)
-- Grace Abounding to the Chief of Sinners — John Bunyan (6 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - A Commentary on the Epistle to the Ephesians — Charles Hodge (15 pages)
