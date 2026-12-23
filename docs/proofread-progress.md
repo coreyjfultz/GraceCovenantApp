@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,798 of 9,710 pages, 253,415 corrections.  
-**Still to read:** 28 books, 890 pages.
+**Done:** 8,821 of 9,710 pages, 253,623 corrections.  
+**Still to read:** 27 books, 866 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-329 parts, 4,456 pages, 88,210 corrections
+330 parts, 4,479 pages, 88,418 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -476,6 +476,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Heaven Taken by Storm — Thomas Watson | 6 | 92 |
 | Heaven on Earth — Thomas Brooks | 18 | 131 |
 | Heaven upon Earth, or The Best Friend in the Worst of Times — James Janeway | 16 | 264 |
+| Holiness — J. C. Ryle | 23 | 208 |
 | How We May Read the Scriptures with Most Spiritual Profit — Thomas Watson | 1 | 6 |
 | Human Nature in Its Fourfold State — Thomas Boston | 26 | 2,438 |
 | Hymns of Praise: Hosannah to the Son of David and Gloria in Excelsis — William Williams (Pantycelyn) | 3 | 92 |
@@ -712,8 +713,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
-- Holiness — J. C. Ryle (2 pages)
+- Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (1 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
