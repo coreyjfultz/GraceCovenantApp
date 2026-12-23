@@ -43,7 +43,7 @@ Workshop**, and only members with the **pastor** role can see it.
 
   | Tool | What it shows |
   |---|---|
-  | Passage | The text (KJV, or the version you have chosen). |
+  | Passage | The text. The button beside it switches between the KJV and the NASB 1995, here and everywhere in the app. |
   | Context | The whole chapter, with the text and the unit marked. |
   | Words | Original-language word study (Strong's). |
   | Cross references | Cross references for the text. |

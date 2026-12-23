@@ -5,7 +5,9 @@ copyrighted by The Lockman Foundation**. The app shows it by license, through th
 **YouVersion Platform**: Lockman's *Free Distribution Permission Agreement*, accepted on the
 church's app at https://platform.youversion.com and active since December 22, 2026.
 
-Members choose it with the **KJV / NASB 1995** button at the top of the Bible, or in Settings.
+Members choose it with the **KJV / NASB 1995** button at the top of the Bible, or in Settings. The
+same button is in Bible studies and beside the text in the Sermon Workshop and the writing desk; the
+choice holds everywhere. Cross references, Strong's words and commentaries stay KJV.
 
 ## What the license asks, and how the app keeps it
 
@@ -20,7 +22,8 @@ Members choose it with the **KJV / NASB 1995** button at the top of the Bible, o
 
 YouVersion's terms add: keep the App Key secret; keep the text only as long as each answer's
 `Cache-Control` says (an hour, when this was written); no open-ended AI chat with the text, and no
-training AI on it. The Sermon Workshop's tools give Claude only the KJV.
+training AI on it. The Sermon Workshop gives Claude only the KJV: NASB
+verses clipped or dragged into the notes go to it as the reference alone (`withoutNasb`).
 
 **Not offline.** Lockman's agreement allows download to a phone, but YouVersion's guide says not
 to download Bibles in bulk or store the text permanently. Ask platform-support@youversion.com, and

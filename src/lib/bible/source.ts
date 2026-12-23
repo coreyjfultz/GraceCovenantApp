@@ -79,6 +79,20 @@ async function fetchLicensedChapter(book: string, chapter: number): Promise<Chap
   );
 }
 
+/** A chapter with the translation it is in, so a screen never puts one's name on the other's words. */
+export const getNamedChapter = async (translation: TranslationId, book: string, chapter: number) => ({ ...(await getChapter(translation, book, chapter)), translation });
+
+/**
+ * Writing that may quote the NASB, with those words left out and the reference kept. What goes to
+ * Claude passes through here: the NASB is licensed for reading, not for that (docs/NASB.md).
+ */
+export function withoutNasb(text: string) {
+  return text
+    .replace(/“[^\n]*?”(\s*\([^()\n]*\(NASB 1995[^)\n]*\)[^()\n]*\))/g, '[verse not copied]$1') // a clip
+    .replace(/“[^\n]*?”(\s*— [^()\n]*\(NASB 1995[^)\n]*\))/g, '[verse not copied]$1') // copied from the Bible
+    .replace(/ — [^\n]*?(\(NASB 1995[^)\n]*\))/g, ' $1 [verse not copied]'); // dragged from the tools
+}
+
 /** Text of a verse range, for sharing and the daily verse. */
 export async function getPassageText(translation: TranslationId, book: string, chapter: number, verse = 1, endVerse = verse) {
   const ch = await getChapter(translation, book, chapter);
