@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,559 of 9,710 pages, 250,009 corrections.  
-**Still to read:** 38 books, 1,130 pages.
+**Done:** 8,579 of 9,710 pages, 250,133 corrections.  
+**Still to read:** 38 books, 1,123 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-318 parts, 4,217 pages, 84,804 corrections
+319 parts, 4,237 pages, 84,928 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -536,6 +536,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on Romans 8, Part 1 (Verses 1–16) — Thomas Manton | 20 | 183 |
 | Sermons on Romans 8, Part 2 (Verses 17–37) — Thomas Manton | 23 | 237 |
 | Sermons on Titus 2:11–14 — Thomas Manton | 22 | 47 |
+| Sermons, Volume 1: Sermons on Public Occasions, 1646–1652 — John Owen | 20 | 124 |
 | Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen | 17 | 106 |
 | Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen | 15 | 153 |
 | Sin, the Plague of Plagues (The Sinfulness of Sin) — Ralph Venning | 14 | 204 |
@@ -710,7 +711,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (21 pages)
+- Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (14 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
