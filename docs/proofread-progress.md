@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,939 of 9,710 pages, 254,765 corrections.  
-**Still to read:** 22 books, 770 pages.
+**Done:** 8,963 of 9,710 pages, 255,216 corrections.  
+**Still to read:** 21 books, 746 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-335 parts, 4,597 pages, 89,560 corrections
+336 parts, 4,621 pages, 90,011 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -529,6 +529,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Secret Prayer Successfully Managed — Samuel Lee | 3 | 18 |
 | Selected Sermons — Jonathan Edwards | 8 | 16 |
 | Selected Sermons — Martin Luther | 5 | 38 |
+| Selected Sermons, Volume 1 — George Whitefield | 24 | 451 |
 | Selected Sermons, Volume 2 — George Whitefield | 23 | 371 |
 | Selected Works — Ulrich Zwingli | 5 | 66 |
 | Sermon Transcripts from HeartCry — Paul David Washer | 11 | 36 |
@@ -717,4 +718,3 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- Selected Sermons, Volume 1 — George Whitefield (24 pages)

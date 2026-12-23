@@ -191,7 +191,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "hopkins-lords-prayer": {"path":"library/hopkins-lords-prayer.b14eeafcbc.book","bytes":604363},
   "directory-for-family-worship": require("./library/directory-for-family-worship.book"),
   "swinnock-fading-of-the-flesh": {"path":"library/swinnock-fading-of-the-flesh.bfb5fa46fe.book","bytes":299406},
-  "whitefield-sermons-1": {"path":"library/whitefield-sermons-1.921e52245a.book","bytes":948328},
+  "whitefield-sermons-1": {"path":"library/whitefield-sermons-1.4dfae45bce.book","bytes":948294},
   "whitefield-sermons-2": {"path":"library/whitefield-sermons-2.126bf1a4c5.book","bytes":910617},
   "belgic-confession": require("./library/belgic-confession.book"),
   "scougal-life-of-god": {"path":"library/scougal-life-of-god.8c58033c10.book","bytes":127067},
