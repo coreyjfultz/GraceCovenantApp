@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,177 of 9,710 pages, 245,336 corrections.  
-**Still to read:** 61 books, 1,523 pages.
+**Done:** 8,192 of 9,710 pages, 245,501 corrections.  
+**Still to read:** 59 books, 1,502 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-296 parts, 3,835 pages, 80,131 corrections
+297 parts, 3,850 pages, 80,296 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -368,6 +368,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Choice Drop of Honey from the Rock Christ — Thomas Wilcox | 1 | 17 |
 | A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther | 12 | 28 |
 | A Commentary on the Confession of Faith — A. A. Hodge | 22 | 1,095 |
+| A Commentary on the Epistle to the Ephesians — Charles Hodge | 15 | 165 |
 | A Compendious View of Natural and Revealed Religion, Part 1 (Books I–III) — John Brown (of Haddington) | 19 | 964 |
 | A Compendious View of Natural and Revealed Religion, Part 2 (Books IV–VII) — John Brown (of Haddington) | 23 | 1,202 |
 | A Defence of Calvinism — C. H. Spurgeon | 1 | 19 |
@@ -676,7 +677,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
-- A Commentary on the Epistle to the Ephesians — Charles Hodge (6 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
 - Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge (20 pages)
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
@@ -688,7 +688,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - A Practical Exposition of the Lord’s Prayer — Thomas Manton (21 pages)
-- Sermons on Philippians 3:7–21 — Thomas Manton (15 pages)
 - Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
 - Sermons on Psalm 119, Volume 2 (Verses 33–56) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
