@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,423 of 9,710 pages, 248,195 corrections.  
-**Still to read:** 46 books, 1,268 pages.
+**Done:** 8,442 of 9,710 pages, 248,581 corrections.  
+**Still to read:** 44 books, 1,248 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-311 parts, 4,081 pages, 82,990 corrections
+312 parts, 4,100 pages, 83,376 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -589,6 +589,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Golden Sceptre Held Forth to the Humble — John Preston | 12 | 85 |
 | The Gospel Mystery of Sanctification — Walter Marshall | 15 | 192 |
 | The Grace and Duty of Being Spiritually Minded — John Owen | 17 | 98 |
+| The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards | 19 | 386 |
 | The Great Duty of Resignation to the Divine Will in Afflictions — William Bates | 4 | 15 |
 | The Harmony of the Divine Attributes in the Contrivance and Accomplishment of Man’s Redemption — William Bates | 21 | 156 |
 | The Heidelberg Catechism — Zacharias Ursinus and Caspar Olevianus | 2 | 5 |
@@ -678,11 +679,9 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
-- Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
-- The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (1 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
