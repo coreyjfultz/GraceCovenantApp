@@ -6,7 +6,7 @@ text edition's (with every editorial fix applied). The music is what the Music E
 | File | What it is |
 |---|---|
 | `hymnal.json` | All 539 hymns and 184 psalm entries, in book order, with the words and the details for each. Start here. |
-| `midi/H<no>.mid`, `midi/P<key>.mid` | One pass through each tune (699 files). |
+| `midi/H<no>.mid`, `midi/P<key>.mid` | One pass through each tune (701 files). |
 | `timing.json` | For each MIDI: its tempo and passes, and the beat where each sung line starts. |
 | `hymns_master.json`, `psalter.json` | Copies of the text edition's own data files, for reference. `hymnal.json` already contains everything in them. |
 
