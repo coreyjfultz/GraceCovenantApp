@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,988 of 9,710 pages, 255,331 corrections.  
-**Still to read:** 20 books, 699 pages.
+**Done:** 9,014 of 9,710 pages, 255,659 corrections.  
+**Still to read:** 19 books, 675 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-337 parts, 4,646 pages, 90,126 corrections
+338 parts, 4,672 pages, 90,454 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -388,6 +388,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Lifting Up for the Downcast — William Bridge | 16 | 136 |
 | A Method for Prayer — Matthew Henry | 10 | 690 |
 | A Plea for the Godly — Thomas Watson | 3 | 22 |
+| A Practical Exposition of Isaiah 53 — Thomas Manton | 26 | 328 |
 | A Practical Exposition of the Lord’s Prayer — Thomas Manton | 21 | 266 |
 | A Practical Exposition upon Psalm 130 — John Owen | 23 | 273 |
 | A Puritan Catechism — C. H. Spurgeon | 1 | 2 |
@@ -709,10 +710,9 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
-- Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
+- Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (7 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
-- A Practical Exposition of Isaiah 53 — Thomas Manton (4 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
