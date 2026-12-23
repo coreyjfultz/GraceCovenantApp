@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,162 of 9,710 pages, 245,001 corrections.  
-**Still to read:** 62 books, 1,541 pages.
+**Done:** 8,177 of 9,710 pages, 245,336 corrections.  
+**Still to read:** 61 books, 1,523 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-295 parts, 3,820 pages, 79,796 corrections
+296 parts, 3,835 pages, 80,131 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -574,6 +574,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The First London Baptist Confession (1644) — Seven Particular Baptist Churches of London | 1 | 2 |
 | The Forgiveness of Sins: Sermons upon Psalm 130:4 — William Bates | 4 | 0 |
 | The Foundation of Christian Religion — William Perkins | 1 | 6 |
+| The Fountain of Life Opened Up, Volume 1 — John Flavel | 15 | 335 |
 | The Four Last Things: Death, Judgment, Heaven, Hell — William Bates | 16 | 33 |
 | The Godly Man’s Picture — Thomas Watson | 11 | 77 |
 | The Golden Sceptre Held Forth to the Humble — John Preston | 12 | 85 |
@@ -671,12 +672,11 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
-- The Fountain of Life Opened Up, Volume 1 — John Flavel (9 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
-- A Commentary on the Epistle to the Ephesians — Charles Hodge (15 pages)
+- A Commentary on the Epistle to the Ephesians — Charles Hodge (6 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
 - Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge (20 pages)
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)

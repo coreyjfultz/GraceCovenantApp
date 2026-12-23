@@ -238,7 +238,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "duncan-colloquia-peripatetica": {"path":"library/duncan-colloquia-peripatetica.f781ecec88.book","bytes":334508},
   "flavel-keeping-the-heart": {"path":"library/flavel-keeping-the-heart.35ef1d0b07.book","bytes":271925},
   "flavel-token-for-mourners": {"path":"library/flavel-token-for-mourners.011b5b614e.book","bytes":177808},
-  "flavel-fountain-of-life-1": {"path":"library/flavel-fountain-of-life-1.5930455fa2.book","bytes":574569},
+  "flavel-fountain-of-life-1": {"path":"library/flavel-fountain-of-life-1.a2c2f1b7b7.book","bytes":574542},
   "flavel-fountain-of-life-2": {"path":"library/flavel-fountain-of-life-2.0cfe0afc4e.book","bytes":820641},
   "flavel-method-of-grace-1": {"path":"library/flavel-method-of-grace-1.53a1ccb5d0.book","bytes":735311},
   "flavel-method-of-grace-2": {"path":"library/flavel-method-of-grace-2.f4b211a74f.book","bytes":493628},
