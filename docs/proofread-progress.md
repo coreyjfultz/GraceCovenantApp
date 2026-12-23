@@ -2,7 +2,7 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,709 of 9,710 pages, 260,470 corrections.  
+**Done:** 9,710 of 9,710 pages, 260,470 corrections.  
 **Still to read:** 0 books, 0 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
@@ -190,7 +190,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Commentaries: Matthew Henry's Commentary
 
-65 parts, 1,020 pages, 4,712 corrections
+66 parts, 1,021 pages, 4,712 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -210,6 +210,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | 2SA | 18 | 38 |
 | 2TH | 2 | 8 |
 | 2TI | 3 | 11 |
+| 3JN | 1 | 0 |
 | ACT | 52 | 191 |
 | AMO | 7 | 35 |
 | COL | 4 | 4 |
