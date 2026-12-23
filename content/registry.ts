@@ -314,7 +314,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "alleine-life-and-letters": {"path":"library/alleine-life-and-letters.e097b5186b.book","bytes":616720},
   "richmond-annals-of-the-poor": {"path":"library/richmond-annals-of-the-poor.921edf2738.book","bytes":318877},
   "bayly-practice-of-piety": {"path":"library/bayly-practice-of-piety.2a8269d3c3.book","bytes":649868},
-  "berkhof-new-testament-introduction": {"path":"library/berkhof-new-testament-introduction.c91a7e1287.book","bytes":670416},
+  "berkhof-new-testament-introduction": {"path":"library/berkhof-new-testament-introduction.5c556c056a.book","bytes":670399},
   "berkhof-summary-of-christian-doctrine": {"path":"library/berkhof-summary-of-christian-doctrine.8fd580acbb.book","bytes":213068},
   "luther-commentary-on-galatians": {"path":"library/luther-commentary-on-galatians.6eed74f8c7.book","bytes":476933},
   "luther-simple-way-to-pray": {"path":"library/luther-simple-way-to-pray.aee12726c2.book","bytes":42151},

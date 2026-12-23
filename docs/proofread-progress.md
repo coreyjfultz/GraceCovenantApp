@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,301 of 9,710 pages, 246,841 corrections.  
-**Still to read:** 53 books, 1,403 pages.
+**Done:** 8,318 of 9,710 pages, 247,123 corrections.  
+**Still to read:** 52 books, 1,384 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-304 parts, 3,959 pages, 81,636 corrections
+305 parts, 3,976 pages, 81,918 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -497,6 +497,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Milk for Babes, Drawn out of the Breasts of Both Testaments — John Cotton | 1 | 3 |
 | Miscellaneous Poems, Chiefly on Divine Subjects — Samuel Davies | 5 | 56 |
 | Mount Pisgah, or A Prospect of Heaven — Thomas Case | 18 | 204 |
+| New Testament Introduction — Louis Berkhof | 17 | 282 |
 | Now or Never — Richard Baxter | 7 | 86 |
 | Occasional Sermons — Samuel Davies | 4 | 39 |
 | Of Domestical Duties — William Gouge | 37 | 253 |
@@ -669,7 +670,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- New Testament Introduction — Louis Berkhof (12 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
@@ -688,7 +688,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
-- The Bondage of the Will — Martin Luther (17 pages)
+- The Bondage of the Will — Martin Luther (10 pages)
 - Table Talk — Martin Luther (20 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
