@@ -230,7 +230,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "bunyan-jerusalem-sinner-saved": {"path":"library/bunyan-jerusalem-sinner-saved.cd0e8ac0d3.book","bytes":192954},
   "pilgrims-progress": require("./library/pilgrims-progress.book"),
   "calvin-institutes-1": {"path":"library/calvin-institutes-1.62f465101b.book","bytes":561989},
-  "calvin-institutes-2": {"path":"library/calvin-institutes-2.e0514b82dc.book","bytes":744416},
+  "calvin-institutes-2": {"path":"library/calvin-institutes-2.67988239d8.book","bytes":744386},
   "calvin-institutes-3": {"path":"library/calvin-institutes-3.e52175f1c9.book","bytes":1198405},
   "calvin-institutes-4": {"path":"library/calvin-institutes-4.3976322602.book","bytes":1212426},
   "cotton-christ-the-fountain-of-life": {"path":"library/cotton-christ-the-fountain-of-life.db083bb358.book","bytes":535735},

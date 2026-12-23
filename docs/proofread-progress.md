@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,442 of 9,710 pages, 248,581 corrections.  
-**Still to read:** 44 books, 1,248 pages.
+**Done:** 8,461 of 9,710 pages, 248,740 corrections.  
+**Still to read:** 44 books, 1,243 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-312 parts, 4,100 pages, 83,376 corrections
+313 parts, 4,119 pages, 83,535 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -478,6 +478,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | I Will Pray with the Spirit (A Discourse Touching Prayer) — John Bunyan | 3 | 6 |
 | Indwelling Sin in Believers — John Owen | 13 | 68 |
 | Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin | 14 | 187 |
+| Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin | 19 | 159 |
 | Keach's Catechism (The Baptist Catechism) — Benjamin Keach | 1 | 10 |
 | Knots Untied — J. C. Ryle | 25 | 1,195 |
 | Knowing the Living God — Paul David Washer | 10 | 5 |
@@ -684,7 +685,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
-- The Method of Grace, Volume 1 — John Flavel (19 pages)
+- The Method of Grace, Volume 1 — John Flavel (14 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
