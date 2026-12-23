@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,775 of 9,710 pages, 253,253 corrections.  
-**Still to read:** 29 books, 914 pages.
+**Done:** 8,798 of 9,710 pages, 253,415 corrections.  
+**Still to read:** 28 books, 890 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-328 parts, 4,433 pages, 88,048 corrections
+329 parts, 4,456 pages, 88,210 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -582,6 +582,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Directory for Family Worship — General Assembly of the Church of Scotland | 1 | 1 |
 | The Divine Life — Richard Baxter | 22 | 258 |
 | The Doctrine of Repentance — Thomas Watson | 5 | 37 |
+| The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen | 23 | 162 |
 | The Doctrine of the Saints’ Perseverance, Volume 2 — John Owen | 15 | 141 |
 | The Doctrine of the Saints’ Perseverance, Volume 3 — John Owen | 14 | 93 |
 | The Duty of Pastors and People Distinguished — John Owen | 4 | 17 |
@@ -710,10 +711,9 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
-- The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (3 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
-- Holiness — J. C. Ryle (23 pages)
+- Holiness — J. C. Ryle (2 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
