@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,387 of 9,710 pages, 247,798 corrections.  
-**Still to read:** 48 books, 1,316 pages.
+**Done:** 8,405 of 9,710 pages, 247,985 corrections.  
+**Still to read:** 47 books, 1,292 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-309 parts, 4,045 pages, 82,593 corrections
+310 parts, 4,063 pages, 82,780 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -647,6 +647,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Sure Trial of Uprightness — William Bates | 5 | 31 |
 | The Surest and Safest Way of Thriving — Thomas Gouge | 5 | 54 |
 | The Task and Other Poems — William Cowper | 7 | 10 |
+| The Ten Commandments — Thomas Watson | 18 | 187 |
 | The Throne of Grace — Robert Traill | 13 | 175 |
 | The Tradesman's Calling — Richard Steele | 10 | 105 |
 | The True Christian’s Love to the Unseen Christ — Thomas Vincent | 7 | 69 |
@@ -713,8 +714,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
-- The Ten Commandments — Thomas Watson (12 pages)
-- The Beatitudes — Thomas Watson (18 pages)
+- The Beatitudes — Thomas Watson (6 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
 - Selected Sermons, Volume 2 — George Whitefield (23 pages)
