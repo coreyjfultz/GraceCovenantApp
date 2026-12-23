@@ -247,7 +247,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "howe-delighting-in-god": {"path":"library/howe-delighting-in-god.148e05e2c3.book","bytes":538572},
   "howe-blessedness-of-the-righteous": {"path":"library/howe-blessedness-of-the-righteous.698b083525.book","bytes":691322},
   "howe-redeemers-tears": {"path":"library/howe-redeemers-tears.2723e86909.book","bytes":209109},
-  "howie-scots-worthies": {"path":"library/howie-scots-worthies.9020fe86da.book","bytes":1361934},
+  "howie-scots-worthies": {"path":"library/howie-scots-worthies.e0196856bb.book","bytes":1361913},
   "hus-the-church": {"path":"library/hus-the-church.2520e6d496.book","bytes":530650},
   "hus-letters": {"path":"library/hus-letters.7cfcd8da1d.book","bytes":273351},
   "dagg-manual-of-theology": {"path":"library/dagg-manual-of-theology.dc68bd48ab.book","bytes":810581},

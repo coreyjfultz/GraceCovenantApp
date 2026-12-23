@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,336 of 9,710 pages, 258,330 corrections.  
-**Still to read:** 8 books, 363 pages.
+**Done:** 9,371 of 9,710 pages, 258,499 corrections.  
+**Still to read:** 7 books, 315 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-349 parts, 4,994 pages, 93,125 corrections
+350 parts, 5,029 pages, 93,294 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -676,6 +676,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Rise and Progress of Religion in the Soul — Philip Doddridge | 16 | 499 |
 | The Saints' Everlasting Rest — Richard Baxter | 16 | 107 |
 | The Savoy Declaration of Faith and Order — Congregational Churches in England (John Owen, Thomas Goodwin and others) | 4 | 12 |
+| The Scots Worthies — John Howie | 35 | 169 |
 | The Second London Baptist Confession of Faith (1689) — Particular Baptist Churches of England and Wales | 3 | 23 |
 | The Sincere Convert — Thomas Shepard | 8 | 101 |
 | The Smalcald Articles — Martin Luther | 2 | 5 |
@@ -711,10 +712,9 @@ Each book is read line by line, page by page, and then its corrections are writt
 ## Still to read
 
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
-- A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
+- A Christian Directory, Part IV: Christian Politics — Richard Baxter (14 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
-- The Scots Worthies — John Howie (25 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
