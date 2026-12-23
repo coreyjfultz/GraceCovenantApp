@@ -173,7 +173,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "hodge-systematic-theology-1": {"path":"library/hodge-systematic-theology-1.520bb3f0e7.book","bytes":493254},
   "hodge-systematic-theology-2": {"path":"library/hodge-systematic-theology-2.98c0228298.book","bytes":1147207},
   "hodge-systematic-theology-3": {"path":"library/hodge-systematic-theology-3.2c782a7a8e.book","bytes":798407},
-  "hodge-systematic-theology-4": {"path":"library/hodge-systematic-theology-4.a419c81784.book","bytes":1066420},
+  "hodge-systematic-theology-4": {"path":"library/hodge-systematic-theology-4.636e9f7d7a.book","bytes":1066436},
   "hodge-systematic-theology-5": {"path":"library/hodge-systematic-theology-5.84ec9ae86c.book","bytes":1746893},
   "hodge-systematic-theology-6": {"path":"library/hodge-systematic-theology-6.352327c959.book","bytes":414677},
   "hodge-way-of-life": {"path":"library/hodge-way-of-life.25fec5e00b.book","bytes":437343},

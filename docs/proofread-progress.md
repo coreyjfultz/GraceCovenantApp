@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,014 of 9,710 pages, 255,659 corrections.  
-**Still to read:** 19 books, 675 pages.
+**Done:** 9,041 of 9,710 pages, 255,868 corrections.  
+**Still to read:** 18 books, 651 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-338 parts, 4,672 pages, 90,454 corrections
+339 parts, 4,699 pages, 90,663 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -561,6 +561,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
 | Systematic Theology, Volume I, Part A: Introduction — Charles Hodge | 13 | 91 |
 | Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge | 20 | 259 |
+| Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge | 27 | 209 |
 | Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge | 11 | 104 |
 | Table Talk — Martin Luther | 20 | 208 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
@@ -706,11 +707,10 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
-- The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
+- The Life and Diary of David Brainerd — Jonathan Edwards (11 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
-- Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (7 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
