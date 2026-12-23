@@ -309,7 +309,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "edwards-sermons": {"path":"library/edwards-sermons.d76cf7e7a5.book","bytes":297924},
   "edwards-end-of-creation": {"path":"library/edwards-end-of-creation.f5e8c3231b.book","bytes":228282},
   "edwards-original-sin": {"path":"library/edwards-original-sin.87d13abdef.book","bytes":743736},
-  "edwards-life-of-brainerd": {"path":"library/edwards-life-of-brainerd.8cbeb756bf.book","bytes":1110158},
+  "edwards-life-of-brainerd": {"path":"library/edwards-life-of-brainerd.f20ff377dc.book","bytes":1110191},
   "alleine-alarm-to-the-unconverted": {"path":"library/alleine-alarm-to-the-unconverted.fe323cbe27.book","bytes":367246},
   "alleine-life-and-letters": {"path":"library/alleine-life-and-letters.e097b5186b.book","bytes":616720},
   "richmond-annals-of-the-poor": {"path":"library/richmond-annals-of-the-poor.921edf2738.book","bytes":318877},

@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,041 of 9,710 pages, 255,868 corrections.  
-**Still to read:** 18 books, 651 pages.
+**Done:** 9,069 of 9,710 pages, 256,185 corrections.  
+**Still to read:** 17 books, 627 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-339 parts, 4,699 pages, 90,663 corrections
+340 parts, 4,727 pages, 90,980 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -624,6 +624,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Large Catechism — Martin Luther | 7 | 36 |
 | The Letters of John Hus — John Hus | 7 | 237 |
 | The Life and Death of Joseph Alleine, with His Christian Letters — Joseph Alleine | 16 | 312 |
+| The Life and Diary of David Brainerd — Jonathan Edwards | 28 | 317 |
 | The Life of Faith, Volume 1 — Richard Baxter | 18 | 120 |
 | The Life of Faith, Volume 2 — Richard Baxter | 17 | 134 |
 | The Life of God in the Soul of Man — Henry Scougal | 4 | 33 |
@@ -707,14 +708,13 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
-- The Life and Diary of David Brainerd — Jonathan Edwards (11 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
-- Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
+- Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (15 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
