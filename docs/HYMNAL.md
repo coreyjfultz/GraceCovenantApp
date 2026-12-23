@@ -42,7 +42,7 @@ npm run content:publish                        # puts new recordings on the chur
 The recordings need `fluidsynth`, the `fluid-soundfont-gm` SoundFont, `ffmpeg` and the Python
 package `mido`.
 
-24 hymns have no music yet: 9 still need a tune, and 15 still need theirs read from a Hymns of Grace
+22 hymns have no music yet: 7 still need a tune, and 15 still need theirs read from a Hymns of Grace
 page. They show their words with a note saying the music is being prepared. Ten texts are marked
 as awaiting the copyright holders' permission. They are included by the church's decision.
 

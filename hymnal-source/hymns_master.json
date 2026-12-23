@@ -5998,7 +5998,7 @@
   "section": "God the Father",
   "subsection": "His Ways in Providence",
   "motto": "‘O give thanks unto the Lord; for he is good: for his mercy endureth for ever’ Psalm 136 v 1",
-  "meter": "7 7 7 7 and refrain",
+  "meter": "7 7 7 7",
   "author": "Henry W. Baker (1821–77)",
   "stanzas": [
    {
@@ -16603,7 +16603,7 @@
   "section": "The Word of God",
   "subsection": "Its Inspiration, Authority and Blessedness",
   "motto": "‘For ever, O Lord, thy word is settled in heaven’ Psalm 119 v 89",
-  "meter": "6 5 6 5",
+  "meter": "6 6 6 6",
   "author": "Henry W. Baker (1821–77)",
   "stanzas": [
    {
@@ -21017,7 +21017,7 @@
   "section": "The Christian Life",
   "subsection": "Union and Communion with Christ",
   "motto": "‘Tell me … where thou feedest, where thou makest thy flock to rest’ Song of Solomon 1 v 7",
-  "meter": "11 11 11 11",
+  "meter": "11 8 11 8",
   "author": "Joseph Swain (1761–96)",
   "stanzas": [
    {
@@ -29333,7 +29333,7 @@
   "author": "Cecil F. Alexander (1818–95)",
   "stanzas": [
    {
-    "label": "1",
+    "label": "Refrain",
     "lines": [
      "All things bright and beautiful,",
      "All creatures great and small,",
@@ -29342,7 +29342,7 @@
     ]
    },
    {
-    "label": "2",
+    "label": "1",
     "lines": [
      "Each little flower that opens,",
      "Each little bird that sings,",
@@ -29351,7 +29351,7 @@
     ]
    },
    {
-    "label": "3",
+    "label": "2",
     "lines": [
      "The purple-headed mountain,",
      "The river running by,",
@@ -29360,7 +29360,7 @@
     ]
    },
    {
-    "label": "4",
+    "label": "3",
     "lines": [
      "He gave us eyes to see them,",
      "And lips that we might tell",
