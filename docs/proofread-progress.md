@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,408 of 9,710 pages, 258,543 corrections.  
-**Still to read:** 6 books, 291 pages.
+**Done:** 9,448 of 9,710 pages, 259,157 corrections.  
+**Still to read:** 5 books, 243 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-351 parts, 5,066 pages, 93,338 corrections
+352 parts, 5,106 pages, 93,952 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -391,6 +391,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Lifting Up for the Downcast — William Bridge | 16 | 136 |
 | A Method for Prayer — Matthew Henry | 10 | 690 |
 | A Plea for the Godly — Thomas Watson | 3 | 22 |
+| A Practical Commentary on the Epistle of James — Thomas Manton | 40 | 614 |
 | A Practical Exposition of Isaiah 53 — Thomas Manton | 26 | 328 |
 | A Practical Exposition of the Lord’s Prayer — Thomas Manton | 21 | 266 |
 | A Practical Exposition upon Psalm 130 — John Owen | 23 | 273 |
@@ -715,6 +716,5 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
-- Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
-- A Practical Commentary on the Epistle of James — Thomas Manton (30 pages)
+- Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (26 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
