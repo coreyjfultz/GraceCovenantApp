@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,154 of 9,710 pages, 257,029 corrections.  
-**Still to read:** 14 books, 555 pages.
+**Done:** 9,183 of 9,710 pages, 257,273 corrections.  
+**Still to read:** 13 books, 507 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-343 parts, 4,812 pages, 91,824 corrections
+344 parts, 4,841 pages, 92,068 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -563,6 +563,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Studying the Holy Scriptures — Paul David Washer | 6 | 14 |
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
 | Systematic Theology, Volume I, Part A: Introduction — Charles Hodge | 13 | 91 |
+| Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge | 29 | 244 |
 | Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge | 20 | 259 |
 | Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge | 27 | 209 |
 | Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge | 11 | 104 |
@@ -711,10 +712,9 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
-- Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
-- Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
+- Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (10 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
