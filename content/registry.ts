@@ -433,7 +433,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "manton-psalm-119-2": {"path":"library/manton-psalm-119-2.901ce5d44e.book","bytes":862173},
   "manton-psalm-119-3": {"path":"library/manton-psalm-119-3.893ace4f15.book","bytes":959735},
   "manton-psalm-119-4": {"path":"library/manton-psalm-119-4.ef189b9b34.book","bytes":846104},
-  "manton-psalm-119-5": {"path":"library/manton-psalm-119-5.202cd0fd80.book","bytes":1149350},
+  "manton-psalm-119-5": {"path":"library/manton-psalm-119-5.b767e19864.book","bytes":1149095},
   "manton-psalm-119-6": {"path":"library/manton-psalm-119-6.985add6b61.book","bytes":1006717},
   "manton-romans-6": {"path":"library/manton-romans-6.b85a9271dd.book","bytes":743023},
   "manton-romans-8-1": {"path":"library/manton-romans-8-1.232d2b1e98.book","bytes":783335},
