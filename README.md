@@ -9,7 +9,7 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 - **Bible**: the King James Version built in and readable offline, with book/chapter navigation,
   search, highlights, bookmarks, copy/share, and e-reader settings (text size, spacing,
   paper/sepia/night). The **NASB 1995** online, by license (see `docs/NASB.md`).
-- **Audio Bible**: the whole KJV read aloud by a natural computer voice, highlighting each verse as
+- **Audio Bible**: the whole KJV read aloud by a natural computer voice, and the NASB 1995 by a person, highlighting each verse as
   it is read, carrying on chapter to chapter, with speed and a sleep timer. See `docs/AUDIO_BIBLE.md`.
 - **M'Cheyne reading plan**: all 365 days with Family and Secret readings, check-offs, progress
   and catch-up. Each reading opens straight into the Bible.

@@ -44,3 +44,19 @@ export function chapterVerses(html: string): string[] {
 const NAMED: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 const decode = (s: string) =>
   s.replace(/&(?:#x([\da-f]+)|#(\d+)|(\w+));/gi, (all, hex, dec, name) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : dec ? String.fromCodePoint(Number(dec)) : (NAMED[name.toLowerCase()] ?? all)));
+
+/**
+ * When each verse starts in a recording, in seconds: the first is verse 1. Verses read together
+ * ("JHN.3.16-17") start together, and one without a time starts with the verse before it.
+ */
+export function verseStarts(timings: readonly { passage_id: string; start_ms: number }[] | null): number[] {
+  const at: number[] = [];
+  for (const t of timings ?? []) {
+    for (const part of t.passage_id.split('+')) {
+      const [, first, last] = /\.\d+\.(\d+)(?:-(?:\d+\.)?(\d+))?$/.exec(part) ?? [];
+      for (let v = Number(first); v <= Number(last ?? first); v++) at[v - 1] ??= t.start_ms / 1000;
+    }
+  }
+  for (let i = 0; i < at.length; i++) at[i] = Math.max(at[i] ?? 0, at[i - 1] ?? 0);
+  return at;
+}

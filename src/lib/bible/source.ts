@@ -68,15 +68,27 @@ export async function getChapter(translation: TranslationId, book: string, chapt
  * App Key stays secret on the server. See docs/NASB.md.
  */
 async function fetchLicensedChapter(book: string, chapter: number): Promise<Chapter & { maxAge: number }> {
+  const data = await askForNasb({ book, chapter }, 'Couldn’t load the NASB 1995. It needs an internet connection; the KJV works without one.');
+  if (!data.verses?.length) throw new TranslationUnavailableError('Couldn’t load the NASB 1995. Please try again.');
+  return { verses: data.verses, copyright: NASB_NOTICE, maxAge: Number(data.maxAge) || 0 };
+}
+
+type NasbAnswer = { verses?: string[]; url?: string; starts?: number[]; credit?: string | null; maxAge?: number };
+async function askForNasb(body: object, otherwise: string): Promise<NasbAnswer> {
   const sb = getSupabase();
   if (!church.bible.nasb1995 || !sb) throw new TranslationUnavailableError('The NASB 1995 isn’t available in this copy of the app.');
-  const { data, error } = await sb.functions.invoke('bible', { body: { book, chapter } });
-  if (!error && data?.verses?.length) return { verses: data.verses, copyright: NASB_NOTICE, maxAge: Number(data.maxAge) || 0 };
+  const { data, error } = await sb.functions.invoke('bible', { body });
+  if (!error && data) return data;
   // The function says what is wrong (not signed in, the day's limit…) in its answer.
   const said = await (error?.context as Response | undefined)?.json?.().catch(() => null);
-  throw new TranslationUnavailableError(
-    said?.code && said.error ? said.error : 'Couldn’t load the NASB 1995. It needs an internet connection; the KJV works without one.',
-  );
+  throw new TranslationUnavailableError(said?.code && said.error ? said.error : otherwise);
+}
+
+/** A chapter of the NASB read aloud, played from YouVersion: the link is good until `until`. */
+export async function getNasbRecording(book: string, chapter: number) {
+  const { url, starts, credit, maxAge } = await askForNasb({ book, chapter, audio: true }, 'Couldn’t load the recording. Check the connection.');
+  if (!url) throw new TranslationUnavailableError('The NASB recording isn’t set up on the church’s server yet.');
+  return { url, starts: starts ?? [], credit: credit || 'New American Standard Bible 1995', until: Date.now() + (Number(maxAge) || 0) * 1000 };
 }
 
 /** A chapter with the translation it is in, so a screen never puts one's name on the other's words. */

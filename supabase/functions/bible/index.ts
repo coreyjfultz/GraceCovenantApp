@@ -1,11 +1,11 @@
-// The NASB 1995, a chapter at a time, from the YouVersion Platform (docs/NASB.md).
+// The NASB 1995, a chapter at a time, to read or to hear, from the YouVersion Platform (docs/NASB.md).
 // The Lockman Foundation's license is for text read through YouVersion's SDK, and the App Key must
 // stay secret, so the SDK runs here and the app asks this function.
 // Secret:   YOUVERSION_APP_KEY
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { ApiClient, BibleClient, getHttpStatus } from 'npm:@youversion/platform-core@3.6.0';
+import { ApiClient, AudioBiblesClient, BibleClient, getHttpStatus } from 'npm:@youversion/platform-core@3.6.0';
 
-import { chapterVerses } from './verses.ts';
+import { chapterVerses, verseStarts } from './verses.ts';
 
 /** New American Standard Bible 1995, in YouVersion's list of Bibles. */
 const NASB1995 = 100;
@@ -17,14 +17,24 @@ const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const keepFor = new Map<string, number>();
 const plainFetch = globalThis.fetch;
 globalThis.fetch = async (input, init) => {
-  const res = await plainFetch(input, init);
-  const passage = /^https:\/\/api\.youversion\.com\/.*\/passages\/([^?]+)/.exec(input instanceof Request ? input.url : String(input))?.[1];
+  const url = input instanceof Request ? input.url : String(input);
+  // A kept-open connection to YouVersion is sometimes closed just as it's used again: ask once more.
+  // (Not after the SDK's own time limit, nor for anything but YouVersion's questions, all of them GETs.)
+  const again = url.startsWith('https://api.youversion.com/') && !(input instanceof Request);
+  const res = await plainFetch(input, init).catch((e) => {
+    if (!again || init?.signal?.aborted) throw e;
+    return plainFetch(input, init);
+  });
+  const passage = /^https:\/\/api\.youversion\.com\/.*\/passages\/([^?]+)/.exec(url)?.[1];
+  const heard = /^https:\/\/api\.youversion\.com\/.*\/audio-bibles\/.*\/books\/(\w+)\/chapters\/(\d+)/.exec(url);
   if (passage) keepFor.set(decodeURIComponent(passage), res.ok ? seconds(res.headers) : 0);
+  // A recording's link is for the person who asked: passed on to them, never kept here for others.
+  if (heard) keepFor.set(`audio:${heard[1]}.${heard[2]}`, res.ok ? seconds(res.headers, true) : 0);
   return res;
 };
-function seconds(h: Headers) {
+function seconds(h: Headers, forOne = false) {
   const cc = h.get('cache-control') ?? '';
-  if (/no-store|no-cache|private/i.test(cc)) return 0;
+  if (/no-store|no-cache/i.test(cc) || (!forOne && /private/i.test(cc))) return 0;
   return Math.max(0, Number(/max-age=(\d+)/i.exec(cc)?.[1] ?? 0) - Number(h.get('age') ?? 0));
 }
 const cache = new Map<string, { until: number; verses: string[] }>();
@@ -39,17 +49,19 @@ Deno.serve(async (req) => {
     const { data: user } = await sb.auth.getUser(auth.replace(/^Bearer\s+/i, ''));
     if (!user?.user) return json({ code: 'sign_in', error: 'Sign in to read the NASB 1995.' }, 401);
 
-    const { book, chapter } = await req.json();
+    const { book, chapter, audio } = await req.json();
     if (!/^[1-3A-Z][A-Z]{2}$/.test(book ?? '') || !Number.isInteger(chapter) || chapter < 1 || chapter > 150) return json({ code: 'bad_request', error: 'Bad request' }, 400);
 
     const appKey = Deno.env.get('YOUVERSION_APP_KEY');
     if (!appKey) return json({ code: 'not_set_up', error: 'The NASB 1995 isn’t set up on the church’s server yet.' }, 503);
 
-    const { data: allowed, error: countError } = await sb.rpc('count_nasb_chapter');
+    const { data: allowed, error: countError } = await sb.rpc(audio ? 'count_nasb_audio' : 'count_nasb_chapter');
     if (countError) throw new Error(countError.message);
     if (!allowed) return json({ code: 'limit', error: 'You’ve reached today’s limit for the NASB 1995. It opens again tomorrow; the KJV has no limit.' }, 429);
 
     const passage = `${book}.${chapter}`;
+    if (audio) return json(await recording(appKey, book, chapter));
+
     const hit = cache.get(passage);
     if (hit && hit.until > Date.now()) return json({ verses: hit.verses, maxAge: Math.floor((hit.until - Date.now()) / 1000) });
 
@@ -63,11 +75,24 @@ Deno.serve(async (req) => {
     return json({ verses, maxAge });
   } catch (e) {
     const status = getHttpStatus(e);
-    console.error('bible:', status ?? '', e instanceof Error ? e.message : e);
+    console.error('bible:', status ?? '', String(e instanceof Error ? e.message : e).slice(0, 200));
     if (status === 401 || status === 403) return json({ code: 'not_set_up', error: 'YouVersion didn’t accept the church’s App Key for the NASB 1995.' }, 503);
     return json({ code: 'unavailable', error: 'The NASB 1995 can’t be reached right now. Please try again in a minute.' }, 502);
   }
 });
+
+/** The chapter read aloud: where to play it from, when each verse starts, and whose recording it is. */
+async function recording(appKey: string, book: string, chapter: number) {
+  const audio = new AudioBiblesClient(new ApiClient({ appKey }));
+  // The list has only recordings this app may play, the fullest first.
+  const { data } = await audio.getAudioBibles({ bible_id: NASB1995 });
+  for (const r of data.filter((x) => !x.dramatized)) {
+    const found = await audio.getChapter(r.id, book, String(chapter));
+    const url = found?.playback_sources.find((s) => s.format === 'mp3')?.url;
+    if (found && url) return { url, starts: verseStarts(found.timings), credit: r.copyright, maxAge: keepFor.get(`audio:${book}.${chapter}`) ?? 0 };
+  }
+  throw new Error(`No recording of ${book}.${chapter}`);
+}
 
 function json(o: unknown, status = 200) {
   return new Response(JSON.stringify(o), { status, headers: { ...cors, 'content-type': 'application/json' } });

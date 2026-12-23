@@ -349,6 +349,11 @@ const nasbRep = (await as('admin', `select * from nasb_report(extract(year from 
 ok('the report counts people and chapters', Number(nasbRep.readers) === 2 && Number(nasbRep.chapters) === 152);
 ok('another year is empty', Number((await as('pastor', `select * from nasb_report(2020)`)).rows[0].readers) === 0);
 
+await expectFail('a visitor counting NASB listening', () => as(null, `select count_nasb_audio()`));
+await q(`update nasb_use set listened = 149 where user_id = $1`, [U.alice]);
+ok('listening has a limit of its own', (await as('alice', `select count_nasb_audio() ok`)).rows[0].ok === true && (await as('alice', `select count_nasb_audio() ok`)).rows[0].ok === false);
+ok('listening isn’t counted as chapters read', Number((await as('admin', `select * from nasb_report(extract(year from current_date)::int)`)).rows[0].chapters) === 152);
+
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
 await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));

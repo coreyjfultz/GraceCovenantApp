@@ -43,6 +43,8 @@ export default function BibleScreen() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const verseY = useRef<Record<number, number>>({});
+  const wanted: TranslationId = prefs.translation;
+  const translation: TranslationId = isTranslationAvailable(wanted) ? wanted : 'kjv';
   const audio = useBibleAudio();
   const [following, setFollowing] = useState(true);
   /** When the page last scrolled itself (not by hand). */
@@ -53,10 +55,10 @@ export default function BibleScreen() {
   // When the reading moves on to the next chapter, the page turns with it (if it was showing it).
   useEffect(() => {
     setBibleAudioAdvance((from, to) => {
-      if (pos.book === from.book && pos.chapter === from.chapter) setPos({ book: to.book, chapter: to.chapter });
+      if (translation === from.translation && pos.book === from.book && pos.chapter === from.chapter) setPos({ book: to.book, chapter: to.chapter });
     });
     return () => setBibleAudioAdvance(null);
-  }, [pos.book, pos.chapter, setPos]);
+  }, [translation, pos.book, pos.chapter, setPos]);
 
   // Navigation from other screens arrives as route params.
   useEffect(() => {
@@ -66,8 +68,6 @@ export default function BibleScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.book, params.chapter, params.verse, params.endVerse]);
 
-  const wanted: TranslationId = prefs.translation;
-  const translation: TranslationId = isTranslationAvailable(wanted) ? wanted : 'kjv';
   const book = getBook(pos.book);
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export default function BibleScreen() {
   }, [chapter, pos.verse]);
 
   // Keep the verse being read in view.
-  const readingHere = audio.book === pos.book && audio.chapter === pos.chapter;
+  const readingHere = audio.translation === translation && audio.book === pos.book && audio.chapter === pos.chapter;
   useEffect(() => {
     if (!readingHere || !following || !audio.verse || prefs.paragraphMode) return;
     const y = verseY.current[audio.verse];
@@ -111,9 +111,9 @@ export default function BibleScreen() {
   };
   const listen = (verse?: number) => {
     setFollowing(true);
-    bibleAudio.play(pos.book, pos.chapter, verse);
+    bibleAudio.play(translation, pos.book, pos.chapter, verse);
   };
-  const canListen = hasBibleAudio(pos.book, pos.chapter);
+  const canListen = hasBibleAudio(translation, pos.book, pos.chapter);
 
   const go = (dir: 1 | -1) => {
     const next = adjacentChapter(pos.book, pos.chapter, dir);
@@ -385,12 +385,13 @@ export default function BibleScreen() {
 
       {!selected.length ? (
         <BibleAudioBar
-          viewing={pos}
+          viewing={{ book: pos.book, chapter: pos.chapter, translation }}
           following={following}
           onFollow={() => setFollowing(true)}
           onOpenChapter={() => {
             if (!audio.book) return;
             setFollowing(true);
+            if (audio.translation !== translation) setPref('translation', audio.translation);
             setPos({ book: audio.book, chapter: audio.chapter });
           }}
         />
