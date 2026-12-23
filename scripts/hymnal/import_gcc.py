@@ -60,6 +60,12 @@ def render_for(voice):
 def load():
     hymns = json.load(open(os.path.join(SRC, 'hymnal.json'), encoding='utf-8'))
     timing = json.load(open(os.path.join(SRC, 'timing.json'), encoding='utf-8'))
+    for t in timing.values():
+        for p in t['passes']:
+            # The export ends a few passes just as their last line begins (#138, #218, #401): play
+            # those to the end of the tune, so the line has its music.
+            if p['lines'] and p['end_seconds'] <= max(l['seconds'] for l in p['lines']):
+                p['end_seconds'] = t['pass_length_seconds']
     return hymns, timing
 
 
