@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,915 of 9,710 pages, 254,694 corrections.  
-**Still to read:** 23 books, 794 pages.
+**Done:** 8,939 of 9,710 pages, 254,765 corrections.  
+**Still to read:** 22 books, 770 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-334 parts, 4,573 pages, 89,489 corrections
+335 parts, 4,597 pages, 89,560 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -518,6 +518,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Only a Prayer-Meeting! — C. H. Spurgeon | 13 | 200 |
 | Personal Declension and Revival of Religion in the Soul — Octavius Winslow | 10 | 355 |
 | Power Through Prayer — E. M. Bounds | 4 | 11 |
+| Practical Religion — J. C. Ryle | 24 | 71 |
 | Prayer and Praying Men — E. M. Bounds | 5 | 29 |
 | Prayers for the Use of Families — William Jay | 13 | 916 |
 | Precious Remedies Against Satan's Devices — Thomas Brooks | 7 | 463 |
@@ -716,5 +717,4 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- Practical Religion — J. C. Ryle (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)

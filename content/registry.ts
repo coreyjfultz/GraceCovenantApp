@@ -205,7 +205,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "ryle-holiness": require("./library/ryle-holiness.book"),
   "ryle-knots-untied": {"path":"library/ryle-knots-untied.4b83d90a80.book","bytes":971462},
   "ryle-light-from-old-times": {"path":"library/ryle-light-from-old-times.6d5f2edc48.book","bytes":816449},
-  "ryle-practical-religion": {"path":"library/ryle-practical-religion.ccda1ed452.book","bytes":929662},
+  "ryle-practical-religion": {"path":"library/ryle-practical-religion.5294c142b9.book","bytes":929675},
   "fishers-catechism": require("./library/fishers-catechism.book"),
   "janeway-token-for-children": {"path":"library/janeway-token-for-children.ad63e58ece.book","bytes":145105},
   "janeway-heaven-upon-earth": {"path":"library/janeway-heaven-upon-earth.7d4dfc00ae.book","bytes":599750},
