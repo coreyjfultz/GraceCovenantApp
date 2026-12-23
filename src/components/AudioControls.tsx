@@ -35,7 +35,11 @@ export function AudioControls({ player, status, skip = 15, speeds = SPEEDS }: { 
     <View style={[styles.wrap, { backgroundColor: colors.card, borderColor: colors.border }]}>
       <Pressable
         onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-        onPress={(e) => dur && seek((e.nativeEvent.locationX / width) * dur)}
+        onPress={(e) => {
+          // In a browser (and the Windows app) a click has offsetX, not locationX.
+          const x = e.nativeEvent.locationX ?? (e.nativeEvent as unknown as { offsetX?: number }).offsetX;
+          if (dur && x != null) seek((x / width) * dur);
+        }}
         style={styles.trackHit}
         accessibilityRole="adjustable"
         accessibilityLabel="Playback position">
