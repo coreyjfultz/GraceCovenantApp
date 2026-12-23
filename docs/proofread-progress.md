@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,352 of 9,710 pages, 247,334 corrections.  
-**Still to read:** 49 books, 1,340 pages.
+**Done:** 8,369 of 9,710 pages, 247,440 corrections.  
+**Still to read:** 49 books, 1,333 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-307 parts, 4,010 pages, 82,129 corrections
+308 parts, 4,027 pages, 82,235 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -533,6 +533,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on Romans 8, Part 1 (Verses 1–16) — Thomas Manton | 20 | 183 |
 | Sermons on Romans 8, Part 2 (Verses 17–37) — Thomas Manton | 23 | 237 |
 | Sermons on Titus 2:11–14 — Thomas Manton | 22 | 47 |
+| Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen | 17 | 106 |
 | Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen | 15 | 153 |
 | Sin, the Plague of Plagues (The Sinfulness of Sin) — Ralph Venning | 14 | 204 |
 | Spiritual Perfection Unfolded and Enforced — William Bates | 15 | 126 |
@@ -677,7 +678,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
-- Freedom of the Will — Jonathan Edwards (18 pages)
+- Freedom of the Will — Jonathan Edwards (11 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
