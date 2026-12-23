@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,707 of 9,710 pages, 252,478 corrections.  
-**Still to read:** 32 books, 986 pages.
+**Done:** 8,729 of 9,710 pages, 252,807 corrections.  
+**Still to read:** 31 books, 962 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-325 parts, 4,365 pages, 87,273 corrections
+326 parts, 4,387 pages, 87,602 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -535,6 +535,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on Matthew 25 — Thomas Manton | 23 | 102 |
 | Sermons on Philippians 3:7–21 — Thomas Manton | 15 | 201 |
 | Sermons on Psalm 119, Volume 2 (Verses 33–56) — Thomas Manton | 22 | 328 |
+| Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton | 22 | 329 |
 | Sermons on Psalm 119, Volume 6 (Verses 142–176) — Thomas Manton | 26 | 174 |
 | Sermons on Romans 6 — Thomas Manton | 19 | 110 |
 | Sermons on Romans 8, Part 1 (Verses 1–16) — Thomas Manton | 20 | 183 |
@@ -694,7 +695,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
-- A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
+- A Treatise Concerning Religious Affections — Jonathan Edwards (5 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
@@ -705,7 +706,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
-- Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (6 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
