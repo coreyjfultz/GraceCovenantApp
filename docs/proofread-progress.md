@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,237 of 9,710 pages, 245,922 corrections.  
-**Still to read:** 56 books, 1,456 pages.
+**Done:** 8,253 of 9,710 pages, 246,421 corrections.  
+**Still to read:** 56 books, 1,447 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-300 parts, 3,895 pages, 80,717 corrections
+301 parts, 3,911 pages, 81,216 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -628,6 +628,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Return of Prayers — Thomas Goodwin | 7 | 57 |
 | The Returning Backslider — Richard Sibbes | 17 | 91 |
 | The Right Method for a Settled Peace of Conscience and Spiritual Comfort — Richard Baxter | 18 | 126 |
+| The Rise and Progress of Religion in the Soul — Philip Doddridge | 16 | 499 |
 | The Savoy Declaration of Faith and Order — Congregational Churches in England (John Owen, Thomas Goodwin and others) | 4 | 12 |
 | The Second London Baptist Confession of Faith (1689) — Particular Baptist Churches of England and Wales | 3 | 23 |
 | The Sincere Convert — Thomas Shepard | 8 | 101 |
@@ -710,7 +711,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
-- The Saints' Everlasting Rest — Richard Baxter (16 pages)
+- The Saints' Everlasting Rest — Richard Baxter (7 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
 - The Ten Commandments — Thomas Watson (18 pages)
 - The Beatitudes — Thomas Watson (18 pages)

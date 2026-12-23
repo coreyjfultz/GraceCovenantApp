@@ -343,7 +343,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "washer-knowing-the-living-god": {"path":"library/washer-knowing-the-living-god.ec9c727ce9.book","bytes":394529},
   "washer-heartcry-sermon-transcripts": {"path":"library/washer-heartcry-sermon-transcripts.49e859678c.book","bytes":430358},
   "washer-studying-the-holy-scriptures": {"path":"library/washer-studying-the-holy-scriptures.55ac59583d.book","bytes":245439},
-  "doddridge-rise-and-progress": {"path":"library/doddridge-rise-and-progress.e2889883b0.book","bytes":630339},
+  "doddridge-rise-and-progress": {"path":"library/doddridge-rise-and-progress.b37efeac8d.book","bytes":630219},
   "venning-sinfulness-of-sin": {"path":"library/venning-sinfulness-of-sin.ae00b24d2c.book","bytes":552156},
   "richard-alleine-heaven-opened": {"path":"library/richard-alleine-heaven-opened.ae254bb44a.book","bytes":571044},
   "call-to-the-unconverted": require("./library/call-to-the-unconverted.book"),
