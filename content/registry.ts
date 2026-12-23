@@ -477,7 +477,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "cowper-memoir-of-early-life": {"path":"library/cowper-memoir-of-early-life.585138ab3c.book","bytes":78387},
   "cowper-the-task": {"path":"library/cowper-the-task.0d90e889e4.book","bytes":245271},
   "gouge-domestical-duties": {"path":"library/gouge-domestical-duties.89d3cc4af7.book","bytes":1468412},
-  "gurnall-complete-armour-1": {"path":"library/gurnall-complete-armour-1.32d5de873b.book","bytes":1990014},
+  "gurnall-complete-armour-1": {"path":"library/gurnall-complete-armour-1.1e827faa5d.book","bytes":1989948},
   "gurnall-complete-armour-2": {"path":"library/gurnall-complete-armour-2.6e8b735f23.book","bytes":2052522},
   "guthrie-christians-great-interest": {"path":"library/guthrie-christians-great-interest.c6ccf02a14.book","bytes":259197},
   "jay-female-scripture-characters": {"path":"library/jay-female-scripture-characters.f02434a449.book","bytes":535274},
