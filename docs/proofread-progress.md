@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,097 of 9,710 pages, 256,592 corrections.  
-**Still to read:** 16 books, 603 pages.
+**Done:** 9,125 of 9,710 pages, 256,640 corrections.  
+**Still to read:** 15 books, 579 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-341 parts, 4,755 pages, 91,387 corrections
+342 parts, 4,783 pages, 91,435 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -367,6 +367,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Case of Conscience — William Perkins | 3 | 15 |
 | A Child of Light Walking in Darkness — Thomas Goodwin | 10 | 110 |
 | A Choice Drop of Honey from the Rock Christ — Thomas Wilcox | 1 | 17 |
+| A Christian Directory, Part II: Christian Economics — Richard Baxter | 28 | 48 |
 | A Commentary on St. Paul’s Epistle to the Galatians — Martin Luther | 12 | 28 |
 | A Commentary on the Confession of Faith — A. A. Hodge | 22 | 1,095 |
 | A Commentary on the Epistle to the Ephesians — Charles Hodge | 15 | 165 |
@@ -703,10 +704,9 @@ Each book is read line by line, page by page, and then its corrections are writt
 ## Still to read
 
 - A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter (33 pages)
-- A Christian Directory, Part II: Christian Economics — Richard Baxter (19 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- Abstract of Systematic Theology — James Petigru Boyce (29 pages)
+- Abstract of Systematic Theology — James Petigru Boyce (24 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
