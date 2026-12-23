@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,621 of 9,710 pages, 250,468 corrections.  
-**Still to read:** 36 books, 1,082 pages.
+**Done:** 8,642 of 9,710 pages, 250,553 corrections.  
+**Still to read:** 35 books, 1,069 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-321 parts, 4,279 pages, 85,263 corrections
+322 parts, 4,300 pages, 85,348 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -573,6 +573,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Crook in the Lot — Thomas Boston | 7 | 652 |
 | The Crucifying of the World by the Cross of Christ — Richard Baxter | 18 | 190 |
 | The Danger of Prosperity — William Bates | 5 | 44 |
+| The Death of Death in the Death of Christ — John Owen | 21 | 85 |
 | The Directory for Family Worship — General Assembly of the Church of Scotland | 1 | 1 |
 | The Divine Life — Richard Baxter | 22 | 258 |
 | The Doctrine of Repentance — Thomas Watson | 5 | 37 |
@@ -686,13 +687,13 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- A Body of Divinity — Thomas Watson (22 pages)
+- A Body of Divinity — Thomas Watson (33 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
-- The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
+- The Fountain of Life Opened Up, Volume 2 — John Flavel (12 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
@@ -706,7 +707,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
-- The Death of Death in the Death of Christ — John Owen (15 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
