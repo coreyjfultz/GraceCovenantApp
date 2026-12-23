@@ -240,7 +240,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "flavel-token-for-mourners": {"path":"library/flavel-token-for-mourners.011b5b614e.book","bytes":177808},
   "flavel-fountain-of-life-1": {"path":"library/flavel-fountain-of-life-1.a2c2f1b7b7.book","bytes":574542},
   "flavel-fountain-of-life-2": {"path":"library/flavel-fountain-of-life-2.0cfe0afc4e.book","bytes":820641},
-  "flavel-method-of-grace-1": {"path":"library/flavel-method-of-grace-1.53a1ccb5d0.book","bytes":735311},
+  "flavel-method-of-grace-1": {"path":"library/flavel-method-of-grace-1.e70327341d.book","bytes":735247},
   "flavel-method-of-grace-2": {"path":"library/flavel-method-of-grace-2.f4b211a74f.book","bytes":493628},
   "flavel-mystery-of-providence": {"path":"library/flavel-mystery-of-providence.6ef61e4e80.book","bytes":422148},
   "gill-cause-of-god-and-truth": {"path":"library/gill-cause-of-god-and-truth.bfd7128e11.book","bytes":1823581},

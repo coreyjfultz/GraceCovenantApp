@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,461 of 9,710 pages, 248,740 corrections.  
-**Still to read:** 44 books, 1,243 pages.
+**Done:** 8,480 of 9,710 pages, 249,245 corrections.  
+**Still to read:** 43 books, 1,224 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-313 parts, 4,119 pages, 83,535 corrections
+314 parts, 4,138 pages, 84,040 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -605,6 +605,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Life of God in the Soul of Man — Henry Scougal | 4 | 33 |
 | The Marrow of Modern Divinity, with Notes by Thomas Boston — Edward Fisher | 24 | 825 |
 | The Marrow of Sacred Divinity — William Ames | 18 | 298 |
+| The Method of Grace, Volume 1 — John Flavel | 19 | 505 |
 | The Method of Grace, Volume 2 — John Flavel | 13 | 301 |
 | The Mischief of Sin — Thomas Watson | 3 | 7 |
 | The Mischiefs of Self-Ignorance and the Benefits of Self-Acquaintance — Richard Baxter | 17 | 294 |
@@ -685,7 +686,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
-- The Method of Grace, Volume 1 — John Flavel (14 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
@@ -702,7 +702,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
-- Of Communion with God the Father, Son, and Holy Ghost — John Owen (19 pages)
+- Of Communion with God the Father, Son, and Holy Ghost — John Owen (14 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
