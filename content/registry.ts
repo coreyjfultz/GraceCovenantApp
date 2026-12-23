@@ -390,7 +390,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "miller-ruling-elder": {"path":"library/miller-ruling-elder.5fcb6e6cc4.book","bytes":547838},
   "miller-creeds-and-confessions": {"path":"library/miller-creeds-and-confessions.9bf60f72e1.book","bytes":134285},
   "miller-public-prayer": {"path":"library/miller-public-prayer.d8b2ea6a13.book","bytes":336733},
-  "rutherford-letters-1": {"path":"library/rutherford-letters-1.a1a235ac70.book","bytes":829429},
+  "rutherford-letters-1": {"path":"library/rutherford-letters-1.89ea06830f.book","bytes":829431},
   "rutherford-letters-2": {"path":"library/rutherford-letters-2.37c750ecf4.book","bytes":906553},
   "first-london-baptist-confession-1644": require("./library/first-london-baptist-confession-1644.book"),
   "charnock-attributes-1": {"path":"library/charnock-attributes-1.da5f803270.book","bytes":1896699},

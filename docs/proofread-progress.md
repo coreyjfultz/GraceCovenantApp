@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,579 of 9,710 pages, 250,133 corrections.  
-**Still to read:** 38 books, 1,123 pages.
+**Done:** 8,600 of 9,710 pages, 250,202 corrections.  
+**Still to read:** 37 books, 1,106 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-319 parts, 4,237 pages, 84,928 corrections
+320 parts, 4,258 pages, 84,997 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -486,6 +486,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Lectures to My Students, First Series — C. H. Spurgeon | 13 | 453 |
 | Lectures to My Students, Second Series — C. H. Spurgeon | 12 | 263 |
 | Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon | 7 | 8 |
+| Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford | 21 | 69 |
 | Light from Old Times — J. C. Ryle | 21 | 878 |
 | Looking unto Jesus, Volume 1 — Isaac Ambrose | 21 | 168 |
 | Looking unto Jesus, Volume 2 — Isaac Ambrose | 26 | 202 |
@@ -699,7 +700,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Scots Worthies — John Howie (35 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
-- A Practical Exposition of the Lord’s Prayer — Thomas Manton (21 pages)
+- A Practical Exposition of the Lord’s Prayer — Thomas Manton (18 pages)
 - Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
 - Sermons on Psalm 119, Volume 2 (Verses 33–56) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
@@ -711,7 +712,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (14 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
