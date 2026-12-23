@@ -239,7 +239,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "flavel-keeping-the-heart": {"path":"library/flavel-keeping-the-heart.35ef1d0b07.book","bytes":271925},
   "flavel-token-for-mourners": {"path":"library/flavel-token-for-mourners.011b5b614e.book","bytes":177808},
   "flavel-fountain-of-life-1": {"path":"library/flavel-fountain-of-life-1.a2c2f1b7b7.book","bytes":574542},
-  "flavel-fountain-of-life-2": {"path":"library/flavel-fountain-of-life-2.0cfe0afc4e.book","bytes":820641},
+  "flavel-fountain-of-life-2": {"path":"library/flavel-fountain-of-life-2.c46d8e3dc5.book","bytes":820514},
   "flavel-method-of-grace-1": {"path":"library/flavel-method-of-grace-1.e70327341d.book","bytes":735247},
   "flavel-method-of-grace-2": {"path":"library/flavel-method-of-grace-2.f4b211a74f.book","bytes":493628},
   "flavel-mystery-of-providence": {"path":"library/flavel-mystery-of-providence.6ef61e4e80.book","bytes":422148},

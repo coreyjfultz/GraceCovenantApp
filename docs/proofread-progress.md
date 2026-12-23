@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,642 of 9,710 pages, 250,553 corrections.  
-**Still to read:** 35 books, 1,069 pages.
+**Done:** 8,663 of 9,710 pages, 250,979 corrections.  
+**Still to read:** 34 books, 1,034 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-322 parts, 4,300 pages, 85,348 corrections
+323 parts, 4,321 pages, 85,774 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -593,6 +593,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Forgiveness of Sins: Sermons upon Psalm 130:4 — William Bates | 4 | 0 |
 | The Foundation of Christian Religion — William Perkins | 1 | 6 |
 | The Fountain of Life Opened Up, Volume 1 — John Flavel | 15 | 335 |
+| The Fountain of Life Opened Up, Volume 2 — John Flavel | 21 | 426 |
 | The Four Last Things: Death, Judgment, Heaven, Hell — William Bates | 16 | 33 |
 | The Godly Man’s Picture — Thomas Watson | 11 | 77 |
 | The Golden Sceptre Held Forth to the Humble — John Preston | 12 | 85 |
@@ -687,13 +688,12 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- A Body of Divinity — Thomas Watson (33 pages)
+- A Body of Divinity — Thomas Watson (10 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
-- The Fountain of Life Opened Up, Volume 2 — John Flavel (12 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
