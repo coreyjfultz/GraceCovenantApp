@@ -159,7 +159,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "spurgeon-lectures-to-my-students-2": {"path":"library/spurgeon-lectures-to-my-students-2.367667579f.book","bytes":467991},
   "spurgeon-lectures-to-my-students-3": {"path":"library/spurgeon-lectures-to-my-students-3.56adff912e.book","bytes":257260},
   "spurgeon-only-a-prayer-meeting": {"path":"library/spurgeon-only-a-prayer-meeting.092f438859.book","bytes":504524},
-  "spurgeon-sermons-on-prayer": {"path":"library/spurgeon-sermons-on-prayer.adcd807f3d.book","bytes":768879},
+  "spurgeon-sermons-on-prayer": {"path":"library/spurgeon-sermons-on-prayer.028490f19b.book","bytes":768764},
   "spurgeon-sermons-vol-1": {"path":"library/spurgeon-sermons-vol-1.32de1c5bd3.book","bytes":1775191},
   "spurgeon-sermons-vol-2": {"path":"library/spurgeon-sermons-vol-2.b8ca8acbe1.book","bytes":1736789},
   "spurgeon-sermons-vol-3": {"path":"library/spurgeon-sermons-vol-3.2174639ee4.book","bytes":1911543},

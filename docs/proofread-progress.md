@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,539 of 9,710 pages, 249,755 corrections.  
-**Still to read:** 40 books, 1,152 pages.
+**Done:** 8,559 of 9,710 pages, 250,009 corrections.  
+**Still to read:** 38 books, 1,130 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-317 parts, 4,197 pages, 84,550 corrections
+318 parts, 4,217 pages, 84,804 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -540,6 +540,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen | 15 | 153 |
 | Sin, the Plague of Plagues (The Sinfulness of Sin) — Ralph Venning | 14 | 204 |
 | Spiritual Perfection Unfolded and Enforced — William Bates | 15 | 126 |
+| Spurgeon on Prayer: Sermons — C. H. Spurgeon | 20 | 254 |
 | Studying the Holy Scriptures — Paul David Washer | 6 | 14 |
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
 | Systematic Theology, Volume I, Part A: Introduction — Charles Hodge | 13 | 91 |
@@ -708,13 +709,11 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
-- Sermons, Volume 1: Sermons on Public Occasions, 1646–1652 — John Owen (20 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (21 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
-- Spurgeon on Prayer: Sermons — C. H. Spurgeon (2 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
 - Selected Sermons, Volume 2 — George Whitefield (23 pages)
