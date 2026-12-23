@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,273 of 9,710 pages, 258,201 corrections.  
-**Still to read:** 10 books, 435 pages.
+**Done:** 9,303 of 9,710 pages, 258,298 corrections.  
+**Still to read:** 9 books, 386 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-347 parts, 4,931 pages, 92,996 corrections
+348 parts, 4,961 pages, 93,093 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -597,6 +597,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Death of Death in the Death of Christ — John Owen | 21 | 85 |
 | The Directory for Family Worship — General Assembly of the Church of Scotland | 1 | 1 |
 | The Divine Life — Richard Baxter | 22 | 258 |
+| The Doctrine of Justification by Faith — John Owen | 30 | 97 |
 | The Doctrine of Repentance — Thomas Watson | 5 | 37 |
 | The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen | 23 | 162 |
 | The Doctrine of the Saints’ Perseverance, Volume 2 — John Owen | 15 | 141 |
@@ -708,7 +709,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Still to read
 
-- A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter (33 pages)
+- A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter (13 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
@@ -717,4 +718,3 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Scots Worthies — John Howie (35 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
-- The Doctrine of Justification by Faith — John Owen (29 pages)
