@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,663 of 9,710 pages, 250,979 corrections.  
-**Still to read:** 34 books, 1,034 pages.
+**Done:** 8,685 of 9,710 pages, 252,150 corrections.  
+**Still to read:** 33 books, 1,010 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,10 +354,11 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-323 parts, 4,321 pages, 85,774 corrections
+324 parts, 4,343 pages, 86,945 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
+| A Body of Divinity — Thomas Watson | 22 | 1,171 |
 | A Brief Declaration and Vindication of the Doctrine of the Trinity — John Owen | 7 | 19 |
 | A Brief Instruction in the Worship of God — John Owen | 7 | 14 |
 | A Brief and Necessary Instruction, Very Needful to Be Known of All Householders — Edward Dering | 2 | 38 |
@@ -688,7 +689,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- A Body of Divinity — Thomas Watson (10 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
@@ -703,7 +703,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
-- Sermons on Psalm 119, Volume 2 (Verses 33–56) — Thomas Manton (22 pages)
+- Sermons on Psalm 119, Volume 2 (Verses 33–56) — Thomas Manton (8 pages)
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
