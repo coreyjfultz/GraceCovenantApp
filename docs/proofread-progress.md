@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,069 of 9,710 pages, 256,185 corrections.  
-**Still to read:** 17 books, 627 pages.
+**Done:** 9,097 of 9,710 pages, 256,592 corrections.  
+**Still to read:** 16 books, 603 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-340 parts, 4,727 pages, 90,980 corrections
+341 parts, 4,755 pages, 91,387 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -542,6 +542,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on John 17, Part 2 (Verses 14–26) — Thomas Manton | 23 | 107 |
 | Sermons on Matthew 25 — Thomas Manton | 23 | 102 |
 | Sermons on Philippians 3:7–21 — Thomas Manton | 15 | 201 |
+| Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton | 28 | 407 |
 | Sermons on Psalm 119, Volume 2 (Verses 33–56) — Thomas Manton | 22 | 328 |
 | Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton | 24 | 382 |
 | Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton | 22 | 329 |
@@ -702,7 +703,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 ## Still to read
 
 - A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter (33 pages)
-- A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
+- A Christian Directory, Part II: Christian Economics — Richard Baxter (19 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
@@ -714,7 +715,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
-- Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (15 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
