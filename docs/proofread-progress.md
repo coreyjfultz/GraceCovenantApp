@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,480 of 9,710 pages, 249,245 corrections.  
-**Still to read:** 43 books, 1,224 pages.
+**Done:** 8,499 of 9,710 pages, 249,288 corrections.  
+**Still to read:** 42 books, 1,200 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-314 parts, 4,138 pages, 84,040 corrections
+315 parts, 4,157 pages, 84,083 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -502,6 +502,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | New Testament Introduction — Louis Berkhof | 17 | 282 |
 | Now or Never — Richard Baxter | 7 | 86 |
 | Occasional Sermons — Samuel Davies | 4 | 39 |
+| Of Communion with God the Father, Son, and Holy Ghost — John Owen | 19 | 43 |
 | Of Domestical Duties — William Gouge | 37 | 253 |
 | Of Temptation — John Owen | 5 | 24 |
 | Of the Mortification of Sin in Believers — John Owen | 6 | 11 |
@@ -693,7 +694,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
-- Table Talk — Martin Luther (20 pages)
+- Table Talk — Martin Luther (10 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - A Practical Exposition of the Lord’s Prayer — Thomas Manton (21 pages)
@@ -702,7 +703,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
-- Of Communion with God the Father, Son, and Holy Ghost — John Owen (14 pages)
 - The Death of Death in the Death of Christ — John Owen (21 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
