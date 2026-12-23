@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,821 of 9,710 pages, 253,623 corrections.  
-**Still to read:** 27 books, 866 pages.
+**Done:** 8,844 of 9,710 pages, 253,668 corrections.  
+**Still to read:** 25 books, 842 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-330 parts, 4,479 pages, 88,418 corrections
+331 parts, 4,502 pages, 88,463 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -492,6 +492,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Lectures to My Students, Second Series — C. H. Spurgeon | 12 | 263 |
 | Lectures to My Students, Third Series: The Art of Illustration — C. H. Spurgeon | 7 | 8 |
 | Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford | 21 | 69 |
+| Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford | 23 | 45 |
 | Light from Old Times — J. C. Ryle | 21 | 878 |
 | Looking unto Jesus, Volume 1 — Isaac Ambrose | 21 | 168 |
 | Looking unto Jesus, Volume 2 — Isaac Ambrose | 26 | 202 |
@@ -713,8 +714,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (1 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
-- Selected Sermons, Volume 2 — George Whitefield (23 pages)
