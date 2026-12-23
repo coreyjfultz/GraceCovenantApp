@@ -209,7 +209,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "fishers-catechism": require("./library/fishers-catechism.book"),
   "janeway-token-for-children": {"path":"library/janeway-token-for-children.ad63e58ece.book","bytes":145105},
   "janeway-heaven-upon-earth": {"path":"library/janeway-heaven-upon-earth.7d4dfc00ae.book","bytes":599750},
-  "boyce-abstract": {"path":"library/boyce-abstract.d2fc75f1b0.book","bytes":1149128},
+  "boyce-abstract": {"path":"library/boyce-abstract.8a1017b5fb.book","bytes":1149102},
   "alexander-family-worship": {"path":"library/alexander-family-worship.1fb8ab0714.book","bytes":283040},
   "burroughs-earthly-mindedness": {"path":"library/burroughs-earthly-mindedness.aee347adc0.book","bytes":462316},
   "burroughs-gospel-worship": {"path":"library/burroughs-gospel-worship.d5e49d3298.book","bytes":554411},

@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,125 of 9,710 pages, 256,640 corrections.  
-**Still to read:** 15 books, 579 pages.
+**Done:** 9,154 of 9,710 pages, 257,029 corrections.  
+**Still to read:** 14 books, 555 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-342 parts, 4,783 pages, 91,435 corrections
+343 parts, 4,812 pages, 91,824 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -408,6 +408,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Treatise of the Fear of God — John Bunyan | 8 | 19 |
 | A Treatise on Good Works — Martin Luther | 5 | 21 |
 | A View of the Covenant of Grace — Thomas Boston | 16 | 354 |
+| Abstract of Systematic Theology — James Petigru Boyce | 29 | 389 |
 | All Things for Good — Thomas Watson | 6 | 57 |
 | All of Grace — C. H. Spurgeon | 5 | 23 |
 | An Alarm to the Unconverted — Joseph Alleine | 10 | 126 |
@@ -706,7 +707,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter (33 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- Abstract of Systematic Theology — James Petigru Boyce (24 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
