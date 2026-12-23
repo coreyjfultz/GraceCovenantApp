@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,729 of 9,710 pages, 252,807 corrections.  
-**Still to read:** 31 books, 962 pages.
+**Done:** 8,752 of 9,710 pages, 252,980 corrections.  
+**Still to read:** 30 books, 938 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-326 parts, 4,387 pages, 87,602 corrections
+327 parts, 4,410 pages, 87,775 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -395,6 +395,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Soliloquy on the Art of Man-Fishing — Thomas Boston | 3 | 92 |
 | A Token for Children — James Janeway | 4 | 49 |
 | A Token for Mourners — John Flavel | 5 | 39 |
+| A Treatise Concerning Religious Affections — Jonathan Edwards | 23 | 173 |
 | A Treatise of Death, the Last Enemy to Be Destroyed — Richard Baxter | 6 | 67 |
 | A Treatise of Delighting in God — John Howe | 14 | 65 |
 | A Treatise of Earthly-Mindedness, and of Heavenly Conversation — Jeremiah Burroughs | 12 | 179 |
@@ -695,7 +696,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
-- A Treatise Concerning Religious Affections — Jonathan Edwards (5 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
@@ -709,7 +709,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
-- A Practical Exposition upon Psalm 130 — John Owen (23 pages)
+- A Practical Exposition upon Psalm 130 — John Owen (4 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
