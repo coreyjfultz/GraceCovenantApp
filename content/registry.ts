@@ -478,7 +478,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "cowper-the-task": {"path":"library/cowper-the-task.0d90e889e4.book","bytes":245271},
   "gouge-domestical-duties": {"path":"library/gouge-domestical-duties.89d3cc4af7.book","bytes":1468412},
   "gurnall-complete-armour-1": {"path":"library/gurnall-complete-armour-1.1e827faa5d.book","bytes":1989948},
-  "gurnall-complete-armour-2": {"path":"library/gurnall-complete-armour-2.6e8b735f23.book","bytes":2052522},
+  "gurnall-complete-armour-2": {"path":"library/gurnall-complete-armour-2.64b1ff49a8.book","bytes":2052351},
   "guthrie-christians-great-interest": {"path":"library/guthrie-christians-great-interest.c6ccf02a14.book","bytes":259197},
   "jay-female-scripture-characters": {"path":"library/jay-female-scripture-characters.f02434a449.book","bytes":535274},
   "jay-prayers-for-families": {"path":"library/jay-prayers-for-families.9fe29c8ce5.book","bytes":496770},

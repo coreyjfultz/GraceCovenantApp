@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,589 of 9,710 pages, 259,971 corrections.  
-**Still to read:** 2 books, 99 pages.
+**Done:** 9,640 of 9,710 pages, 260,365 corrections.  
+**Still to read:** 1 books, 51 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-355 parts, 5,247 pages, 94,766 corrections
+356 parts, 5,298 pages, 95,160 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -593,6 +593,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Christian Contemplated — William Jay | 16 | 1,047 |
 | The Christian Ministry — Charles Bridges | 27 | 512 |
 | The Christian in Complete Armour, Volume 1 — William Gurnall | 50 | 351 |
+| The Christian in Complete Armour, Volume 2 — William Gurnall | 51 | 394 |
 | The Christian's Daily Walk — Henry Scudder | 17 | 302 |
 | The Christian's Great Interest — William Guthrie | 7 | 88 |
 | The Church (De Ecclesia) — John Hus | 14 | 124 |
@@ -716,5 +717,4 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Still to read
 
-- A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
-- The Christian in Complete Armour, Volume 2 — William Gurnall (30 pages)
+- A Christian Directory, Part I: Christian Ethics — Richard Baxter (51 pages)
