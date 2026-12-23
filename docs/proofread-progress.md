@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,640 of 9,710 pages, 260,365 corrections.  
-**Still to read:** 1 books, 51 pages.
+**Done:** 9,709 of 9,710 pages, 260,470 corrections.  
+**Still to read:** 0 books, 0 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-356 parts, 5,298 pages, 95,160 corrections
+357 parts, 5,367 pages, 95,265 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -367,6 +367,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Case of Conscience — William Perkins | 3 | 15 |
 | A Child of Light Walking in Darkness — Thomas Goodwin | 10 | 110 |
 | A Choice Drop of Honey from the Rock Christ — Thomas Wilcox | 1 | 17 |
+| A Christian Directory, Part I: Christian Ethics — Richard Baxter | 69 | 105 |
 | A Christian Directory, Part II: Christian Economics — Richard Baxter | 28 | 48 |
 | A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter | 33 | 32 |
 | A Christian Directory, Part IV: Christian Politics — Richard Baxter | 37 | 44 |
@@ -717,4 +718,3 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Still to read
 
-- A Christian Directory, Part I: Christian Ethics — Richard Baxter (51 pages)

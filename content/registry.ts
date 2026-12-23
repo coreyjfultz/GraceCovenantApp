@@ -347,7 +347,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "venning-sinfulness-of-sin": {"path":"library/venning-sinfulness-of-sin.ae00b24d2c.book","bytes":552156},
   "richard-alleine-heaven-opened": {"path":"library/richard-alleine-heaven-opened.ae254bb44a.book","bytes":571044},
   "call-to-the-unconverted": require("./library/call-to-the-unconverted.book"),
-  "baxter-christian-directory-ethics": {"path":"library/baxter-christian-directory-ethics.02ed55fafb.book","bytes":2746984},
+  "baxter-christian-directory-ethics": {"path":"library/baxter-christian-directory-ethics.9ee98d9bf5.book","bytes":2746948},
   "baxter-christian-directory-economics": {"path":"library/baxter-christian-directory-economics.37732e98da.book","bytes":1089779},
   "baxter-christian-directory-ecclesiastics": {"path":"library/baxter-christian-directory-ecclesiastics.891f570bae.book","bytes":1289422},
   "baxter-christian-directory-politics": {"path":"library/baxter-christian-directory-politics.fa6fcf035a.book","bytes":1440232},
