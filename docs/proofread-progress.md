@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,192 of 9,710 pages, 245,501 corrections.  
-**Still to read:** 59 books, 1,502 pages.
+**Done:** 8,207 of 9,710 pages, 245,702 corrections.  
+**Still to read:** 59 books, 1,493 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-297 parts, 3,850 pages, 80,296 corrections
+298 parts, 3,865 pages, 80,497 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -525,6 +525,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on John 17, Part 1 (Verses 1–13) — Thomas Manton | 22 | 108 |
 | Sermons on John 17, Part 2 (Verses 14–26) — Thomas Manton | 23 | 107 |
 | Sermons on Matthew 25 — Thomas Manton | 23 | 102 |
+| Sermons on Philippians 3:7–21 — Thomas Manton | 15 | 201 |
 | Sermons on Psalm 119, Volume 6 (Verses 142–176) — Thomas Manton | 26 | 174 |
 | Sermons on Romans 6 — Thomas Manton | 19 | 110 |
 | Sermons on Romans 8, Part 1 (Verses 1–16) — Thomas Manton | 20 | 183 |
@@ -703,7 +704,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons, Volume 1: Sermons on Public Occasions, 1646–1652 — John Owen (20 pages)
 - Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen (17 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen (15 pages)
+- Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen (6 pages)
 - The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
 - The Pilgrim's Progress — John Bunyan (15 pages)
 - Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (21 pages)
