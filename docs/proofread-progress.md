@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,600 of 9,710 pages, 250,202 corrections.  
-**Still to read:** 37 books, 1,106 pages.
+**Done:** 8,621 of 9,710 pages, 250,468 corrections.  
+**Still to read:** 36 books, 1,082 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-320 parts, 4,258 pages, 84,997 corrections
+321 parts, 4,279 pages, 85,263 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -387,6 +387,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Lifting Up for the Downcast — William Bridge | 16 | 136 |
 | A Method for Prayer — Matthew Henry | 10 | 690 |
 | A Plea for the Godly — Thomas Watson | 3 | 22 |
+| A Practical Exposition of the Lord’s Prayer — Thomas Manton | 21 | 266 |
 | A Puritan Catechism — C. H. Spurgeon | 1 | 2 |
 | A Saint Indeed, or Keeping the Heart — John Flavel | 7 | 108 |
 | A Simple Way to Pray — Martin Luther | 2 | 14 |
@@ -700,13 +701,12 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Scots Worthies — John Howie (35 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
-- A Practical Exposition of the Lord’s Prayer — Thomas Manton (18 pages)
 - Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
 - Sermons on Psalm 119, Volume 2 (Verses 33–56) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
 - Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton (22 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
-- The Death of Death in the Death of Christ — John Owen (21 pages)
+- The Death of Death in the Death of Christ — John Owen (15 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)

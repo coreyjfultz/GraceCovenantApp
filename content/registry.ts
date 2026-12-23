@@ -416,7 +416,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "gouge-riches-increased-by-giving": {"path":"library/gouge-riches-increased-by-giving.693b26ff9e.book","bytes":162365},
   "manton-james": {"path":"library/manton-james.893d7f689e.book","bytes":1593303},
   "manton-isaiah-53": {"path":"library/manton-isaiah-53.30ba66765b.book","bytes":1019762},
-  "manton-lords-prayer": {"path":"library/manton-lords-prayer.1aa9f970e4.book","bytes":830980},
+  "manton-lords-prayer": {"path":"library/manton-lords-prayer.5fd6efddc7.book","bytes":830891},
   "manton-jude": {"path":"library/manton-jude.52c338edca.book","bytes":1225706},
   "manton-hebrews-11-1": {"path":"library/manton-hebrews-11-1.c0b73dd335.book","bytes":807102},
   "manton-hebrews-11-2": {"path":"library/manton-hebrews-11-2.e012901ba5.book","bytes":676493},
