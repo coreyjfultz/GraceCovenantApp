@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,212 of 9,710 pages, 257,782 corrections.  
-**Still to read:** 12 books, 483 pages.
+**Done:** 9,242 of 9,710 pages, 258,052 corrections.  
+**Still to read:** 11 books, 459 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-345 parts, 4,870 pages, 92,577 corrections
+346 parts, 4,900 pages, 92,847 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -487,6 +487,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Indwelling Sin in Believers — John Owen | 13 | 68 |
 | Institutes of the Christian Religion, Book I: The Knowledge of God the Creator — John Calvin | 14 | 187 |
 | Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin | 19 | 159 |
+| Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin | 30 | 270 |
 | Keach's Catechism (The Baptist Catechism) — Benjamin Keach | 1 | 10 |
 | Knots Untied — J. C. Ryle | 25 | 1,195 |
 | Knowing the Living God — Paul David Washer | 10 | 5 |
@@ -709,8 +710,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part III: Christian Ecclesiastics — Richard Baxter (33 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (16 pages)
-- Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
+- Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (23 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)

@@ -231,7 +231,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "pilgrims-progress": require("./library/pilgrims-progress.book"),
   "calvin-institutes-1": {"path":"library/calvin-institutes-1.62f465101b.book","bytes":561989},
   "calvin-institutes-2": {"path":"library/calvin-institutes-2.27424d8f25.book","bytes":744393},
-  "calvin-institutes-3": {"path":"library/calvin-institutes-3.e52175f1c9.book","bytes":1198405},
+  "calvin-institutes-3": {"path":"library/calvin-institutes-3.3701154a5e.book","bytes":1198416},
   "calvin-institutes-4": {"path":"library/calvin-institutes-4.3976322602.book","bytes":1212426},
   "cotton-christ-the-fountain-of-life": {"path":"library/cotton-christ-the-fountain-of-life.db083bb358.book","bytes":535735},
   "cotton-milk-for-babes": require("./library/cotton-milk-for-babes.book"),
