@@ -449,7 +449,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "watson-reading-the-scriptures": {"path":"library/watson-reading-the-scriptures.d481ab8d33.book","bytes":39755},
   "watson-religion-our-true-interest": {"path":"library/watson-religion-our-true-interest.5487ddfcb6.book","bytes":229899},
   "art-of-divine-contentment": {"path":"library/art-of-divine-contentment.c2138b400f.book","bytes":221232},
-  "watson-beatitudes": {"path":"library/watson-beatitudes.4e8acd2e45.book","bytes":706652},
+  "watson-beatitudes": {"path":"library/watson-beatitudes.ea1375b35b.book","bytes":706763},
   "watson-doctrine-of-repentance": {"path":"library/watson-doctrine-of-repentance.798a0c98d4.book","bytes":190947},
   "watson-duty-of-self-denial": {"path":"library/watson-duty-of-self-denial.0a0ebbbb65.book","bytes":50806},
   "watson-godly-mans-picture": {"path":"library/watson-godly-mans-picture.ed6e8f06c8.book","bytes":429165},

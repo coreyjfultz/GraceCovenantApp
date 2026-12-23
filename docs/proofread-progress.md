@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,405 of 9,710 pages, 247,985 corrections.  
-**Still to read:** 47 books, 1,292 pages.
+**Done:** 8,423 of 9,710 pages, 248,195 corrections.  
+**Still to read:** 46 books, 1,268 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-310 parts, 4,063 pages, 82,780 corrections
+311 parts, 4,081 pages, 82,990 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -549,6 +549,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Art of Prophesying — William Perkins | 4 | 53 |
 | The Autobiography of Richard Baxter — Richard Baxter | 15 | 309 |
 | The Autobiography of William Jay — William Jay | 29 | 1,661 |
+| The Beatitudes — Thomas Watson | 18 | 210 |
 | The Belgic Confession — Guido de Brès | 2 | 7 |
 | The Blessedness of the Righteous — John Howe | 18 | 212 |
 | The Bondage of the Will — Martin Luther | 17 | 113 |
@@ -681,7 +682,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
-- The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
+- The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (1 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
 - The Fountain of Life Opened Up, Volume 2 — John Flavel (21 pages)
 - The Method of Grace, Volume 1 — John Flavel (19 pages)
@@ -714,7 +715,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
-- The Beatitudes — Thomas Watson (6 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
 - Selected Sermons, Volume 2 — George Whitefield (23 pages)
