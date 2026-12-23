@@ -9714,179 +9714,14 @@
  },
  "H48": {
   "midi": "midi/H48.mid",
-  "time_signature": "4/4",
-  "tempo": {
-   "beat": "quarter",
-   "beats_per_minute": 92,
-   "quarter_notes_per_minute": 92.0
-  },
-  "pass_length_beats": 32.0,
-  "pass_length_seconds": 20.87,
-  "passes": [
-   {
-    "lines": [
-     {
-      "stanza": 0,
-      "line": 0,
-      "beat": 0.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 0.0
-     },
-     {
-      "stanza": 0,
-      "line": 1,
-      "beat": 8.5,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 5.543
-     },
-     {
-      "stanza": 0,
-      "line": 2,
-      "beat": 16.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 10.435
-     },
-     {
-      "stanza": 0,
-      "line": 3,
-      "beat": 24.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 15.652
-     }
-    ],
-    "end_beat": 32.0,
-    "end_seconds": 20.87
-   },
-   {
-    "lines": [
-     {
-      "stanza": 1,
-      "line": 0,
-      "beat": 0.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 0.0
-     },
-     {
-      "stanza": 1,
-      "line": 1,
-      "beat": 8.5,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 5.543
-     },
-     {
-      "stanza": 1,
-      "line": 2,
-      "beat": 16.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 10.435
-     },
-     {
-      "stanza": 1,
-      "line": 3,
-      "beat": 24.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 15.652
-     }
-    ],
-    "end_beat": 32.0,
-    "end_seconds": 20.87
-   },
-   {
-    "lines": [
-     {
-      "stanza": 2,
-      "line": 0,
-      "beat": 0.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 0.0
-     },
-     {
-      "stanza": 2,
-      "line": 1,
-      "beat": 8.5,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 5.543
-     },
-     {
-      "stanza": 2,
-      "line": 2,
-      "beat": 16.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 10.435
-     },
-     {
-      "stanza": 2,
-      "line": 3,
-      "beat": 24.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 15.652
-     }
-    ],
-    "end_beat": 32.0,
-    "end_seconds": 20.87
-   },
-   {
-    "lines": [
-     {
-      "stanza": 3,
-      "line": 0,
-      "beat": 0.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 0.0
-     },
-     {
-      "stanza": 3,
-      "line": 1,
-      "beat": 8.5,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 5.543
-     },
-     {
-      "stanza": 3,
-      "line": 2,
-      "beat": 16.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 10.435
-     },
-     {
-      "stanza": 3,
-      "line": 3,
-      "beat": 24.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 15.652
-     }
-    ],
-    "end_beat": 32.0,
-    "end_seconds": 20.87
-   }
-  ]
- },
- "H50": {
-  "midi": "midi/H50.mid",
   "time_signature": "3/4",
   "tempo": {
    "beat": "quarter",
    "beats_per_minute": 100,
    "quarter_notes_per_minute": 100.0
   },
-  "pass_length_beats": 48.0,
-  "pass_length_seconds": 28.8,
+  "pass_length_beats": 42.0,
+  "pass_length_seconds": 25.2,
   "passes": [
    {
     "lines": [
@@ -9901,14 +9736,6 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 6.5,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 3.9
-     },
-     {
-      "stanza": 0,
-      "line": 2,
       "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
@@ -9916,47 +9743,61 @@
      },
      {
       "stanza": 0,
-      "line": 3,
-      "beat": 18.5,
+      "line": 2,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 11.1
+      "seconds": 12.6
      },
+     {
+      "stanza": 0,
+      "line": 3,
+      "beat": 33.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 19.8
+     }
+    ],
+    "end_beat": 42.0,
+    "end_seconds": 25.2
+   },
+   {
+    "lines": [
      {
       "stanza": 1,
       "line": 0,
-      "beat": 24.0,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 0.0
      },
      {
       "stanza": 1,
       "line": 1,
-      "beat": 30.5,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.3
+      "seconds": 7.2
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 36.0,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 12.6
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 42.5,
+      "beat": 33.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.5
+      "seconds": 19.8
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 42.0,
+    "end_seconds": 25.2
    },
    {
     "lines": [
@@ -9971,14 +9812,6 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 6.5,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 3.9
-     },
-     {
-      "stanza": 2,
-      "line": 2,
       "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
@@ -9986,47 +9819,226 @@
      },
      {
       "stanza": 2,
-      "line": 3,
-      "beat": 18.5,
+      "line": 2,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 11.1
+      "seconds": 12.6
      },
+     {
+      "stanza": 2,
+      "line": 3,
+      "beat": 33.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 19.8
+     }
+    ],
+    "end_beat": 42.0,
+    "end_seconds": 25.2
+   },
+   {
+    "lines": [
      {
       "stanza": 3,
       "line": 0,
-      "beat": 24.0,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 0.0
      },
      {
       "stanza": 3,
       "line": 1,
-      "beat": 30.5,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.3
+      "seconds": 7.2
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 36.0,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 12.6
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 42.5,
+      "beat": 33.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.5
+      "seconds": 19.8
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 42.0,
+    "end_seconds": 25.2
+   }
+  ]
+ },
+ "H50": {
+  "midi": "midi/H50.mid",
+  "time_signature": "4/4",
+  "tempo": {
+   "beat": "quarter",
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
+  },
+  "pass_length_beats": 36.0,
+  "pass_length_seconds": 23.478,
+  "passes": [
+   {
+    "lines": [
+     {
+      "stanza": 0,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 0,
+      "line": 1,
+      "beat": 10.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 6.522
+     },
+     {
+      "stanza": 0,
+      "line": 2,
+      "beat": 18.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 11.739
+     },
+     {
+      "stanza": 0,
+      "line": 3,
+      "beat": 28.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 18.261
+     }
+    ],
+    "end_beat": 36.0,
+    "end_seconds": 23.478
+   },
+   {
+    "lines": [
+     {
+      "stanza": 1,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 1,
+      "line": 1,
+      "beat": 10.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 6.522
+     },
+     {
+      "stanza": 1,
+      "line": 2,
+      "beat": 18.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 11.739
+     },
+     {
+      "stanza": 1,
+      "line": 3,
+      "beat": 28.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 18.261
+     }
+    ],
+    "end_beat": 36.0,
+    "end_seconds": 23.478
+   },
+   {
+    "lines": [
+     {
+      "stanza": 2,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 2,
+      "line": 1,
+      "beat": 10.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 6.522
+     },
+     {
+      "stanza": 2,
+      "line": 2,
+      "beat": 18.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 11.739
+     },
+     {
+      "stanza": 2,
+      "line": 3,
+      "beat": 28.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 18.261
+     }
+    ],
+    "end_beat": 36.0,
+    "end_seconds": 23.478
+   },
+   {
+    "lines": [
+     {
+      "stanza": 3,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 3,
+      "line": 1,
+      "beat": 10.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 6.522
+     },
+     {
+      "stanza": 3,
+      "line": 2,
+      "beat": 18.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 11.739
+     },
+     {
+      "stanza": 3,
+      "line": 3,
+      "beat": 28.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 18.261
+     }
+    ],
+    "end_beat": 36.0,
+    "end_seconds": 23.478
    },
    {
     "lines": [
@@ -10035,36 +10047,36 @@
       "line": 0,
       "beat": 0.0,
       "repeat": false,
-      "timing": "as stanza 1",
+      "timing": "under the music",
       "seconds": 0.0
      },
      {
       "stanza": 4,
       "line": 1,
-      "beat": 6.5,
+      "beat": 10.0,
       "repeat": false,
-      "timing": "as stanza 1",
-      "seconds": 3.9
+      "timing": "under the music",
+      "seconds": 6.522
      },
      {
       "stanza": 4,
       "line": 2,
-      "beat": 12.0,
+      "beat": 18.0,
       "repeat": false,
-      "timing": "as stanza 1",
-      "seconds": 7.2
+      "timing": "under the music",
+      "seconds": 11.739
      },
      {
       "stanza": 4,
       "line": 3,
-      "beat": 18.5,
+      "beat": 28.0,
       "repeat": false,
-      "timing": "as stanza 1",
-      "seconds": 11.1
+      "timing": "under the music",
+      "seconds": 18.261
      }
     ],
-    "end_beat": 24.0,
-    "end_seconds": 14.4
+    "end_beat": 36.0,
+    "end_seconds": 23.478
    }
   ]
  },
@@ -24344,14 +24356,14 @@
  },
  "H120": {
   "midi": "midi/H120.mid",
-  "time_signature": "4/4",
+  "time_signature": "4/2",
   "tempo": {
-   "beat": "quarter",
-   "beats_per_minute": 92,
-   "quarter_notes_per_minute": 92.0
+   "beat": "half",
+   "beats_per_minute": 72,
+   "quarter_notes_per_minute": 144.0
   },
   "pass_length_beats": 64.0,
-  "pass_length_seconds": 41.739,
+  "pass_length_seconds": 26.667,
   "passes": [
    {
     "lines": [
@@ -24366,62 +24378,68 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 8.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.217
+      "seconds": 6.667
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 16.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.435
+      "seconds": 13.333
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 24.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.652
-     },
+      "seconds": 20.0
+     }
+    ],
+    "end_beat": 64.0,
+    "end_seconds": 26.667
+   },
+   {
+    "lines": [
      {
       "stanza": 1,
       "line": 0,
-      "beat": 32.0,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 0.0
      },
      {
       "stanza": 1,
       "line": 1,
-      "beat": 40.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 6.667
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 48.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 13.333
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 56.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 20.0
      }
     ],
     "end_beat": 64.0,
-    "end_seconds": 41.739
+    "end_seconds": 26.667
    },
    {
     "lines": [
@@ -24436,62 +24454,68 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 8.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.217
+      "seconds": 6.667
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 16.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.435
+      "seconds": 13.333
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 24.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.652
-     },
+      "seconds": 20.0
+     }
+    ],
+    "end_beat": 64.0,
+    "end_seconds": 26.667
+   },
+   {
+    "lines": [
      {
       "stanza": 3,
       "line": 0,
-      "beat": 32.0,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 0.0
      },
      {
       "stanza": 3,
       "line": 1,
-      "beat": 40.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 6.667
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 48.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 13.333
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 56.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 20.0
      }
     ],
     "end_beat": 64.0,
-    "end_seconds": 41.739
+    "end_seconds": 26.667
    },
    {
     "lines": [
@@ -24500,36 +24524,36 @@
       "line": 0,
       "beat": 0.0,
       "repeat": false,
-      "timing": "as stanza 1",
+      "timing": "under the music",
       "seconds": 0.0
      },
      {
       "stanza": 4,
       "line": 1,
-      "beat": 8.0,
+      "beat": 16.0,
       "repeat": false,
-      "timing": "as stanza 1",
-      "seconds": 5.217
+      "timing": "under the music",
+      "seconds": 6.667
      },
      {
       "stanza": 4,
       "line": 2,
-      "beat": 16.0,
+      "beat": 32.0,
       "repeat": false,
-      "timing": "as stanza 1",
-      "seconds": 10.435
+      "timing": "under the music",
+      "seconds": 13.333
      },
      {
       "stanza": 4,
       "line": 3,
-      "beat": 24.0,
+      "beat": 48.0,
       "repeat": false,
-      "timing": "as stanza 1",
-      "seconds": 15.652
+      "timing": "under the music",
+      "seconds": 20.0
      }
     ],
-    "end_beat": 32.0,
-    "end_seconds": 20.87
+    "end_beat": 64.0,
+    "end_seconds": 26.667
    }
   ]
  },
@@ -27805,18 +27829,18 @@
      {
       "stanza": 0,
       "line": 4,
-      "beat": 49.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 29.4
+      "seconds": 28.8
      },
      {
       "stanza": 0,
       "line": 5,
-      "beat": 61.0,
+      "beat": 60.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.6
+      "seconds": 36.0
      }
     ],
     "end_beat": 72.0,
@@ -27859,18 +27883,18 @@
      {
       "stanza": 1,
       "line": 4,
-      "beat": 49.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 29.4
+      "seconds": 28.8
      },
      {
       "stanza": 1,
       "line": 5,
-      "beat": 61.0,
+      "beat": 60.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.6
+      "seconds": 36.0
      }
     ],
     "end_beat": 72.0,
@@ -27913,18 +27937,18 @@
      {
       "stanza": 2,
       "line": 4,
-      "beat": 49.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 29.4
+      "seconds": 28.8
      },
      {
       "stanza": 2,
       "line": 5,
-      "beat": 61.0,
+      "beat": 60.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.6
+      "seconds": 36.0
      }
     ],
     "end_beat": 72.0,
@@ -27967,18 +27991,18 @@
      {
       "stanza": 3,
       "line": 4,
-      "beat": 49.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 29.4
+      "seconds": 28.8
      },
      {
       "stanza": 3,
       "line": 5,
-      "beat": 61.0,
+      "beat": 60.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.6
+      "seconds": 36.0
      }
     ],
     "end_beat": 72.0,
@@ -36420,6 +36444,171 @@
       "repeat": false,
       "timing": "under the music",
       "seconds": 36.522
+     }
+    ],
+    "end_beat": 64.0,
+    "end_seconds": 41.739
+   }
+  ]
+ },
+ "H179": {
+  "midi": "midi/H179.mid",
+  "time_signature": "4/4",
+  "tempo": {
+   "beat": "quarter",
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
+  },
+  "pass_length_beats": 64.0,
+  "pass_length_seconds": 41.739,
+  "passes": [
+   {
+    "lines": [
+     {
+      "stanza": 0,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 0,
+      "line": 1,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 0,
+      "line": 2,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 0,
+      "line": 3,
+      "beat": 48.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 31.304
+     }
+    ],
+    "end_beat": 64.0,
+    "end_seconds": 41.739
+   },
+   {
+    "lines": [
+     {
+      "stanza": 1,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 1,
+      "line": 1,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 1,
+      "line": 2,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 1,
+      "line": 3,
+      "beat": 48.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 31.304
+     }
+    ],
+    "end_beat": 64.0,
+    "end_seconds": 41.739
+   },
+   {
+    "lines": [
+     {
+      "stanza": 2,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 2,
+      "line": 1,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 2,
+      "line": 2,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 2,
+      "line": 3,
+      "beat": 48.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 31.304
+     }
+    ],
+    "end_beat": 64.0,
+    "end_seconds": 41.739
+   },
+   {
+    "lines": [
+     {
+      "stanza": 3,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 3,
+      "line": 1,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 3,
+      "line": 2,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 3,
+      "line": 3,
+      "beat": 48.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 31.304
      }
     ],
     "end_beat": 64.0,
@@ -49217,14 +49406,14 @@
  },
  "H241": {
   "midi": "midi/H241.mid",
-  "time_signature": "3/4",
+  "time_signature": "4/2",
   "tempo": {
-   "beat": "quarter",
-   "beats_per_minute": 100,
-   "quarter_notes_per_minute": 100.0
+   "beat": "half",
+   "beats_per_minute": 72,
+   "quarter_notes_per_minute": 144.0
   },
-  "pass_length_beats": 48.0,
-  "pass_length_seconds": 28.8,
+  "pass_length_beats": 112.0,
+  "pass_length_seconds": 46.667,
   "passes": [
    {
     "lines": [
@@ -49239,54 +49428,54 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 6.5,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.9
+      "seconds": 6.667
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 12.5,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.5
+      "seconds": 13.333
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 19.5,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 11.7
+      "seconds": 20.0
      },
      {
       "stanza": 0,
       "line": 4,
-      "beat": 27.0,
+      "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.2
+      "seconds": 26.667
      },
      {
       "stanza": 0,
       "line": 5,
-      "beat": 33.0,
+      "beat": 80.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 19.8
+      "seconds": 33.333
      },
      {
       "stanza": 0,
       "line": 6,
-      "beat": 42.0,
+      "beat": 96.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 40.0
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 112.0,
+    "end_seconds": 46.667
    },
    {
     "lines": [
@@ -49301,54 +49490,54 @@
      {
       "stanza": 1,
       "line": 1,
-      "beat": 6.5,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.9
+      "seconds": 6.667
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 12.5,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.5
+      "seconds": 13.333
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 19.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 11.4
+      "seconds": 20.0
      },
      {
       "stanza": 1,
       "line": 4,
-      "beat": 26.5,
+      "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.9
+      "seconds": 26.667
      },
      {
       "stanza": 1,
       "line": 5,
-      "beat": 34.0,
+      "beat": 80.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.4
+      "seconds": 33.333
      },
      {
       "stanza": 1,
       "line": 6,
-      "beat": 42.0,
+      "beat": 96.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 40.0
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 112.0,
+    "end_seconds": 46.667
    },
    {
     "lines": [
@@ -49363,54 +49552,54 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 7.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 4.2
+      "seconds": 6.667
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 13.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.8
+      "seconds": 13.333
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 21.5,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 12.9
+      "seconds": 20.0
      },
      {
       "stanza": 2,
       "line": 4,
-      "beat": 27.75,
+      "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.65
+      "seconds": 26.667
      },
      {
       "stanza": 2,
       "line": 5,
-      "beat": 34.0,
+      "beat": 80.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.4
+      "seconds": 33.333
      },
      {
       "stanza": 2,
       "line": 6,
-      "beat": 42.0,
+      "beat": 96.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 40.0
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 112.0,
+    "end_seconds": 46.667
    },
    {
     "lines": [
@@ -49425,54 +49614,54 @@
      {
       "stanza": 3,
       "line": 1,
-      "beat": 6.5,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.9
+      "seconds": 6.667
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 12.5,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.5
+      "seconds": 13.333
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 19.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 11.4
+      "seconds": 20.0
      },
      {
       "stanza": 3,
       "line": 4,
-      "beat": 25.0,
+      "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.0
+      "seconds": 26.667
      },
      {
       "stanza": 3,
       "line": 5,
-      "beat": 31.5,
+      "beat": 80.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.9
+      "seconds": 33.333
      },
      {
       "stanza": 3,
       "line": 6,
-      "beat": 42.0,
+      "beat": 96.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 40.0
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 112.0,
+    "end_seconds": 46.667
    }
   ]
  },
@@ -57459,14 +57648,14 @@
  },
  "H278": {
   "midi": "midi/H278.mid",
-  "time_signature": "4/4",
+  "time_signature": "4/2",
   "tempo": {
-   "beat": "quarter",
-   "beats_per_minute": 92,
-   "quarter_notes_per_minute": 92.0
+   "beat": "half",
+   "beats_per_minute": 72,
+   "quarter_notes_per_minute": 144.0
   },
-  "pass_length_beats": 64.0,
-  "pass_length_seconds": 41.739,
+  "pass_length_beats": 128.0,
+  "pass_length_seconds": 53.333,
   "passes": [
    {
     "lines": [
@@ -57481,62 +57670,62 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 8.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.217
+      "seconds": 6.667
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 16.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.435
+      "seconds": 13.333
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 24.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.652
+      "seconds": 20.0
      },
      {
       "stanza": 0,
       "line": 4,
-      "beat": 32.0,
+      "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 26.667
      },
      {
       "stanza": 0,
       "line": 5,
-      "beat": 40.0,
+      "beat": 80.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 33.333
      },
      {
       "stanza": 0,
       "line": 6,
-      "beat": 48.0,
+      "beat": 96.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 40.0
      },
      {
       "stanza": 0,
       "line": 7,
-      "beat": 56.0,
+      "beat": 112.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 46.667
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 41.739
+    "end_beat": 128.0,
+    "end_seconds": 53.333
    },
    {
     "lines": [
@@ -57551,62 +57740,62 @@
      {
       "stanza": 1,
       "line": 1,
-      "beat": 8.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.217
+      "seconds": 6.667
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 16.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.435
+      "seconds": 13.333
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 24.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.652
+      "seconds": 20.0
      },
      {
       "stanza": 1,
       "line": 4,
-      "beat": 32.0,
+      "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 26.667
      },
      {
       "stanza": 1,
       "line": 5,
-      "beat": 40.0,
+      "beat": 80.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 33.333
      },
      {
       "stanza": 1,
       "line": 6,
-      "beat": 48.0,
+      "beat": 96.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 40.0
      },
      {
       "stanza": 1,
       "line": 7,
-      "beat": 56.0,
+      "beat": 112.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 46.667
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 41.739
+    "end_beat": 128.0,
+    "end_seconds": 53.333
    },
    {
     "lines": [
@@ -57621,62 +57810,62 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 8.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.217
+      "seconds": 6.667
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 16.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.435
+      "seconds": 13.333
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 24.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.652
+      "seconds": 20.0
      },
      {
       "stanza": 2,
       "line": 4,
-      "beat": 32.0,
+      "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 26.667
      },
      {
       "stanza": 2,
       "line": 5,
-      "beat": 40.0,
+      "beat": 80.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 33.333
      },
      {
       "stanza": 2,
       "line": 6,
-      "beat": 48.0,
+      "beat": 96.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 40.0
      },
      {
       "stanza": 2,
       "line": 7,
-      "beat": 56.0,
+      "beat": 112.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 46.667
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 41.739
+    "end_beat": 128.0,
+    "end_seconds": 53.333
    }
   ]
  },
@@ -58304,14 +58493,14 @@
  },
  "H283": {
   "midi": "midi/H283.mid",
-  "time_signature": "4/2",
+  "time_signature": "3/4",
   "tempo": {
-   "beat": "half",
-   "beats_per_minute": 72,
-   "quarter_notes_per_minute": 144.0
+   "beat": "quarter",
+   "beats_per_minute": 100,
+   "quarter_notes_per_minute": 100.0
   },
-  "pass_length_beats": 64.0,
-  "pass_length_seconds": 26.667,
+  "pass_length_beats": 42.0,
+  "pass_length_seconds": 25.2,
   "passes": [
    {
     "lines": [
@@ -58326,30 +58515,30 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 32.0,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 12.6
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 48.0,
+      "beat": 33.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 19.8
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 42.0,
+    "end_seconds": 25.2
    },
    {
     "lines": [
@@ -58364,30 +58553,30 @@
      {
       "stanza": 1,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 32.0,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 12.6
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 48.0,
+      "beat": 33.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 19.8
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 42.0,
+    "end_seconds": 25.2
    },
    {
     "lines": [
@@ -58402,30 +58591,30 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 32.0,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 12.6
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 48.0,
+      "beat": 33.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 19.8
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 42.0,
+    "end_seconds": 25.2
    },
    {
     "lines": [
@@ -58440,30 +58629,30 @@
      {
       "stanza": 3,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 32.0,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 12.6
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 48.0,
+      "beat": 33.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 19.8
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 42.0,
+    "end_seconds": 25.2
    },
    {
     "lines": [
@@ -58478,30 +58667,30 @@
      {
       "stanza": 4,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 4,
       "line": 2,
-      "beat": 32.0,
+      "beat": 21.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 12.6
      },
      {
       "stanza": 4,
       "line": 3,
-      "beat": 48.0,
+      "beat": 33.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 19.8
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 42.0,
+    "end_seconds": 25.2
    }
   ]
  },
@@ -63479,14 +63668,14 @@
  },
  "H310": {
   "midi": "midi/H310.mid",
-  "time_signature": "3/4",
+  "time_signature": "4/4",
   "tempo": {
    "beat": "quarter",
-   "beats_per_minute": 100,
-   "quarter_notes_per_minute": 100.0
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
   },
-  "pass_length_beats": 48.0,
-  "pass_length_seconds": 28.8,
+  "pass_length_beats": 64.0,
+  "pass_length_seconds": 41.739,
   "passes": [
    {
     "lines": [
@@ -63501,62 +63690,62 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 0,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 0,
       "line": 5,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 0,
       "line": 6,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 31.304
      },
      {
       "stanza": 0,
       "line": 7,
-      "beat": 42.0,
+      "beat": 56.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 36.522
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 64.0,
+    "end_seconds": 41.739
    },
    {
     "lines": [
@@ -63571,62 +63760,62 @@
      {
       "stanza": 1,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 1,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 1,
       "line": 5,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 1,
       "line": 6,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 31.304
      },
      {
       "stanza": 1,
       "line": 7,
-      "beat": 42.0,
+      "beat": 56.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 36.522
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 64.0,
+    "end_seconds": 41.739
    },
    {
     "lines": [
@@ -63641,62 +63830,62 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 2,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 2,
       "line": 5,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 2,
       "line": 6,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 31.304
      },
      {
       "stanza": 2,
       "line": 7,
-      "beat": 42.0,
+      "beat": 56.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 36.522
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 64.0,
+    "end_seconds": 41.739
    }
   ]
  },
@@ -66246,14 +66435,14 @@
  },
  "H327": {
   "midi": "midi/H327.mid",
-  "time_signature": "3/4",
+  "time_signature": "2/4",
   "tempo": {
    "beat": "quarter",
-   "beats_per_minute": 100,
-   "quarter_notes_per_minute": 100.0
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
   },
-  "pass_length_beats": 48.0,
-  "pass_length_seconds": 28.8,
+  "pass_length_beats": 32.0,
+  "pass_length_seconds": 20.87,
   "passes": [
    {
     "lines": [
@@ -66268,62 +66457,68 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 18.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 10.8
-     },
-     {
-      "stanza": 1,
-      "line": 0,
       "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 15.652
+     }
+    ],
+    "end_beat": 32.0,
+    "end_seconds": 20.87
+   },
+   {
+    "lines": [
+     {
+      "stanza": 1,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
      },
      {
       "stanza": 1,
       "line": 1,
-      "beat": 30.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 5.217
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 36.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 10.435
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 42.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 15.652
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 32.0,
+    "end_seconds": 20.87
    },
    {
     "lines": [
@@ -66338,62 +66533,68 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 18.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 10.8
-     },
-     {
-      "stanza": 3,
-      "line": 0,
       "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 15.652
+     }
+    ],
+    "end_beat": 32.0,
+    "end_seconds": 20.87
+   },
+   {
+    "lines": [
+     {
+      "stanza": 3,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
      },
      {
       "stanza": 3,
       "line": 1,
-      "beat": 30.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 5.217
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 36.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 10.435
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 42.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 15.652
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 32.0,
+    "end_seconds": 20.87
    }
   ]
  },
@@ -70494,14 +70695,14 @@
  },
  "H348": {
   "midi": "midi/H348.mid",
-  "time_signature": "3/4",
+  "time_signature": "4/4",
   "tempo": {
    "beat": "quarter",
-   "beats_per_minute": 100,
-   "quarter_notes_per_minute": 100.0
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
   },
-  "pass_length_beats": 48.0,
-  "pass_length_seconds": 28.8,
+  "pass_length_beats": 64.0,
+  "pass_length_seconds": 41.739,
   "passes": [
    {
     "lines": [
@@ -70516,62 +70717,62 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 0,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 0,
       "line": 5,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 0,
       "line": 6,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 31.304
      },
      {
       "stanza": 0,
       "line": 7,
-      "beat": 42.0,
+      "beat": 56.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 36.522
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 64.0,
+    "end_seconds": 41.739
    },
    {
     "lines": [
@@ -70586,62 +70787,62 @@
      {
       "stanza": 1,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 1,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 1,
       "line": 5,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 1,
       "line": 6,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 31.304
      },
      {
       "stanza": 1,
       "line": 7,
-      "beat": 42.0,
+      "beat": 56.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 36.522
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 64.0,
+    "end_seconds": 41.739
    },
    {
     "lines": [
@@ -70656,62 +70857,62 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 2,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 2,
       "line": 5,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 2,
       "line": 6,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 31.304
      },
      {
       "stanza": 2,
       "line": 7,
-      "beat": 42.0,
+      "beat": 56.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 36.522
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 64.0,
+    "end_seconds": 41.739
    },
    {
     "lines": [
@@ -70726,62 +70927,62 @@
      {
       "stanza": 3,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 3,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 3,
       "line": 5,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 3,
       "line": 6,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
+      "seconds": 31.304
      },
      {
       "stanza": 3,
       "line": 7,
-      "beat": 42.0,
+      "beat": 56.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 36.522
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 64.0,
+    "end_seconds": 41.739
    }
   ]
  },
@@ -71799,294 +72000,294 @@
  },
  "H352": {
   "midi": "midi/H352.mid",
-  "time_signature": "4/4",
+  "time_signature": "3/4",
   "tempo": {
    "beat": "quarter",
-   "beats_per_minute": 92,
-   "quarter_notes_per_minute": 92.0
+   "beats_per_minute": 100,
+   "quarter_notes_per_minute": 100.0
   },
-  "pass_length_beats": 68.0,
-  "pass_length_seconds": 44.348,
+  "pass_length_beats": 48.0,
+  "pass_length_seconds": 28.8,
   "passes": [
    {
     "lines": [
      {
       "stanza": 0,
       "line": 0,
-      "beat": 0.5,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 0.326
+      "seconds": 0.0
      },
      {
       "stanza": 0,
       "line": 1,
-      "beat": 8.5,
+      "beat": 6.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.543
+      "seconds": 3.6
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 16.5,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.761
+      "seconds": 7.2
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 24.5,
+      "beat": 18.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.978
+      "seconds": 10.8
      },
      {
       "stanza": 0,
       "line": 4,
-      "beat": 32.5,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.196
+      "seconds": 14.4
      },
      {
       "stanza": 0,
       "line": 5,
-      "beat": 40.5,
+      "beat": 30.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.413
+      "seconds": 18.0
      },
      {
       "stanza": 0,
       "line": 6,
-      "beat": 48.5,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.63
+      "seconds": 21.6
      },
      {
       "stanza": 0,
       "line": 7,
-      "beat": 56.0,
+      "beat": 42.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 25.2
      }
     ],
-    "end_beat": 68.0,
-    "end_seconds": 44.348
+    "end_beat": 48.0,
+    "end_seconds": 28.8
    },
    {
     "lines": [
      {
       "stanza": 1,
       "line": 0,
-      "beat": 0.5,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 0.326
+      "seconds": 0.0
      },
      {
       "stanza": 1,
       "line": 1,
-      "beat": 8.5,
+      "beat": 6.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.543
+      "seconds": 3.6
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 16.5,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.761
+      "seconds": 7.2
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 24.5,
+      "beat": 18.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.978
+      "seconds": 10.8
      },
      {
       "stanza": 1,
       "line": 4,
-      "beat": 32.5,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.196
+      "seconds": 14.4
      },
      {
       "stanza": 1,
       "line": 5,
-      "beat": 40.5,
+      "beat": 30.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.413
+      "seconds": 18.0
      },
      {
       "stanza": 1,
       "line": 6,
-      "beat": 48.5,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.63
+      "seconds": 21.6
      },
      {
       "stanza": 1,
       "line": 7,
-      "beat": 56.0,
+      "beat": 42.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 25.2
      }
     ],
-    "end_beat": 68.0,
-    "end_seconds": 44.348
+    "end_beat": 48.0,
+    "end_seconds": 28.8
    },
    {
     "lines": [
      {
       "stanza": 2,
       "line": 0,
-      "beat": 0.5,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 0.326
+      "seconds": 0.0
      },
      {
       "stanza": 2,
       "line": 1,
-      "beat": 8.5,
+      "beat": 6.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.543
+      "seconds": 3.6
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 16.5,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.761
+      "seconds": 7.2
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 24.5,
+      "beat": 18.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.978
+      "seconds": 10.8
      },
      {
       "stanza": 2,
       "line": 4,
-      "beat": 32.5,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.196
+      "seconds": 14.4
      },
      {
       "stanza": 2,
       "line": 5,
-      "beat": 40.5,
+      "beat": 30.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.413
+      "seconds": 18.0
      },
      {
       "stanza": 2,
       "line": 6,
-      "beat": 48.5,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.63
+      "seconds": 21.6
      },
      {
       "stanza": 2,
       "line": 7,
-      "beat": 56.0,
+      "beat": 42.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 25.2
      }
     ],
-    "end_beat": 68.0,
-    "end_seconds": 44.348
+    "end_beat": 48.0,
+    "end_seconds": 28.8
    },
    {
     "lines": [
      {
       "stanza": 3,
       "line": 0,
-      "beat": 0.5,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 0.326
+      "seconds": 0.0
      },
      {
       "stanza": 3,
       "line": 1,
-      "beat": 8.5,
+      "beat": 6.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.543
+      "seconds": 3.6
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 16.5,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.761
+      "seconds": 7.2
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 24.5,
+      "beat": 18.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 15.978
+      "seconds": 10.8
      },
      {
       "stanza": 3,
       "line": 4,
-      "beat": 32.5,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.196
+      "seconds": 14.4
      },
      {
       "stanza": 3,
       "line": 5,
-      "beat": 40.5,
+      "beat": 30.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.413
+      "seconds": 18.0
      },
      {
       "stanza": 3,
       "line": 6,
-      "beat": 48.5,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.63
+      "seconds": 21.6
      },
      {
       "stanza": 3,
       "line": 7,
-      "beat": 56.0,
+      "beat": 42.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 25.2
      }
     ],
-    "end_beat": 68.0,
-    "end_seconds": 44.348
+    "end_beat": 48.0,
+    "end_seconds": 28.8
    }
   ]
  },
@@ -77583,14 +77784,14 @@
  },
  "H379": {
   "midi": "midi/H379.mid",
-  "time_signature": "4/4",
+  "time_signature": "3/4",
   "tempo": {
    "beat": "quarter",
-   "beats_per_minute": 92,
-   "quarter_notes_per_minute": 92.0
+   "beats_per_minute": 100,
+   "quarter_notes_per_minute": 100.0
   },
-  "pass_length_beats": 64.0,
-  "pass_length_seconds": 41.739,
+  "pass_length_beats": 42.0,
+  "pass_length_seconds": 25.2,
   "passes": [
    {
     "lines": [
@@ -77605,62 +77806,68 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 8.0,
+      "beat": 11.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.217
+      "seconds": 6.6
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 16.0,
+      "beat": 20.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.435
+      "seconds": 12.0
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 24.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 15.652
-     },
-     {
-      "stanza": 1,
-      "line": 0,
       "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 19.2
+     }
+    ],
+    "end_beat": 42.0,
+    "end_seconds": 25.2
+   },
+   {
+    "lines": [
+     {
+      "stanza": 1,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
      },
      {
       "stanza": 1,
       "line": 1,
-      "beat": 40.0,
+      "beat": 11.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 6.6
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 48.0,
+      "beat": 20.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 12.0
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 56.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 19.2
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 41.739
+    "end_beat": 42.0,
+    "end_seconds": 25.2
    },
    {
     "lines": [
@@ -77675,62 +77882,68 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 8.0,
+      "beat": 11.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.217
+      "seconds": 6.6
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 16.0,
+      "beat": 20.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.435
+      "seconds": 12.0
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 24.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 15.652
-     },
-     {
-      "stanza": 3,
-      "line": 0,
       "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 19.2
+     }
+    ],
+    "end_beat": 42.0,
+    "end_seconds": 25.2
+   },
+   {
+    "lines": [
+     {
+      "stanza": 3,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
      },
      {
       "stanza": 3,
       "line": 1,
-      "beat": 40.0,
+      "beat": 11.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 6.6
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 48.0,
+      "beat": 20.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 12.0
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 56.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 19.2
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 41.739
+    "end_beat": 42.0,
+    "end_seconds": 25.2
    }
   ]
  },
@@ -79253,14 +79466,14 @@
  },
  "H388": {
   "midi": "midi/H388.mid",
-  "time_signature": "4/2",
+  "time_signature": "3/4",
   "tempo": {
-   "beat": "half",
-   "beats_per_minute": 72,
-   "quarter_notes_per_minute": 144.0
+   "beat": "quarter",
+   "beats_per_minute": 100,
+   "quarter_notes_per_minute": 100.0
   },
-  "pass_length_beats": 64.0,
-  "pass_length_seconds": 26.667,
+  "pass_length_beats": 48.0,
+  "pass_length_seconds": 28.8,
   "passes": [
    {
     "lines": [
@@ -79275,30 +79488,30 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 32.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 14.4
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 48.0,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 21.6
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 48.0,
+    "end_seconds": 28.8
    },
    {
     "lines": [
@@ -79313,30 +79526,30 @@
      {
       "stanza": 1,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 32.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 14.4
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 48.0,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 21.6
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 48.0,
+    "end_seconds": 28.8
    },
    {
     "lines": [
@@ -79351,30 +79564,30 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 32.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 14.4
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 48.0,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 21.6
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 48.0,
+    "end_seconds": 28.8
    },
    {
     "lines": [
@@ -79389,30 +79602,30 @@
      {
       "stanza": 3,
       "line": 1,
-      "beat": 17.0,
+      "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.083
+      "seconds": 7.2
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 32.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 13.333
+      "seconds": 14.4
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 48.0,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.0
+      "seconds": 21.6
      }
     ],
-    "end_beat": 64.0,
-    "end_seconds": 26.667
+    "end_beat": 48.0,
+    "end_seconds": 28.8
    }
   ]
  },
@@ -81233,14 +81446,14 @@
  },
  "H400": {
   "midi": "midi/H400.mid",
-  "time_signature": "2/4",
+  "time_signature": "4/4",
   "tempo": {
    "beat": "quarter",
    "beats_per_minute": 92,
    "quarter_notes_per_minute": 92.0
   },
-  "pass_length_beats": 20.0,
-  "pass_length_seconds": 13.043,
+  "pass_length_beats": 48.0,
+  "pass_length_seconds": 31.304,
   "passes": [
    {
     "lines": [
@@ -81255,14 +81468,6 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 4.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 2.609
-     },
-     {
-      "stanza": 0,
-      "line": 2,
       "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
@@ -81270,23 +81475,39 @@
      },
      {
       "stanza": 0,
-      "line": 3,
-      "beat": 12.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 7.826
-     },
-     {
-      "stanza": 0,
-      "line": 4,
+      "line": 2,
       "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 10.435
+     },
+     {
+      "stanza": 0,
+      "line": 3,
+      "beat": 24.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 15.652
+     },
+     {
+      "stanza": 0,
+      "line": 4,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 0,
+      "line": 4,
+      "beat": 40.0,
+      "repeat": true,
+      "timing": "under the music",
+      "seconds": 26.087
      }
     ],
-    "end_beat": 20.0,
-    "end_seconds": 13.043
+    "end_beat": 48.0,
+    "end_seconds": 31.304
    },
    {
     "lines": [
@@ -81301,14 +81522,6 @@
      {
       "stanza": 1,
       "line": 1,
-      "beat": 4.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 2.609
-     },
-     {
-      "stanza": 1,
-      "line": 2,
       "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
@@ -81316,23 +81529,39 @@
      },
      {
       "stanza": 1,
-      "line": 3,
-      "beat": 12.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 7.826
-     },
-     {
-      "stanza": 1,
-      "line": 4,
+      "line": 2,
       "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 10.435
+     },
+     {
+      "stanza": 1,
+      "line": 3,
+      "beat": 24.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 15.652
+     },
+     {
+      "stanza": 1,
+      "line": 4,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 1,
+      "line": 4,
+      "beat": 40.0,
+      "repeat": true,
+      "timing": "under the music",
+      "seconds": 26.087
      }
     ],
-    "end_beat": 20.0,
-    "end_seconds": 13.043
+    "end_beat": 48.0,
+    "end_seconds": 31.304
    },
    {
     "lines": [
@@ -81347,14 +81576,6 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 4.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 2.609
-     },
-     {
-      "stanza": 2,
-      "line": 2,
       "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
@@ -81362,23 +81583,39 @@
      },
      {
       "stanza": 2,
-      "line": 3,
-      "beat": 12.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 7.826
-     },
-     {
-      "stanza": 2,
-      "line": 4,
+      "line": 2,
       "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 10.435
+     },
+     {
+      "stanza": 2,
+      "line": 3,
+      "beat": 24.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 15.652
+     },
+     {
+      "stanza": 2,
+      "line": 4,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 2,
+      "line": 4,
+      "beat": 40.0,
+      "repeat": true,
+      "timing": "under the music",
+      "seconds": 26.087
      }
     ],
-    "end_beat": 20.0,
-    "end_seconds": 13.043
+    "end_beat": 48.0,
+    "end_seconds": 31.304
    },
    {
     "lines": [
@@ -81393,14 +81630,6 @@
      {
       "stanza": 3,
       "line": 1,
-      "beat": 4.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 2.609
-     },
-     {
-      "stanza": 3,
-      "line": 2,
       "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
@@ -81408,23 +81637,39 @@
      },
      {
       "stanza": 3,
-      "line": 3,
-      "beat": 12.0,
-      "repeat": false,
-      "timing": "under the music",
-      "seconds": 7.826
-     },
-     {
-      "stanza": 3,
-      "line": 4,
+      "line": 2,
       "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 10.435
+     },
+     {
+      "stanza": 3,
+      "line": 3,
+      "beat": 24.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 15.652
+     },
+     {
+      "stanza": 3,
+      "line": 4,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 3,
+      "line": 4,
+      "beat": 40.0,
+      "repeat": true,
+      "timing": "under the music",
+      "seconds": 26.087
      }
     ],
-    "end_beat": 20.0,
-    "end_seconds": 13.043
+    "end_beat": 48.0,
+    "end_seconds": 31.304
    }
   ]
  },
@@ -81653,14 +81898,14 @@
  },
  "H402": {
   "midi": "midi/H402.mid",
-  "time_signature": "6/4",
+  "time_signature": "4/4",
   "tempo": {
-   "beat": "dotted half",
-   "beats_per_minute": 46,
-   "quarter_notes_per_minute": 138.0
+   "beat": "quarter",
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
   },
-  "pass_length_beats": 96.0,
-  "pass_length_seconds": 41.739,
+  "pass_length_beats": 32.0,
+  "pass_length_seconds": 20.87,
   "passes": [
    {
     "lines": [
@@ -81675,7 +81920,7 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 12.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 5.217
@@ -81683,7 +81928,7 @@
      {
       "stanza": 0,
       "line": 2,
-      "beat": 24.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 10.435
@@ -81691,46 +81936,52 @@
      {
       "stanza": 0,
       "line": 3,
-      "beat": 36.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 15.652
-     },
+     }
+    ],
+    "end_beat": 32.0,
+    "end_seconds": 20.87
+   },
+   {
+    "lines": [
      {
       "stanza": 1,
       "line": 0,
-      "beat": 48.0,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 0.0
      },
      {
       "stanza": 1,
       "line": 1,
-      "beat": 60.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 5.217
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 72.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 10.435
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 84.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 15.652
      }
     ],
-    "end_beat": 96.0,
-    "end_seconds": 41.739
+    "end_beat": 32.0,
+    "end_seconds": 20.87
    },
    {
     "lines": [
@@ -81745,7 +81996,7 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 12.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 5.217
@@ -81753,7 +82004,7 @@
      {
       "stanza": 2,
       "line": 2,
-      "beat": 24.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 10.435
@@ -81761,46 +82012,52 @@
      {
       "stanza": 2,
       "line": 3,
-      "beat": 36.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 15.652
-     },
+     }
+    ],
+    "end_beat": 32.0,
+    "end_seconds": 20.87
+   },
+   {
+    "lines": [
      {
       "stanza": 3,
       "line": 0,
-      "beat": 48.0,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 0.0
      },
      {
       "stanza": 3,
       "line": 1,
-      "beat": 60.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 5.217
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 72.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 10.435
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 84.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 15.652
      }
     ],
-    "end_beat": 96.0,
-    "end_seconds": 41.739
+    "end_beat": 32.0,
+    "end_seconds": 20.87
    },
    {
     "lines": [
@@ -81815,7 +82072,7 @@
      {
       "stanza": 4,
       "line": 1,
-      "beat": 12.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 5.217
@@ -81823,7 +82080,7 @@
      {
       "stanza": 4,
       "line": 2,
-      "beat": 24.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 10.435
@@ -81831,46 +82088,52 @@
      {
       "stanza": 4,
       "line": 3,
-      "beat": 36.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
       "seconds": 15.652
-     },
+     }
+    ],
+    "end_beat": 32.0,
+    "end_seconds": 20.87
+   },
+   {
+    "lines": [
      {
       "stanza": 5,
       "line": 0,
-      "beat": 48.0,
+      "beat": 0.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 20.87
+      "seconds": 0.0
      },
      {
       "stanza": 5,
       "line": 1,
-      "beat": 60.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 26.087
+      "seconds": 5.217
      },
      {
       "stanza": 5,
       "line": 2,
-      "beat": 72.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 31.304
+      "seconds": 10.435
      },
      {
       "stanza": 5,
       "line": 3,
-      "beat": 84.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 36.522
+      "seconds": 15.652
      }
     ],
-    "end_beat": 96.0,
-    "end_seconds": 41.739
+    "end_beat": 32.0,
+    "end_seconds": 20.87
    },
    {
     "lines": [
@@ -81885,7 +82148,7 @@
      {
       "stanza": 6,
       "line": 1,
-      "beat": 12.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "as stanza 1",
       "seconds": 5.217
@@ -81893,7 +82156,7 @@
      {
       "stanza": 6,
       "line": 2,
-      "beat": 24.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "as stanza 1",
       "seconds": 10.435
@@ -81901,13 +82164,13 @@
      {
       "stanza": 6,
       "line": 3,
-      "beat": 36.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "as stanza 1",
       "seconds": 15.652
      }
     ],
-    "end_beat": 48.0,
+    "end_beat": 32.0,
     "end_seconds": 20.87
    }
   ]
@@ -87938,14 +88201,14 @@
  },
  "H429": {
   "midi": "midi/H429.mid",
-  "time_signature": "3/4",
+  "time_signature": "4/4",
   "tempo": {
    "beat": "quarter",
-   "beats_per_minute": 100,
-   "quarter_notes_per_minute": 100.0
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
   },
-  "pass_length_beats": 48.0,
-  "pass_length_seconds": 28.8,
+  "pass_length_beats": 56.0,
+  "pass_length_seconds": 36.522,
   "passes": [
    {
     "lines": [
@@ -87960,70 +88223,62 @@
      {
       "stanza": 0,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 0,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 0,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 0,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 0,
       "line": 5,
-      "beat": 27.0,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.2
+      "seconds": 23.478
      },
      {
       "stanza": 0,
       "line": 6,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 0,
       "line": 7,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
-     },
-     {
-      "stanza": 0,
-      "line": 7,
-      "beat": 42.0,
-      "repeat": true,
-      "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 31.304
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 56.0,
+    "end_seconds": 36.522
    },
    {
     "lines": [
@@ -88038,70 +88293,62 @@
      {
       "stanza": 1,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 1,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 1,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 1,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 1,
       "line": 5,
-      "beat": 27.0,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.2
+      "seconds": 23.478
      },
      {
       "stanza": 1,
       "line": 6,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 1,
       "line": 7,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
-     },
-     {
-      "stanza": 1,
-      "line": 7,
-      "beat": 42.0,
-      "repeat": true,
-      "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 31.304
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 56.0,
+    "end_seconds": 36.522
    },
    {
     "lines": [
@@ -88116,70 +88363,62 @@
      {
       "stanza": 2,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 2,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 2,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 2,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 2,
       "line": 5,
-      "beat": 27.0,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.2
+      "seconds": 23.478
      },
      {
       "stanza": 2,
       "line": 6,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 2,
       "line": 7,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
-     },
-     {
-      "stanza": 2,
-      "line": 7,
-      "beat": 42.0,
-      "repeat": true,
-      "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 31.304
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 56.0,
+    "end_seconds": 36.522
    },
    {
     "lines": [
@@ -88194,70 +88433,62 @@
      {
       "stanza": 3,
       "line": 1,
-      "beat": 6.0,
+      "beat": 8.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 3.6
+      "seconds": 5.217
      },
      {
       "stanza": 3,
       "line": 2,
-      "beat": 12.0,
+      "beat": 16.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 7.2
+      "seconds": 10.435
      },
      {
       "stanza": 3,
       "line": 3,
-      "beat": 18.0,
+      "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.8
+      "seconds": 15.652
      },
      {
       "stanza": 3,
       "line": 4,
-      "beat": 24.0,
+      "beat": 32.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 14.4
+      "seconds": 20.87
      },
      {
       "stanza": 3,
       "line": 5,
-      "beat": 27.0,
+      "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.2
+      "seconds": 23.478
      },
      {
       "stanza": 3,
       "line": 6,
-      "beat": 30.0,
+      "beat": 40.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 18.0
+      "seconds": 26.087
      },
      {
       "stanza": 3,
       "line": 7,
-      "beat": 36.0,
+      "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.6
-     },
-     {
-      "stanza": 3,
-      "line": 7,
-      "beat": 42.0,
-      "repeat": true,
-      "timing": "under the music",
-      "seconds": 25.2
+      "seconds": 31.304
      }
     ],
-    "end_beat": 48.0,
-    "end_seconds": 28.8
+    "end_beat": 56.0,
+    "end_seconds": 36.522
    }
   ]
  },
@@ -90897,6 +91128,247 @@
     ],
     "end_beat": 84.0,
     "end_seconds": 35.0
+   }
+  ]
+ },
+ "H443": {
+  "midi": "midi/H443.mid",
+  "time_signature": "4/4",
+  "tempo": {
+   "beat": "quarter",
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
+  },
+  "pass_length_beats": 48.0,
+  "pass_length_seconds": 31.304,
+  "passes": [
+   {
+    "lines": [
+     {
+      "stanza": 0,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 0,
+      "line": 1,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 0,
+      "line": 2,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 0,
+      "line": 3,
+      "beat": 41.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 26.739
+     }
+    ],
+    "end_beat": 48.0,
+    "end_seconds": 31.304
+   },
+   {
+    "lines": [
+     {
+      "stanza": 1,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 1,
+      "line": 1,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 1,
+      "line": 2,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 1,
+      "line": 3,
+      "beat": 42.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 27.391
+     }
+    ],
+    "end_beat": 48.0,
+    "end_seconds": 31.304
+   },
+   {
+    "lines": [
+     {
+      "stanza": 2,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 2,
+      "line": 1,
+      "beat": 8.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 5.217
+     },
+     {
+      "stanza": 2,
+      "line": 2,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 2,
+      "line": 3,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 2,
+      "line": 4,
+      "beat": 35.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 22.826
+     }
+    ],
+    "end_beat": 48.0,
+    "end_seconds": 31.304
+   },
+   {
+    "lines": [
+     {
+      "stanza": 3,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 3,
+      "line": 1,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 3,
+      "line": 2,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     }
+    ],
+    "end_beat": 41.0,
+    "end_seconds": 26.739
+   },
+   {
+    "lines": [
+     {
+      "stanza": 4,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 4,
+      "line": 1,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 4,
+      "line": 2,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     }
+    ],
+    "end_beat": 41.0,
+    "end_seconds": 26.739
+   },
+   {
+    "lines": [
+     {
+      "stanza": 5,
+      "line": 0,
+      "beat": 0.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 0.0
+     },
+     {
+      "stanza": 5,
+      "line": 1,
+      "beat": 11.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 7.174
+     },
+     {
+      "stanza": 5,
+      "line": 2,
+      "beat": 16.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 10.435
+     },
+     {
+      "stanza": 5,
+      "line": 3,
+      "beat": 32.0,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 20.87
+     },
+     {
+      "stanza": 5,
+      "line": 4,
+      "beat": 37.5,
+      "repeat": false,
+      "timing": "under the music",
+      "seconds": 24.457
+     }
+    ],
+    "end_beat": 48.0,
+    "end_seconds": 31.304
    }
   ]
  },
@@ -99134,14 +99606,14 @@
  },
  "H489": {
   "midi": "midi/H489.mid",
-  "time_signature": "2/2",
+  "time_signature": "4/4",
   "tempo": {
-   "beat": "half",
-   "beats_per_minute": 66,
-   "quarter_notes_per_minute": 132.0
+   "beat": "quarter",
+   "beats_per_minute": 92,
+   "quarter_notes_per_minute": 92.0
   },
   "pass_length_beats": 76.0,
-  "pass_length_seconds": 34.545,
+  "pass_length_seconds": 49.565,
   "passes": [
    {
     "lines": [
@@ -99159,7 +99631,7 @@
       "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.455
+      "seconds": 7.826
      },
      {
       "stanza": 0,
@@ -99167,7 +99639,7 @@
       "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.909
+      "seconds": 15.652
      },
      {
       "stanza": 0,
@@ -99175,7 +99647,7 @@
       "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.364
+      "seconds": 23.478
      },
      {
       "stanza": 0,
@@ -99183,7 +99655,7 @@
       "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.818
+      "seconds": 31.304
      },
      {
       "stanza": 0,
@@ -99191,11 +99663,11 @@
       "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 29.091
+      "seconds": 41.739
      }
     ],
     "end_beat": 76.0,
-    "end_seconds": 34.545
+    "end_seconds": 49.565
    },
    {
     "lines": [
@@ -99213,7 +99685,7 @@
       "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.455
+      "seconds": 7.826
      },
      {
       "stanza": 1,
@@ -99221,7 +99693,7 @@
       "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.909
+      "seconds": 15.652
      },
      {
       "stanza": 1,
@@ -99229,7 +99701,7 @@
       "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.364
+      "seconds": 23.478
      },
      {
       "stanza": 1,
@@ -99237,7 +99709,7 @@
       "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.818
+      "seconds": 31.304
      },
      {
       "stanza": 1,
@@ -99245,11 +99717,11 @@
       "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 29.091
+      "seconds": 41.739
      }
     ],
     "end_beat": 76.0,
-    "end_seconds": 34.545
+    "end_seconds": 49.565
    },
    {
     "lines": [
@@ -99267,7 +99739,7 @@
       "beat": 12.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 5.455
+      "seconds": 7.826
      },
      {
       "stanza": 2,
@@ -99275,7 +99747,7 @@
       "beat": 24.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 10.909
+      "seconds": 15.652
      },
      {
       "stanza": 2,
@@ -99283,7 +99755,7 @@
       "beat": 36.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 16.364
+      "seconds": 23.478
      },
      {
       "stanza": 2,
@@ -99291,7 +99763,7 @@
       "beat": 48.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 21.818
+      "seconds": 31.304
      },
      {
       "stanza": 2,
@@ -99299,11 +99771,11 @@
       "beat": 64.0,
       "repeat": false,
       "timing": "under the music",
-      "seconds": 29.091
+      "seconds": 41.739
      }
     ],
     "end_beat": 76.0,
-    "end_seconds": 34.545
+    "end_seconds": 49.565
    }
   ]
  },
