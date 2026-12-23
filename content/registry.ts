@@ -256,7 +256,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "olney-hymns": require("./library/olney-hymns.book"),
   "owen-trinity": {"path":"library/owen-trinity.58a5341e18.book","bytes":243969},
   "owen-worship-of-god": {"path":"library/owen-worship-of-god.756fbd4c1d.book","bytes":243504},
-  "owen-holy-spirit": {"path":"library/owen-holy-spirit.06c10b4362.book","bytes":1863200},
+  "owen-holy-spirit": {"path":"library/owen-holy-spirit.371c9122bc.book","bytes":1863242},
   "owen-display-of-arminianism": {"path":"library/owen-display-of-arminianism.8800347aea.book","bytes":347672},
   "owen-divine-justice": {"path":"library/owen-divine-justice.d5f36b978a.book","bytes":405589},
   "owen-psalm-130": {"path":"library/owen-psalm-130.8d13b2ffaa.book","bytes":922986},

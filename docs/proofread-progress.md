@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,492 of 9,710 pages, 259,489 corrections.  
-**Still to read:** 4 books, 195 pages.
+**Done:** 9,539 of 9,710 pages, 259,620 corrections.  
+**Still to read:** 3 books, 147 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-353 parts, 5,150 pages, 94,284 corrections
+354 parts, 5,197 pages, 94,415 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -377,6 +377,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Compendious View of Natural and Revealed Religion, Part 2 (Books IV–VII) — John Brown (of Haddington) | 23 | 1,202 |
 | A Defence of Calvinism — C. H. Spurgeon | 1 | 19 |
 | A Description of Christ — Richard Sibbes | 3 | 16 |
+| A Discourse Concerning the Holy Spirit — John Owen | 47 | 131 |
 | A Discourse of the Two Covenants, Book I: Of the Covenant of Works — William Strong | 17 | 56 |
 | A Discourse of the Two Covenants, Book II: The Covenant of Grace, Its Author and Parties — William Strong | 19 | 38 |
 | A Discourse of the Two Covenants, Book III: The Covenant of Grace, Its Nature and Benefits — William Strong | 28 | 65 |
@@ -715,6 +716,5 @@ Each book is read line by line, page by page, and then its corrections are writt
 ## Still to read
 
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
-- The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
+- The Christian in Complete Armour, Volume 1 — William Gurnall (27 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
-- A Discourse Concerning the Holy Spirit — John Owen (25 pages)
