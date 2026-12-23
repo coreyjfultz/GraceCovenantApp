@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,285 of 9,710 pages, 246,682 corrections.  
-**Still to read:** 53 books, 1,408 pages.
+**Done:** 8,301 of 9,710 pages, 246,841 corrections.  
+**Still to read:** 53 books, 1,403 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-303 parts, 3,943 pages, 81,477 corrections
+304 parts, 3,959 pages, 81,636 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -454,6 +454,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Discerning the Plight of Man — Paul David Washer | 6 | 20 |
 | Discovering the Glorious Gospel — Paul David Washer | 9 | 11 |
 | Dying Thoughts — Richard Baxter | 18 | 133 |
+| Eighteen Sermons on 2 Thessalonians 2 — Thomas Manton | 16 | 159 |
 | Eshcol: A Cluster of the Fruit of Canaan — John Owen | 3 | 23 |
 | Expository Discourses on 1 Peter, Part 1 (Discourses I–XI) — John Brown (of Edinburgh) | 21 | 573 |
 | Expository Discourses on 1 Peter, Part 2 (Discourses XII–XVI) — John Brown (of Edinburgh) | 20 | 546 |
@@ -668,7 +669,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part II: Christian Economics — Richard Baxter (28 pages)
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - A Christian Directory, Part IV: Christian Politics — Richard Baxter (37 pages)
-- New Testament Introduction — Louis Berkhof (17 pages)
+- New Testament Introduction — Louis Berkhof (12 pages)
 - A Body of Divinity — Thomas Watson (22 pages)
 - Abstract of Systematic Theology — James Petigru Boyce (29 pages)
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
