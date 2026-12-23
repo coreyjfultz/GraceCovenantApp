@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,519 of 9,710 pages, 249,496 corrections.  
-**Still to read:** 41 books, 1,176 pages.
+**Done:** 8,539 of 9,710 pages, 249,755 corrections.  
+**Still to read:** 40 books, 1,152 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-316 parts, 4,177 pages, 84,291 corrections
+317 parts, 4,197 pages, 84,550 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -543,6 +543,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Studying the Holy Scriptures — Paul David Washer | 6 | 14 |
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
 | Systematic Theology, Volume I, Part A: Introduction — Charles Hodge | 13 | 91 |
+| Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge | 20 | 259 |
 | Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge | 11 | 104 |
 | Table Talk — Martin Luther | 20 | 208 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
@@ -691,7 +692,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
-- Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge (6 pages)
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
@@ -714,7 +714,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
-- Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
+- Spurgeon on Prayer: Sermons — C. H. Spurgeon (2 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
 - Selected Sermons, Volume 2 — George Whitefield (23 pages)
