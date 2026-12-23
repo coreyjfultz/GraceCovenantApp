@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,891 of 9,710 pages, 254,312 corrections.  
-**Still to read:** 24 books, 818 pages.
+**Done:** 8,915 of 9,710 pages, 254,694 corrections.  
+**Still to read:** 23 books, 794 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-333 parts, 4,549 pages, 89,107 corrections
+334 parts, 4,573 pages, 89,489 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -540,6 +540,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on Matthew 25 — Thomas Manton | 23 | 102 |
 | Sermons on Philippians 3:7–21 — Thomas Manton | 15 | 201 |
 | Sermons on Psalm 119, Volume 2 (Verses 33–56) — Thomas Manton | 22 | 328 |
+| Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton | 24 | 382 |
 | Sermons on Psalm 119, Volume 4 (Verses 89–112) — Thomas Manton | 22 | 329 |
 | Sermons on Psalm 119, Volume 6 (Verses 142–176) — Thomas Manton | 26 | 174 |
 | Sermons on Romans 6 — Thomas Manton | 19 | 110 |
@@ -711,7 +712,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
-- Sermons on Psalm 119, Volume 3 (Verses 57–85) — Thomas Manton (24 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
