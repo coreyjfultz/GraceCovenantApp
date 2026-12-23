@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,335 of 9,710 pages, 247,236 corrections.  
-**Still to read:** 51 books, 1,360 pages.
+**Done:** 8,352 of 9,710 pages, 247,334 corrections.  
+**Still to read:** 49 books, 1,340 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-306 parts, 3,993 pages, 82,031 corrections
+307 parts, 4,010 pages, 82,129 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -585,6 +585,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Godly Man’s Picture — Thomas Watson | 11 | 77 |
 | The Golden Sceptre Held Forth to the Humble — John Preston | 12 | 85 |
 | The Gospel Mystery of Sanctification — Walter Marshall | 15 | 192 |
+| The Grace and Duty of Being Spiritually Minded — John Owen | 17 | 98 |
 | The Great Duty of Resignation to the Divine Will in Afflictions — William Bates | 4 | 15 |
 | The Harmony of the Divine Attributes in the Contrivance and Accomplishment of Man’s Redemption — William Bates | 21 | 156 |
 | The Heidelberg Catechism — Zacharias Ursinus and Caspar Olevianus | 2 | 5 |
@@ -705,9 +706,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Practical Exposition upon Psalm 130 — John Owen (23 pages)
 - The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
 - Sermons, Volume 1: Sermons on Public Occasions, 1646–1652 — John Owen (20 pages)
-- Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen (17 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- The Grace and Duty of Being Spiritually Minded — John Owen (3 pages)
 - Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (21 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
