@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,844 of 9,710 pages, 253,668 corrections.  
-**Still to read:** 25 books, 842 pages.
+**Done:** 8,867 of 9,710 pages, 254,039 corrections.  
+**Still to read:** 25 books, 834 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-331 parts, 4,502 pages, 88,463 corrections
+332 parts, 4,525 pages, 88,834 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -528,6 +528,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Secret Prayer Successfully Managed — Samuel Lee | 3 | 18 |
 | Selected Sermons — Jonathan Edwards | 8 | 16 |
 | Selected Sermons — Martin Luther | 5 | 38 |
+| Selected Sermons, Volume 2 — George Whitefield | 23 | 371 |
 | Selected Works — Ulrich Zwingli | 5 | 66 |
 | Sermon Transcripts from HeartCry — Paul David Washer | 11 | 36 |
 | Sermons on 2 Corinthians 5 — Thomas Manton | 32 | 297 |
@@ -715,5 +716,5 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Practical Religion — J. C. Ryle (24 pages)
-- The Lord’s Prayer — Thomas Watson (24 pages)
+- The Lord’s Prayer — Thomas Watson (16 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
