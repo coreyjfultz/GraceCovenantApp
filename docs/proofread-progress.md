@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,222 of 9,710 pages, 245,855 corrections.  
-**Still to read:** 58 books, 1,478 pages.
+**Done:** 8,237 of 9,710 pages, 245,922 corrections.  
+**Still to read:** 56 books, 1,456 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-299 parts, 3,880 pages, 80,650 corrections
+300 parts, 3,895 pages, 80,717 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -613,6 +613,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Ninety-Five Theses — Martin Luther | 1 | 0 |
 | The Obedience of a Christian Man — William Tyndale | 11 | 387 |
 | The Philosophy of Revelation — Herman Bavinck | 15 | 176 |
+| The Pilgrim's Progress — John Bunyan | 15 | 67 |
 | The Plain Man's Pathway to Heaven — Arthur Dent | 14 | 200 |
 | The Pleasantness of a Religious Life — Matthew Henry | 5 | 516 |
 | The Practice of Piety — Lewis Bayly | 17 | 107 |
@@ -670,7 +671,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
-- The Rise and Progress of Religion in the Soul — Philip Doddridge (16 pages)
 - Freedom of the Will — Jonathan Edwards (18 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
@@ -706,7 +706,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen (17 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
-- The Pilgrim's Progress — John Bunyan (6 pages)
 - Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (21 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
