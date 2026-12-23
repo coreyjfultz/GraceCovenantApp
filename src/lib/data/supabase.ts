@@ -196,6 +196,10 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       check(await sb.from('profiles').update(patch).eq('id', id));
     },
 
+    async nasbReport(year) {
+      const rows = check(await sb.rpc('nasb_report', { for_year: year })) as { readers: number; chapters: number }[] | null;
+      return rows?.[0] ?? { readers: 0, chapters: 0 };
+    },
     async listMembers() {
       return check(await sb.from('profiles').select('*').order('full_name')) as Profile[];
     },
@@ -396,6 +400,13 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async setPrayerHidden(id, hidden) {
       check(await sb.from('prayer_requests').update({ hidden }).eq('id', id));
     },
+    async updatePrayerRequest(id, r) {
+      const rows = check(await sb.from('prayer_requests').update(r).eq('id', id).select('id')) as unknown[];
+      if (!rows.length) throw new Error('Only the person who sent a request can change it.');
+    },
+    async deletePrayerRequest(id) {
+      check(await sb.from('prayer_requests').delete().eq('id', id));
+    },
 
     async listConversations() {
       return check(await sb.rpc('my_conversations')) as Conversation[];
@@ -480,6 +491,59 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       check(await sb.rpc('mark_conversation_read', { conversation: id }));
     },
 
+    async listHouseholds() {
+      const rows = check(await sb.from('households').select('*, members:household_members(*)').order('name')) as any[];
+      return rows.map((h) => ({ ...h, members: [...(h.members ?? [])].sort((a: any, b: any) => a.sort - b.sort) }));
+    },
+    async saveHousehold({ id, ...h }) {
+      if (id) {
+        check(await sb.from('households').update(h).eq('id', id));
+        return id;
+      }
+      return (check(await sb.from('households').insert(h).select('id').single()) as { id: string }).id;
+    },
+    async deleteHousehold(id) {
+      check(await sb.from('households').delete().eq('id', id));
+    },
+    async saveHouseholdMember({ id, ...m }) {
+      if (id) {
+        check(await sb.from('household_members').update(m).eq('id', id));
+        return id;
+      }
+      return (check(await sb.from('household_members').insert(m).select('id').single()) as { id: string }).id;
+    },
+    async deleteHouseholdMember(id) {
+      check(await sb.from('household_members').delete().eq('id', id));
+    },
+
+    async listAttendance(from, to) {
+      const rows = check(
+        await sb.from('attendance_services').select('*, marks:attendance_marks(person_id)').gte('date', from).lte('date', to).order('date', { ascending: false }).order('kind'),
+      ) as any[];
+      return rows.map(({ marks, created_by: _c, created_at: _a, updated_at: _u, ...s }) => ({ ...s, present: (marks ?? []).map((m: any) => m.person_id) }));
+    },
+    async getAttendance(id) {
+      const row = check(await sb.from('attendance_services').select('*, marks:attendance_marks(person_id)').eq('id', id).maybeSingle()) as any;
+      if (!row) return null;
+      const { marks, created_by: _c, created_at: _a, updated_at: _u, ...s } = row;
+      return { ...s, present: (marks ?? []).map((m: any) => m.person_id) };
+    },
+    async saveAttendanceService({ id, ...s }) {
+      if (id) {
+        check(await sb.from('attendance_services').update(s).eq('id', id));
+        return id;
+      }
+      return (check(await sb.from('attendance_services').insert(s).select('id').single()) as { id: string }).id;
+    },
+    async deleteAttendanceService(id) {
+      check(await sb.from('attendance_services').delete().eq('id', id));
+    },
+    async setPresent(serviceId, personIds, present) {
+      if (!personIds.length) return;
+      if (present) check(await sb.from('attendance_marks').upsert(personIds.map((p) => ({ service_id: serviceId, person_id: p })), { onConflict: 'service_id,person_id', ignoreDuplicates: true }));
+      else check(await sb.from('attendance_marks').delete().eq('service_id', serviceId).in('person_id', personIds));
+    },
+
     async listResources() {
       return check(await sb.from('resources').select('*').order('category').order('sort').order('title'));
     },
@@ -523,13 +587,16 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     },
     async pushPreps(preps) {
       if (!preps.length) return;
-      const r = await sb.from('sermon_preps').upsert(preps, { onConflict: 'id' });
-      // A server not yet updated has no manuscript column: keep syncing everything else.
-      if (r.error && /manuscript/.test(r.error.message)) {
-        check(await sb.from('sermon_preps').upsert(preps.map(({ manuscript: _m, ...p }) => p), { onConflict: 'id' }));
-        return;
+      // A server not yet updated lacks the newer columns: leave out each one it names and keep
+      // syncing everything else.
+      let rows: Record<string, unknown>[] = preps;
+      const newer = ['manuscript', 'completed_at'];
+      for (;;) {
+        const r = await sb.from('sermon_preps').upsert(rows, { onConflict: 'id' });
+        const missing = r.error && newer.find((c) => r.error!.message.includes(c) && c in (rows[0] ?? {}));
+        if (!missing) return void check(r);
+        rows = rows.map(({ [missing]: _x, ...p }) => p);
       }
-      check(r);
     },
     async pullPastoral(since) {
       const me = await uid();

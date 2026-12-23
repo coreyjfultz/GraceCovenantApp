@@ -8,8 +8,8 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 **Word & worship**
 - **Bible**: the King James Version built in and readable offline, with book/chapter navigation,
   search, highlights, bookmarks, copy/share, and e-reader settings (text size, spacing,
-  paper/sepia/night). Ready for the **NASB 1995** once licensed (see `docs/NASB.md`).
-- **Audio Bible**: the whole KJV read aloud by a natural computer voice, highlighting each verse as
+  paper/sepia/night). The **NASB 1995** online, by license (see `docs/NASB.md`).
+- **Audio Bible**: the whole KJV read aloud by a natural computer voice, and the NASB 1995 by a person, highlighting each verse as
   it is read, carrying on chapter to chapter, with speed and a sleep timer. See `docs/AUDIO_BIBLE.md`.
 - **M'Cheyne reading plan**: all 365 days with Family and Secret readings, check-offs, progress
   and catch-up. Each reading opens straight into the Bible.
@@ -56,7 +56,8 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   serving-schedule dashboard. See `docs/SERVING.md`. Also **giving** and **resources**.
 - **Prayer requests**: always sent to the pastor. The member chooses whether the church
   prayer list sees it too, optionally anonymously, or keeps it to themselves in their prayer
-  closet. "I prayed" counts and answered-prayer reports.
+  closet. "I prayed" counts and answered-prayer reports. The member can edit a request after
+  sending it (its words, who sees it, the praise report) or delete it; edits are marked "edited".
 - **Prayer closet** (every member): a private prayer list with days for each name, reminders, a
   daily time to pray, a prayer journal and a record of answered prayer. Only the member can read
   it. See `docs/PRAYER_CLOSET.md`.

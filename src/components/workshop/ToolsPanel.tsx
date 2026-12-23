@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInstance, type ViewInstance } from 'react-native';
 
 import { formatReference, parseReference, type BibleRef } from '@/lib/bible/books';
-import { getChapter } from '@/lib/bible/source';
+import { getChapter, getNamedChapter, isTranslationAvailable, TRANSLATIONS, withoutNasb, type TranslationId } from '@/lib/bible/source';
 import { openBible } from '@/lib/bible/state';
 import { bestEntryFor, commentariesFor, devotionalsFor, loadCommentaryBook, type DevotionalRef } from '@/lib/commentaries';
 import { api } from '@/lib/data';
@@ -11,14 +11,16 @@ import { getDevotionalMeta } from '@/lib/devotionals';
 import { useDraggable, useSelectionDrag, type DragClip } from '@/lib/dragDrop';
 import { MONTHS } from '@/lib/format';
 import { citationsFor, crossRefs, studyNumbers, taggedVerse, type Segment } from '@/lib/study';
+import { usePrefs } from '@/lib/prefs';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
-import { insightKey, type ClipSource, type PassageInsights, type StepWork } from '@/lib/workshop/preps';
+import { insightKey, labelFor, type ClipSource, type PassageInsights, type StepWork } from '@/lib/workshop/preps';
 import {
   doctrineList, doctrinesFor, MENTION_KINDS, mentionHref, mentionPlace, mentionsFor, sourceInfo, type Mention, type MentionKind,
 } from '@/lib/workshop/study';
 import type { StepDef, ToolId } from '@/lib/workshop/workbook';
 
+import { BibleNotice } from '../BibleNotice';
 import { blockText } from '../reader/Blocks';
 import { Button, Icon, IconButton, Txt, type IconName } from '../ui';
 
@@ -167,7 +169,13 @@ const Serif = ({ children, lines }: { children: ReactNode; lines?: number }) => 
 
 function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRef; focus?: BibleRef; unit?: BibleRef | null; label: string; onClip?: OnClip }) {
   const { colors } = useTheme();
-  const { data, error } = useAsync(() => getChapter('kjv', passage.book, passage.chapter), [passage.book, passage.chapter]);
+  // The version chosen for the Bible, everywhere in the app.
+  const { prefs, setPref } = usePrefs();
+  const canSwitch = isTranslationAvailable('nasb1995');
+  const translation: TranslationId = isTranslationAvailable(prefs.translation) ? prefs.translation : 'kjv';
+  const abbrev = TRANSLATIONS.find((t) => t.id === translation)!.abbreviation;
+  const { data: loaded, error } = useAsync(() => getNamedChapter(translation, passage.book, passage.chapter), [translation, passage.book, passage.chapter]);
+  const data = loaded?.translation === translation ? loaded : undefined; // not the other version's words
   // On a computer: highlight words and drag them into a box; the verse reference comes along.
   const textBox = useRef<TextInstance>(null);
   useSelectionDrag(textBox, (sel) => {
@@ -181,10 +189,31 @@ function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRe
     const text = (words.textContent ?? '').trim();
     if (!text) return null;
     const ref = { book: passage.book, chapter: passage.chapter, verse: Math.min(a, b), endVerse: Math.max(a, b) > Math.min(a, b) ? Math.max(a, b) : undefined };
-    return { text, source: `${formatReference(ref)} (KJV)`, from: { type: 'bible', ref } };
+    return { text, source: `${formatReference(ref)} (${abbrev})`, from: { type: 'bible', ref } };
   }, !!data);
-  if (error) return <Problem message={error} />;
-  if (!data) return <Loading />;
+  const head = (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+      <Txt variant="small" style={{ flex: 1 }}>{focus ? `${formatReference({ book: passage.book, chapter: passage.chapter })}, the whole chapter. Your text is highlighted${unit?.verse ? '; the preaching unit is marked' : ''}.` : label}</Txt>
+      {canSwitch ? (
+        <Pressable onPress={() => setPref('translation', translation === 'kjv' ? 'nasb1995' : 'kjv')} accessibilityRole="button" accessibilityLabel="Switch translation" hitSlop={6} style={[styles.tab, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <Text style={{ color: colors.text, fontSize: 13, fontWeight: '700' }}>{abbrev}</Text>
+          <Icon name="swap-horizontal" size={14} color={colors.primary} />
+        </Pressable>
+      ) : (
+        <Txt variant="small">{abbrev}</Txt>
+      )}
+    </View>
+  );
+  if (error && !data) {
+    return (
+      <View style={{ gap: space.sm }}>
+        {head}
+        <Problem message={error} />
+        {translation !== 'kjv' ? <Button small variant="secondary" icon="book-outline" title="Read it in the KJV" onPress={() => setPref('translation', 'kjv')} style={{ alignSelf: 'flex-start' }} /> : null}
+      </View>
+    );
+  }
+  if (!data) return <View>{head}<Loading /></View>;
   const first = passage.verse ?? 1;
   const last = passage.verse ? (passage.endVerse ?? passage.verse) : data.verses.length;
   const inFocus = (v: number) => !!focus?.verse && v >= focus.verse && v <= (focus.endVerse ?? focus.verse);
@@ -192,7 +221,7 @@ function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRe
   const verses = data.verses.slice(first - 1, last).map((t, i) => ({ n: first + i, t }));
   return (
     <View style={{ gap: space.sm }}>
-      <Txt variant="small">{focus ? `${formatReference({ book: passage.book, chapter: passage.chapter })}, the whole chapter. Your text is highlighted${unit?.verse ? '; the preaching unit is marked' : ''}.` : `${label} (KJV)`}</Txt>
+      {head}
       <Text ref={textBox} selectable style={{ fontFamily: fonts.serif, fontSize: 17, lineHeight: 28, color: colors.text }}>
         {verses.map((v) => (
           <Text
@@ -206,8 +235,9 @@ function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRe
       </Text>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Button small variant="secondary" icon="open-outline" title="Open in the Bible" onPress={() => openBible(focus ?? passage)} />
-        {onClip && !focus ? <Button small variant="secondary" icon="add-circle-outline" title="Clip the text" onPress={() => onClip(verses.map((v) => v.t).join(' '), `${label} (KJV)`, { type: 'bible', ref: passage })} /> : null}
+        {onClip && !focus ? <Button small variant="secondary" icon="add-circle-outline" title="Clip the text" onPress={() => onClip(verses.map((v) => v.t).join(' '), `${label} (${abbrev})`, { type: 'bible', ref: passage })} /> : null}
       </View>
+      <BibleNotice text={data.copyright} />
     </View>
   );
 }
@@ -510,13 +540,13 @@ function Claude({ passage, unit, label, step, work, insights, onInsights, onSugg
     setBusy('step');
     setErr(null);
     try {
-      const fields = Object.fromEntries(step.fields.map((f) => [f.label, work?.fields[f.id] ?? '']).filter(([, v]) => v.trim()));
-      const clips = (work?.clips ?? []).map((c) => `“${c.text}” (${c.source})`).join('\n');
+      const fields = Object.fromEntries(Object.entries(work?.fields ?? {}).filter(([, v]) => v?.trim()).map(([id, v]) => [labelFor(step, id), withoutNasb(v)]));
+      const clips = (work?.clips ?? []).map((c) => (c.source.includes('(NASB 1995') ? `[verse not copied] (${c.source})` : `“${c.text}” (${c.source})`)).join('\n');
       if (clips) fields['Quotations he has gathered'] = clips;
       const transcripts = (work?.photos ?? []).map((p) => p.transcript).filter(Boolean).join('\n\n');
       if (transcripts) fields['His handwritten notes'] = transcripts;
       const r = await api.assist<{ suggestions: { suggestions: { title: string; body: string }[]; questions: string[]; cautions: string[] } }>({
-        action: 'step', step: step.n, stepTitle: step.title, reference: label, text: await passageText(), work: fields, request: ask.trim() || undefined,
+        action: 'step', step: step.n, stepTitle: step.title, reference: label, text: await passageText(), work: fields, request: withoutNasb(ask.trim()) || undefined,
       });
       onSuggestions?.({ ...r.suggestions, asked: ask.trim() || undefined, at: new Date().toISOString() });
       setAsk('');
@@ -539,7 +569,7 @@ function Claude({ passage, unit, label, step, work, insights, onInsights, onSugg
       {step ? (
         <View style={[styles.box, { borderColor: colors.border, backgroundColor: colors.card }]}>
           <Txt variant="h3">Help with Step {step.n}</Txt>
-          <Txt variant="small">Sends this step’s notes (and transcribed photos) with the passage, and asks for suggestions that build on your own work.</Txt>
+          <Txt variant="small">Sends this step’s notes (and transcribed photos) with the passage, and asks for suggestions that build on your own work. Claude works from the KJV; NASB verses you have clipped are sent as the reference only.</Txt>
           <TextInput value={ask} onChangeText={setAsk} multiline placeholder="Ask something specific (optional)" placeholderTextColor={colors.textMuted} style={[styles.search, { minHeight: 60, color: colors.text, borderColor: colors.border }]} />
           <Button small icon="sparkles-outline" title={s ? 'Ask again' : `Suggest for Step ${step.n}`} disabled={!live} loading={busy === 'step'} onPress={helpWithStep} />
           {s ? (

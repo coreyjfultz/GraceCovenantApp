@@ -112,7 +112,7 @@ completed in the web browser, which is what the app does.
 
 - **Library books:** `docs/ADDING_BOOKS.md`, one command per CCEL book.
 - **Hymnal and accompaniment:** `docs/HYMNAL.md`.
-- **NASB 1995:** `docs/NASB.md`, which needs a licence from The Lockman Foundation.
+- **NASB 1995:** `docs/NASB.md`, licensed from The Lockman Foundation through YouVersion.
 - **Format reference:** `docs/CONTENT_FORMAT.md`.
 
 Always run `npm run content:index` after changing anything in `content/`.

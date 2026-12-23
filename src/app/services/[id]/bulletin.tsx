@@ -4,13 +4,16 @@ import { Platform, View } from 'react-native';
 
 import { DeskScreen } from '@/components/pastoral/parts';
 import { BulletinPreview, canPreview } from '@/components/services/BulletinPreview';
-import { ConfessionPicker, LiveField } from '@/components/services/parts';
+import { OrderBuilder } from '@/components/services/OrderBuilder';
+import { CatechismPicker, ConfessionPicker, LiveField } from '@/components/services/parts';
 import { whenLabel } from '@/components/services/summary';
-import { Button, Card, Empty, Loading, Note, Row, Section, Txt } from '@/components/ui';
+import { Button, Card, Empty, Group, Loading, Note, Row, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { attempt } from '@/lib/dialogs';
 import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
-import type { Bulletin, Service } from '@/lib/pastoral/types';
-import { bulletinHtml, lastReading, newBulletin, orderFromPlan, readingOf } from '@/lib/services/bulletin';
+import type { Bulletin, Service, ServicePart } from '@/lib/pastoral/types';
+import { formatReference } from '@/lib/bible/books';
+import { getPassageText } from '@/lib/bible/source';
+import { bulletinHtml, lastCatechism, lastReading, memoryRef, newBulletin, orderFromPlan, readingsOf, withSpotlight } from '@/lib/services/bulletin';
 import { printBulletin, shareBulletinPdf } from '@/lib/services/exportBulletin';
 import { space, useTheme } from '@/lib/theme';
 
@@ -36,17 +39,38 @@ function Editor() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { services, ready, update } = usePastoral();
   const { colors } = useTheme();
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<string | null>(null);
   const [busy, setBusy] = useState<'print' | 'pdf' | null>(null);
   const s = services.find((x) => x.id === id);
   if (!ready) return <Loading />;
   if (!s) return <Empty icon="newspaper-outline" title="This plan isn’t here" message="It may have been deleted on another device." action={<Button title="Services" onPress={() => router.replace('/services')} />} />;
 
   // Nothing is saved until something is changed: until then it is the last bulletin's wording.
-  const b = s.bulletin ?? newBulletin(lastBulletin(services, s));
-  const set = (patch: Partial<Bulletin>) => update<Service>(s.id, (x) => ({ ...x, bulletin: { ...(x.bulletin ?? b), ...patch } }));
-  const confession = s.parts.find((p) => p.kind === 'confession') ?? null;
-  const reading = readingOf(s);
+  const b = s.bulletin ? withSpotlight(s.bulletin) : newBulletin(lastBulletin(services, s));
+  const set = (patch: Partial<Bulletin>) => update<Service>(s.id, (x) => ({ ...x, bulletin: { ...(x.bulletin ? withSpotlight(x.bulletin) : b), ...patch } }));
+  const ref = memoryRef(b.memory_verse);
+  const verseHint = !b.memory_verse?.trim() ? 'Leave empty to leave it off.' : ref ? formatReference(ref) : 'Not a reference the app recognizes; it will be printed as typed.';
+  // The verse's words are looked up (KJV, on this device) when the reference changes.
+  const wordsOf = async (t: string | undefined) => {
+    const r = memoryRef(t);
+    return r && (!r.endChapter || r.endChapter === r.chapter) ? getPassageText('kjv', r.book, r.chapter, r.verse, r.endVerse ?? r.verse).catch(() => '') : '';
+  };
+  const setVerse = async (t: string) => {
+    set({ memory_verse: t });
+    set({ memory_verse: t, memory_text: await wordsOf(t) });
+  };
+  // A verse carried over from an older bulletin may not have its words yet.
+  const setPrint = async (on: boolean) => {
+    set({ memory_print: on });
+    if (on && !b.memory_text) set({ memory_print: true, memory_text: await wordsOf(b.memory_verse) });
+  };
+  const hidden = b.hidden ?? [];
+  const change = (fn: (x: Service) => Service) => update<Service>(s.id, fn);
+  const setPart = (pid: string, patch: Partial<ServicePart>) => change((x) => ({ ...x, parts: x.parts.map((p) => (p.id === pid ? { ...p, ...patch } : p)) }));
+  // The confession paragraphs and catechism questions on the bulletin, whether or not one is chosen yet.
+  const readingParts = s.parts.filter((p) => (p.kind === 'confession' || p.kind === 'catechism') && !hidden.includes(p.id));
+  const readings = readingsOf(s, { hidden });
+  const pickingPart = s.parts.find((p) => p.id === picking) ?? null;
   const html = bulletinHtml(s, b);
   const run = async (kind: 'print' | 'pdf') => {
     setBusy(kind);
@@ -82,42 +106,105 @@ function Editor() {
         </Section>
       ) : null}
 
-      <Section title="Announcements">
-        <LiveField value={b.announcements} onCommit={(t) => set({ announcements: t })} multiline placeholder="Monthly Memory Verse: …" style={{ minHeight: 140 }} hint="Leave a blank line between announcements. They carry over to next week’s bulletin." />
+      <Section title="Memory verse">
+        <Row wrap style={{ alignItems: 'flex-start' }}>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <LiveField label="Heading" value={b.memory_label ?? ''} onCommit={(t) => set({ memory_label: t })} placeholder="Monthly Memory Verse" />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <LiveField label="Verse" value={b.memory_verse ?? ''} onCommit={setVerse} placeholder="Proverbs 23:17-18" autoCorrect={false} hint={verseHint} />
+          </View>
+        </Row>
+        <Group>
+          <ToggleRow label="Print the words of the verse" hint={b.memory_text ? `“${b.memory_text.length > 90 ? `${b.memory_text.slice(0, 88)}…` : b.memory_text}” (KJV)` : 'From the King James Version, under the reference'} value={!!b.memory_print} onChange={setPrint} last />
+        </Group>
+      </Section>
+
+      <Section title="Book study">
+        <Row wrap style={{ alignItems: 'flex-start' }}>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <LiveField label="Heading" value={b.study_label ?? ''} onCommit={(t) => set({ study_label: t })} placeholder="Wednesday Study" />
+          </View>
+          <View style={{ flexGrow: 2, flexBasis: 260 }}>
+            <LiveField label="What we’re studying" value={b.study ?? ''} onCommit={(t) => set({ study: t })} placeholder="Essentials of Reformed Theology" />
+          </View>
+        </Row>
+        <LiveField label="This week (optional)" value={b.study_note ?? ''} onCommit={(t) => set({ study_note: t })} placeholder="Chapter 5: The Covenant of Grace" />
+      </Section>
+
+      <Section title="Other announcements">
+        <LiveField value={b.announcements} onCommit={(t) => set({ announcements: t })} multiline placeholder="Fellowship meal after the service on the 21st." style={{ minHeight: 120 }} hint="Printed under the memory verse and book study. Leave a blank line between announcements. All of these carry over to next week’s bulletin until you change them." />
       </Section>
 
       <Section title="Service order">
+        <Txt variant="small" style={{ marginBottom: space.sm }}>
+          For this service only: move parts, take them out, add more hymns, or use Keach’s Catechism in place of the Confession. New services still start from your usual order.
+        </Txt>
+        <OrderBuilder s={s} hidden={hidden} onHidden={(h) => set({ hidden: h })} change={change} onPickReading={setPicking} />
         {b.order_text === null ? (
-          <Card>
-            <Txt variant="small" style={{ marginBottom: space.sm }}>From the plan: change hymns, passages, the reading and the sermon title there, and the bulletin follows.</Txt>
-            {orderFromPlan(s).split(/\n\s*\n/).map((item, i) => (
-              <Txt key={i} color={colors.text} style={{ marginBottom: 6 }}>{item}</Txt>
-            ))}
-            <Row wrap style={{ marginTop: space.sm }}>
-              <Button small variant="secondary" icon="list-outline" title="Change the plan" onPress={openPlan} />
-              <Button small variant="ghost" icon="create-outline" title="Word it differently" onPress={() => set({ order_text: orderFromPlan(s) })} />
-            </Row>
-          </Card>
+          <Button small variant="ghost" icon="create-outline" title="Word the printed order differently" style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => set({ order_text: orderFromPlan(s, hidden) })} />
         ) : (
-          <>
-            <LiveField value={b.order_text} onCommit={(t) => set({ order_text: t })} multiline style={{ minHeight: 260 }} hint="One item to a paragraph, with a blank line between items. This wording no longer follows the plan." />
+          <View style={{ marginTop: space.md }}>
+            <Note icon="create-outline">The bulletin prints your own wording of the order below, so changes above don’t show on it until you follow the plan again.</Note>
+            <LiveField value={b.order_text} onCommit={(t) => set({ order_text: t })} multiline style={{ minHeight: 260 }} hint="One item to a paragraph, with a blank line between items." />
             <Button small variant="ghost" icon="refresh" title="Follow the plan again" style={{ alignSelf: 'flex-start' }} onPress={() => set({ order_text: null })} />
-          </>
+          </View>
         )}
       </Section>
 
       <Section title="Beside the order">
         <Card>
-          {reading ? (
-            <>
-              <Txt variant="h3">London Baptist Confession, chapter {reading.chapter}, paragraph {reading.paragraph}</Txt>
-              <Txt variant="small">{reading.chapterTitle}</Txt>
-              <Txt color={colors.text} numberOfLines={4} style={{ marginTop: space.sm }}>{reading.text}</Txt>
-            </>
+          {readings.length ? (
+            <Segmented
+              options={[
+                { value: 'reading', label: readings.length > 1 ? 'The readings' : readings[0].kind === 'confession' ? 'The Confession' : 'The catechism' },
+                { value: 'notes', label: 'Sermon notes lines' },
+              ]}
+              value={b.beside ?? 'reading'}
+              onChange={(v) => set({ beside: v })}
+              style={{ marginBottom: space.md }}
+            />
+          ) : null}
+          {b.beside === 'notes' && readings.length ? (
+            <Txt color={colors.text}>This half has lines for sermon notes. The reading is still read in the service.</Txt>
+          ) : readingParts.length ? (
+            readingParts.map((p) => (
+              <View key={p.id} style={{ marginBottom: space.md }}>
+                {p.kind === 'confession' ? (
+                  p.reading ? (
+                    <>
+                      <Txt variant="h3">London Baptist Confession, chapter {p.reading.chapter}, paragraph {p.reading.paragraph}</Txt>
+                      <Txt variant="small">{p.reading.chapterTitle}</Txt>
+                      <Txt color={colors.text} numberOfLines={4} style={{ marginTop: space.sm }}>{p.reading.text}</Txt>
+                    </>
+                  ) : (
+                    <Txt color={colors.text}>No Confession paragraph is chosen yet.</Txt>
+                  )
+                ) : p.catechism ? (
+                  <>
+                    <Txt variant="h3">Keach’s Catechism, question {p.catechism.n}</Txt>
+                    <Txt color={colors.text} style={{ marginTop: space.sm, fontWeight: '600' }}>Q. {p.catechism.question}</Txt>
+                    <Txt color={colors.text} numberOfLines={4}>A. {p.catechism.answer}</Txt>
+                  </>
+                ) : (
+                  <Txt color={colors.text}>No catechism question is chosen yet.</Txt>
+                )}
+                <Button
+                  small
+                  variant={(p.kind === 'confession' ? p.reading : p.catechism) ? 'secondary' : 'primary'}
+                  icon={p.kind === 'confession' ? 'library-outline' : 'help-circle-outline'}
+                  title={p.kind === 'confession' ? (p.reading ? 'Another paragraph' : 'Choose the paragraph') : p.catechism ? 'Another question' : 'Choose the question'}
+                  style={{ alignSelf: 'flex-start', marginTop: space.sm }}
+                  onPress={() => setPicking(p.id)}
+                />
+              </View>
+            ))
           ) : (
-            <Txt color={colors.text}>{confession ? 'No paragraph is chosen yet, so this half has lines for sermon notes.' : 'This service has no confession reading, so this half has lines for sermon notes.'}</Txt>
+            <Txt color={colors.text}>This service has no Confession or catechism reading on the bulletin, so this half has lines for sermon notes. Add one in the service order above.</Txt>
           )}
-          {confession ? <Button small variant={reading ? 'secondary' : 'primary'} icon="library-outline" title={reading ? 'Another paragraph' : 'Choose the paragraph'} style={{ alignSelf: 'flex-start', marginTop: space.md }} onPress={() => setPicking(true)} /> : null}
+          {readings.length && b.beside !== 'notes' && !readingParts.every((p) => (p.kind === 'confession' ? p.reading : p.catechism)) ? (
+            <Txt variant="small">Only the chosen ones are printed.</Txt>
+          ) : null}
         </Card>
       </Section>
 
@@ -131,19 +218,24 @@ function Editor() {
         <LiveField label="Online giving" value={b.giving_text} onCommit={(t) => set({ giving_text: t })} multiline style={{ minHeight: 80 }} />
         <LiveField label="Giving web address (the QR code)" value={b.giving_url} onCommit={(t) => set({ giving_url: t.trim() })} autoCapitalize="none" autoCorrect={false} keyboardType="url" />
         <View style={{ marginTop: space.sm }}>
-          <Note>These, the welcome and the announcements carry over from one bulletin to the next. The date, the service order and the reading come from this week’s plan.</Note>
+          <Note>These, the welcome, the memory verse, the book study and the announcements carry over from one bulletin to the next. The date, the service order and the reading come from this week’s plan.</Note>
         </View>
       </Section>
 
-      {confession ? (
-        <ConfessionPicker
-          visible={picking}
-          value={confession.reading ?? null}
-          last={lastReading(services, s.date)}
-          onPick={(r) => update<Service>(s.id, (x) => ({ ...x, parts: x.parts.map((p) => (p.id === confession.id ? { ...p, reading: r } : p)) }))}
-          onClose={() => setPicking(false)}
-        />
-      ) : null}
+      <ConfessionPicker
+        visible={pickingPart?.kind === 'confession'}
+        value={pickingPart?.reading ?? null}
+        last={lastReading(services, s.date)}
+        onPick={(r) => pickingPart && setPart(pickingPart.id, { reading: r })}
+        onClose={() => setPicking(null)}
+      />
+      <CatechismPicker
+        visible={pickingPart?.kind === 'catechism'}
+        value={pickingPart?.catechism ?? null}
+        last={lastCatechism(services, s.date)}
+        onPick={(q) => pickingPart && setPart(pickingPart.id, { catechism: q })}
+        onClose={() => setPicking(null)}
+      />
     </>
   );
 }

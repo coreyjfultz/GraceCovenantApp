@@ -1,17 +1,18 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BibleNotice } from '@/components/BibleNotice';
 import { BibleAudioBar } from '@/components/reader/BibleAudioBar';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
 import { StudySheet } from '@/components/StudySheet';
 import { ChapterBanner, NotesSheet, verseSheetItems } from '@/components/VerseNotes';
-import { Icon, IconButton, Loading, Note } from '@/components/ui';
+import { Button, Icon, IconButton, Loading, Note } from '@/components/ui';
 import { bibleAudio, hasBibleAudio, setBibleAudioAdvance, useBibleAudio } from '@/lib/bible/audio';
 import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
-import { COPYRIGHT_LINKS, getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
+import { getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
 import { HIGHLIGHT_COLORS, registerBibleNavigator, useBiblePosition, useBookmarks, useHighlights, type HighlightColor } from '@/lib/bible/state';
 import { touchesChapter, findReferences } from '@/lib/bible/refs';
 import { commentariesFor } from '@/lib/commentaries';
@@ -42,6 +43,8 @@ export default function BibleScreen() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const verseY = useRef<Record<number, number>>({});
+  const wanted: TranslationId = prefs.translation;
+  const translation: TranslationId = isTranslationAvailable(wanted) ? wanted : 'kjv';
   const audio = useBibleAudio();
   const [following, setFollowing] = useState(true);
   /** When the page last scrolled itself (not by hand). */
@@ -52,10 +55,10 @@ export default function BibleScreen() {
   // When the reading moves on to the next chapter, the page turns with it (if it was showing it).
   useEffect(() => {
     setBibleAudioAdvance((from, to) => {
-      if (pos.book === from.book && pos.chapter === from.chapter) setPos({ book: to.book, chapter: to.chapter });
+      if (translation === from.translation && pos.book === from.book && pos.chapter === from.chapter) setPos({ book: to.book, chapter: to.chapter });
     });
     return () => setBibleAudioAdvance(null);
-  }, [pos.book, pos.chapter, setPos]);
+  }, [translation, pos.book, pos.chapter, setPos]);
 
   // Navigation from other screens arrives as route params.
   useEffect(() => {
@@ -65,8 +68,6 @@ export default function BibleScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.book, params.chapter, params.verse, params.endVerse]);
 
-  const wanted: TranslationId = prefs.translation;
-  const translation: TranslationId = isTranslationAvailable(wanted) ? wanted : 'kjv';
   const book = getBook(pos.book);
 
   useEffect(() => {
@@ -96,7 +97,7 @@ export default function BibleScreen() {
   }, [chapter, pos.verse]);
 
   // Keep the verse being read in view.
-  const readingHere = audio.book === pos.book && audio.chapter === pos.chapter;
+  const readingHere = audio.translation === translation && audio.book === pos.book && audio.chapter === pos.chapter;
   useEffect(() => {
     if (!readingHere || !following || !audio.verse || prefs.paragraphMode) return;
     const y = verseY.current[audio.verse];
@@ -110,9 +111,9 @@ export default function BibleScreen() {
   };
   const listen = (verse?: number) => {
     setFollowing(true);
-    bibleAudio.play(pos.book, pos.chapter, verse);
+    bibleAudio.play(translation, pos.book, pos.chapter, verse);
   };
-  const canListen = hasBibleAudio(pos.book, pos.chapter);
+  const canListen = hasBibleAudio(translation, pos.book, pos.chapter);
 
   const go = (dir: 1 | -1) => {
     const next = adjacentChapter(pos.book, pos.chapter, dir);
@@ -139,8 +140,9 @@ export default function BibleScreen() {
     }
     const ref = `${book?.name === 'Psalms' ? 'Psalm' : book?.name} ${pos.chapter}:${ranges.join(', ')}`;
     const body = selected.map((v) => (selected.length > 1 ? `${v} ` : '') + chapter.verses[v - 1]).join(' ');
-    return `“${body}”\n— ${ref} (${abbrev})`;
-  }, [selected, chapter, book, pos.chapter, abbrev]);
+    // Lockman's license: verses passed on carry the NASB 1995 tag and its address.
+    return `“${body}”\n— ${ref} (${abbrev}${translation === 'nasb1995' ? ', www.Lockman.org' : ''})`;
+  }, [selected, chapter, book, pos.chapter, abbrev, translation]);
 
   const highlight = (c: HighlightColor | null) => {
     setHighlights((h) => {
@@ -228,7 +230,7 @@ export default function BibleScreen() {
           onPress={() => setPref('translation', prefs.translation === 'kjv' ? 'nasb1995' : 'kjv')}
           style={[styles.transChip, { borderColor: app.border }]}
           accessibilityLabel="Switch translation">
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{wanted === 'kjv' ? 'KJV' : 'NASB95'}</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{wanted === 'kjv' ? 'KJV' : 'NASB 1995'}</Text>
         </Pressable>
         <View style={{ flex: 1 }} />
         {canListen ? (
@@ -253,7 +255,7 @@ export default function BibleScreen() {
         scrollEventThrottle={200}>
         <View style={styles.column}>
           {wanted !== translation ? (
-            <Note>The NASB 1995 will appear here once the church’s license with The Lockman Foundation is in place. Showing the KJV for now.</Note>
+            <Note>The NASB 1995 isn’t available in this copy of the app. Showing the KJV.</Note>
           ) : null}
           <Text style={[styles.bookName, { color: colors.muted }]}>{book?.name}</Text>
           <Text style={[styles.chapterNum, { color: colors.text }]}>{pos.chapter}</Text>
@@ -269,6 +271,9 @@ export default function BibleScreen() {
             />
           ) : null}
           {error ? <Note icon="alert-circle-outline">{error}</Note> : null}
+          {error && translation !== 'kjv' ? (
+            <Button small variant="secondary" icon="book-outline" title="Read this chapter in the KJV" onPress={() => setPref('translation', 'kjv')} style={{ alignSelf: 'flex-start', marginTop: space.sm }} />
+          ) : null}
           {!chapter && !error ? <Loading /> : null}
 
           {chapter && prefs.paragraphMode ? (
@@ -295,19 +300,7 @@ export default function BibleScreen() {
               ))
             : null}
 
-          {chapter?.copyright ? (
-            <Text style={[styles.copyright, { color: colors.muted }]}>
-              {chapter.copyright.split(/(www\.Lockman\.org)/).map((part, i) =>
-                COPYRIGHT_LINKS[part] ? (
-                  <Text key={i} style={{ color: colors.verseNum, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(COPYRIGHT_LINKS[part])} accessibilityRole="link">
-                    {part}
-                  </Text>
-                ) : (
-                  part
-                ),
-              )}
-            </Text>
-          ) : null}
+          <BibleNotice text={chapter?.copyright} style={[styles.copyright, { color: colors.muted }]} />
           {chapter ? (
             <View style={styles.chapterNav}>
               <Pressable onPress={() => go(-1)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Previous chapter">
@@ -392,12 +385,13 @@ export default function BibleScreen() {
 
       {!selected.length ? (
         <BibleAudioBar
-          viewing={pos}
+          viewing={{ book: pos.book, chapter: pos.chapter, translation }}
           following={following}
           onFollow={() => setFollowing(true)}
           onOpenChapter={() => {
             if (!audio.book) return;
             setFollowing(true);
+            if (audio.translation !== translation) setPref('translation', audio.translation);
             setPos({ book: audio.book, chapter: audio.chapter });
           }}
         />

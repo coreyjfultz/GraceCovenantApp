@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 
 import { DeskScreen, Pill } from '@/components/pastoral/parts';
-import { AskSheet, ConfessionPicker, LeaderPicker, LiveField, PassagePicker, PassageText } from '@/components/services/parts';
+import { AskSheet, CatechismPicker, ConfessionPicker, LeaderPicker, LiveField, PassagePicker, PassageText } from '@/components/services/parts';
 import { whenLabel } from '@/components/services/summary';
 import { Button, Card, Chip, Empty, ErrorNote, Field, Icon, IconButton, Loading, Note, Row, Section, Segmented, Txt } from '@/components/ui';
 import { api, type PrayerRequest } from '@/lib/data';
@@ -15,10 +15,10 @@ import { addDays, ymd } from '@/lib/pastoral/rhythm';
 import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { PartKind, Service, ServicePart } from '@/lib/pastoral/types';
 import { PAIRINGS, ROTATION, SUBJECTS } from '@/lib/services/banks';
-import { hymnsSung, lastReading } from '@/lib/services/bulletin';
+import { hymnsSung, lastCatechism, lastReading } from '@/lib/services/bulletin';
 import { printOrderSheet, shareOrderSheetPdf } from '@/lib/services/exportBulletin';
 import { passagePlainText } from '@/lib/services/passages';
-import { blankPart, builtInOrder, nextWeekday, PART_KINDS, PERSON_KINDS, personWords, planText, readiness, toOrder, totalMinutes, typeInfo, withPairing, withWeek } from '@/lib/services/plan';
+import { builtInOrder, newPart, swapReading, nextWeekday, PART_KINDS, PERSON_KINDS, personWords, planText, readiness, toOrder, totalMinutes, typeInfo, withPairing, withWeek } from '@/lib/services/plan';
 import { space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 import { usePreps } from '@/lib/workshop/preps';
@@ -65,9 +65,7 @@ function Plan() {
     if (await confirm(`Take “${p.title}” out of this service?`, '', 'Remove', true)) change((x) => ({ ...x, parts: x.parts.filter((q) => q.id !== p.id) }));
   };
   const addPart = (kind: PartKind) => {
-    const k = PART_KINDS.find((x) => x.kind === kind)!;
-    const minutes = { hymn: 4, call: 2, scripture: 4, confession: 3, prayer: 3, assigned: 5, open: 10, sermon: 40, other: 3 }[kind];
-    change((x) => ({ ...x, parts: [...x.parts, blankPart({ kind, title: k.label, minutes, purpose: '' })] }));
+    change((x) => ({ ...x, parts: [...x.parts, newPart(kind)] }));
     setAdding(false);
   };
 
@@ -267,8 +265,15 @@ function Plan() {
           onClose={() => setLeaderFor(null)}
         />
       ) : null}
+      <CatechismPicker
+        visible={readingPart?.kind === 'catechism'}
+        value={readingPart?.catechism ?? null}
+        last={lastCatechism(services, s.date)}
+        onPick={(catechism) => readingPart && setPart(readingPart.id, { catechism, ...(readingPart.leader ? { told_at: null } : {}) })}
+        onClose={() => setReadingFor(null)}
+      />
       <ConfessionPicker
-        visible={!!readingPart}
+        visible={readingPart?.kind === 'confession'}
         value={readingPart?.reading ?? null}
         last={lastReading(services, s.date)}
         onPick={(reading) => readingPart && setPart(readingPart.id, { reading, ...(readingPart.leader ? { told_at: null } : {}) })}
@@ -339,6 +344,7 @@ function PartCard({
         {p.kind === 'hymn' ? <HymnField p={p} sung={sung} onChange={onChange} /> : null}
         {p.kind === 'sermon' ? <LiveField label="Title" value={p.subject} onCommit={(t) => onChange({ subject: t })} placeholder="The title, for the bulletin" style={{ marginBottom: 0 }} /> : null}
         {p.kind === 'confession' ? <ConfessionField p={p} onPick={onPickReading} onChange={onChange} /> : null}
+        {p.kind === 'catechism' ? <CatechismField p={p} onPick={onPickReading} onChange={onChange} /> : null}
         {p.kind === 'call' || p.kind === 'scripture' || p.kind === 'sermon' ? <PassageField s={s} p={p} onPick={onPickPassage} onChange={onChange} /> : null}
         {p.kind === 'scripture' && s.type === 'prayer' ? <Devotional s={s} p={p} onChange={onChange} /> : null}
         {p.kind === 'assigned' ? <Assigned s={s} p={p} onChange={onChange} onPickLeader={onPickLeader} onAsk={onAsk} /> : null}
@@ -428,7 +434,36 @@ function ConfessionField({ p, onPick, onChange }: { p: ServicePart; onPick: () =
         </View>
       ) : null}
       {r ? null : <Txt variant="small">It is printed in full beside the service order in the bulletin.</Txt>}
-      {r && open ? <Button small variant="ghost" icon="close" title="No paragraph" style={{ alignSelf: 'flex-start' }} onPress={() => onChange({ reading: null })} /> : null}
+      <Row wrap>
+        {r && open ? <Button small variant="ghost" icon="close" title="No paragraph" onPress={() => onChange({ reading: null })} /> : null}
+        <Button small variant="ghost" icon="swap-horizontal" title="Use Keach’s Catechism instead" onPress={() => onChange(swapReading(p))} />
+      </Row>
+    </View>
+  );
+}
+
+/** The question of Keach's Catechism asked in the service, printed in the bulletin. */
+function CatechismField({ p, onPick, onChange }: { p: ServicePart; onPick: () => void; onChange: (patch: Partial<ServicePart>) => void }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  const q = p.catechism;
+  return (
+    <View style={{ gap: space.sm }}>
+      <Row wrap>
+        <Button small variant={q ? 'secondary' : 'primary'} icon="help-circle-outline" title={q ? `Question ${q.n}` : 'Choose the question'} onPress={onPick} />
+        {q ? <Button small variant="ghost" icon={open ? 'chevron-up' : 'chevron-down'} title={open ? 'Hide' : 'Read it'} onPress={() => setOpen(!open)} /> : null}
+      </Row>
+      {q ? <Txt variant="small">{q.question}</Txt> : <Txt variant="small">The question and answer are printed in full beside the service order in the bulletin.</Txt>}
+      {q && open ? (
+        <View>
+          <Txt color={colors.text} style={{ lineHeight: 22 }}>{q.answer}</Txt>
+          {q.proofs ? <Txt variant="small" style={{ marginTop: space.xs }}>{q.proofs}</Txt> : null}
+        </View>
+      ) : null}
+      <Row wrap>
+        {q && open ? <Button small variant="ghost" icon="close" title="No question" onPress={() => onChange({ catechism: null })} /> : null}
+        <Button small variant="ghost" icon="swap-horizontal" title="Use the London Baptist Confession instead" onPress={() => onChange(swapReading(p))} />
+      </Row>
     </View>
   );
 }

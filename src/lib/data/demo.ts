@@ -4,7 +4,7 @@
  */
 import { getJSON, setJSON } from '../storage';
 import type {
-  Backend, ChurchEvent, CustomRole, MemberRole, Permission, Conversation, EventSignup, LiveDestination, LiveSettings, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
+  AttendanceService, Backend, ChurchEvent, Household, HouseholdMember, CustomRole, MemberRole, Permission, Conversation, EventSignup, LiveDestination, LiveSettings, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
 } from './types';
 
 const ME = 'demo-me';
@@ -29,7 +29,7 @@ const loadRoles = async () => {
   demoRoles = await getJSON('demo-roles', demoRoles);
 };
 const saveRoles = () => setJSON('demo-roles', demoRoles);
-const ALL_PERMISSIONS: Permission[] = ['sermons', 'events', 'serving', 'resources', 'livestream'];
+const ALL_PERMISSIONS: Permission[] = ['sermons', 'events', 'serving', 'resources', 'livestream', 'directory', 'attendance'];
 
 function at(daysFromToday: number, hh: number, mm = 0) {
   const d = new Date();
@@ -58,6 +58,8 @@ type DB = {
   resources: Resource[];
   blocks: string[]; // people I've blocked
   reports: (MessageReport & { open: boolean })[];
+  households: Household[];
+  attendance: AttendanceService[];
 };
 
 type DemoSignup = { user_id: string; status: ServeStatus; assigned: boolean };
@@ -133,7 +135,59 @@ function seed(): DB {
     { id: 'r6', title: 'Monergism', category: 'Sermons & Teaching', url: 'https://www.monergism.com', description: 'Reformed books, articles and Puritan works.' },
     { id: 'r7', title: 'Family Worship Guide', category: 'Family Worship', url: 'https://example.org/family-worship' },
   ];
-  return { role: 'pastor', profiles, sermons, events, opportunities, supplies, prayers, conversations, messages, reads: {}, resources, blocks: [], reports: [] };
+  return { role: 'pastor', profiles, sermons, events, opportunities, supplies, prayers, conversations, messages, reads: {}, resources, blocks: [], reports: [], ...seedDirectory() };
+}
+
+/** Sample families for the church directory, and some weeks of attendance (docs/DIRECTORY.md). */
+function seedDirectory(): Pick<DB, 'households' | 'attendance'> {
+  const now = new Date().toISOString();
+  const person = (household_id: string, id: string, first_name: string, last_name: string, relation: HouseholdMember['relation'], sort: number, more: Partial<HouseholdMember> = {}): HouseholdMember => ({
+    id, household_id, first_name, last_name, relation, status: 'member', birth_date: null, phone: '', email: '', member_id: null, archived: false, sort, ...more,
+  });
+  const family = (id: string, name: string, address: string, phone: string, members: HouseholdMember[]): Household => ({ id, name, address, phone, email: '', notes: '', archived: false, members, updated_at: now });
+  const month = String(new Date().getMonth() + 1).padStart(2, '0');
+  const households: Household[] = [
+    family('h-reed', 'The Reed family', '14 Oak Lane', '555-0142', [
+      person('h-reed', 'm-tom', 'Thomas', 'Reed', 'head', 0, { member_id: 'p-1', birth_date: '1981-02-14' }),
+      person('h-reed', 'm-anne', 'Anne', 'Reed', 'wife', 1, { birth_date: '1984-06-11' }),
+      person('h-reed', 'm-ben', 'Benjamin', 'Reed', 'son', 2, { birth_date: '2016-03-02' }),
+      person('h-reed', 'm-lucy', 'Lucy', 'Reed', 'daughter', 3, { birth_date: `2019-${month}-21` }),
+    ]),
+    family('h-ellis', 'Margaret Ellis', '3 Church Street', '555-0117', [person('h-ellis', 'm-margaret', 'Margaret', 'Ellis', 'head', 0, { member_id: 'p-2', birth_date: '1950-11-28' })]),
+    family('h-carter', 'The Carter family', '220 Mill Road', '555-0190', [
+      person('h-carter', 'm-james', 'James', 'Carter', 'head', 0, { member_id: 'p-3' }),
+      person('h-carter', 'm-elizabeth', 'Elizabeth', 'Carter', 'wife', 1),
+      person('h-carter', 'm-caleb', 'Caleb', 'Carter', 'son', 2, { birth_date: '2012-01-15' }),
+    ]),
+    family('h-bennett', 'Ruth Bennett', '8 Elm Court', '555-0123', [person('h-bennett', 'm-ruth', 'Ruth', 'Bennett', 'head', 0, { member_id: 'p-4' })]),
+    family('h-price', 'The Price family', '41 Hill Street', '', [
+      person('h-price', 'm-samuel', 'Samuel', 'Price', 'head', 0, { status: 'attender', member_id: 'p-5' }),
+      person('h-price', 'm-hannah', 'Hannah', 'Price', 'wife', 1, { status: 'attender' }),
+    ]),
+    family('h-okafor', 'The Okafor family', '', '', [
+      person('h-okafor', 'm-david', 'David', 'Okafor', 'head', 0, { status: 'visitor' }),
+      person('h-okafor', 'm-grace', 'Grace', 'Okafor', 'wife', 1, { status: 'visitor' }),
+    ]),
+  ];
+  const day = (back: number, weekday: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() - ((d.getDay() - weekday + 7) % 7) - back * 7);
+    return ymd(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString());
+  };
+  const everyone = households.flatMap((h) => h.members.map((m) => m.id));
+  const attendance: AttendanceService[] = [];
+  // Last Lord's Day is week 1 (this week's may not have happened yet).
+  for (let w = 1; w <= 8; w++) {
+    const present = everyone.filter((id) => {
+      if (id.startsWith('m-') && ['m-james', 'm-elizabeth', 'm-caleb'].includes(id)) return w > 3; // not seen the last three weeks
+      if (['m-david', 'm-grace'].includes(id)) return w === 1; // visited once
+      if (['m-samuel', 'm-hannah'].includes(id)) return w % 2 === 1;
+      return true;
+    });
+    attendance.push({ id: `a-am-${w}`, date: day(w, 0), kind: 'lords-day-am', title: '', visitors: w === 2 ? 3 : w === 5 ? 1 : 0, visitor_names: w === 2 ? 'The Morgans (from Ohio)' : '', headcount: null, notes: '', present });
+    if (w <= 4) attendance.push({ id: `a-pr-${w}`, date: day(w, 3), kind: 'prayer', title: '', visitors: 0, visitor_names: '', headcount: null, notes: '', present: ['m-tom', 'm-margaret', 'm-ruth', ...(w % 2 ? ['m-anne'] : [])] });
+  }
+  return { households, attendance };
 }
 
 const KEY = 'demo-db-v3';
@@ -156,6 +210,7 @@ export function createDemoBackend(): Backend {
       db.supplies ??= seed().supplies;
       db.blocks ??= [];
       db.reports ??= [];
+      if (!db.households || !db.attendance) Object.assign(db, seedDirectory());
       signedIn = await getJSON('demo-signed-in', true);
     }
     return db;
@@ -250,6 +305,9 @@ export function createDemoBackend(): Backend {
       authListeners.forEach((l) => l());
     },
 
+    async nasbReport() {
+      return { readers: 0, chapters: 0 };
+    },
     async listMembers() {
       await load();
       return [...db!.profiles].sort((a, b) => a.full_name.localeCompare(b.full_name));
@@ -468,6 +526,98 @@ export function createDemoBackend(): Backend {
       save();
     },
 
+    async listHouseholds() {
+      await load();
+      requireAdmin();
+      return structuredClone(db!.households).sort((a, b) => a.name.localeCompare(b.name));
+    },
+    async saveHousehold({ id, ...h }) {
+      await load();
+      requireAdmin();
+      const now = new Date().toISOString();
+      const cur = id ? db!.households.find((x) => x.id === id) : null;
+      if (cur) Object.assign(cur, h, { updated_at: now });
+      else db!.households.push({ ...h, id: id ?? uid(), members: [], updated_at: now });
+      save();
+      return cur?.id ?? db!.households[db!.households.length - 1].id;
+    },
+    async deleteHousehold(id) {
+      await load();
+      requireAdmin();
+      const gone = new Set(db!.households.find((h) => h.id === id)?.members.map((m) => m.id));
+      db!.households = db!.households.filter((h) => h.id !== id);
+      for (const a of db!.attendance) a.present = a.present.filter((p) => !gone.has(p));
+      save();
+    },
+    async saveHouseholdMember({ id, ...m }) {
+      await load();
+      requireAdmin();
+      const h = db!.households.find((x) => x.id === m.household_id);
+      if (!h) throw new Error('That family is no longer in the directory.');
+      const cur = id ? h.members.find((x) => x.id === id) : null;
+      if (cur) {
+        Object.assign(cur, m);
+        h.members.sort((a, b) => a.sort - b.sort);
+        save();
+        return cur.id;
+      }
+      const p = { ...m, id: id ?? uid() };
+      h.members.push(p);
+      h.members.sort((a, b) => a.sort - b.sort);
+      save();
+      return p.id;
+    },
+    async deleteHouseholdMember(id) {
+      await load();
+      requireAdmin();
+      for (const h of db!.households) h.members = h.members.filter((m) => m.id !== id);
+      for (const a of db!.attendance) a.present = a.present.filter((p) => p !== id);
+      save();
+    },
+
+    async listAttendance(from, to) {
+      await load();
+      requireAdmin();
+      return structuredClone(db!.attendance.filter((a) => a.date >= from && a.date <= to)).sort((a, b) => b.date.localeCompare(a.date) || a.kind.localeCompare(b.kind));
+    },
+    async getAttendance(id) {
+      await load();
+      requireAdmin();
+      const a = db!.attendance.find((x) => x.id === id);
+      return a ? structuredClone(a) : null;
+    },
+    async saveAttendanceService({ id, ...s }) {
+      await load();
+      requireAdmin();
+      const cur = id ? db!.attendance.find((x) => x.id === id) : null;
+      if (cur) {
+        Object.assign(cur, s);
+        save();
+        return cur.id;
+      }
+      if (db!.attendance.some((x) => x.date === s.date && x.kind === s.kind && x.title === s.title)) throw new Error('That service already has an attendance record.');
+      const a = { ...s, id: uid(), present: [] };
+      db!.attendance.push(a);
+      save();
+      return a.id;
+    },
+    async deleteAttendanceService(id) {
+      await load();
+      requireAdmin();
+      db!.attendance = db!.attendance.filter((x) => x.id !== id);
+      save();
+    },
+    async setPresent(serviceId, personIds, present) {
+      await load();
+      requireAdmin();
+      const a = db!.attendance.find((x) => x.id === serviceId);
+      if (!a) throw new Error('That attendance record was deleted.');
+      const set = new Set(a.present);
+      for (const p of personIds) if (present) set.add(p); else set.delete(p);
+      a.present = [...set];
+      save();
+    },
+
     async listSupplyNeeds(includeClosed) {
       await load();
       return db!.supplies
@@ -535,7 +685,7 @@ export function createDemoBackend(): Backend {
       if (scope === 'pastor' && me().role !== 'pastor') throw new Error('Only the pastor can see all prayer requests.');
       return list
         .sort((a, b) => b.created_at.localeCompare(a.created_at))
-        .map(({ prayedBy, ...p }) => ({ ...p, author_name: p.is_anonymous && scope !== 'pastor' ? null : name(p.user_id), i_prayed: prayedBy.includes(ME) }));
+        .map(({ prayedBy, ...p }) => ({ ...p, author_name: p.is_anonymous && scope !== 'pastor' ? null : name(p.user_id), i_prayed: prayedBy.includes(ME), is_mine: p.user_id === ME }));
     },
     async submitPrayerRequest(r) {
       await load();
@@ -562,6 +712,21 @@ export function createDemoBackend(): Backend {
       requirePastor();
       const p = db!.prayers.find((x) => x.id === id);
       if (p) p.hidden = hidden;
+      save();
+    },
+    async updatePrayerRequest(id, r) {
+      await load();
+      const p = db!.prayers.find((x) => x.id === id);
+      if (!p || p.user_id !== ME) throw new Error('Only the person who sent a request can change it.');
+      if (r.body !== p.body) p.edited_at = now();
+      Object.assign(p, r);
+      save();
+    },
+    async deletePrayerRequest(id) {
+      await load();
+      const p = db!.prayers.find((x) => x.id === id);
+      if (p && p.user_id !== ME && me().role !== 'pastor') throw new Error('Only the person who sent a request can delete it.');
+      db!.prayers = db!.prayers.filter((x) => x.id !== id);
       save();
     },
 

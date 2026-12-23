@@ -18,17 +18,24 @@ export const SERVICE_TYPES: { type: ServiceType; label: string; title: string; w
 ];
 export const typeInfo = (t: ServiceType) => SERVICE_TYPES.find((s) => s.type === t)!;
 
-export const PART_KINDS: { kind: PartKind; label: string; icon: string }[] = [
-  { kind: 'hymn', label: 'Hymn', icon: 'musical-notes-outline' },
-  { kind: 'call', label: 'Call to worship', icon: 'megaphone-outline' },
-  { kind: 'scripture', label: 'Scripture', icon: 'book-outline' },
-  { kind: 'confession', label: 'Confession reading', icon: 'library-outline' },
-  { kind: 'prayer', label: 'Prayer (pastor)', icon: 'hand-left-outline' },
-  { kind: 'assigned', label: 'A brother leads in prayer', icon: 'person-outline' },
-  { kind: 'open', label: 'Open prayer', icon: 'people-outline' },
-  { kind: 'sermon', label: 'Sermon', icon: 'mic-outline' },
-  { kind: 'other', label: 'Other', icon: 'ellipsis-horizontal' },
+export const PART_KINDS: { kind: PartKind; label: string; icon: string; title?: string; minutes: number }[] = [
+  { kind: 'hymn', label: 'Hymn', icon: 'musical-notes-outline', minutes: 4 },
+  { kind: 'call', label: 'Call to worship', icon: 'megaphone-outline', minutes: 2 },
+  { kind: 'scripture', label: 'Scripture', icon: 'book-outline', title: 'Scripture Reading', minutes: 4 },
+  { kind: 'confession', label: 'London Baptist Confession', icon: 'library-outline', minutes: 3 },
+  { kind: 'catechism', label: 'Keach’s Catechism', icon: 'help-circle-outline', minutes: 3 },
+  { kind: 'prayer', label: 'Prayer (pastor)', icon: 'hand-left-outline', title: 'Prayer', minutes: 3 },
+  { kind: 'assigned', label: 'A brother leads in prayer', icon: 'person-outline', minutes: 5 },
+  { kind: 'open', label: 'Open prayer', icon: 'people-outline', minutes: 10 },
+  { kind: 'sermon', label: 'Sermon', icon: 'mic-outline', title: 'Message', minutes: 40 },
+  { kind: 'other', label: 'Other', icon: 'ellipsis-horizontal', minutes: 3 },
 ];
+
+/** A new part of a kind, as added to a plan: its usual name and minutes. */
+export function newPart(kind: PartKind): ServicePart {
+  const k = PART_KINDS.find((x) => x.kind === kind)!;
+  return blankPart({ kind, title: k.title ?? k.label, minutes: k.minutes, purpose: '' });
+}
 
 /** The settled 40-minute order of the Wednesday prayer meeting. */
 export const PRAYER_ORDER: OrderPart[] = [
@@ -71,7 +78,36 @@ export const orderFor = (type: ServiceType, rhythm: Pick<Rhythm, 'orders'>) => r
 export const builtInOrder = (type: ServiceType) => BUILT_IN[type];
 export const toOrder = (parts: ServicePart[]): OrderPart[] => parts.map(({ kind, title, minutes, purpose }) => ({ kind, title, minutes, purpose }));
 
-export const blankPart = (p: OrderPart): ServicePart => ({ ...p, id: newId(), hymn: '', passage: '', leader: null, subject: '', notes: '', told_at: null, reading: null });
+/** A line saying what a part holds: its hymn, passage, paragraph or question. */
+export function partSummary(p: ServicePart): string {
+  switch (p.kind) {
+    case 'hymn':
+      return p.hymn;
+    case 'call':
+    case 'scripture':
+      return p.passage;
+    case 'confession':
+      return p.reading ? `Chapter ${p.reading.chapter}, paragraph ${p.reading.paragraph}: ${p.reading.chapterTitle}` : 'No paragraph chosen yet';
+    case 'catechism':
+      return p.catechism ? `Question ${p.catechism.n}: ${p.catechism.question}` : 'No question chosen yet';
+    case 'sermon':
+      return [p.subject ? `“${p.subject}”` : '', p.passage].filter(Boolean).join(' · ');
+    case 'assigned':
+      return p.subject;
+    default:
+      return '';
+  }
+}
+
+/** The confession reading made a catechism question, or the other way round, keeping its place and reader. */
+export function swapReading(p: ServicePart): ServicePart {
+  const to: PartKind = p.kind === 'confession' ? 'catechism' : 'confession';
+  const k = PART_KINDS.find((x) => x.kind === to)!;
+  const named = PART_KINDS.some((x) => x.kind === p.kind && (x.title ?? x.label) === p.title) || p.title === 'Confession reading';
+  return { ...p, kind: to, title: named ? (k.title ?? k.label) : p.title, reading: null, catechism: null, told_at: p.leader ? null : p.told_at };
+}
+
+export const blankPart = (p: OrderPart): ServicePart => ({ ...p, id: newId(), hymn: '', passage: '', leader: null, subject: '', notes: '', told_at: null, reading: null, catechism: null });
 
 export const totalMinutes = (parts: Pick<ServicePart, 'minutes'>[]) => parts.reduce((n, p) => n + (Number(p.minutes) || 0), 0);
 
@@ -112,8 +148,8 @@ export function nextPairing(services: Service[], date: string): 'A' | 'B' | 'C' 
  * a confession reading, a prayer, the sermon (a visiting preacher), anything else. The brother
  * leading in prayer ('assigned') has his own place, with his burden.
  */
-export const PERSON_KINDS: PartKind[] = ['call', 'scripture', 'confession', 'prayer', 'sermon', 'other'];
-const READING_KINDS: PartKind[] = ['call', 'scripture', 'confession'];
+export const PERSON_KINDS: PartKind[] = ['call', 'scripture', 'confession', 'catechism', 'prayer', 'sermon', 'other'];
+const READING_KINDS: PartKind[] = ['call', 'scripture', 'confession', 'catechism'];
 export const takesPerson = (k: PartKind) => k === 'assigned' || PERSON_KINDS.includes(k);
 
 /** How a part's person is spoken of: "Who reads?", "Read by", "last read". */
@@ -220,6 +256,7 @@ export function readiness(s: Service) {
     if ((p.kind === 'scripture' || p.kind === 'call') && !p.passage) todo.push(`Choose the passage: ${p.title}`);
     if (p.kind === 'hymn' && !p.hymn && p.title !== 'Doxology') todo.push(`Choose the hymn: ${p.title}`);
     if (p.kind === 'confession' && !p.reading) todo.push('Choose the confession paragraph');
+    if (p.kind === 'catechism' && !p.catechism) todo.push('Choose the catechism question');
   }
   return todo;
 }
@@ -230,7 +267,7 @@ export function planText(s: Service, when: string) {
   if (s.theme) lines.push(`Theme: ${s.theme}${s.week ? ` (week ${s.week} of 52)` : ''}`, '');
   let t = 0;
   for (const p of s.parts) {
-    const bits = [p.hymn, p.passage, p.reading ? `Chapter ${p.reading.chapter}, paragraph ${p.reading.paragraph}` : '', p.leader?.name, p.subject].filter(Boolean).join(' · ');
+    const bits = [p.hymn, p.passage, p.reading ? `Chapter ${p.reading.chapter}, paragraph ${p.reading.paragraph}` : '', p.catechism ? `Question ${p.catechism.n}` : '', p.leader?.name, p.subject].filter(Boolean).join(' · ');
     lines.push(`${String(Math.floor(t / 60)).padStart(1, '0')}:${String(t % 60).padStart(2, '0')}  ${p.title}${bits ? ` — ${bits}` : ''}`);
     t += Number(p.minutes) || 0;
   }
@@ -260,6 +297,7 @@ function askToTakePart(s: Service, part: ServicePart, when: string, from: string
     part.kind === 'scripture' ? `read the Scripture${part.passage ? `, ${part.passage}` : ''}`
     : part.kind === 'call' ? `read the call to worship${part.passage ? `, ${part.passage}` : ''}`
     : part.kind === 'confession' ? `read from the London Baptist Confession${r ? `, chapter ${r.chapter}, paragraph ${r.paragraph} (${r.chapterTitle})` : ''}`
+    : part.kind === 'catechism' ? `read from Keach’s Catechism${part.catechism ? `, question ${part.catechism.n} (“${part.catechism.question}”)` : ''}`
     : part.kind === 'sermon' ? `bring the message${part.passage ? ` from ${part.passage}` : ''}`
     : part.kind === 'prayer' ? `lead us in prayer (${part.title.toLowerCase()})`
     : `take “${part.title}”`;

@@ -41,13 +41,20 @@ The fear with a tool like this is that prayer and preparation turn into a checkl
     right.
 - **Congregation.** Your own list of the people you shepherd. They don't need to use the
   app.
-  - **Add them** one at a time, paste a whole directory ("Add several at once", one per line;
-    anything after a colon is kept as the household), or add members who use the app.
+  - **Add a family**: the head of the household, his wife and their children (with birthdays),
+    in the church directory ([DIRECTORY.md](DIRECTORY.md)) and on your list at once. Or add one
+    person, families already in the directory (**From the directory**), paste a whole list
+    ("Add several at once", one per line; anything after a colon is kept as the household), or
+    add members who use the app.
   - **Spread across the week.** Each person or family is prayed for on one weekday. New
     people go to the day with the fewest. **Spread everyone evenly** divides the whole list
     alphabetically across your prayer days (Monday to Saturday unless you change it).
   - **Their page** has:
-    - private notes and the household;
+    - private notes;
+    - **the family**: who is in it, from the church directory, with **Edit the family**. A
+      person added with a typed household ("Tom and Anne; Ben, Lucy") has **Make a family record**,
+      which fills in the head, wife and children for you to check, or **Link to a family in the
+      directory**;
     - their day;
     - **every day for a while** (a week, two weeks, a month or until you stop it), for an
       illness or a loss;

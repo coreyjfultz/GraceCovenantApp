@@ -2,16 +2,23 @@ import { router, Stack, type Href } from 'expo-router';
 
 import { AdminOnly } from '@/components/MemberGate';
 import { Group, ListItem, Note, Screen, Section, type IconName } from '@/components/ui';
+import { isTranslationAvailable } from '@/lib/bible/source';
 import { api } from '@/lib/data';
 import { isWaiting } from '@/lib/pendingMembers';
 import { useAsync } from '@/lib/useAsync';
 
 export default function Admin() {
   const members = useAsync(() => api.listMembers(), [], ['members']);
+  // Lockman asks by the end of February how many people the NASB went to the year before.
+  const now = new Date();
+  const year = now.getMonth() < 3 ? now.getFullYear() - 1 : now.getFullYear();
+  const nasb = useAsync(() => (isTranslationAvailable('nasb1995') ? api.nasbReport(year) : Promise.resolve(null)), [year]);
   const pending = (members.data ?? []).filter(isWaiting).length;
 
   const items: { title: string; subtitle: string; icon: IconName; href: Href; badge?: number }[] = [
     { title: 'Members', subtitle: 'Approve new accounts, guests, assign roles', icon: 'people-outline', href: '/admin/members', badge: pending || undefined },
+    { title: 'Church directory', subtitle: 'Families: heads of households, wives, children, birthdays', icon: 'home-outline', href: '/directory' },
+    { title: 'Attendance', subtitle: 'Take attendance at services; who hasn’t been seen lately', icon: 'checkbox-outline', href: '/attendance' },
     { title: 'Roles', subtitle: 'Let members do some admin jobs: sermons, live streaming…', icon: 'key-outline', href: '/admin/roles' },
     { title: 'Live streaming', subtitle: 'OBS to YouTube, Facebook, the website and app at once', icon: 'radio-outline', href: '/admin/live' },
     { title: 'Post a sermon outline', subtitle: 'Before the service, for members to take notes with', icon: 'headset-outline', href: '/admin/sermon' },
@@ -33,6 +40,13 @@ export default function Admin() {
             {items.map((it, i) => <ListItem key={it.title} {...it} onPress={() => router.push(it.href)} last={i === items.length - 1} />)}
           </Group>
         </Section>
+        {nasb.data ? (
+          <Section title="NASB 1995">
+            <Note icon="book-outline">
+              In {year}, {nasb.data.readers} {nasb.data.readers === 1 ? 'person' : 'people'} read the NASB 1995 in the app ({nasb.data.chapters} chapter{nasb.data.chapters === 1 ? '' : 's'}). The Lockman Foundation’s license asks for each year’s number by the end of the next February (docs/NASB.md).
+            </Note>
+          </Section>
+        ) : null}
         <Section title="Content">
           <Note>Books, devotionals, the hymnal and Bible text live in the app’s content folder. See docs/ADDING_BOOKS.md and docs/HYMNAL.md.</Note>
         </Section>

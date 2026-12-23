@@ -13,7 +13,7 @@ import { space, useTheme } from '@/lib/theme';
 type Item = { title: string; subtitle?: string; icon: IconName; href: Href };
 
 /** Where each job a custom role allows is done (docs/ROLES.md). */
-const JOB_HREF: Record<Permission, Href> = { sermons: '/sermons', events: '/events', serving: '/volunteer', resources: '/resources', livestream: '/admin/live' };
+const JOB_HREF: Record<Permission, Href> = { sermons: '/sermons', events: '/events', serving: '/volunteer', resources: '/resources', livestream: '/admin/live', directory: '/directory', attendance: '/attendance' };
 
 const CHURCH: Item[] = [
   { title: 'Sermons', subtitle: 'Listen and watch', icon: 'headset-outline', href: '/sermons' },
@@ -113,6 +113,8 @@ export default function More() {
           ) : null}
           <Group>
             <ListItem title="Admin dashboard" subtitle="Sermons, events, volunteers, groups, members" icon="shield-checkmark-outline" iconColor={colors.accent} onPress={() => router.push('/admin')} />
+            <ListItem title="Church directory" subtitle="Families: heads of households, wives, children, birthdays" icon="home-outline" iconColor={colors.accent} onPress={() => router.push('/directory')} />
+            <ListItem title="Attendance" subtitle="Take attendance at services; who hasn’t been seen lately" icon="checkbox-outline" iconColor={colors.accent} onPress={() => router.push('/attendance')} />
             <ListItem title="Live streaming" subtitle="OBS to YouTube, Facebook, the website and app at once" icon="radio-outline" iconColor={colors.accent} onPress={() => router.push('/admin/live')} />
             <ListItem title="Roles" subtitle="Let members do some admin jobs: sermons, live streaming…" icon="key-outline" iconColor={colors.accent} onPress={() => router.push('/admin/roles')} last={!isPastor} />
             {isPastor ? <ListItem title="Pastor’s Desk" subtitle="Today’s prayer list, the sermon week, reminders" icon="sunny-outline" iconColor={colors.accent} onPress={() => router.push('/pastor')} /> : null}

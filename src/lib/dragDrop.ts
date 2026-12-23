@@ -20,10 +20,13 @@ export type DragClip = { text: string; source: string; from?: ClipSource };
 
 const web = Platform.OS === 'web';
 
-/** How a dragged clip reads where it's dropped: "Hebrews 2:6 — But one…", or "“…” (Spurgeon, …)". */
+/**
+ * How a dragged clip reads where it's dropped: "Hebrews 2:6 — But one…", or "“…” (Spurgeon, …)".
+ * The NASB keeps its tag after the words, as its license asks.
+ */
 export function dropText({ text, source, from }: DragClip): string {
   const t = text.replace(/\s+/g, ' ').trim();
-  if (from?.type === 'bible') return `${formatReference(from.ref)} — ${t}`;
+  if (from?.type === 'bible') return `${formatReference(from.ref)} — ${t}${source.includes('(NASB 1995)') ? ' (NASB 1995)' : ''}`;
   return source ? `“${t}” (${source})` : t;
 }
 

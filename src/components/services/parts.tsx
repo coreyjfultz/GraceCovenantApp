@@ -4,17 +4,18 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 import { KeyboardScroll } from '@/components/KeyboardScroll';
 
+import { BibleNotice } from '@/components/BibleNotice';
 import { Pill } from '@/components/pastoral/parts';
 import { Button, Card, Chip, Field, Icon, IconButton, Loading, Row, Txt } from '@/components/ui';
 import { parseReference } from '@/lib/bible/books';
 import { openBible } from '@/lib/bible/state';
-import { isTranslationAvailable } from '@/lib/bible/source';
+import { isTranslationAvailable, NASB_QUOTE_NOTICE } from '@/lib/bible/source';
 import { api, type Profile } from '@/lib/data';
 import { attempt, notify } from '@/lib/dialogs';
 import { formatDate, parseLocalDate } from '@/lib/format';
-import type { ConfessionReading, Leader, PartKind, Service, ServicePart } from '@/lib/pastoral/types';
+import type { CatechismAnswer, ConfessionReading, Leader, PartKind, Service, ServicePart } from '@/lib/pastoral/types';
 import { usePrefs } from '@/lib/prefs';
-import { followingParagraph, loadConfession, readingFrom } from '@/lib/services/bulletin';
+import { followingParagraph, followingQuestion, loadCatechism, loadConfession, readingFrom } from '@/lib/services/bulletin';
 import { CALLS_TO_WORSHIP, PASSAGE_BANK, ROTATION, WORSHIP_PASSAGES } from '@/lib/services/banks';
 import { passageRefs, passageVerses } from '@/lib/services/passages';
 import { askText, personWords, suggestMen } from '@/lib/services/plan';
@@ -177,7 +178,7 @@ export function PassageText({ passage, large, collapsed: startCollapsed = true }
         {data.verses.length > 4 ? <Button small variant="ghost" title={clip ? `Read all ${data.verses.length} verses` : 'Show less'} onPress={() => setCollapsed(!collapsed)} /> : null}
         {ref ? <Button small variant="ghost" icon="book-outline" title="Open in the Bible" onPress={() => openBible(ref)} /> : null}
       </Row>
-      {data.copyright ? <Txt variant="small" style={{ fontSize: 11 }}>{data.copyright}</Txt> : null}
+      <BibleNotice text={data.copyright ? NASB_QUOTE_NOTICE : undefined} />
     </View>
   );
 }
@@ -360,6 +361,77 @@ export function ConfessionPicker({ visible, value, last, onPick, onClose }: { vi
                     );
                   })
                 : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
+    </Sheet>
+  );
+}
+
+/**
+ * Choose the question of Keach's Catechism asked in the service: the one after last time's, by
+ * number, or by searching the questions and answers.
+ */
+export function CatechismPicker({ visible, value, last, onPick, onClose }: { visible: boolean; value: CatechismAnswer | null; last: CatechismAnswer | null; onPick: (q: CatechismAnswer) => void; onClose: () => void }) {
+  const { colors } = useTheme();
+  const book = useAsync(() => (visible ? loadCatechism() : Promise.resolve(null)), [visible]);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState<number | null>(null);
+  const all = useMemo(() => book.data ?? [], [book.data]);
+  useEffect(() => {
+    if (visible) {
+      setQuery('');
+      const n = value?.n ?? last?.n ?? null;
+      setOpen(n ? Math.floor((n - 1) / 30) : null);
+    }
+  }, [visible, value?.n, last?.n]);
+  const next = followingQuestion(all, last);
+  const pick = (q: CatechismAnswer) => {
+    onPick(q);
+    onClose();
+  };
+  const q = query.trim().toLowerCase();
+  const found = q ? all.filter((x) => String(x.n) === q || matches(q, x.question, x.answer)) : null;
+  const groups = Array.from({ length: Math.ceil(all.length / 30) }, (_, i) => all.slice(i * 30, i * 30 + 30));
+  const row = (x: CatechismAnswer) => {
+    const on = value?.n === x.n;
+    return (
+      <Pressable key={x.n} onPress={() => pick(x)} style={({ pressed }) => [styles.pickRow, { borderBottomColor: colors.border, paddingLeft: space.xl, opacity: pressed ? 0.6 : 1, backgroundColor: on ? colors.background : undefined }]}>
+        <Txt variant="small" color={on ? colors.primary : colors.text} style={{ fontWeight: '600' }}>
+          <Txt variant="small" color={colors.accent} style={{ fontWeight: '700' }}>{x.n}. </Txt>
+          {x.question}
+        </Txt>
+        <Txt variant="small" numberOfLines={2}>{x.answer}</Txt>
+      </Pressable>
+    );
+  };
+  return (
+    <Sheet visible={visible} title="Keach’s Catechism" onClose={onClose}>
+      {book.loading && !book.data ? <Loading /> : null}
+      {book.error ? <Txt color={colors.danger}>{book.error}</Txt> : null}
+      {next && !q ? (
+        <Card style={{ marginBottom: space.lg }}>
+          <Txt variant="label" color={colors.accent}>{last ? `Next after question ${last.n}` : 'From the beginning'}</Txt>
+          <Txt variant="h3" style={{ marginTop: 2 }}>{next.n}. {next.question}</Txt>
+          <Txt variant="small" numberOfLines={3} style={{ marginTop: 2 }}>{next.answer}</Txt>
+          <Button small icon="checkmark" title="Ask this one" style={{ alignSelf: 'flex-start', marginTop: space.sm }} onPress={() => pick(next)} />
+        </Card>
+      ) : null}
+      {all.length ? <Search value={query} onChange={setQuery} placeholder="Search, or a question’s number" /> : null}
+      {found ? (
+        <View style={[styles.group, { borderColor: colors.border, backgroundColor: colors.card, marginTop: space.md }]}>
+          {found.length ? found.map(row) : <Txt variant="small" style={{ padding: space.lg }}>No question has those words.</Txt>}
+        </View>
+      ) : all.length ? (
+        <View style={[styles.group, { borderColor: colors.border, backgroundColor: colors.card, marginTop: space.md }]}>
+          {groups.map((g, i) => (
+            <View key={i}>
+              <Pressable onPress={() => setOpen(open === i ? null : i)} style={({ pressed }) => [styles.pickRow, { borderBottomColor: colors.border, opacity: pressed ? 0.6 : 1, flexDirection: 'row', alignItems: 'center', gap: space.sm }]}>
+                <Txt variant="h3" style={{ flex: 1 }}>Questions {g[0].n}–{g[g.length - 1].n}</Txt>
+                <Icon name={open === i ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textMuted} />
+              </Pressable>
+              {open === i ? g.map(row) : null}
             </View>
           ))}
         </View>

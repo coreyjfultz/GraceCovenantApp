@@ -1,7 +1,8 @@
 # The audio Bible
 
-The whole King James Bible, read aloud by "Lewis", a natural-sounding computer voice. Every chapter
-is its own recording, and the app knows when each verse starts.
+The whole King James Bible, read aloud by "Lewis", a natural-sounding computer voice; and the whole
+NASB 1995, read by a person, from YouVersion. The headphones read the version on the screen. Every
+chapter is its own recording, and the app knows when each verse starts.
 
 ## Listening
 
@@ -13,10 +14,20 @@ is its own recording, and the app knows when each verse starts.
   sleep timer (15, 30 or 60 minutes, or the end of the chapter).
 - At the end of a chapter it carries on into the next, and the page turns with it. It keeps playing
   with the screen off or in another part of the app, with controls on the lock screen.
-- The recordings stream from the church website, so listening needs a connection. The reading is
-  always the KJV, even when the NASB is on screen.
+- The recordings stream (the KJV from the church website, the NASB from YouVersion), so listening
+  needs a connection. The NASB also needs you to be signed in, up to 150 chapters a day.
 
-## How it is made
+## The NASB 1995
+
+YouVersion's own recording (NASB Audio Recording © 2007 by Dale McConachie), which its Audio Bibles
+API lets the church's app play: all 66 books, with the time of every verse. The credit shows in the
+player. The `bible` server function asks for a chapter's link with the church's App Key; the
+person's device then plays it straight from YouVersion (`cdn.youversion.com`). The link is good for
+about an hour, so nothing is saved: the app asks for the next chapter's link in the last minute of
+this one, and for a new link when you come back to a chapter after a long pause. Lockman's license
+covers the text, so **don't make a computer-voice recording of the NASB**. See `NASB.md`.
+
+## How the KJV is made
 
 1. `scripts/audiobible/render.py` reads each chapter with the [Kokoro](https://github.com/thewh1teagle/kokoro-onnx)
    voice model (Apache 2.0, free to use and publish), voice `bm_lewis`, British English, at 0.92

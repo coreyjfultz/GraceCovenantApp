@@ -14,7 +14,7 @@ import type { NoteLocation } from '../notes';
 import { newId } from '../notes';
 import { useSession } from '../session';
 import { readStored, useStoredState, writeStored } from '../storage';
-import { STEPS, type StepDef } from './workbook';
+import { STEPS, type StepDef, type StepField } from './workbook';
 
 export type StepStatus = 'not-started' | 'in-progress' | 'done' | 'paper' | 'skipped';
 export const STATUS_LABELS: Record<StepStatus, string> = {
@@ -35,6 +35,8 @@ export type StepWork = {
   clips: Clip[];
   photos: Photo[];
   /** What Claude suggested for this step, kept with it. */
+  /** Step 13: how many divisions the sermon has (Steps 13 and 14 show a set of boxes for each). */
+  divisions?: number;
   suggestions?: { suggestions: { title: string; body: string }[]; questions: string[]; cautions: string[]; asked?: string; at: string } | null;
   updated_at?: string;
 };
@@ -69,7 +71,7 @@ export const insightKey = (r: BibleRef) => refKey(cleanRef(r));
 
 export function blankPrep(init: Partial<Prep> = {}): Prep {
   const now = new Date().toISOString();
-  return { id: newId(), title: '', passage: '', unit: '', preach_on: null, quick: false, steps: {}, insights: null, sermon_id: null, deleted: false, created_at: now, updated_at: now, ...init };
+  return { id: newId(), title: '', passage: '', unit: '', preach_on: null, quick: false, steps: {}, insights: null, sermon_id: null, completed_at: null, deleted: false, created_at: now, updated_at: now, ...init };
 }
 
 export const hasWork = (w: StepWork) => Object.values(w.fields).some((v) => v?.trim()) || w.clips.length > 0 || w.photos.length > 0;
@@ -82,6 +84,141 @@ export function progress(p: Prep) {
   const done = steps.filter((s) => isFinished(stepWork(p, s.n).status)).length;
   return { done, total: steps.length };
 }
+// ─────────────────────────── divisions (Steps 12–14) ───────────────────────────
+
+export const MAX_DIVISIONS = 12;
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+export const roman = (i: number) => ROMAN[i - 1] ?? String(i);
+
+/** Step 13's questions for each division: d{n}h (heading), d{n}b, d{n}d, d{n}e, d{n}p. */
+const DIVISION_PARTS: { k: string; label: string; lines: number }[] = [
+  { k: 'h', label: 'heading', lines: 2 },
+  { k: 'b', label: 'Biblical: what does the text say, and how do its words and logic prove this point?', lines: 2 },
+  { k: 'd', label: 'Doctrinal: what truth is being taught?', lines: 2 },
+  { k: 'e', label: 'Experiential: what does believing or disbelieving it look like in the heart? How do true and false profession differ here?', lines: 2 },
+  { k: 'p', label: 'Practical: what must the hearer do, stop, trust, confess, seek, endure or change?', lines: 2 },
+];
+/** Step 14's uses, asked of each division: u{n}_{use}. The same ids alone are the uses for the sermon as a whole. */
+export const USES: { id: string; label: string; hint: string }[] = [
+  { id: 'instruction', label: 'Instruction', hint: 'What does this point teach the hearer to believe?' },
+  { id: 'confutation', label: 'Confutation', hint: 'What error does it overturn?' },
+  { id: 'exhortation', label: 'Exhortation', hint: 'What duty does it press?' },
+  { id: 'dehortation', label: 'Dehortation / reproof', hint: 'What sin does it warn against?' },
+  { id: 'comfort', label: 'Comfort', hint: 'What consolation does it give the believer?' },
+  { id: 'trial', label: 'Trial', hint: 'How may the hearer examine himself by it?' },
+];
+const divisionKey = /^d(\d+)[hbdep]$|^u(\d+)_/;
+
+/** Step 12's tentative divisions, one per line, without their numbering. */
+export function tentativeDivisions(p: Prep): string[] {
+  return (stepWork(p, 12).fields.divisions ?? '')
+    .split(/\n+/)
+    .map((l) => l.replace(/^\s*(?:[ivx]+|\d+)[.)]\s*|^\s*[•\-–]\s*/i, '').trim())
+    .filter(Boolean);
+}
+
+/**
+ * How many divisions the sermon has: as set on Step 13, else as many as Step 12 lists (four if
+ * none), and never fewer than the last one written in.
+ */
+export function divisionCount(p: Prep): number {
+  let last = 0;
+  for (const n of [13, 14])
+    for (const [id, v] of Object.entries(stepWork(p, n).fields)) {
+      const m = v?.trim() ? id.match(divisionKey) : null;
+      if (m) last = Math.max(last, Number(m[1] ?? m[2]));
+    }
+  const set = stepWork(p, 13).divisions ?? (Math.min(tentativeDivisions(p).length, MAX_DIVISIONS) || 4);
+  return Math.max(1, set, last);
+}
+
+/** A division's heading: Step 13's, or Step 12's tentative one. */
+export const divisionHeading = (p: Prep, i: number) => stepWork(p, 13).fields[`d${i}h`]?.trim() || tentativeDivisions(p)[i - 1] || '';
+
+/** The boxes a step shows for this preparation: Steps 13 and 14 have a set for each division. */
+export function fieldsFor(step: StepDef, p: Prep): StepField[] {
+  const count = divisionCount(p);
+  const each = Array.from({ length: count }, (_, i) => i + 1);
+  if (step.n === 13) return each.flatMap((i) => DIVISION_PARTS.map((d) => ({ id: `d${i}${d.k}`, label: `Division ${i}: ${d.label}`, lines: d.lines })));
+  if (step.n === 14) {
+    const w = stepWork(p, 14);
+    // Uses written for the sermon as a whole, before they were asked of each division, are kept.
+    const whole = USES.some((u) => w.fields[u.id]?.trim()) ? USES.map((u) => ({ id: u.id, label: `The whole sermon: ${u.label}`, lines: 2 })) : [];
+    const rest = step.fields.filter((f) => !USES.some((u) => u.id === f.id));
+    return [...each.flatMap((i) => USES.map((u) => ({ id: `u${i}_${u.id}`, label: `Division ${i}: ${u.label}`, lines: 2 }))), ...whole, ...rest];
+  }
+  return step.fields;
+}
+
+/** A box's question, for any box a step can have (Steps 13 and 14's are numbered by division). */
+export function labelFor(step: StepDef, id: string): string {
+  const fixed = step.fields.find((f) => f.id === id);
+  if (fixed && !(step.n === 13 && /^d\d/.test(id))) return fixed.label;
+  const d = id.match(/^d(\d+)([hbdep])$/);
+  if (d) return `Division ${d[1]}: ${DIVISION_PARTS.find((x) => x.k === d[2])!.label}`;
+  const u = id.match(/^u(\d+)_(\w+)$/);
+  const use = u && USES.find((x) => x.id === u[2]);
+  if (use) return `Division ${u![1]}: ${use.label}`;
+  return fixed?.label ?? id;
+}
+
+/** The division's number in a Step 13 or 14 box id, or null. */
+export const divisionOf = (id: string) => {
+  const m = id.match(divisionKey);
+  return m ? Number(m[1] ?? m[2]) : null;
+};
+
+/** Renumber Step 13 and 14 boxes: `to(i)` gives each division's new number, or null to drop it. */
+function renumber(fields: Record<string, string>, to: (i: number) => number | null) {
+  const out: Record<string, string> = {};
+  for (const [id, v] of Object.entries(fields)) {
+    const i = divisionOf(id);
+    if (i == null) out[id] = v;
+    else {
+      const j = to(i);
+      if (j != null) out[id.replace(/^d\d+/, `d${j}`).replace(/^u\d+_/, `u${j}_`)] = v;
+    }
+  }
+  return out;
+}
+
+/** The preparation with a division added at the end. */
+export function addDivision(p: Prep): Prep {
+  const count = Math.min(divisionCount(p) + 1, MAX_DIVISIONS);
+  const w = stepWork(p, 13);
+  return { ...p, steps: { ...p.steps, '13': { ...w, divisions: count, updated_at: new Date().toISOString() } } };
+}
+
+/** Whether a division has anything written in it (Step 13 or 14). */
+export const divisionHasWork = (p: Prep, i: number) =>
+  [13, 14].some((n) => Object.entries(stepWork(p, n).fields).some(([id, v]) => divisionOf(id) === i && v?.trim()));
+
+/** The preparation with division `k` taken out of Steps 13 and 14, and the ones after it moved up. */
+export function removeDivision(p: Prep, k: number): Prep {
+  const count = divisionCount(p);
+  if (count <= 1) return p;
+  const to = (i: number) => (i === k ? null : i > k ? i - 1 : i);
+  const now = new Date().toISOString();
+  const w13 = stepWork(p, 13);
+  const w14 = stepWork(p, 14);
+  return {
+    ...p,
+    steps: {
+      ...p.steps,
+      '13': { ...w13, fields: renumber(w13.fields, to), divisions: count - 1, updated_at: now },
+      ...(p.steps['14'] ? { '14': { ...w14, fields: renumber(w14.fields, to), updated_at: now } } : {}),
+    },
+  };
+}
+
+/** Begun: a step marked or written in, or some of the sermon written out. */
+export const isStarted = (p: Prep) =>
+  !!p.manuscript?.trim() || Object.values(p.steps).some((w) => (w?.status && w.status !== 'not-started') || hasWork({ ...emptyStep(), ...w }));
+
+/** Where a preparation sits in the Workshop's list. */
+export type PrepStage = 'working' | 'waiting' | 'completed';
+export const prepStage = (p: Prep): PrepStage => (p.completed_at ? 'completed' : isStarted(p) ? 'working' : 'waiting');
+
 /** The next step to work on: the first not finished. */
 export function nextStep(p: Prep) {
   return visibleSteps(p).find((s) => !isFinished(stepWork(p, s.n).status)) ?? null;

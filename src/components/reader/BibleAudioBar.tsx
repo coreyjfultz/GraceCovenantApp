@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon, IconButton } from '@/components/ui';
-import { AUDIO_SPEEDS, BIBLE_VOICE, bibleAudio, chapterLabel, SLEEP_CHOICES, useBibleAudio, type SleepTimer } from '@/lib/bible/audio';
+import { AUDIO_SPEEDS, bibleAudio, chapterLabel, SLEEP_CHOICES, useBibleAudio, type SleepTimer } from '@/lib/bible/audio';
+import type { TranslationId } from '@/lib/bible/source';
 import { radius, space, useTheme } from '@/lib/theme';
 
 const sleepLabel = (s: SleepTimer, left: number | null) =>
   s === 'chapter' ? 'End of chapter' : typeof s === 'number' ? `${left ?? s} min` : 'Sleep';
 
 /** The audio Bible's controls, at the foot of the Bible screen while it is open. */
-export function BibleAudioBar({ viewing, following, onFollow, onOpenChapter }: { viewing: { book: string; chapter: number }; following: boolean; onFollow: () => void; onOpenChapter: () => void }) {
+export function BibleAudioBar({ viewing, following, onFollow, onOpenChapter }: { viewing: { book: string; chapter: number; translation: TranslationId }; following: boolean; onFollow: () => void; onOpenChapter: () => void }) {
   const { colors } = useTheme();
   const a = useBibleAudio();
   const [now, setNow] = useState(() => Date.now());
@@ -20,7 +21,7 @@ export function BibleAudioBar({ viewing, following, onFollow, onOpenChapter }: {
   }, [a.sleepAt]);
   if (!a.book) return null;
 
-  const here = a.book === viewing.book && a.chapter === viewing.chapter;
+  const here = a.book === viewing.book && a.chapter === viewing.chapter && a.translation === viewing.translation;
   const left = a.sleepAt && typeof a.sleep === 'number' ? Math.min(a.sleep, Math.max(1, Math.ceil((a.sleepAt - now) / 60000))) : null;
   const nextSpeed = AUDIO_SPEEDS[(AUDIO_SPEEDS.indexOf(a.rate) + 1) % AUDIO_SPEEDS.length] ?? 1;
   const nextSleep = SLEEP_CHOICES[(SLEEP_CHOICES.indexOf(a.sleep) + 1) % SLEEP_CHOICES.length];
@@ -33,8 +34,8 @@ export function BibleAudioBar({ viewing, following, onFollow, onOpenChapter }: {
             {chapterLabel(a.book, a.chapter)}
             {a.verse ? <Text style={{ color: colors.textMuted, fontWeight: '400' }}>{`  ·  verse ${a.verse}`}</Text> : null}
           </Text>
-          <Text style={{ color: a.failed ? colors.danger : colors.textMuted, fontSize: 12 }} numberOfLines={1}>
-            {a.failed ? 'Couldn’t load the recording. Check the connection.' : here ? `KJV, read by ${BIBLE_VOICE}` : 'Tap to go to this chapter'}
+          <Text style={{ color: a.failed ? colors.danger : colors.textMuted, fontSize: 12 }} numberOfLines={2}>
+            {a.failed ? (a.message ?? 'Couldn’t load the recording. Check the connection.') : here ? a.credit || 'Finding the recording…' : `Tap to go to this chapter${a.book === viewing.book && a.chapter === viewing.chapter ? ` in the ${a.translation === 'kjv' ? 'KJV' : 'NASB 1995'}` : ''}`}
           </Text>
         </Pressable>
         {here && !following ? <IconButton name="locate-outline" label="Follow the reading" size={20} onPress={onFollow} /> : null}

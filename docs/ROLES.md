@@ -47,6 +47,8 @@ What a role can allow:
 | **Serving & supplies** | The serving schedule, needs to serve, supply needs |
 | **Resources** | The links on the Resources page |
 | **Live streaming** | More → Live streaming: OBS settings, the platforms, showing Watch live to everyone |
+| **Church directory** | The families: heads of households, wives, children, addresses, birthdays ([DIRECTORY.md](DIRECTORY.md)) |
+| **Attendance** | Take attendance at services and see the records; sees the directory's names to do it |
 
 People with a role see **Your jobs** on the More tab, with a link to each. Nothing else changes for
 them: they still can't read private prayer requests, approve members, or give roles. Only approved

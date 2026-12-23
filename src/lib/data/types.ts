@@ -1,11 +1,59 @@
 /** A guest uses the app without being a church member: the free features, nothing personal of others. */
 export type Role = 'guest' | 'member' | 'admin' | 'pastor';
 /** An admin job a custom role can allow (docs/ROLES.md; src/lib/permissions.ts). */
-export type Permission = 'sermons' | 'events' | 'serving' | 'resources' | 'livestream';
+export type Permission = 'sermons' | 'events' | 'serving' | 'resources' | 'livestream' | 'directory' | 'attendance';
 export type CustomRole = { id: string; name: string; permissions: Permission[] };
 export type MemberRole = { user_id: string; role_id: string };
 /** Sign-in with another account: 'azure' is Microsoft. */
 export type OAuthProvider = 'google' | 'azure' | 'apple';
+
+/** The church directory (docs/DIRECTORY.md): a household and the people in it. */
+export type Relation = 'head' | 'wife' | 'husband' | 'son' | 'daughter' | 'child' | 'other';
+/** In the church: a member, a regular attender who isn't a member, or a visitor. */
+export type ChurchStatus = 'member' | 'attender' | 'visitor';
+export type HouseholdMember = {
+  id: string;
+  household_id: string;
+  first_name: string;
+  last_name: string;
+  relation: Relation;
+  status: ChurchStatus;
+  birth_date: string | null; // YYYY-MM-DD
+  phone: string;
+  email: string;
+  member_id: string | null;
+  /** Moved out, or died: kept, but off the attendance list. */
+  archived: boolean;
+  sort: number;
+};
+export type Household = {
+  id: string;
+  name: string;
+  address: string;
+  phone: string;
+  email: string;
+  notes: string;
+  archived: boolean;
+  members: HouseholdMember[];
+  updated_at?: string;
+};
+export type NewHousehold = Omit<Household, 'id' | 'members' | 'updated_at'> & { id?: string };
+export type NewHouseholdMember = Omit<HouseholdMember, 'id'> & { id?: string };
+
+/** Attendance at one service: who was there (household member ids), and visitors. */
+export type AttendanceKind = 'lords-day-am' | 'lords-day-pm' | 'prayer' | 'other';
+export type AttendanceService = {
+  id: string;
+  date: string; // YYYY-MM-DD
+  kind: AttendanceKind;
+  title: string;
+  visitors: number;
+  visitor_names: string;
+  headcount: number | null;
+  notes: string;
+  present: string[];
+};
+export type NewAttendanceService = Omit<AttendanceService, 'id' | 'present'> & { id?: string };
 
 export type Profile = {
   id: string;
@@ -113,8 +161,11 @@ export type PrayerRequest = {
   hidden: boolean;
   prayed_count: number;
   i_prayed?: boolean;
+  is_mine?: boolean; // on the church prayer list: the signed-in member posted it
   created_at: string;
+  edited_at?: string | null; // when the words were last changed
 };
+export type PrayerRequestEdit = { body: string; visibility: PrayerVisibility; is_anonymous: boolean; answer_note?: string | null };
 
 export type Conversation = {
   id: string;
@@ -176,6 +227,8 @@ export type PrepRecord = {
   insights: unknown | null;
   /** The sermon written out in full (src/lib/workshop/manuscript.ts). */
   manuscript?: string | null;
+  /** When the pastor closed it as finished; null while it is still being worked on. */
+  completed_at?: string | null;
   sermon_id: string | null;
   deleted: boolean;
   created_at: string;
@@ -270,6 +323,8 @@ export interface Backend {
 
   // directory / admin
   listMembers(): Promise<Profile[]>;
+  /** How many people read the NASB 1995 in a year, and how many chapters: Lockman asks each February (docs/NASB.md). */
+  nasbReport(year: number): Promise<{ readers: number; chapters: number }>;
   setMemberRole(userId: string, role: Role): Promise<void>;
   setMemberApproved(userId: string, approved: boolean): Promise<void>;
   /** Someone waiting for approval uses the app as a guest instead (true), or a guest asks to become a member (false). */
@@ -281,6 +336,25 @@ export interface Backend {
   deleteCustomRole(id: string): Promise<void>;
   listMemberRoles(): Promise<MemberRole[]>;
   setMemberCustomRole(userId: string, roleId: string, on: boolean): Promise<void>;
+
+  // The church directory of families (pastor, admins, and roles allowing 'directory'; 'attendance' reads it)
+  listHouseholds(): Promise<Household[]>;
+  /** Returns the household's id. */
+  saveHousehold(h: NewHousehold): Promise<string>;
+  deleteHousehold(id: string): Promise<void>;
+  /** Returns the person's id. */
+  saveHouseholdMember(m: NewHouseholdMember): Promise<string>;
+  deleteHouseholdMember(id: string): Promise<void>;
+
+  // Attendance (pastor, admins, and roles allowing 'attendance')
+  /** Services from this day to that (YYYY-MM-DD, both included), newest first. */
+  listAttendance(fromYMD: string, toYMD: string): Promise<AttendanceService[]>;
+  getAttendance(id: string): Promise<AttendanceService | null>;
+  /** Returns the service's id. */
+  saveAttendanceService(s: NewAttendanceService): Promise<string>;
+  deleteAttendanceService(id: string): Promise<void>;
+  /** Mark these people present (or not) at a service. */
+  setPresent(serviceId: string, personIds: string[], present: boolean): Promise<void>;
 
   // sermons
   listSermons(): Promise<Sermon[]>;
@@ -330,6 +404,9 @@ export interface Backend {
   submitPrayerRequest(r: { body: string; visibility: PrayerVisibility; is_anonymous: boolean }): Promise<void>;
   markPrayed(id: string): Promise<void>;
   markAnswered(id: string, note?: string): Promise<void>;
+  /** The author changes their request after sending it. */
+  updatePrayerRequest(id: string, r: PrayerRequestEdit): Promise<void>;
+  deletePrayerRequest(id: string): Promise<void>;
   setPrayerHidden(id: string, hidden: boolean): Promise<void>;
 
   // chat

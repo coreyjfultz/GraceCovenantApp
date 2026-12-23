@@ -11,6 +11,7 @@ import { Button, Card, Icon, Row, Txt } from './ui';
 
 export function PrayerCard({ p, mine, onChanged }: { p: PrayerRequest; mine?: boolean; onChanged?: () => void }) {
   const { colors } = useTheme();
+  const own = mine || p.is_mine;
   const { entries, addEntry } = useCloset();
   const onList = entries.find((e) => e.request_id === p.id);
   const openEntry = (id: string) => router.push({ pathname: '/closet/entry/[id]', params: { id } });
@@ -26,7 +27,7 @@ export function PrayerCard({ p, mine, onChanged }: { p: PrayerRequest; mine?: bo
     <Card style={{ marginBottom: space.md }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Txt variant="h3">{p.author_name ?? 'Anonymous'}</Txt>
-        <Txt variant="small">{timeAgo(p.created_at)}</Txt>
+        <Txt variant="small">{timeAgo(p.created_at)}{p.edited_at ? ' · edited' : ''}</Txt>
       </Row>
       {p.visibility === 'pastor' ? (
         <Row gap={4} style={{ marginTop: 4 }}>
@@ -52,8 +53,13 @@ export function PrayerCard({ p, mine, onChanged }: { p: PrayerRequest; mine?: bo
             onPress={async () => { await attempt(() => api.markPrayed(p.id)); invalidate('prayer'); onChanged?.(); }}
           />
         ) : <Txt variant="small"> </Txt>}
-        {mine && p.status === 'open' ? (
-          <Button small variant="ghost" icon="sparkles-outline" title="Mark answered" onPress={() => router.push({ pathname: '/prayer/answered', params: { id: p.id } })} />
+        {own ? (
+          <Row gap={4}>
+            <Button small variant="ghost" icon="create-outline" title="Edit" onPress={() => router.push({ pathname: '/prayer/edit', params: { id: p.id } })} />
+            {p.status === 'open' ? (
+              <Button small variant="ghost" icon="sparkles-outline" title="Mark answered" onPress={() => router.push({ pathname: '/prayer/answered', params: { id: p.id } })} />
+            ) : null}
+          </Row>
         ) : null}
       </Row>
       {p.status === 'open' ? (

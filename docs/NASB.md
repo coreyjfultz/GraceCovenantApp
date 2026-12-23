@@ -1,53 +1,59 @@
-# Adding the NASB 1995
+# The NASB 1995
 
-The KJV is public domain and is built into the app, so it works offline. The **NASB 1995 is
-copyrighted by The Lockman Foundation**, so it needs permission before it can appear in an
-app, even a free church app.
+The KJV is public domain and built into the app, so it works offline. The **NASB 1995 is
+copyrighted by The Lockman Foundation**. The app shows it by license, through the
+**YouVersion Platform**: Lockman's *Free Distribution Permission Agreement*, accepted on the
+church's app at https://platform.youversion.com and active since December 22, 2026.
 
-The app is already wired for it. Once licensed, the NASB appears as a translation choice
-in the Bible reader and Settings, with the required copyright notice under each chapter.
+It can be read and listened to. Members choose it with the **KJV / NASB 1995** button at the top of the Bible, or in Settings. The
+same button is in Bible studies and beside the text in the Sermon Workshop and the writing desk; the
+choice holds everywhere. Cross references, Strong's words and commentaries stay KJV.
 
-## Step 1 — Get permission
+## What the license asks, and how the app keeps it
 
-There are two routes. Ask Lockman which they prefer for a church app.
+| The license | The app |
+|---|---|
+| Text read through YouVersion's Platform SDK | The SDK runs in the server function `supabase/functions/bible` |
+| Free of charge, no membership fees, no third-party advertising | Always so. **Don't add ads or charge for the app** |
+| Lockman's notice and a link to www.Lockman.org in a conspicuous place | Under every chapter (`BibleNotice`), and the "NASB 1995" tag and address on verses copied or shared |
+| Copying out most or all of the Bible must be impractical | Sign-in needed; 150 chapters a person a day, and 150 to listen to |
+| Lockman is told the web addresses it appears at | **For you to do**: https://gracecovenant-church.com/webapp/ (use https://www.lockman.org/email-us/) |
+| A report, by the end of each February, of how many copies went out the year before | **For you to do**: Administration shows how many people read it |
 
-1. **API.Bible** (https://api.bible): the American Bible Society's Bible API. Lockman is
-   an API.Bible partner (https://api.bible/partners/lockman). Create a free account, add an
-   "App", and request the **NASB 1995** for it. API.Bible handles the licence request with
-   Lockman. Usage terms (verse limits, attribution and the "FUMS" usage reporting) come with it.
-2. **Directly from The Lockman Foundation** (https://www.lockman.org, "Permission to
-   Quote" → Permission to Quote Request Form). Explain it is a free, members-only app for your
-   congregation. Lockman's standing permission covers at most 1,000 verses, never a complete
-   book of the Bible, and no more than 50% of the work; a full in-app Bible goes past all of
-   these, so it needs their written permission even though the app doesn't store the text.
+YouVersion's terms add: keep the App Key secret; keep the text only as long as each answer's
+`Cache-Control` says (an hour, when this was written); no open-ended AI chat with the text, and no
+training AI on it. The Sermon Workshop gives Claude only the KJV: NASB
+verses clipped or dragged into the notes go to it as the reference alone (`withoutNasb`).
 
-## Step 2 — Connect it
+**Not offline.** Lockman's agreement allows download to a phone, but YouVersion's guide says not
+to download Bibles in bulk or store the text permanently. Ask platform-support@youversion.com, and
+keep the answer, before building offline reading. Until then search and offline reading
+stay KJV.
 
-You need the **API.Bible key** and the **Bible ID** for NASB 1995 (it looks like
-`0123456789abcdef-01`; API.Bible shows it on your app's Bibles page).
+Either side can end the license with 30 days' notice. To take the NASB out of the app, set
+`nasb1995: false` in `src/church.config.ts`; to stop it at once, empty `YOUVERSION_APP_KEY`.
 
-1. Store the key as a server secret, so it is never inside the app download:
-   ```bash
-   supabase secrets set API_BIBLE_KEY=your-key-here
-   supabase functions deploy bible
-   ```
-2. Put the Bible ID in `src/church.config.ts`:
-   ```ts
-   bible: { defaultTranslation: 'nasb1995', nasb1995BibleId: '0123456789abcdef-01' },
-   ```
-   Setting `defaultTranslation` to `'nasb1995'` makes it the default for new users.
+## Setting it up on the server
 
-That's it. The Bible tab's translation button switches between KJV and NASB95.
+The App Key is on the app's page at platform.youversion.com. After updating the server:
+
+```bash
+cd /opt/GraceCovenantApp
+bash deploy/selfhost/set-secret.sh /opt/supabase-project YOUVERSION_APP_KEY
+```
+
+It asks for the key without showing it, saves it in `.env.functions`, and restarts the functions.
+Never put the key in the app, the repository or a chat.
 
 ## How it works
 
-- `supabase/functions/bible` fetches a chapter from API.Bible with the secret key. Only
-  signed-in members can call it.
-- Under each NASB chapter the app shows Lockman's required notice for the 1995 edition, with
-  www.Lockman.org as a tappable link (`src/lib/bible/source.ts`). If Lockman's permission letter
-  gives different wording, change it there.
-- The app keeps chapters in memory while it runs and does not store copies on the device,
-  which is what most licences require. Search and offline reading stay KJV-only.
-- If your licence requires FUMS usage reporting, the function already returns the
-  `fumsToken` from API.Bible. Add the FUMS call in `src/lib/bible/source.ts` as API.Bible's
-  documentation describes.
+- The app asks the `bible` function for a chapter. The function checks the person is signed in,
+  counts the chapter (`count_nasb_chapter`, which keeps how many, never which), and asks YouVersion
+  for Bible 100 with the SDK.
+- `verses.ts` makes one line of text per verse: small capitals become capitals ("LORD", and the Old
+  Testament quoted in the New), and a space missing from the source after italics is put back.
+- YouVersion sees the church's server and the chapter asked for, not who is reading.
+- To listen, the app asks the same function with `audio: true` (counted by `count_nasb_audio`) and
+  gets a link to the chapter in YouVersion's recording, with the verse times. The device plays that
+  link itself, so YouVersion sees its internet address, as any website does. See `AUDIO_BIBLE.md`.
+- If a chapter can't be loaded, the reader says why and offers the KJV.

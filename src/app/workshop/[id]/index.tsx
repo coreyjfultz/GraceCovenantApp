@@ -37,6 +37,10 @@ function Overview() {
 
   const pr = progress(p);
   const next = nextStep(p);
+  const complete = async () => {
+    await update(p.id, (x) => ({ ...x, completed_at: new Date().toISOString() }));
+    notify('Completed', 'This preparation now sits under Completed in the Workshop. Reopen it any time.');
+  };
   const startEdit = () => {
     setDraft({ title: p.title, passage: p.passage, unit: p.unit, preach_on: p.preach_on ?? '' });
     setEditing(true);
@@ -61,9 +65,21 @@ function Overview() {
         <Txt variant="muted">
           {[p.title ? p.passage : '', p.unit ? `unit ${p.unit}` : '', p.preach_on ? `to be preached ${formatDate(parseLocalDate(p.preach_on), { weekday: true, year: true })}` : ''].filter(Boolean).join(' · ')}
         </Txt>
-        <Txt variant="small" style={{ marginTop: 6 }}>{pr.done} of {pr.total} steps finished{next ? `. Next: Step ${next.n}, ${next.title}.` : '. Ready to compile.'}</Txt>
+        {p.completed_at ? (
+          <Row style={{ marginTop: 6 }}>
+            <Icon name="checkmark-circle" size={18} color={colors.success} />
+            <Txt variant="small" color={colors.text} style={{ flex: 1 }}>Completed {formatDate(new Date(p.completed_at), { year: true })}. It is kept under Completed in the Workshop.</Txt>
+          </Row>
+        ) : (
+          <Txt variant="small" style={{ marginTop: 6 }}>{pr.done} of {pr.total} steps finished{next ? `. Next: Step ${next.n}, ${next.title}.` : '. Ready to compile. When it has been preached, Mark complete puts it under Completed.'}</Txt>
+        )}
         <Row wrap style={{ marginTop: space.md }}>
-          {next ? <Button small icon="arrow-forward" title={`Step ${next.n}`} onPress={() => router.push({ pathname: '/workshop/[id]/[step]', params: { id: p.id, step: String(next.n) } })} /> : null}
+          {p.completed_at ? (
+            <Button small variant="secondary" icon="refresh-outline" title="Reopen" onPress={() => update(p.id, (x) => ({ ...x, completed_at: null }))} />
+          ) : (
+            <Button small variant={next ? 'secondary' : 'primary'} icon="checkmark-done-outline" title="Mark complete" onPress={complete} />
+          )}
+          {next && !p.completed_at ? <Button small icon="arrow-forward" title={`Step ${next.n}`} onPress={() => router.push({ pathname: '/workshop/[id]/[step]', params: { id: p.id, step: String(next.n) } })} /> : null}
           <Button small variant={next ? 'secondary' : 'primary'} icon="create-outline" title={p.manuscript ? 'Manuscript' : 'Write the sermon'} onPress={() => router.push({ pathname: '/workshop/[id]/manuscript', params: { id: p.id } })} />
           <Button small variant="secondary" icon="search-outline" title="Study the passage" onPress={() => router.push({ pathname: '/workshop/[id]/study', params: { id: p.id } })} />
           <Button small variant="secondary" icon="print-outline" title="Compile" onPress={() => router.push({ pathname: '/workshop/[id]/compile', params: { id: p.id } })} />

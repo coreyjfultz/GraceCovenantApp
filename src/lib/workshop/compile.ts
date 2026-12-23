@@ -1,5 +1,5 @@
 /** Gathers a preparation's work into one document, a preaching-notes skeleton and a members' outline. */
-import { STATUS_LABELS, stepWork, type Prep } from './preps';
+import { divisionCount, fieldsFor, roman, STATUS_LABELS, stepWork, tentativeDivisions, USES, type Prep } from './preps';
 import { PHASES, STEPS, type StepDef } from './workbook';
 
 const f = (p: Prep, n: number, id: string) => stepWork(p, n).fields[id]?.trim() ?? '';
@@ -7,12 +7,9 @@ const short = (label: string) => label.replace(/\s*\(.*?\)\s*$/, '').replace(/[:
 
 /** The headings of Step 13's divisions, or else Step 12's tentative divisions, one per line. */
 export function divisions(p: Prep): string[] {
-  const from13 = [1, 2, 3, 4].map((i) => f(p, 13, `d${i}h`)).filter(Boolean);
+  const from13 = Array.from({ length: divisionCount(p) }, (_, i) => f(p, 13, `d${i + 1}h`)).filter(Boolean);
   if (from13.length) return from13;
-  return f(p, 12, 'divisions')
-    .split(/\n+/)
-    .map((l) => l.replace(/^\s*(?:[ivx]+|\d+)[.)]\s*|^\s*[•\-–]\s*/i, '').trim())
-    .filter(Boolean);
+  return tentativeDivisions(p);
 }
 
 /** A first draft of Step 19's one page of notes, from the work already done. */
@@ -26,17 +23,22 @@ export function notesSkeleton(p: Prep): string {
   add('Introduction', f(p, 18, 'intro'));
   const ds = divisions(p);
   ds.forEach((d, i) => {
-    lines.push('', `${['I', 'II', 'III', 'IV', 'V', 'VI'][i] ?? i + 1}. ${d}`);
+    lines.push('', `${roman(i + 1)}. ${d}`);
     const n = i + 1;
     for (const [k, label] of [['d', 'Doctrine'], ['e', 'Experience'], ['p', 'Practice']] as const) {
       const t = f(p, 13, `d${n}${k}`);
       if (t) lines.push(`   ${label}: ${t.split('\n')[0]}`);
     }
+    // The uses of this division (Step 14), applied as it is expounded.
+    for (const u of USES) {
+      const t = f(p, 14, `u${n}_${u.id}`);
+      if (t) lines.push(`   Use (${u.label.split(' /')[0].toLowerCase()}): ${t.split('\n')[0]}`);
+    }
   });
-  const uses = ['instruction', 'confutation', 'exhortation', 'dehortation', 'comfort', 'trial'].map((k) => [k, f(p, 14, k)] as const).filter(([, t]) => t);
+  const uses = USES.map((u) => [u.label, f(p, 14, u.id)] as const).filter(([, t]) => t);
   if (uses.length) {
     lines.push('', 'Uses:');
-    for (const [k, t] of uses) lines.push(`   ${k[0].toUpperCase()}${k.slice(1)}: ${t.split('\n')[0]}`);
+    for (const [label, t] of uses) lines.push(`   ${label}: ${t.split('\n')[0]}`);
   }
   const christ = f(p, 16, 'path');
   if (christ) lines.push('', `Christ: ${christ}`);
@@ -50,7 +52,7 @@ export function notesSkeleton(p: Prep): string {
 export function membersOutline(p: Prep): string {
   const prop = f(p, 10, 'proposition') || f(p, 6, 'thrust');
   const ds = divisions(p);
-  return [prop, ...ds.map((d, i) => `${['I', 'II', 'III', 'IV', 'V', 'VI'][i] ?? i + 1}. ${d}`)].filter(Boolean).join('\n');
+  return [prop, ...ds.map((d, i) => `${roman(i + 1)}. ${d}`)].filter(Boolean).join('\n');
 }
 
 export type CompiledStep = { step: StepDef; status: string; fields: { label: string; text: string }[]; clips: { text: string; source: string }[]; transcripts: string[]; photos: number };
@@ -71,7 +73,7 @@ export function compile(p: Prep): Compiled {
           return {
             step: s,
             status: STATUS_LABELS[w.status],
-            fields: s.fields.map((fd) => ({ label: short(fd.label), text: w.fields[fd.id]?.trim() ?? '' })).filter((x) => x.text),
+            fields: fieldsFor(s, p).map((fd) => ({ label: short(fd.label), text: w.fields[fd.id]?.trim() ?? '' })).filter((x) => x.text),
             clips: w.clips.map((c) => ({ text: c.text, source: c.source })),
             transcripts: w.photos.map((ph) => ph.transcript?.trim() ?? '').filter(Boolean),
             photos: w.photos.length,

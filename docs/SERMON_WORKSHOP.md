@@ -9,10 +9,25 @@ Workshop**, and only members with the **pastor** role can see it.
 - **Preparations.** Each sermon is a preparation with a text, a preaching unit, a working
   title and a date. The overview shows the workbook's 20 steps in five phases, each with its
   status.
+- **Three lists.** The Workshop lists preparations under **Working on** (some step marked or
+  written in, or some of the sermon written out), **Not started yet** (passages you have added
+  but not begun), both with the soonest Sunday first, and **Completed**. When a sermon is done,
+  **Mark complete** on its preparation moves it to Completed, which is folded away behind its
+  arrow (tap to show or hide it; the choice is remembered). A preparation with every step
+  finished, or whose Sunday has come, has a **Done** button beside it in the list that does the
+  same. Nothing moves by itself. **Reopen** puts it back.
 - **Steps.** A step has the workbook's guidance (which you can collapse), its questions as
   fields to fill in, the clips you have gathered for it, and photos of handwritten pages.
   Each step's status can be *Not started*, *In progress*, *Done*, *Done on paper* or
   *Skipped*. Nothing is locked, so you can skip any step or do it on paper.
+- **Divisions (Steps 13 and 14).** Step 13 has a set of boxes for each division (heading,
+  biblical, doctrinal, experiential, practical). It starts with as many divisions as Step 12
+  lists, or four. **Add a division** adds one; the minus by a division takes it away, and the
+  ones after it move up (if anything is written in it, you're asked first). Step 14 asks the six
+  uses (instruction, confutation, exhortation, dehortation, comfort, trial) of each division in
+  its own box, under that division's heading; the notes of trial stay at the end. Uses written
+  before this change are kept under *The whole sermon*. The first draft on Step 19 puts each
+  division's uses under it.
 - **Quick mode** shows only the steps the workbook says never to skip when time is short
   (Appendix D). The other steps stay one tap away.
 - **Tools beside your work, in the columns you choose.** The **Columns** button (top right
@@ -28,7 +43,7 @@ Workshop**, and only members with the **pastor** role can see it.
 
   | Tool | What it shows |
   |---|---|
-  | Passage | The text (KJV, or the version you have chosen). |
+  | Passage | The text. The button beside it switches between the KJV and the NASB 1995, here and everywhere in the app. |
   | Context | The whole chapter, with the text and the unit marked. |
   | Words | Original-language word study (Strong's). |
   | Cross references | Cross references for the text. |
