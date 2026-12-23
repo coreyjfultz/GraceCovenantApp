@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,318 of 9,710 pages, 247,123 corrections.  
-**Still to read:** 52 books, 1,384 pages.
+**Done:** 8,335 of 9,710 pages, 247,236 corrections.  
+**Still to read:** 51 books, 1,360 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-305 parts, 3,976 pages, 81,918 corrections
+306 parts, 3,993 pages, 82,031 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -549,6 +549,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Autobiography of William Jay — William Jay | 29 | 1,661 |
 | The Belgic Confession — Guido de Brès | 2 | 7 |
 | The Blessedness of the Righteous — John Howe | 18 | 212 |
+| The Bondage of the Will — Martin Luther | 17 | 113 |
 | The Bruised Reed — Richard Sibbes | 6 | 122 |
 | The Canons of Dort, with the Rejection of Errors — Synod of Dort | 2 | 2 |
 | The Cause of God and Truth — John Gill | 46 | 3,613 |
@@ -688,7 +689,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
-- The Bondage of the Will — Martin Luther (10 pages)
 - Table Talk — Martin Luther (20 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
@@ -707,7 +707,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons, Volume 1: Sermons on Public Occasions, 1646–1652 — John Owen (20 pages)
 - Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen (17 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
-- The Grace and Duty of Being Spiritually Minded — John Owen (17 pages)
+- The Grace and Duty of Being Spiritually Minded — John Owen (3 pages)
 - Letters of Samuel Rutherford, Volume 1 — Samuel Rutherford (21 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)
