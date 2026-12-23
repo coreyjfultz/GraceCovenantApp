@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,867 of 9,710 pages, 254,039 corrections.  
-**Still to read:** 25 books, 834 pages.
+**Done:** 8,891 of 9,710 pages, 254,312 corrections.  
+**Still to read:** 24 books, 818 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-332 parts, 4,525 pages, 88,834 corrections
+333 parts, 4,549 pages, 89,107 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -621,6 +621,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | The Life of Faith, Volume 1 — Richard Baxter | 18 | 120 |
 | The Life of Faith, Volume 2 — Richard Baxter | 17 | 134 |
 | The Life of God in the Soul of Man — Henry Scougal | 4 | 33 |
+| The Lord’s Prayer — Thomas Watson | 24 | 273 |
 | The Marrow of Modern Divinity, with Notes by Thomas Boston — Edward Fisher | 24 | 825 |
 | The Marrow of Sacred Divinity — William Ames | 18 | 298 |
 | The Method of Grace, Volume 1 — John Flavel | 19 | 505 |
@@ -716,5 +717,4 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Doctrine of Justification by Faith — John Owen (30 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Practical Religion — J. C. Ryle (24 pages)
-- The Lord’s Prayer — Thomas Watson (16 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)

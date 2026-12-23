@@ -454,7 +454,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "watson-duty-of-self-denial": {"path":"library/watson-duty-of-self-denial.0a0ebbbb65.book","bytes":50806},
   "watson-godly-mans-picture": {"path":"library/watson-godly-mans-picture.ed6e8f06c8.book","bytes":429165},
   "watson-lords-supper": {"path":"library/watson-lords-supper.fbf50dbf5b.book","bytes":155015},
-  "watson-lords-prayer": {"path":"library/watson-lords-prayer.14bc0a82bc.book","bytes":951607},
+  "watson-lords-prayer": {"path":"library/watson-lords-prayer.22d7473442.book","bytes":951609},
   "watson-mischief-of-sin": {"path":"library/watson-mischief-of-sin.ac712ed06f.book","bytes":86399},
   "ten-commandments": {"path":"library/ten-commandments.4cae949aa0.book","bytes":689113},
   "wilcox-choice-drop-of-honey": {"path":"library/wilcox-choice-drop-of-honey.3b692f8a9f.book","bytes":34964},
