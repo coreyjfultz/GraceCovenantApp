@@ -284,7 +284,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "owen-sacramental-discourses": {"path":"library/owen-sacramental-discourses.a06d01031e.book","bytes":295856},
   "owen-sermons-1": {"path":"library/owen-sermons-1.45fef84265.book","bytes":768369},
   "owen-sermons-2": {"path":"library/owen-sermons-2.c66173c6eb.book","bytes":669044},
-  "owen-sermons-3": {"path":"library/owen-sermons-3.5145ea9aca.book","bytes":1002912},
+  "owen-sermons-3": {"path":"library/owen-sermons-3.af103e4e1c.book","bytes":1002886},
   "owen-sermons-4": {"path":"library/owen-sermons-4.b3ff920f3c.book","bytes":588862},
   "owen-death-of-death": {"path":"library/owen-death-of-death.eefce88621.book","bytes":845823},
   "owen-justification": {"path":"library/owen-justification.7d07860fe7.book","bytes":1199592},

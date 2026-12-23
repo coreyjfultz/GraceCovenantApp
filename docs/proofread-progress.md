@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,963 of 9,710 pages, 255,216 corrections.  
-**Still to read:** 21 books, 746 pages.
+**Done:** 8,988 of 9,710 pages, 255,331 corrections.  
+**Still to read:** 20 books, 699 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-336 parts, 4,621 pages, 90,011 corrections
+337 parts, 4,646 pages, 90,126 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -551,6 +551,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Sermons on Titus 2:11–14 — Thomas Manton | 22 | 47 |
 | Sermons, Volume 1: Sermons on Public Occasions, 1646–1652 — John Owen | 20 | 124 |
 | Sermons, Volume 2: Sermons on Public Occasions, 1652–1680 — John Owen | 17 | 106 |
+| Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen | 25 | 115 |
 | Sermons, Volume 4: Posthumous Sermons of 1756 and 1854 — John Owen | 15 | 153 |
 | Sin, the Plague of Plagues (The Sinfulness of Sin) — Ralph Venning | 14 | 204 |
 | Spiritual Perfection Unfolded and Enforced — William Bates | 15 | 126 |
@@ -711,10 +712,9 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
-- A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
+- A Practical Exposition of Isaiah 53 — Thomas Manton (4 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - Sermons on Psalm 119, Volume 1 (Verses 1–32) — Thomas Manton (28 pages)
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
-- Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
