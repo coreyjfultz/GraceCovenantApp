@@ -322,7 +322,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "luther-christian-liberty": {"path":"library/luther-christian-liberty.b816230587.book","bytes":100985},
   "luther-babylonian-captivity": {"path":"library/luther-babylonian-captivity.f936edd0f1.book","bytes":246005},
   "luther-sermons": {"path":"library/luther-sermons.44af95dfa5.book","bytes":172434},
-  "luther-table-talk": {"path":"library/luther-table-talk.e4ba944faa.book","bytes":776304},
+  "luther-table-talk": {"path":"library/luther-table-talk.f858357d24.book","bytes":776311},
   "luther-bondage-of-the-will": {"path":"library/luther-bondage-of-the-will.278bed8186.book","bytes":680916},
   "luther-epistles-of-peter-and-jude": {"path":"library/luther-epistles-of-peter-and-jude.c3f2c63330.book","bytes":469027},
   "luther-large-catechism": require("./library/luther-large-catechism.book"),

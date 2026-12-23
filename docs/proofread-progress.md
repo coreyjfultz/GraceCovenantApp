@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,499 of 9,710 pages, 249,288 corrections.  
-**Still to read:** 42 books, 1,200 pages.
+**Done:** 8,519 of 9,710 pages, 249,496 corrections.  
+**Still to read:** 41 books, 1,176 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-315 parts, 4,157 pages, 84,083 corrections
+316 parts, 4,177 pages, 84,291 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -544,6 +544,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Summary of Christian Doctrine — Louis Berkhof | 6 | 214 |
 | Systematic Theology, Volume I, Part A: Introduction — Charles Hodge | 13 | 91 |
 | Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge | 11 | 104 |
+| Table Talk — Martin Luther | 20 | 208 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
 | The Annals of the Poor — Legh Richmond | 8 | 26 |
 | The Anxious Inquirer after Salvation Directed and Encouraged — John Angell James | 6 | 403 |
@@ -690,11 +691,10 @@ Each book is read line by line, page by page, and then its corrections are writt
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
 - Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge (29 pages)
-- Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge (20 pages)
+- Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge (6 pages)
 - Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge (27 pages)
 - Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (44 pages)
 - The Scots Worthies — John Howie (35 pages)
-- Table Talk — Martin Luther (10 pages)
 - A Practical Exposition of Isaiah 53 — Thomas Manton (26 pages)
 - A Practical Commentary on the Epistle of James — Thomas Manton (40 pages)
 - A Practical Exposition of the Lord’s Prayer — Thomas Manton (21 pages)
