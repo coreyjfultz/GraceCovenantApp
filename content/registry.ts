@@ -304,7 +304,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "edwards-history-of-redemption-2": {"path":"library/edwards-history-of-redemption-2.885310f290.book","bytes":409492},
   "edwards-religious-affections": {"path":"library/edwards-religious-affections.b8c83e20cd.book","bytes":889166},
   "edwards-charity-and-its-fruits": {"path":"library/edwards-charity-and-its-fruits.caf8824b02.book","bytes":619452},
-  "edwards-freedom-of-the-will": {"path":"library/edwards-freedom-of-the-will.ebd03cc120.book","bytes":716918},
+  "edwards-freedom-of-the-will": {"path":"library/edwards-freedom-of-the-will.a55e81c2ae.book","bytes":716699},
   "edwards-resolutions-and-personal-narrative": {"path":"library/edwards-resolutions-and-personal-narrative.9d491d89b0.book","bytes":123598},
   "edwards-sermons": {"path":"library/edwards-sermons.d76cf7e7a5.book","bytes":297924},
   "edwards-end-of-creation": {"path":"library/edwards-end-of-creation.f5e8c3231b.book","bytes":228282},

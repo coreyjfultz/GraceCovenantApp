@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,369 of 9,710 pages, 247,440 corrections.  
-**Still to read:** 49 books, 1,333 pages.
+**Done:** 8,387 of 9,710 pages, 247,798 corrections.  
+**Still to read:** 48 books, 1,316 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-308 parts, 4,027 pages, 82,235 corrections
+309 parts, 4,045 pages, 82,593 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -461,6 +461,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Expository Discourses on 1 Peter, Part 3 (Discourses XVII–XXIV) — John Brown (of Edinburgh) | 19 | 548 |
 | Faith and Life — B. B. Warfield | 16 | 221 |
 | Fisher’s Catechism: The Assembly’s Shorter Catechism Explained — James Fisher and Ebenezer Erskine | 27 | 894 |
+| Freedom of the Will — Jonathan Edwards | 18 | 358 |
 | God's Goodness Vindicated — Richard Baxter | 2 | 12 |
 | God’s Way of Peace — Horatius Bonar | 5 | 45 |
 | Gospel Grounds and Evidences of the Faith of God’s Elect — John Owen | 4 | 5 |
@@ -678,7 +679,6 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Institutes of the Christian Religion, Book II: The Knowledge of God the Redeemer — John Calvin (19 pages)
 - Institutes of the Christian Religion, Book III: The Way of Receiving the Grace of Christ — John Calvin (30 pages)
 - Institutes of the Christian Religion, Book IV: The Holy Catholic Church — John Calvin (31 pages)
-- Freedom of the Will — Jonathan Edwards (11 pages)
 - The Life and Diary of David Brainerd — Jonathan Edwards (28 pages)
 - The Great Christian Doctrine of Original Sin Defended — Jonathan Edwards (19 pages)
 - A Treatise Concerning Religious Affections — Jonathan Edwards (23 pages)
@@ -713,7 +713,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Holiness — J. C. Ryle (23 pages)
 - Practical Religion — J. C. Ryle (24 pages)
 - Spurgeon on Prayer: Sermons — C. H. Spurgeon (20 pages)
-- The Ten Commandments — Thomas Watson (18 pages)
+- The Ten Commandments — Thomas Watson (12 pages)
 - The Beatitudes — Thomas Watson (18 pages)
 - The Lord’s Prayer — Thomas Watson (24 pages)
 - Selected Sermons, Volume 1 — George Whitefield (24 pages)
