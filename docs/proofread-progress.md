@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 8,752 of 9,710 pages, 252,980 corrections.  
-**Still to read:** 30 books, 938 pages.
+**Done:** 8,775 of 9,710 pages, 253,253 corrections.  
+**Still to read:** 29 books, 914 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-327 parts, 4,410 pages, 87,775 corrections
+328 parts, 4,433 pages, 88,048 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -389,6 +389,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | A Method for Prayer — Matthew Henry | 10 | 690 |
 | A Plea for the Godly — Thomas Watson | 3 | 22 |
 | A Practical Exposition of the Lord’s Prayer — Thomas Manton | 21 | 266 |
+| A Practical Exposition upon Psalm 130 — John Owen | 23 | 273 |
 | A Puritan Catechism — C. H. Spurgeon | 1 | 2 |
 | A Saint Indeed, or Keeping the Heart — John Flavel | 7 | 108 |
 | A Simple Way to Pray — Martin Luther | 2 | 14 |
@@ -709,8 +710,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 - Sermons on Psalm 119, Volume 5 (Verses 113–141) — Thomas Manton (29 pages)
 - A Discourse Concerning the Holy Spirit — John Owen (47 pages)
 - The Doctrine of Justification by Faith — John Owen (30 pages)
-- A Practical Exposition upon Psalm 130 — John Owen (4 pages)
-- The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (23 pages)
+- The Doctrine of the Saints’ Perseverance, Volume 1 — John Owen (3 pages)
 - Sermons, Volume 3: Posthumous Sermons of 1690 and 1721 — John Owen (25 pages)
 - Letters of Samuel Rutherford, Volume 2 — Samuel Rutherford (23 pages)
 - Holiness — J. C. Ryle (23 pages)

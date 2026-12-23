@@ -259,7 +259,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "owen-holy-spirit": {"path":"library/owen-holy-spirit.06c10b4362.book","bytes":1863200},
   "owen-display-of-arminianism": {"path":"library/owen-display-of-arminianism.8800347aea.book","bytes":347672},
   "owen-divine-justice": {"path":"library/owen-divine-justice.d5f36b978a.book","bytes":405589},
-  "owen-psalm-130": {"path":"library/owen-psalm-130.7a6fc6f1ec.book","bytes":922983},
+  "owen-psalm-130": {"path":"library/owen-psalm-130.8d13b2ffaa.book","bytes":922986},
   "owen-dominion-of-sin-and-grace": {"path":"library/owen-dominion-of-sin-and-grace.06ddc52680.book","bytes":167655},
   "owen-hebrews-1-1": {"path":"library/owen-hebrews-1-1.081bf37789.book","bytes":808186},
   "owen-hebrews-1-2": {"path":"library/owen-hebrews-1-2.71cc24a2f2.book","bytes":780344},
