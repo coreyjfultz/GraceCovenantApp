@@ -5,7 +5,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClosetCard } from '@/components/closet/parts';
 import { DeskCard } from '@/components/pastoral/parts';
-import { ServeCard } from '@/components/serve/parts';
+import { ServeCard, SignedUpCard } from '@/components/serve/parts';
+import { TasksCard } from '@/components/tasks/parts';
 import { Card, Group, Icon, ListItem, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
 import { openBible } from '@/lib/bible/state';
@@ -101,7 +102,9 @@ export default function Home() {
         ) : null}
 
         {isPastor ? <DeskCard /> : null}
+        <TasksCard />
         <ServeCard />
+        <SignedUpCard />
         <ClosetCard />
 
         {services.length ? (

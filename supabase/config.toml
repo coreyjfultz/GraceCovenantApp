@@ -5,6 +5,9 @@ project_id = "grace-covenant-app"
 [functions.daily-verse]
 verify_jwt = false   # called by the scheduler with x-cron-secret
 
+[functions.reminders]
+verify_jwt = false   # called by the scheduler with x-cron-secret
+
 [functions.notify]
 verify_jwt = false   # called by database webhooks with x-webhook-secret
 

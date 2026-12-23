@@ -53,7 +53,10 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 - **Events & calendar**: month calendar with weekly services, event details and RSVP with guests and capacity.
 - **Serve**: members sign up for needs (once or repeating), see their own serving schedule,
   answer when an admin puts them on, and promise supplies the church needs. Admins get a
-  serving-schedule dashboard. See `docs/SERVING.md`. Also **giving** and **resources**.
+  serving-schedule dashboard, and choose one or several reminders for each date. See
+  `docs/SERVING.md`. Also **giving** and **resources**.
+- **Tasks** (pastor and admins): to-do lists (Church, Sermon, Home, your own) with dates,
+  reminders and repeats, and tasks given to members, who check them off. See `docs/TASKS.md`.
 - **Prayer requests**: always sent to the pastor. The member chooses whether the church
   prayer list sees it too, optionally anonymously, or keeps it to themselves in their prayer
   closet. "I prayed" counts and answered-prayer reports. The member can edit a request after

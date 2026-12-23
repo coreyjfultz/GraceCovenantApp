@@ -2,9 +2,10 @@
  * Demo backend — the whole app works with sample data until Supabase is connected.
  * Anything you add while trying the app is saved on this device only.
  */
+import { parseLocalDate, toYMD } from '../format';
 import { getJSON, setJSON } from '../storage';
 import type {
-  AttendanceService, Backend, ChurchEvent, Household, HouseholdMember, CustomRole, MemberRole, Permission, Conversation, EventSignup, LiveDestination, LiveSettings, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, VolunteerOpportunity,
+  AttendanceService, Backend, ChurchEvent, Household, HouseholdMember, CustomRole, MemberRole, Permission, Conversation, EventSignup, LiveDestination, LiveSettings, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, Task, VolunteerOpportunity,
 } from './types';
 
 const ME = 'demo-me';
@@ -60,6 +61,7 @@ type DB = {
   reports: (MessageReport & { open: boolean })[];
   households: Household[];
   attendance: AttendanceService[];
+  tasks: Task[];
 };
 
 type DemoSignup = { user_id: string; status: ServeStatus; assigned: boolean };
@@ -135,8 +137,22 @@ function seed(): DB {
     { id: 'r6', title: 'Monergism', category: 'Sermons & Teaching', url: 'https://www.monergism.com', description: 'Reformed books, articles and Puritan works.' },
     { id: 'r7', title: 'Family Worship Guide', category: 'Family Worship', url: 'https://example.org/family-worship' },
   ];
-  return { role: 'pastor', profiles, sermons, events, opportunities, supplies, prayers, conversations, messages, reads: {}, resources, blocks: [], reports: [], ...seedDirectory() };
+  return { role: 'pastor', profiles, sermons, events, opportunities, supplies, prayers, conversations, messages, reads: {}, resources, blocks: [], reports: [], tasks: seedTasks(), ...seedDirectory() };
 }
+
+function seedTasks(): Task[] {
+  const task = (id: string, title: string, list: string, day: number | null, more: Partial<Task> = {}): Task => ({
+    id, title, list, notes: '', due: day == null ? null : toYMD(new Date(at(day, 12))), reminders: ['0d'], remind_time: '08:00', repeat: 'none', created_by: ME, assigned_to: null, done_at: null, created_at: at(-2, 9), ...more,
+  });
+  return [
+    task('t1', 'Send the bulletin to the printer', 'Church', 0, { repeat: 'weekly' }),
+    task('t2', 'Outline Romans 6:1–11', 'Sermon', 1),
+    task('t3', 'Order communion cups', 'Church', 5, { assigned_to: 'p-1', reminders: ['3d', '1d'], notes: 'Two boxes, the plastic kind that fits our trays.' }),
+    task('t4', 'Fix the back gate', 'Home', null),
+    task('t5', 'Look over the missions budget', 'Church', 3, { created_by: 'p-pastor', assigned_to: ME }),
+  ];
+}
+
 
 /** Sample families for the church directory, and some weeks of attendance (docs/DIRECTORY.md). */
 function seedDirectory(): Pick<DB, 'households' | 'attendance'> {
@@ -210,6 +226,7 @@ export function createDemoBackend(): Backend {
       db.supplies ??= seed().supplies;
       db.blocks ??= [];
       db.reports ??= [];
+      db.tasks ??= seedTasks();
       if (!db.households || !db.attendance) Object.assign(db, seedDirectory());
       signedIn = await getJSON('demo-signed-in', true);
     }
@@ -523,6 +540,42 @@ export function createDemoBackend(): Backend {
       const mine = db!.opportunities.find((x) => x.id === opportunityId)?.signups.find((x) => x.user_id === ME);
       if (!mine) throw new Error('You aren’t on the schedule for this.');
       mine.status = yes ? 'confirmed' : 'declined';
+      save();
+    },
+
+    async listTasks() {
+      await load();
+      return structuredClone(db!.tasks)
+        .filter((t) => t.created_by === ME || t.assigned_to === ME)
+        .sort((a, b) => (a.due ?? '9').localeCompare(b.due ?? '9') || a.created_at.localeCompare(b.created_at))
+        .map((t) => ({ ...t, creator_name: name(t.created_by), assignee_name: t.assigned_to ? name(t.assigned_to) : undefined }));
+    },
+    async saveTask({ id, ...t }) {
+      await load();
+      requireAdmin();
+      const row = { ...t, assigned_to: t.assigned_to === ME ? null : t.assigned_to, repeat: t.due ? t.repeat : ('none' as const) };
+      if (id) Object.assign(db!.tasks.find((x) => x.id === id && x.created_by === ME) ?? {}, row);
+      else db!.tasks.push({ ...row, id: uid(), created_by: ME, done_at: null, created_at: now() });
+      save();
+    },
+    async setTaskDone(id, done) {
+      await load();
+      const t = db!.tasks.find((x) => x.id === id);
+      if (!t) return;
+      if (done && t.repeat !== 'none' && t.due) {
+        const d = parseLocalDate(t.due);
+        do {
+          if (t.repeat === 'monthly') d.setMonth(d.getMonth() + 1);
+          else d.setDate(d.getDate() + (t.repeat === 'daily' ? 1 : 7));
+        } while (toYMD(d) <= toYMD(new Date()));
+        t.due = toYMD(d);
+        t.last_done_at = now();
+      } else t.done_at = done ? now() : null;
+      save();
+    },
+    async deleteTask(id) {
+      await load();
+      db!.tasks = db!.tasks.filter((t) => !(t.id === id && t.created_by === ME));
       save();
     },
 

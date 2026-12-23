@@ -3,12 +3,14 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Allowed } from '@/components/MemberGate';
+import { ReminderPicker } from '@/components/ReminderPicker';
 import { FillPill, MemberPicker, statusWord, StatusIcon, whenLabel } from '@/components/serve/parts';
 import { Button, Card, Chip, Field, Group, IconButton, Row, Screen, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { api, type NewOpportunity, type VolunteerOpportunity } from '@/lib/data';
 import { attempt, confirm, notify } from '@/lib/dialogs';
 import { formatDate, localDateTimeToISO, parseLocalDate, toYMD } from '@/lib/format';
 import { newId } from '@/lib/notes';
+import { DEFAULT_REMIND_TIME, DEFAULT_REMINDERS } from '@/lib/reminders';
 import { space, useTheme } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
 
@@ -55,6 +57,8 @@ function Editor({ o }: { o?: VolunteerOpportunity }) {
   const [repeat, setRepeat] = useState<Repeat>('once');
   const [times, setTimes] = useState('8');
   const [later, setLater] = useState(false);
+  const [reminders, setReminders] = useState(o?.reminders ?? DEFAULT_REMINDERS);
+  const [remindTime, setRemindTime] = useState(o?.remind_time ?? DEFAULT_REMIND_TIME);
   const [busy, setBusy] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const ok = /^\d{4}-\d{2}-\d{2}$/.test(f.date) && /^\d{1,2}:\d{2}$/.test(f.time);
@@ -63,7 +67,7 @@ function Editor({ o }: { o?: VolunteerOpportunity }) {
   const save = async () => {
     if (!ok) return notify('When?', 'Use a date like 2026-03-15 and a time like 10:30.');
     setBusy(true);
-    const fields = { title: f.title.trim(), ministry: f.ministry.trim() || null, location: f.location.trim() || null, description: f.description.trim() || null, slots: Math.max(1, Number(f.slots) || 1) };
+    const fields = { title: f.title.trim(), ministry: f.ministry.trim() || null, location: f.location.trim() || null, description: f.description.trim() || null, slots: Math.max(1, Number(f.slots) || 1), reminders, remind_time: remindTime };
     const done = await attempt(async () => {
       if (o) {
         await api.saveOpportunity({ ...fields, id: o.id, starts_at: localDateTimeToISO(f.date, f.time), ends_at: o.ends_at ?? null, series_id: o.series_id ?? null, others: o.others ?? [] });
@@ -89,8 +93,8 @@ function Editor({ o }: { o?: VolunteerOpportunity }) {
         {MINISTRIES.map((m) => <Chip key={m} label={m} selected={f.ministry === m} onPress={() => set('ministry')(m)} />)}
       </Row>
       <Row gap={space.md}>
-        <Field label={o ? 'Date' : 'First date'} value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" style={{ minWidth: 150 }} />
-        <Field label="Time" value={f.time} onChangeText={set('time')} placeholder="10:30" style={{ minWidth: 100 }} />
+        <Field label={o ? 'Date' : 'First date'} value={f.date} onChangeText={set('date')} placeholder="YYYY-MM-DD" style={{ flex: 3, minWidth: 0 }} />
+        <Field label="Time" value={f.time} onChangeText={set('time')} placeholder="10:30" style={{ flex: 2, minWidth: 0 }} />
       </Row>
       {!o ? (
         <>
@@ -110,9 +114,10 @@ function Editor({ o }: { o?: VolunteerOpportunity }) {
       <Field label="Where (optional)" value={f.location} onChangeText={set('location')} placeholder="Nursery, Fellowship Hall…" />
       <Field label="People needed" value={f.slots} onChangeText={set('slots')} keyboardType="number-pad" />
       <Field label="Details" value={f.description} onChangeText={set('description')} multiline placeholder="What to do, what to bring, who to ask" />
+      <ReminderPicker value={reminders} time={remindTime} onChange={setReminders} onTime={setRemindTime} choices={['14d', '7d', '3d', '1d', '2h']} hint={dates.length > 1 ? 'Everyone serving gets these before each date.' : 'Everyone serving gets these, and anyone who hasn’t answered yet.'} />
       {o?.series_id ? (
         <Group style={{ marginBottom: space.lg }}>
-          <ToggleRow label="Also change the later dates" hint="The name, ministry, place, details and number of people, for this date and every later one. Their dates and people stay as they are." value={later} onChange={setLater} last />
+          <ToggleRow label="Also change the later dates" hint="The name, ministry, place, details, number of people and reminders, for this date and every later one. Their dates and people stay as they are." value={later} onChange={setLater} last />
         </Group>
       ) : null}
       <Button title={o ? 'Save' : dates.length > 1 ? `Add ${dates.length} dates` : 'Add'} icon="checkmark" disabled={!f.title.trim() || busy} loading={busy} onPress={save} />

@@ -8,7 +8,8 @@
 #   1. creates .env.functions (the functions' secrets) if it doesn't exist yet,
 #   2. copies the app's server functions into Supabase and enables the church override,
 #   3. applies any database migrations not applied before,
-#   4. (re)creates the notification hooks (prayer, messages, serving, new members) and the daily-verse schedule,
+#   4. (re)creates the notification hooks (prayer, messages, serving, tasks, new members) and the
+#      daily-verse and reminder schedules,
 #   5. restarts sign-in, so it picks up the church's email wording (docker-compose.church.yml),
 #   6. updates live streaming, if it has been turned on (install-live.sh).
 set -euo pipefail
@@ -65,7 +66,7 @@ for f in "$REPO"/supabase/migrations/*.sql; do
   { echo "begin;"; cat "$f"; echo; echo "insert into church_admin.migrations (name) values ('$name');"; echo "commit;"; } | "${PSQL[@]}"
 done
 
-# ── 4. Notification hooks and the daily-verse schedule ─────────────────────────────────────
+# ── 4. Notification hooks, and the daily-verse and reminder schedules ──────────────────────
 # The database calls the functions service directly on the internal Docker network.
 FN=http://functions:9000
 "${PSQL[@]}" <<SQL
@@ -127,6 +128,33 @@ create trigger church_notify_member after insert or update of approved, role on 
 drop trigger if exists church_notify_confirmed on auth.users;
 create trigger church_notify_confirmed after update of email_confirmed_at on auth.users
   for each row execute function church_admin.notify_member();
+
+-- Tasks: to the person one is given to, and to whoever gave it when they check it off.
+create or replace function church_admin.notify_task() returns trigger
+language plpgsql security definer set search_path = public as \$f\$
+declare kind text;
+begin
+  if new.assigned_to is null then return new; end if;
+  if tg_op = 'INSERT' or new.assigned_to is distinct from old.assigned_to then kind := 'task_assigned';
+  elsif auth.uid() = new.assigned_to and ((old.done_at is null and new.done_at is not null) or new.last_done_at is distinct from old.last_done_at) then kind := 'task_done';
+  end if;
+  if kind is not null then
+    perform net.http_post(
+      url := '$FN/notify',
+      body := jsonb_build_object('type', 'INSERT', 'table', kind, 'record', jsonb_build_object('id', new.id)),
+      headers := '{"Content-Type":"application/json","x-webhook-secret":"$WEBHOOK_SECRET"}'::jsonb);
+  end if;
+  return new;
+end \$f\$;
+
+drop trigger if exists church_notify_task on public.tasks;
+create trigger church_notify_task after insert or update on public.tasks
+  for each row execute function church_admin.notify_task();
+
+-- Reminders for serving, events and tasks: whatever is due, every ten minutes.
+select cron.unschedule(jobid) from cron.job where jobname = 'reminders';
+select cron.schedule('reminders', '*/10 * * * *',
+  \$\$ select net.http_post(url := '$FN/reminders', headers := '{"x-cron-secret":"$CRON_SECRET"}'::jsonb) \$\$);
 
 -- 10:30 UTC is 6:30 AM Eastern in winter. Change the time here, then run this script again.
 select cron.unschedule(jobid) from cron.job where jobname = 'daily-verse';

@@ -6,7 +6,8 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
-import type { Backend, ChurchEvent, CustomRole, MemberRole, Permission, LiveDestination, LiveNow, LiveSettings, LiveStatus, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, VolunteerOpportunity } from './types';
+import { toYMD } from '../format';
+import type { Backend, ChurchEvent, CustomRole, MemberRole, Permission, LiveDestination, LiveNow, LiveSettings, LiveStatus, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, Task, VolunteerOpportunity } from './types';
 
 const PREP_BUCKET = 'sermon-prep';
 
@@ -38,7 +39,17 @@ function check(res: { data: any; error: { message: string } | null }): any {
   return res.data;
 }
 
+/** Save with the reminders; without them on a church server that isn't updated yet. */
+async function withReminders(rows: any, save: (rows: any) => PromiseLike<{ data: any; error: { message: string; code?: string } | null }>) {
+  const res = await save(rows);
+  if (res.error?.code !== 'PGRST204' || !/remind/.test(res.error.message)) return check(res);
+  const strip = ({ reminders: _r, remind_time: _t, ...rest }: any) => rest;
+  return check(await save(Array.isArray(rows) ? rows.map(strip) : strip(rows)));
+}
+
 export function createSupabaseBackend(sb: SupabaseClient): Backend {
+  /** This device's push token, once registered. */
+  let device: string | null = null;
   const uid = async () => (await sb.auth.getSession()).data.session?.user.id ?? null;
   const requireUid = async () => {
     const id = await uid();
@@ -128,6 +139,9 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       return { needsConfirmation: !data.session };
     },
     async signOut() {
+      // This phone's notifications were theirs (tasks, private messages): stop them.
+      if (device) await sb.from('push_tokens').delete().eq('token', device).then(() => {}, () => {});
+      device = null;
       await sb.auth.signOut();
     },
     async sendPasswordCode(email) {
@@ -264,7 +278,7 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       return { ...e, my_signup: data ?? null };
     },
     async saveEvent({ id, signup_count: _c, my_signup: _m, ...e }: any) {
-      check(id ? await sb.from('events').update(e).eq('id', id) : await sb.from('events').insert(e));
+      await withReminders(e, (row) => (id ? sb.from('events').update(row).eq('id', id) : sb.from('events').insert(row)));
     },
     async deleteEvent(id) {
       check(await sb.from('events').delete().eq('id', id));
@@ -308,13 +322,13 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       }) as VolunteerOpportunity[];
     },
     async saveOpportunity({ id, filled: _f, i_signed_up: _i, my_status: _m, volunteers: _v, people: _p, ...o }: any) {
-      check(id ? await sb.from('volunteer_opportunities').update(o).eq('id', id) : await sb.from('volunteer_opportunities').insert(o));
+      await withReminders(o, (row) => (id ? sb.from('volunteer_opportunities').update(row).eq('id', id) : sb.from('volunteer_opportunities').insert(row)));
     },
     async addOpportunities(list) {
-      if (list.length) check(await sb.from('volunteer_opportunities').insert(list));
+      if (list.length) await withReminders(list, (rows) => sb.from('volunteer_opportunities').insert(rows));
     },
     async updateSeries(seriesId, fromISO, patch) {
-      check(await sb.from('volunteer_opportunities').update(patch).eq('series_id', seriesId).gte('starts_at', fromISO));
+      await withReminders(patch, (p) => sb.from('volunteer_opportunities').update(p).eq('series_id', seriesId).gte('starts_at', fromISO));
     },
     async deleteSeries(seriesId, fromISO) {
       check(await sb.from('volunteer_opportunities').delete().eq('series_id', seriesId).gte('starts_at', fromISO));
@@ -338,6 +352,29 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     },
     async answerServing(opportunityId, yes) {
       check(await sb.rpc('answer_serving', { opportunity: opportunityId, yes }));
+    },
+
+    async listTasks() {
+      if (!(await uid())) return [];
+      const since = new Date(Date.now() - 60 * 86400000).toISOString();
+      const res = await sb
+        .from('tasks')
+        .select('*, creator:profiles!tasks_created_by_fkey(full_name), assignee:profiles!tasks_assigned_to_fkey(full_name)')
+        .or(`done_at.is.null,done_at.gte.${since}`)
+        .order('due', { nullsFirst: false })
+        .order('created_at');
+      if (res.error?.code === 'PGRST205') throw new Error('Tasks need the church server’s next update.');
+      return (check(res) as any[]).map(({ creator, assignee, ...t }) => ({ ...t, creator_name: creator?.full_name, assignee_name: assignee?.full_name })) as Task[];
+    },
+    async saveTask({ id, ...t }) {
+      const row = { title: t.title, notes: t.notes, list: t.list, due: t.due, reminders: t.reminders, remind_time: t.remind_time, repeat: t.repeat, assigned_to: t.assigned_to };
+      check(id ? await sb.from('tasks').update(row).eq('id', id) : await sb.from('tasks').insert(row));
+    },
+    async setTaskDone(id, done) {
+      check(await sb.rpc('task_done', { task: id, done, today: toYMD(new Date()) }));
+    },
+    async deleteTask(id) {
+      check(await sb.from('tasks').delete().eq('id', id));
     },
 
     async listSupplyNeeds(includeClosed) {
@@ -690,7 +727,11 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async registerPushToken(token, platform) {
       const me = await uid();
       if (!me) return;
-      await sb.from('push_tokens').upsert({ token, user_id: me, platform, updated_at: new Date().toISOString() }, { onConflict: 'token' });
+      const res = await sb.rpc('register_push_token', { device_token: token, device_platform: platform });
+      // A church server that isn't updated yet.
+      if (res.error?.code === 'PGRST202') check(await sb.from('push_tokens').upsert({ token, user_id: me, platform, updated_at: new Date().toISOString() }, { onConflict: 'token' }));
+      else check(res);
+      device = token;
     },
   };
 }

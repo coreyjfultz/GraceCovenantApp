@@ -68,16 +68,25 @@ export async function scheduleDailyVerseReminders(enabled: boolean, hhmm: string
   return true;
 }
 
-/** Registers this device for church push notifications (new messages, prayer requests for the pastor, announcements). */
-export async function registerForPush() {
-  if (!supported || !Device.isDevice) return;
-  if (!(await ensurePermission())) return;
+let registration: Promise<boolean> = Promise.resolve(false);
+/** Whether the church's server can send this device notifications (settled once registering has finished). */
+export const pushRegistered = () => registration;
+
+/** Registers this device for church push notifications (new messages, reminders, prayer requests for the pastor). */
+export function registerForPush() {
+  registration = register();
+  return registration;
+}
+
+async function register() {
+  if (!supported || !Device.isDevice) return false;
   const projectId = Constants?.expoConfig?.extra?.eas?.projectId ?? Constants?.easConfig?.projectId;
-  if (!projectId) return; // set after running `eas init`
   try {
+    if (!(await ensurePermission()) || !projectId) return false; // the project ID is set after running `eas init`
     const { data } = await Notifications.getExpoPushTokenAsync({ projectId });
     await api.registerPushToken(data, Platform.OS);
+    return true;
   } catch {
-    // Not fatal — the app works without push.
+    return false; // Not fatal — the app works without push.
   }
 }

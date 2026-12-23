@@ -5,9 +5,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Pill } from '@/components/pastoral/parts';
 import { Sheet } from '@/components/services/parts';
 import { Button, Card, Field, Icon, IconButton, Loading, Row, Txt } from '@/components/ui';
-import { api, type Profile, type ServeStatus, type SupplyNeed, type VolunteerOpportunity } from '@/lib/data';
+import { api, type ChurchEvent, type Profile, type ServeStatus, type SupplyNeed, type VolunteerOpportunity } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
 import { formatDate, formatTime, parseLocalDate } from '@/lib/format';
+import { isNear } from '@/lib/reminders';
 import { useSession } from '@/lib/session';
 import { radius, space, useTheme } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
@@ -112,9 +113,9 @@ export function ServeCard() {
   const { profile } = useSession();
   const approved = !!profile?.approved;
   const { data } = useAsync(() => (approved ? api.listOpportunities() : Promise.resolve([] as VolunteerOpportunity[])), [approved], ['volunteer']);
-  const [now] = useState(() => new Date().getTime());
+  const [now] = useState(() => new Date());
   const asked = (data ?? []).filter((o) => o.my_status === 'asked');
-  const soon = (data ?? []).filter((o) => o.my_status === 'confirmed' && new Date(o.starts_at).getTime() < now + 8 * 86400000);
+  const soon = (data ?? []).filter((o) => o.my_status === 'confirmed' && isNear(new Date(o.starts_at), o.reminders, o.remind_time, now));
   if (!asked.length && !soon.length) return null;
   return (
     <Card style={{ marginTop: space.md }} onPress={() => router.push({ pathname: '/volunteer', params: { tab: 'mine' } })}>
@@ -129,6 +130,28 @@ export function ServeCard() {
         </Txt>
       ))}
       {asked.length ? <Txt variant="small" color={colors.accent} style={{ marginTop: 4 }}>Tap to say whether you can.</Txt> : null}
+    </Card>
+  );
+}
+
+/** On Home: events I've signed up for whose reminders have begun. */
+export function SignedUpCard() {
+  const { colors } = useTheme();
+  const { isApproved } = useSession();
+  const [now] = useState(() => new Date());
+  const { data } = useAsync(() => (isApproved ? api.listEvents(now.toISOString(), new Date(now.getTime() + 60 * 86400000).toISOString()) : Promise.resolve([] as ChurchEvent[])), [isApproved], ['events']);
+  const soon = (data ?? []).filter((e) => e.my_signup && e.reminders?.length && isNear(new Date(e.starts_at), e.reminders, e.remind_time, now));
+  if (!soon.length) return null;
+  return (
+    <Card style={{ marginTop: space.md }} onPress={() => router.push(soon.length === 1 ? { pathname: '/events/[id]', params: { id: soon[0].id } } : '/events')}>
+      <Row>
+        <Icon name="calendar-outline" size={18} color={colors.accent} />
+        <Txt variant="h3" style={{ flex: 1 }}>You’re signed up</Txt>
+        <Icon name="chevron-forward" size={16} color={colors.textMuted} />
+      </Row>
+      {soon.slice(0, 3).map((e) => (
+        <Txt key={e.id} variant="small" color={colors.text} style={{ marginTop: 2 }}>{e.title}, {formatDate(new Date(e.starts_at), { weekday: true })} · {formatTime(new Date(e.starts_at))}</Txt>
+      ))}
     </Card>
   );
 }
@@ -226,17 +249,17 @@ export function SupplyCard({ n }: { n: SupplyNeed }) {
   );
 }
 
-/** Choose a member to put on the schedule. */
-export function MemberPicker({ visible, exclude, onPick, onClose }: { visible: boolean; exclude: string[]; onPick: (p: Profile) => void; onClose: () => void }) {
+/** Choose a member: to put on the schedule, or to give a task to. */
+export function MemberPicker({ visible, title = 'Put someone on', empty = 'Someone without the app can be written in by name instead.', exclude, onPick, onClose }: { visible: boolean; title?: string; empty?: string; exclude: string[]; onPick: (p: Profile) => void; onClose: () => void }) {
   const { colors } = useTheme();
   const [q, setQ] = useState('');
   const members = useAsync(() => (visible ? api.listMembers() : Promise.resolve([] as Profile[])), [visible]);
   const list = (members.data ?? [])
-    .filter((p) => p.approved && !exclude.includes(p.id))
+    .filter((p) => p.approved && p.role !== 'guest' && !exclude.includes(p.id))
     .filter((p) => !q.trim() || p.full_name.toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a, b) => a.full_name.localeCompare(b.full_name));
   return (
-    <Sheet visible={visible} title="Put someone on" onClose={onClose}>
+    <Sheet visible={visible} title={title} onClose={onClose}>
       <Field value={q} onChangeText={setQ} placeholder="Search the members" autoFocus />
       {members.loading && !members.data ? <Loading /> : null}
       {list.map((p) => (
@@ -252,7 +275,7 @@ export function MemberPicker({ visible, exclude, onPick, onClose }: { visible: b
           <Txt style={{ flex: 1 }}>{p.full_name}</Txt>
         </Pressable>
       ))}
-      {members.data && !list.length ? <Txt variant="small">No one {q ? 'matches' : 'else to add'}. Someone without the app can be written in by name instead.</Txt> : null}
+      {members.data && !list.length ? <Txt variant="small">No one {q ? 'matches' : 'else to add'}. {empty}</Txt> : null}
     </Sheet>
   );
 }

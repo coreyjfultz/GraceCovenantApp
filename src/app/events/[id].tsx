@@ -7,6 +7,7 @@ import { Button, Card, Empty, Field, Group, Icon, IconButton, ListItem, Loading,
 import { api } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
 import { formatLongDate, formatTime } from '@/lib/format';
+import { comingLine, remindersLine } from '@/lib/reminders';
 import { useSession } from '@/lib/session';
 import { space, useTheme } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
@@ -33,6 +34,9 @@ export default function EventScreen() {
   const end = e.ends_at ? new Date(e.ends_at) : null;
   const full = e.capacity != null && (e.signup_count ?? 0) >= e.capacity && !e.my_signup;
 
+  const coming = e.my_signup ? comingLine(start, e.reminders, e.remind_time) : null;
+  const reminders = remindersLine(e.reminders, e.remind_time);
+
   const save = async () => {
     setBusy(true);
     await attempt(() => api.signUpForEvent(e.id, guests, note.trim() || undefined));
@@ -57,7 +61,7 @@ export default function EventScreen() {
           <MemberGate what="event sign-ups">
             <Card>
               {e.capacity ? <Txt variant="small" style={{ marginBottom: space.md }}>{e.signup_count ?? 0} of {e.capacity} spots taken</Txt> : null}
-              {e.my_signup ? <Note icon="checkmark-circle-outline">You’re signed up{e.my_signup.guests ? ` with ${e.my_signup.guests} guest${e.my_signup.guests > 1 ? 's' : ''}` : ''}.</Note> : null}
+              {e.my_signup ? <Note icon="checkmark-circle-outline">You’re signed up{e.my_signup.guests ? ` with ${e.my_signup.guests} guest${e.my_signup.guests > 1 ? 's' : ''}` : ''}.{coming ? ` Reminders: ${coming}.` : ''}</Note> : null}
               {full ? (
                 <Note icon="alert-circle-outline">This event is full.</Note>
               ) : (
@@ -111,6 +115,7 @@ export default function EventScreen() {
               }}
             />
           </Row>
+          {e.signup_enabled && e.reminders ? <Txt variant="small" style={{ marginTop: space.sm }}>Reminders: {reminders ?? 'none'}.</Txt> : null}
           {e.signup_enabled ? (
             <View style={{ marginTop: space.md }}>
               <Txt variant="label" style={{ marginBottom: space.sm }}>Sign-ups ({signups.data?.reduce((n, s) => n + 1 + s.guests, 0) ?? 0} people)</Txt>

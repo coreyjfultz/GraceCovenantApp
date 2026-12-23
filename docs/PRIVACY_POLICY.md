@@ -38,8 +38,11 @@ of the church's families: each person's name, place in the family, birthday, add
 and email, whether they are a member, and which services they attended. People can be in it
 whether or not they use the app.
 
+**Tasks:** the pastor and church administrators can keep to-do lists, and can give a task to a
+member. A task is seen only by the person who made it and the person it was given to.
+
 **For notifications:** if you allow notifications, a device code from Apple or Google so the app
-can send you church announcements and reminders.
+can send you church announcements, messages and reminders of what you've signed up for or been given to do.
 
 ## Who can see it
 

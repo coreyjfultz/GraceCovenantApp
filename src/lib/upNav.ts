@@ -7,7 +7,7 @@
 /** Folders with a page of their own ([x]: any one segment). */
 const LISTS = [
   'admin', 'attendance', 'closet', 'closet/journal', 'directory', 'doctrine', 'events', 'hymnal', 'library/[x]', 'live', 'pastor', 'pastor/people',
-  'prayer', 'sermons', 'services', 'services/[x]', 'study', 'topics', 'workshop', 'workshop/[x]',
+  'prayer', 'sermons', 'services', 'services/[x]', 'study', 'tasks', 'topics', 'workshop', 'workshop/[x]',
 ].map((p) => p.split('/'));
 
 /** Where each part of the app sits among the tabs. */

@@ -4,8 +4,9 @@ import { View } from 'react-native';
 
 import { MemberGate } from '@/components/MemberGate';
 import { OpportunityCard, statusWord, StatusIcon, SupplyCard, weekLabel, whenLabel, amount } from '@/components/serve/parts';
-import { Button, Card, Chip, Empty, ErrorNote, Loading, Row, Screen, Segmented, Txt } from '@/components/ui';
+import { Button, Card, Chip, Empty, ErrorNote, Icon, Loading, Row, Screen, Segmented, Txt } from '@/components/ui';
 import { api, type VolunteerOpportunity } from '@/lib/data';
+import { comingLine } from '@/lib/reminders';
 import { useSession } from '@/lib/session';
 import { space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
@@ -119,6 +120,9 @@ function Mine({ list, supplies }: { list?: VolunteerOpportunity[]; supplies?: { 
               <Txt variant="small" color={o.my_status === 'declined' ? colors.danger : colors.text}>
                 {statusWord(o.my_status!)}{o.volunteers && o.volunteers.length > 1 && o.my_status === 'confirmed' ? ` · with ${o.volunteers.filter((v) => v).length - 1} other${o.volunteers.length === 2 ? '' : 's'}` : ''}
               </Txt>
+              {o.my_status === 'confirmed' && comingLine(new Date(o.starts_at), o.reminders, o.remind_time) ? (
+                <Txt variant="small"><Icon name="alarm-outline" size={12} /> Reminders: {comingLine(new Date(o.starts_at), o.reminders, o.remind_time)}</Txt>
+              ) : null}
             </Card>
           ))}
         </>

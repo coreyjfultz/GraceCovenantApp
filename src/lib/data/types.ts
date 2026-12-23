@@ -95,6 +95,10 @@ export type ChurchEvent = {
   ends_at?: string | null;
   signup_enabled: boolean;
   capacity?: number | null;
+  /** When those signed up are reminded: "7d", "1d", "2h" (src/lib/reminders.ts). */
+  reminders?: string[];
+  /** The time of day the "days before" reminders go out, "19:00". */
+  remind_time?: string;
   signup_count?: number;
   my_signup?: { guests: number; note?: string | null } | null;
 };
@@ -114,6 +118,9 @@ export type VolunteerOpportunity = {
   starts_at: string;
   ends_at?: string | null;
   slots: number;
+  /** When those serving are reminded, and at what time of day (src/lib/reminders.ts). */
+  reminders?: string[];
+  remind_time?: string;
   /** The same need repeating (every Sunday…): its other dates share this. */
   series_id?: string | null;
   /** People serving who have no app account, written in by an admin. */
@@ -126,6 +133,29 @@ export type VolunteerOpportunity = {
   volunteers?: string[];
   people?: ServingPerson[];
 };
+
+/** Something to do: a pastor's or admin's own, or one they gave to a member (docs/TASKS.md). */
+export type Task = {
+  id: string;
+  title: string;
+  notes: string;
+  /** The list it's in: Church, Sermon, Home, or one of their own. */
+  list: string;
+  /** "YYYY-MM-DD" */
+  due: string | null;
+  reminders: string[];
+  remind_time: string;
+  repeat: 'none' | 'daily' | 'weekly' | 'monthly';
+  created_by: string;
+  /** Who it was given to; null: whoever made it. */
+  assigned_to: string | null;
+  done_at: string | null;
+  last_done_at?: string | null;
+  created_at: string;
+  creator_name?: string;
+  assignee_name?: string;
+};
+export type NewTask = Pick<Task, 'title' | 'notes' | 'list' | 'due' | 'reminders' | 'remind_time' | 'repeat' | 'assigned_to'>;
 
 /** Something the church needs given: paper towels, coffee, communion cups. */
 export type SupplyNeed = {
@@ -380,13 +410,19 @@ export interface Backend {
   /** Several at once: a repeating need. */
   addOpportunities(list: NewOpportunity[]): Promise<void>;
   /** Change this date and the later ones of a repeating need (not their dates). */
-  updateSeries(seriesId: string, fromISO: string, patch: Partial<Pick<NewOpportunity, 'title' | 'ministry' | 'description' | 'location' | 'slots'>>): Promise<void>;
+  updateSeries(seriesId: string, fromISO: string, patch: Partial<Pick<NewOpportunity, 'title' | 'ministry' | 'description' | 'location' | 'slots' | 'reminders' | 'remind_time'>>): Promise<void>;
   deleteSeries(seriesId: string, fromISO: string): Promise<void>;
   /** Admins: put someone on the schedule (they are asked), or take them off. */
   assignVolunteer(opportunityId: string, userId: string): Promise<void>;
   removeVolunteer(opportunityId: string, userId: string): Promise<void>;
   /** Someone put on the schedule says yes, or that they can't make it. */
   answerServing(opportunityId: string, yes: boolean): Promise<void>;
+
+  // tasks: mine, and those I gave to others (done ones for two months)
+  listTasks(): Promise<Task[]>;
+  saveTask(t: NewTask & { id?: string }): Promise<void>;
+  setTaskDone(id: string, done: boolean): Promise<void>;
+  deleteTask(id: string): Promise<void>;
 
   // supplies the church needs given
   listSupplyNeeds(includeClosed?: boolean): Promise<SupplyNeed[]>;

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-type Topic = 'live' | 'sermons' | 'events' | 'volunteer' | 'supplies' | 'prayer' | 'chat' | 'members' | 'resources' | 'profile' | 'blocks' | 'reports' | 'directory' | 'attendance';
+type Topic = 'live' | 'sermons' | 'events' | 'volunteer' | 'tasks' | 'supplies' | 'prayer' | 'chat' | 'members' | 'resources' | 'profile' | 'blocks' | 'reports' | 'directory' | 'attendance';
 const subs = new Map<Topic, Set<() => void>>();
 
 /** Tell every screen showing this kind of data to reload (e.g. after saving). */

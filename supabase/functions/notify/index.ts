@@ -1,7 +1,8 @@
 // Push notifications: new prayer requests (to pastors), new chat messages (to the other people
 // in the conversation, except those who blocked the sender), a reported message (to pastors and
-// admins), being put on the serving schedule, someone new waiting for approval (to
-// pastors and admins), and being approved (to the member).
+// admins), being put on the serving schedule, being given a task (and,
+// to whoever gave it, when it's done), someone new waiting for approval (to pastors and admins),
+// and being approved (to the member).
 // The database calls it (deploy/selfhost/install-app.sh, step 4) with header x-webhook-secret.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -72,6 +73,22 @@ Deno.serve(async (req) => {
     });
     const tokens = await tokensFor([record.user_id]);
     await sendPush(tokens.map((to) => ({ to, title: 'You’re on the serving schedule', body: `${o.title}, ${when}. Can you make it?`, data: { url: '/volunteer?tab=mine' } })));
+    return Response.json({ sent: tokens.length });
+  }
+  // A pastor or admin gave someone a task: tell them. When they check it off, tell whoever gave it.
+  if (table === 'task_assigned' || table === 'task_done') {
+    const { data: t } = await sb.from('tasks').select('title, due, created_by, assigned_to').eq('id', record.id).maybeSingle();
+    if (!t?.assigned_to) return Response.json({ ignored: 'no one it was given to' });
+    const given = table === 'task_assigned';
+    const { data: who } = await sb.from('profiles').select('full_name').eq('id', given ? t.created_by : t.assigned_to).maybeSingle();
+    const due = t.due ? new Date(`${t.due}T12:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }) : null;
+    const tokens = await tokensFor([given ? t.assigned_to : t.created_by]);
+    await sendPush(tokens.map((to) => ({
+      to,
+      title: given ? `A task from ${who?.full_name || 'the church'}` : `${who?.full_name || 'Someone'} finished a task`,
+      body: truncate(given && due ? `${t.title} (due ${due})` : t.title),
+      data: { url: `/tasks/${record.id}` },
+    })));
     return Response.json({ sent: tokens.length });
   }
   // Someone new is waiting for approval: sent once, when their profile is made (signed in with

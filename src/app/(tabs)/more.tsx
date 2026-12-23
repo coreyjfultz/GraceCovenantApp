@@ -8,6 +8,7 @@ import { useLiveNow } from '@/lib/live';
 import { PERMISSIONS } from '@/lib/permissions';
 import { useOpenReports, usePendingMembers } from '@/lib/pendingMembers';
 import { useSession } from '@/lib/session';
+import { useTasks } from '@/lib/tasks';
 import { space, useTheme } from '@/lib/theme';
 
 type Item = { title: string; subtitle?: string; icon: IconName; href: Href };
@@ -40,10 +41,14 @@ export default function More() {
   const { colors } = useTheme();
   // Watch live is listed once the livestream team shows it to everyone (always for the team).
   const { now } = useLiveNow(5 * 60_000);
-  const churchItems = now?.shown || can('livestream') ? [CHURCH[0], WATCH, ...CHURCH.slice(1)] : CHURCH;
+  let churchItems = now?.shown || can('livestream') ? [CHURCH[0], WATCH, ...CHURCH.slice(1)] : CHURCH;
+  const { todo, all: tasks } = useTasks();
+  const toDo = todo.length ? `${todo.length} to do` : 'Nothing to do right now';
   const jobs = PERMISSIONS.filter((p) => permissions.includes(p.id));
   const waiting = usePendingMembers();
   const reported = useOpenReports();
+  // Members have a Tasks page only once they've been given something to do.
+  if (!isAdmin && tasks.length) churchItems = [...churchItems, { title: 'Tasks', subtitle: toDo, icon: 'checkbox-outline', href: '/tasks' }];
   const list = (items: Item[]) => (
     <Group>
       {items.map((it, i) => (
@@ -113,6 +118,7 @@ export default function More() {
           ) : null}
           <Group>
             <ListItem title="Admin dashboard" subtitle="Sermons, events, volunteers, groups, members" icon="shield-checkmark-outline" iconColor={colors.accent} onPress={() => router.push('/admin')} />
+            <ListItem title="Tasks" subtitle={todo.length ? toDo : 'Things to do for the church, sermons, home; give them to others'} icon="checkbox-outline" iconColor={colors.accent} onPress={() => router.push('/tasks')} />
             <ListItem title="Church directory" subtitle="Families: heads of households, wives, children, birthdays" icon="home-outline" iconColor={colors.accent} onPress={() => router.push('/directory')} />
             <ListItem title="Attendance" subtitle="Take attendance at services; who hasn’t been seen lately" icon="checkbox-outline" iconColor={colors.accent} onPress={() => router.push('/attendance')} />
             <ListItem title="Live streaming" subtitle="OBS to YouTube, Facebook, the website and app at once" icon="radio-outline" iconColor={colors.accent} onPress={() => router.push('/admin/live')} />

@@ -354,6 +354,73 @@ await q(`update nasb_use set listened = 149 where user_id = $1`, [U.alice]);
 ok('listening has a limit of its own', (await as('alice', `select count_nasb_audio() ok`)).rows[0].ok === true && (await as('alice', `select count_nasb_audio() ok`)).rows[0].ok === false);
 ok('listening isn’t counted as chapters read', Number((await as('admin', `select * from nasb_report(extract(year from current_date)::int)`)).rows[0].chapters) === 152);
 
+// tasks: the pastor's and admins' own, and ones given to someone
+{
+await expectFail('a member making a task', () => as('alice', `insert into tasks (title) values ('Mine')`));
+await expectFail('a visitor making a task', () => as(null, `insert into tasks (title) values ('Mine')`));
+const own = (await as('pastor', `insert into tasks (title, list) values ('Study Romans 6', 'Sermon') returning id`)).rows[0].id;
+const given = (await as('pastor', `insert into tasks (title, due, assigned_to) values ('Order communion cups', current_date + 7, $1) returning id`, [U.alice])).rows[0].id;
+await expectFail('a task given to someone not approved', () => as('pastor', `insert into tasks (title, assigned_to) values ('x', $1)`, [U.eve]));
+await expectFail('making a task in someone else’s name', () => as('admin', `insert into tasks (title, created_by) values ('x', $1)`, [U.pastor]));
+ok('the pastor sees both tasks', (await as('pastor', `select id from tasks`)).rows.length === 2);
+ok('another admin sees neither', (await as('admin', `select id from tasks`)).rows.length === 0);
+ok('alice sees only the one given to her account', (await as('alice', `select id from tasks`)).rows.map((r) => r.id).join() === given);
+ok('bob sees none', (await as('bob', `select id from tasks`)).rows.length === 0);
+ok('alice cannot change or delete it', (await as('alice', `update tasks set title = 'x' returning id`)).rows.length === 0 && (await as('alice', `delete from tasks returning id`)).rows.length === 0);
+await expectFail('bob checking off alice’s task', () => as('bob', `select task_done($1, true)`, [given]));
+await expectFail('alice checking off the pastor’s own task', () => as('alice', `select task_done($1, true)`, [own]));
+await as('alice', `select task_done($1, true)`, [given]);
+ok('alice checks it off, and the pastor sees it', (await as('pastor', `select done_at from tasks where id = $1`, [given])).rows[0].done_at !== null);
+await as('alice', `select task_done($1, false)`, [given]);
+ok('and puts it back', (await q(`select done_at from tasks where id = $1`, [given])).rows[0].done_at === null);
+const rep = (await as('pastor', `insert into tasks (title, due, repeat) values ('Bulletin', current_date - 10, 'weekly') returning id`)).rows[0].id;
+await as('pastor', `select task_done($1, true)`, [rep]);
+const repAfter = (await q(`select due - current_date as days, done_at, last_done_at from tasks where id = $1`, [rep])).rows[0];
+ok('a repeating task moves to its next day', repAfter.days === 4 && repAfter.done_at === null && repAfter.last_done_at !== null);
+ok('a task for oneself isn’t "given"', (await as('admin', `insert into tasks (title, assigned_to) values ('Mine', $1) returning assigned_to`, [U.admin])).rows[0].assigned_to === null);
+ok('repeating needs a date', (await as('admin', `insert into tasks (title, repeat) values ('No date', 'weekly') returning repeat`)).rows[0].repeat === 'none');
+ok('the names the app asks for (creator, assignee) exist', (await q(`select 1 from pg_constraint where conname in ('tasks_created_by_fkey', 'tasks_assigned_to_fkey')`)).rows.length === 2);
+await q(`delete from tasks`);
+
+// reminders: several for one date, each sent once, at the church's time
+await expectFail('a reminder that isn’t one', () => as('admin', `insert into volunteer_opportunities (title, starts_at, reminders) values ('x', now(), '{soon}')`));
+await expectFail('a member taking the due reminders', () => as('alice', `select * from take_due_reminders('America/New_York')`));
+const TZ = 'America/Indiana/Indianapolis';
+// Sunday, March 21 2027, 10:30 AM in Indiana (daylight time since the 14th).
+const serve = (await as('admin', `insert into volunteer_opportunities (title, starts_at, slots, reminders, location) values ('Greeter', '2027-03-21 10:30-04', 3, '{14d,7d,3d,1d,2h}', 'Front door') returning id`)).rows[0].id;
+await q(`insert into volunteer_signups (opportunity_id, user_id, status, created_at) values ($1, $2, 'confirmed', '2027-03-09'), ($1, $3, 'asked', '2027-03-01'), ($1, $4, 'declined', '2027-03-01')`, [serve, U.alice, U.bob, U.admin]);
+const due = async (t) => (await q(`select * from take_due_reminders($1, $2)`, [TZ, t])).rows;
+const who = (rows) => rows.map((r) => ['alice', 'bob', 'admin'].find((n) => U[n] === r.user_id) + ':' + r.days + ':' + r.status).sort().join(' ');
+ok('nothing before the first reminder', (await due('2027-03-07 18:59-05')).length === 0 && (await due('2027-03-07 18:50-05')).length === 0);
+ok('two weeks before, at 7 PM: only who was on it then', who(await due('2027-03-07 19:01-05')) === 'bob:14:asked');
+ok('a week before (after the clocks change), both', who(await due('2027-03-14 19:05-04')) === 'alice:7:confirmed bob:7:asked');
+ok('not sent twice', (await due('2027-03-14 19:15-04')).length === 0);
+ok('three days before', who(await due('2027-03-18 19:00-04')) === 'alice:3:confirmed bob:3:asked');
+ok('one missed by more than three hours is left out', (await due('2027-03-20 22:30-04')).length === 0);
+ok('two hours before', who(await due('2027-03-21 08:35-04')) === 'alice:0:confirmed bob:0:asked');
+ok('nothing once it has begun', (await due('2027-03-21 10:31-04')).length === 0);
+const meal = (await as('admin', `insert into events (title, starts_at, signup_enabled, reminders, remind_time) values ('Meal', '2027-05-02 12:30-04', true, '{3d,1d}', '09:00') returning id`)).rows[0].id;
+await q(`insert into event_signups (event_id, user_id, created_at) values ($1, $2, '2027-04-20')`, [meal, U.alice]);
+const mealDue = await due('2027-04-29 09:00-04');
+ok('an event reminds who signed up, at the time chosen', mealDue.length === 1 && mealDue[0].kind === 'event' && mealDue[0].days === 3);
+await q(`update events set starts_at = '2027-05-09 12:30-04' where id = $1`, [meal]);
+ok('an event that moves is reminded about again', (await due('2027-05-06 09:10-04')).length === 1);
+await q(`insert into tasks (title, due, reminders, created_by, assigned_to) values ('Cups', '2027-06-10', '{2d,0d}', $1, $2), ('Own', '2027-06-10', '{0d}', $1, null)`, [U.pastor, U.alice]);
+ok('a task reminds who it was given to', (await due('2027-06-08 08:00-04')).map((r) => r.kind + (r.user_id === U.alice) + r.days).join() === 'tasktrue2');
+await q(`update tasks set done_at = now() where title = 'Cups'`);
+const onDay = await due('2027-06-10 08:02-04');
+ok('on the day: the pastor’s own, not the one that is done', onDay.length === 1 && onDay[0].title === 'Own' && onDay[0].user_id === U.pastor && onDay[0].days === 0);
+await q(`delete from tasks`);
+await q(`delete from events where id = $1`, [meal]);
+await q(`delete from volunteer_opportunities where id = $1`, [serve]);
+
+// a phone that changes hands
+await as('alice', `select register_push_token('ExponentPushToken[x]', 'android')`);
+await as('bob', `select register_push_token('ExponentPushToken[x]', 'android')`);
+ok('a phone belongs to who signed in last', (await q(`select user_id from push_tokens where token = 'ExponentPushToken[x]'`)).rows[0].user_id === U.bob);
+await expectFail('a visitor registering a phone', () => as(null, `select register_push_token('y', 'ios')`));
+}
+
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
 await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));
