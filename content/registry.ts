@@ -174,7 +174,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "hodge-systematic-theology-2": {"path":"library/hodge-systematic-theology-2.4c81604f38.book","bytes":1147287},
   "hodge-systematic-theology-3": {"path":"library/hodge-systematic-theology-3.2c782a7a8e.book","bytes":798407},
   "hodge-systematic-theology-4": {"path":"library/hodge-systematic-theology-4.636e9f7d7a.book","bytes":1066436},
-  "hodge-systematic-theology-5": {"path":"library/hodge-systematic-theology-5.84ec9ae86c.book","bytes":1746893},
+  "hodge-systematic-theology-5": {"path":"library/hodge-systematic-theology-5.03e7a7d8c6.book","bytes":1746970},
   "hodge-systematic-theology-6": {"path":"library/hodge-systematic-theology-6.352327c959.book","bytes":414677},
   "hodge-way-of-life": {"path":"library/hodge-way-of-life.25fec5e00b.book","bytes":437343},
   "love-grace-truth-and-growth": {"path":"library/love-grace-truth-and-growth.f1666955cf.book","bytes":312063},

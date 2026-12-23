@@ -2,8 +2,8 @@
 
 Each book is read line by line, page by page, and then its corrections are written into the app's text. This list is updated after every book. Counts are the corrections suggested by the readers; a few that could not be placed or that would have modernised an old spelling were left out.
 
-**Done:** 9,448 of 9,710 pages, 259,157 corrections.  
-**Still to read:** 5 books, 243 pages.
+**Done:** 9,492 of 9,710 pages, 259,489 corrections.  
+**Still to read:** 4 books, 195 pages.
 
 ## Devotionals: Hawker, Poor Man's Morning and Evening Portions
 
@@ -354,7 +354,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 
 ## Library books
 
-352 parts, 5,106 pages, 93,952 corrections
+353 parts, 5,150 pages, 94,284 corrections
 
 | Book | Pages | Corrections |
 |---|---:|---:|
@@ -572,6 +572,7 @@ Each book is read line by line, page by page, and then its corrections are writt
 | Systematic Theology, Volume I, Part B: Theology Proper — Charles Hodge | 29 | 244 |
 | Systematic Theology, Volume II, Part A: Anthropology — Charles Hodge | 20 | 259 |
 | Systematic Theology, Volume II, Part B: Soteriology — Charles Hodge | 27 | 209 |
+| Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge | 44 | 332 |
 | Systematic Theology, Volume III, Part B: Eschatology — Charles Hodge | 11 | 104 |
 | Table Talk — Martin Luther | 20 | 208 |
 | The Almost Christian Discovered — Matthew Mead | 8 | 107 |
@@ -716,5 +717,4 @@ Each book is read line by line, page by page, and then its corrections are writt
 - A Christian Directory, Part I: Christian Ethics — Richard Baxter (69 pages)
 - The Christian in Complete Armour, Volume 1 — William Gurnall (50 pages)
 - The Christian in Complete Armour, Volume 2 — William Gurnall (51 pages)
-- Systematic Theology, Volume III, Part A: Soteriology (continued) — Charles Hodge (26 pages)
-- A Discourse Concerning the Holy Spirit — John Owen (47 pages)
+- A Discourse Concerning the Holy Spirit — John Owen (25 pages)
