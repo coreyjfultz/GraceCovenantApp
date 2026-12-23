@@ -349,7 +349,7 @@ export const libraryBooks: Record<string, ContentSource> = {
   "call-to-the-unconverted": require("./library/call-to-the-unconverted.book"),
   "baxter-christian-directory-ethics": {"path":"library/baxter-christian-directory-ethics.02ed55fafb.book","bytes":2746984},
   "baxter-christian-directory-economics": {"path":"library/baxter-christian-directory-economics.37732e98da.book","bytes":1089779},
-  "baxter-christian-directory-ecclesiastics": {"path":"library/baxter-christian-directory-ecclesiastics.a571e16170.book","bytes":1289422},
+  "baxter-christian-directory-ecclesiastics": {"path":"library/baxter-christian-directory-ecclesiastics.891f570bae.book","bytes":1289422},
   "baxter-christian-directory-politics": {"path":"library/baxter-christian-directory-politics.5e2a43e69b.book","bytes":1440218},
   "baxter-treatise-of-death": {"path":"library/baxter-treatise-of-death.e34967fe90.book","bytes":226670},
   "baxter-knowledge-and-love": {"path":"library/baxter-knowledge-and-love.4edf318c44.book","bytes":670615},
