@@ -3,7 +3,7 @@
     "name": "Grace Covenant",
     "slug": "grace-covenant-app",
     "owner": "pastorcoreyfultz",
-    "version": "0.6.39",
+    "version": "0.6.40",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "gracecovenant",
@@ -27,7 +27,7 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.gracecovenantchurch.app",
       "googleServicesFile": "./google-services.json",
-      "versionCode": 54
+      "versionCode": 55
     },
     "web": {
       "output": "single",

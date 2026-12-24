@@ -62,6 +62,8 @@ export type Rhythm = Meta & {
   praying_men: Leader[];
   /** The pastor's own order for each kind of service, if he has changed the one the app starts with. */
   orders: Partial<Record<ServiceType, OrderPart[]>>;
+  /** Pictures for the front of the bulletin, newest first, to use again. */
+  covers?: Cover[];
 };
 
 /** Someone who leads part of a service: a church member with an account, or just a name. */
@@ -95,7 +97,18 @@ export type ConfessionReading = { chapter: number; chapterTitle: string; paragra
 /** A question of Keach's Catechism (1693), with its answer and Scripture proofs. */
 export type CatechismAnswer = { n: number; question: string; answer: string; proofs: string };
 
-/** The printed bulletin for a service (docs/BULLETIN.md). */
+/** The picture on the front of the bulletin (lib/services/cover.ts). */
+export type Cover = {
+  /** Where it is stored; null is the church logo. */
+  path: string | null;
+  name: string;
+  /** The whole picture, or filling the space with its edges cut off. */
+  fit: 'whole' | 'fill';
+  /** For this service only: the next bulletin goes back to cover_back. */
+  once?: boolean;
+};
+
+/** The printed bulletin for a service (docs/SERVICES.md). */
 export type Bulletin = {
   /** Top of the first page's left side: "Monthly Memory Verse:" and its reference ("Proverbs 23:17-18"). */
   memory_label?: string;
@@ -110,6 +123,9 @@ export type Bulletin = {
   /** Any other announcements, one to a paragraph. */
   announcements: string;
   welcome: string;
+  /** The front picture (none: the church logo), and the one it took the place of. */
+  cover?: Cover | null;
+  cover_back?: Cover | null;
   connect_text: string;
   connect_url: string;
   giving_text: string;

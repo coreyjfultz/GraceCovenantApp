@@ -4,18 +4,21 @@ import { Platform, View } from 'react-native';
 
 import { DeskScreen } from '@/components/pastoral/parts';
 import { BulletinPreview, canPreview } from '@/components/services/BulletinPreview';
+import { CoverPicker } from '@/components/services/CoverPicker';
 import { OrderBuilder } from '@/components/services/OrderBuilder';
 import { CatechismPicker, ConfessionPicker, LiveField } from '@/components/services/parts';
 import { whenLabel } from '@/components/services/summary';
-import { Button, Card, Empty, Group, Loading, Note, Row, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
+import { Button, Card, Empty, ErrorNote, Group, Loading, Note, Row, Section, Segmented, ToggleRow, Txt } from '@/components/ui';
 import { attempt } from '@/lib/dialogs';
 import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { Bulletin, Service, ServicePart } from '@/lib/pastoral/types';
 import { formatReference } from '@/lib/bible/books';
 import { getPassageText } from '@/lib/bible/source';
 import { bulletinHtml, lastCatechism, lastReading, memoryRef, newBulletin, orderFromPlan, readingsOf, withSpotlight } from '@/lib/services/bulletin';
+import { coverData } from '@/lib/services/cover';
 import { printBulletin, shareBulletinPdf } from '@/lib/services/exportBulletin';
 import { space, useTheme } from '@/lib/theme';
+import { useAsync } from '@/lib/useAsync';
 
 export default function BulletinScreen() {
   return (
@@ -30,9 +33,17 @@ export default function BulletinScreen() {
 
 const web = Platform.OS === 'web';
 
-/** The bulletin from the last service that had one: its announcements and wording carry over. */
-const lastBulletin = (services: Service[], s: Service) =>
-  [...services].filter((x) => x.id !== s.id && x.bulletin).sort((a, b) => (a.date < b.date ? 1 : -1))[0]?.bulletin ?? null;
+/**
+ * The bulletin from the last service that had one: its announcements, wording and front picture
+ * carry over. One made early for a later service (Christmas Eve) counts only if there is no other.
+ */
+const lastBulletin = (services: Service[], s: Service) => {
+  const made = [...services].filter((x) => x.id !== s.id && x.bulletin).sort((a, b) => (a.date < b.date ? 1 : -1));
+  return (made.find((x) => x.date <= s.date) ?? made[0])?.bulletin ?? null;
+};
+
+/** What this service's bulletin starts as. */
+const lastFor = (services: Service[], s: Service) => newBulletin(lastBulletin(services, s));
 
 function Editor() {
   usePastoralSync();
@@ -42,11 +53,14 @@ function Editor() {
   const [picking, setPicking] = useState<string | null>(null);
   const [busy, setBusy] = useState<'print' | 'pdf' | null>(null);
   const s = services.find((x) => x.id === id);
+  // The front picture, for the preview.
+  const cover = (s?.bulletin ?? (s ? lastFor(services, s) : null))?.cover?.path ?? null;
+  const picture = useAsync(() => (cover && canPreview ? coverData(cover) : Promise.resolve(null)), [cover]);
   if (!ready) return <Loading />;
   if (!s) return <Empty icon="newspaper-outline" title="This plan isn’t here" message="It may have been deleted on another device." action={<Button title="Services" onPress={() => router.replace('/services')} />} />;
 
   // Nothing is saved until something is changed: until then it is the last bulletin's wording.
-  const b = s.bulletin ? withSpotlight(s.bulletin) : newBulletin(lastBulletin(services, s));
+  const b = s.bulletin ? withSpotlight(s.bulletin) : lastFor(services, s);
   const set = (patch: Partial<Bulletin>) => update<Service>(s.id, (x) => ({ ...x, bulletin: { ...(x.bulletin ? withSpotlight(x.bulletin) : b), ...patch } }));
   const ref = memoryRef(b.memory_verse);
   const verseHint = !b.memory_verse?.trim() ? 'Leave empty to leave it off.' : ref ? formatReference(ref) : 'Not a reference the app recognizes; it will be printed as typed.';
@@ -71,7 +85,7 @@ function Editor() {
   const readingParts = s.parts.filter((p) => (p.kind === 'confession' || p.kind === 'catechism') && !hidden.includes(p.id));
   const readings = readingsOf(s, { hidden });
   const pickingPart = s.parts.find((p) => p.id === picking) ?? null;
-  const html = bulletinHtml(s, b);
+  const html = bulletinHtml(s, b, cover && !picture.error ? (picture.data ?? '') : null);
   const run = async (kind: 'print' | 'pdf') => {
     setBusy(kind);
     await attempt(() => (kind === 'print' ? printBulletin(s, b) : shareBulletinPdf(s, b)));
@@ -102,9 +116,15 @@ function Editor() {
 
       {canPreview ? (
         <Section title="Preview">
+          {picture.error ? <ErrorNote message={picture.error} onRetry={picture.reload} /> : null}
           <BulletinPreview html={html} />
         </Section>
       ) : null}
+
+      <Section title="The cover">
+        <CoverPicker s={s} b={b} set={set} />
+        <LiveField label="Welcome" value={b.welcome} onCommit={(t) => set({ welcome: t })} multiline style={{ minHeight: 110 }} />
+      </Section>
 
       <Section title="Memory verse">
         <Row wrap style={{ alignItems: 'flex-start' }}>
@@ -206,10 +226,6 @@ function Editor() {
             <Txt variant="small">Only the chosen ones are printed.</Txt>
           ) : null}
         </Card>
-      </Section>
-
-      <Section title="The cover">
-        <LiveField label="Welcome" value={b.welcome} onCommit={(t) => set({ welcome: t })} multiline style={{ minHeight: 110 }} />
       </Section>
 
       <Section title="Connect and giving">

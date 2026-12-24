@@ -12,6 +12,7 @@ import { Platform } from 'react-native';
 
 import type { Bulletin, Service } from '../pastoral/types';
 import { bulletinFileName, bulletinHtml } from './bulletin';
+import { coverData } from './cover';
 import { orderSheetFileName, orderSheetHtml } from './orderSheet';
 
 const web = Platform.OS === 'web';
@@ -22,8 +23,11 @@ const PAGE = { width: 792, height: 612, margins: { left: 0, top: 0, right: 0, bo
 /** Portrait US Letter, for the service order. */
 const PORTRAIT = { width: 612, height: 792 };
 
+/** The page with its front picture in it. */
+const pageOf = async (s: Service, b: Bulletin) => bulletinHtml(s, b, b.cover?.path ? await coverData(b.cover.path) : null);
+
 async function makePdf(s: Service, b: Bulletin) {
-  return pdfOf(bulletinHtml(s, b), PAGE, bulletinFileName(s));
+  return pdfOf(await pageOf(s, b), PAGE, bulletinFileName(s));
 }
 
 async function pdfOf(html: string, page: object, name: string) {
@@ -61,13 +65,13 @@ export function printInBrowser(html: string) {
 
 /** The printer: on a phone, the system print dialog (with a preview); in a browser, its print dialog. */
 export async function printBulletin(s: Service, b: Bulletin) {
-  if (web) return printInBrowser(bulletinHtml(s, b));
+  if (web) return printInBrowser(await pageOf(s, b));
   await Print.printAsync({ uri: await makePdf(s, b), orientation: Print.Orientation.landscape });
 }
 
 /** Save as a PDF and share it: by email, by text, to Files or Drive, to the printer at the office. */
 export async function shareBulletinPdf(s: Service, b: Bulletin) {
-  if (web) return printInBrowser(bulletinHtml(s, b)); // the browser's dialog has "Save as PDF"
+  if (web) return printInBrowser(await pageOf(s, b)); // the browser's dialog has "Save as PDF"
   const uri = await makePdf(s, b);
   if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing isn’t available on this device.');
   await Sharing.shareAsync(uri, { mimeType: 'application/pdf', UTI: 'com.adobe.pdf', dialogTitle: bulletinFileName(s) });

@@ -16,6 +16,7 @@ import { parseReference } from '../bible/books';
 import { formatDate, MONTHS, parseLocalDate } from '../format';
 import { loadBook } from '../library';
 import type { Bulletin, CatechismAnswer, ConfessionReading, Service, ServicePart } from '../pastoral/types';
+import { carryCover } from './cover';
 import { LOGO_JPEG } from './logo';
 
 export const CONFESSION_BOOK = 'london-baptist-confession-1689';
@@ -46,7 +47,7 @@ export const DEFAULT_BULLETIN: Bulletin = {
 export function newBulletin(last: Bulletin | null | undefined): Bulletin {
   // What is left off and what goes beside the order belong to that week's service, not this one's.
   const { hidden: _h, beside: _b, ...rest } = withSpotlight(last ?? DEFAULT_BULLETIN);
-  return { ...rest, order_text: null };
+  return { ...rest, ...carryCover(rest), order_text: null };
 }
 
 /**
@@ -311,8 +312,13 @@ function besideHtml(r: BesideReading, size: number, several: boolean) {
 }
 
 /** The bulletin as a printable page: two landscape letter pages. */
-export function bulletinHtml(s: Service, bulletin: Bulletin) {
+/** `picture` is the front picture as a data URL ('' while it loads), or null for the church logo. */
+export function bulletinHtml(s: Service, bulletin: Bulletin, picture: string | null = null) {
   const b = withSpotlight(bulletin);
+  const front =
+    picture === null
+      ? `<img class="logo" src="${LOGO_JPEG}" alt="${esc(church.name)}">`
+      : `<div class="pic">${picture ? `<img src="${picture}" alt="" style="display:block;width:100%;height:100%;object-fit:${b.cover?.fit === 'fill' ? 'cover' : 'contain'}">` : ''}</div>`;
   const items = orderText(s, b).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   const readings = readingsOf(s, b);
   const announcements = b.announcements.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
@@ -345,6 +351,7 @@ export function bulletinHtml(s: Service, bulletin: Bulletin) {
   .cover { position: absolute; left: 5.5in; top: 0; bottom: 0.5in; right: 0; padding: 0 0.03in 0 0.03in; }
   /* Drawn taller than the logo's own shape (5.47 × 3.89 in), as on the church's own bulletin cover. */
   .cover .logo { display: block; width: 5.47in; height: 3.89in; object-fit: fill; margin: 0 auto; }
+  .cover .pic { display: block; width: 5.47in; height: 3.89in; margin: 0 auto; }
   .titles { display: flex; align-items: center; margin-top: 0.18in; }
   .weekly { color: #0a70b7; font-weight: 300; letter-spacing: 4px; line-height: 1; }
   .weekly .w { font-size: 27pt; }
@@ -390,7 +397,7 @@ export function bulletinHtml(s: Service, bulletin: Bulletin) {
     <div class="code">${b.giving_url ? qr(b.giving_url) : ''}</div>
   </div>
   <div class="cover">
-    <img class="logo" src="${LOGO_JPEG}" alt="${esc(church.name)}">
+    ${front}
     <div class="titles">
       <div class="weekly"><div class="w">WEEKLY</div><div class="b">BULLETIN</div></div>
       <div class="date">${esc(longDate(s.date))}</div>

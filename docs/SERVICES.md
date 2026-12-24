@@ -189,6 +189,19 @@ or the one saved with **Use this order for new … plans**). **Word the printed 
 lets you change the wording for this bulletin only; **Follow the plan again** undoes that. The announcements, the welcome and the connect and giving wording and web
 addresses carry over from one week's bulletin to the next.
 
+**The front picture** is under *The cover*. Choose the church logo, **Add a picture** (JPG or PNG), or
+pick one used before; they stay on the list until you take them off.
+
+- **Just this service** (how each new choice starts): for Christmas Eve, Easter, a guest preacher.
+  The next bulletin goes back to what it had before.
+- **Until I change it**: for a sermon series. Each new bulletin starts with it.
+- **Whole picture** shows all of it, with white around it if it is a different shape; **Fill the space**
+  cuts off the edges. A picture 11 × 8 in shape (for example 2200 × 1565 pixels) fits exactly.
+
+For a service that isn't on the Lord's Day, plan it with **Another service** first; its plan has a
+**Bulletin** button too. The pictures are private to the pastor's account, with the Workshop's photos,
+so printing one needs a connection the first time.
+
 **Memory verse and book study** have their own fields at the top of the announcements. Type the
 verse as a reference (*Proverbs 23:17-18*); turn on **Print the words of the verse** to print it in
 full (KJV) under the reference. The book study has its title and an optional line for this week
