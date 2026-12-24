@@ -45,8 +45,8 @@ export const DEFAULT_BULLETIN: Bulletin = {
 
 /** A new bulletin: the last one's announcements and wording, with the service order following the plan. */
 export function newBulletin(last: Bulletin | null | undefined): Bulletin {
-  // What is left off and what goes beside the order belong to that week's service, not this one's.
-  const { hidden: _h, beside: _b, ...rest } = withSpotlight(last ?? DEFAULT_BULLETIN);
+  // What is left off, what goes beside the order and the cover's heading belong to that service, not this one.
+  const { hidden: _h, beside: _b, heading_top: _t, heading: _g, ...rest } = withSpotlight(last ?? DEFAULT_BULLETIN);
   return { ...rest, ...carryCover(rest), order_text: null };
 }
 
@@ -279,6 +279,26 @@ const longDate = (ymd: string) => {
   return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 };
 
+/** Roughly how wide a line of capitals is, in ems (Arial). */
+const capsWidth = (t: string) => [...t].reduce((n, c) => n + (c === 'I' || /[ .,:'’!-]/.test(c) ? 0.3 : /[MW]/.test(c) ? 0.9 : /[0-9]/.test(c) ? 0.56 : 0.71), 0);
+
+/**
+ * The cover's heading with the date beside it: "WEEKLY / BULLETIN", or this service's own. A long
+ * one is made smaller to fit; if that would be too small, the date goes underneath instead.
+ */
+function headingHtml(b: Bulletin, date: string) {
+  const own = [b.heading_top, b.heading].map((x) => (x ?? '').trim().toUpperCase());
+  const [top, big] = own[0] || own[1] ? own : ['WEEKLY', 'BULLETIN'];
+  // The largest type (in points) that fits the line in so many inches, with 3pt between letters.
+  const fit = (t: string, inches: number, most: number) => (t ? Math.min(most, Math.floor((inches * 72 - t.length * 3) / capsWidth(t))) : most);
+  const stack = fit(big, 3.15, 38) < 28 || fit(top, 3.15, 27) < 19;
+  const line = (cls: string, t: string, most: number) => (t ? `<div class="${cls}" style="white-space:nowrap;font-size:${Math.max(12, fit(t, stack ? 5.3 : 3.15, most))}pt">${esc(t)}</div>` : '');
+  return `<div class="titles${stack ? ' stack' : ''}">
+      <div class="weekly">${line('w', top, 27)}${line('b', big, 38)}</div>
+      <div class="date">${esc(date)}</div>
+    </div>`;
+}
+
 /** The memory verse and the book study, at the top of the announcements, worded as on the church's bulletin. */
 function spotlight(b: Bulletin) {
   const label = (t: string | undefined) => (t?.trim() ? `${esc(t.trim().replace(/:$/, ''))}:` : '');
@@ -356,6 +376,8 @@ export function bulletinHtml(s: Service, bulletin: Bulletin, picture: string | n
   .weekly { color: #0a70b7; font-weight: 300; letter-spacing: 4px; line-height: 1; }
   .weekly .w { font-size: 27pt; }
   .weekly .b { font-size: 38pt; }
+  .titles.stack { display: block; }
+  .titles.stack .date { margin: 0.05in 0 0; }
   .date { color: #0a70b7; font-size: 16pt; margin-left: 0.3in; white-space: nowrap; }
   .church { color: #5d5026; font-size: 25pt; font-weight: 300; letter-spacing: 1px; margin-top: 0.06in; }
   .welcome { font-size: 17pt; line-height: 1.22; margin-top: 0.26in; }
@@ -398,10 +420,7 @@ export function bulletinHtml(s: Service, bulletin: Bulletin, picture: string | n
   </div>
   <div class="cover">
     ${front}
-    <div class="titles">
-      <div class="weekly"><div class="w">WEEKLY</div><div class="b">BULLETIN</div></div>
-      <div class="date">${esc(longDate(s.date))}</div>
-    </div>
+    ${headingHtml(b, longDate(s.date))}
     <div class="church">${esc(church.name.toUpperCase())}</div>
     <div class="welcome">${esc(b.welcome)}</div>
   </div>

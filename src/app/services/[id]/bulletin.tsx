@@ -123,6 +123,14 @@ function Editor() {
 
       <Section title="The cover">
         <CoverPicker s={s} b={b} set={set} />
+        <Row wrap style={{ alignItems: 'flex-start' }}>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <LiveField label="Heading, small line" value={b.heading_top ?? ''} onCommit={(t) => set({ heading_top: t })} placeholder={b.heading ? '' : 'Weekly'} maxLength={40} hint="For this service only, such as “Christmas Eve” over “Service”. Leave both empty for “Weekly Bulletin”." />
+          </View>
+          <View style={{ flexGrow: 1, flexBasis: 200 }}>
+            <LiveField label="Heading, large line" value={b.heading ?? ''} onCommit={(t) => set({ heading: t })} placeholder={b.heading_top ? '' : 'Bulletin'} maxLength={40} />
+          </View>
+        </Row>
         <LiveField label="Welcome" value={b.welcome} onCommit={(t) => set({ welcome: t })} multiline style={{ minHeight: 110 }} />
       </Section>
 

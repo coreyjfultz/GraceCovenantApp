@@ -126,6 +126,9 @@ export type Bulletin = {
   /** The front picture (none: the church logo), and the one it took the place of. */
   cover?: Cover | null;
   cover_back?: Cover | null;
+  /** This service's own heading on the cover, small line over large; both empty is "Weekly / Bulletin". */
+  heading_top?: string;
+  heading?: string;
   connect_text: string;
   connect_url: string;
   giving_text: string;

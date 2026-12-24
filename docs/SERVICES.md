@@ -198,6 +198,9 @@ pick one used before; they stay on the list until you take them off.
 - **Whole picture** shows all of it, with white around it if it is a different shape; **Fill the space**
   cuts off the edges. A picture 11 × 8 in shape (for example 2200 × 1565 pixels) fits exactly.
 
+**The heading** under the picture says *Weekly Bulletin* unless you give the service its own, in a small
+line and a large one (*Christmas Eve* over *Service*). It is for that service only.
+
 For a service that isn't on the Lord's Day, plan it with **Another service** first; its plan has a
 **Bulletin** button too. The pictures are private to the pastor's account, with the Workshop's photos,
 so printing one needs a connection the first time.
