@@ -3,6 +3,7 @@
  * Anything you add while trying the app is saved on this device only.
  */
 import { parseLocalDate, toYMD } from '../format';
+import { MONEY, showsMoney } from '../permissions';
 import { getJSON, setJSON } from '../storage';
 import type {
   AttendanceService, Backend, ChurchEvent, Household, HouseholdMember, CustomRole, MemberRole, Permission, Conversation, EventSignup, LiveDestination, LiveSettings, Message, MessageReport, PrayerRequest, Profile, Resource, Role, Sermon, ServeStatus, SupplyNeed, SupplyPledge, Task, VolunteerOpportunity,
@@ -20,7 +21,7 @@ const demoLive: { settings: LiveSettings; destinations: LiveDestination[] } = {
 
 /** Custom roles in the demo (kept on this device). */
 let demoRoles: { roles: CustomRole[]; given: MemberRole[] } = {
-  roles: [{ id: 'role-sound', name: 'Sound & livestream team', permissions: ['livestream', 'sermons'] }],
+  roles: [{ id: 'role-sound', name: 'Sound & livestream team', permissions: ['livestream', 'sermons'] }, { id: 'role-treasurer', name: 'Treasurer', permissions: ['finance'] }],
   given: [],
 };
 let rolesLoaded = false;
@@ -30,7 +31,7 @@ const loadRoles = async () => {
   demoRoles = await getJSON('demo-roles', demoRoles);
 };
 const saveRoles = () => setJSON('demo-roles', demoRoles);
-const ALL_PERMISSIONS: Permission[] = ['sermons', 'events', 'serving', 'resources', 'livestream', 'directory', 'attendance'];
+const ALL_PERMISSIONS: Permission[] = ['sermons', 'events', 'serving', 'resources', 'livestream', 'directory', 'attendance', 'finance', 'budget'];
 
 function at(daysFromToday: number, hh: number, mm = 0) {
   const d = new Date();
@@ -235,7 +236,7 @@ export function createDemoBackend(): Backend {
   const save = () => db && setJSON(KEY, db);
   const name = (id: string) => db?.profiles.find((p) => p.id === id)?.full_name ?? 'Member';
   const me = () => db!.profiles.find((p) => p.id === ME)!;
-  const isAdmin = () => me().role === 'admin' || me().role === 'pastor';
+  const isAdmin = () => ['admin', 'deacon', 'pastor'].includes(me().role);
   const requireAdmin = () => {
     if (!isAdmin()) throw new Error('Only church admins can do that.');
   };
@@ -353,11 +354,12 @@ export function createDemoBackend(): Backend {
     async myPermissions() {
       await load();
       if (!signedIn) return [];
-      if (isAdmin()) return [...ALL_PERMISSIONS];
+      if (me().role === 'pastor') return [...ALL_PERMISSIONS];
       if (!me().approved || me().role === 'guest') return [];
       await loadRoles();
       const mine = new Set(demoRoles.given.filter((g) => g.user_id === ME).map((g) => g.role_id));
-      return ALL_PERMISSIONS.filter((p) => demoRoles.roles.some((r) => mine.has(r.id) && r.permissions.includes(p)));
+      const has = (p: Permission) => demoRoles.roles.some((r) => mine.has(r.id) && r.permissions.includes(p));
+      return ALL_PERMISSIONS.filter((p) => has(p) || (p === 'budget' && has('finance')) || (isAdmin() && !MONEY.includes(p)));
     },
     async listCustomRoles() {
       await loadRoles();
@@ -365,6 +367,7 @@ export function createDemoBackend(): Backend {
     },
     async saveCustomRole(r) {
       requireAdmin();
+      if (showsMoney(r) || demoRoles.roles.some((x) => x.id === r.id && showsMoney(x))) requirePastor();
       if (r.id) Object.assign(demoRoles.roles.find((x) => x.id === r.id) ?? {}, { name: r.name, permissions: r.permissions });
       else demoRoles.roles.push({ id: `role-${Date.now()}`, name: r.name, permissions: r.permissions });
       saveRoles();
@@ -381,6 +384,7 @@ export function createDemoBackend(): Backend {
     },
     async setMemberCustomRole(userId, roleId, on) {
       requireAdmin();
+      if (on && demoRoles.roles.some((x) => x.id === roleId && showsMoney(x))) requirePastor();
       demoRoles.given = demoRoles.given.filter((g) => !(g.user_id === userId && g.role_id === roleId));
       if (on) demoRoles.given.push({ user_id: userId, role_id: roleId });
       saveRoles();

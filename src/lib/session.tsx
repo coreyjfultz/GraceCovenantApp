@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 
 import { api, type Permission, type Profile } from './data';
 import { registerForPush } from './notifications';
+import { MONEY } from './permissions';
 import { readStored, writeStored } from './storage';
 
 /** Set while someone creates an account as a guest with Google, Microsoft or Apple (sign-in screen). */
@@ -15,7 +16,7 @@ type SessionValue = {
   isApproved: boolean;
   /** Uses the app without being a church member (docs/ROLES.md). */
   isGuest: boolean;
-  /** The admin jobs this person may do: all of them for admins and pastors, else their custom roles'. */
+  /** The admin jobs this person may do: all of them for pastors, all but the finances for admins and deacons, and whatever their custom roles add. */
   permissions: Permission[];
   can: (p: Permission) => boolean;
   refresh: () => Promise<void>;
@@ -64,7 +65,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [profile?.id]);
 
   const role = profile?.role ?? 'member';
-  const isAdmin = !!profile && (role === 'admin' || role === 'pastor');
+  const isAdmin = !!profile && (role === 'admin' || role === 'deacon' || role === 'pastor');
   const isApproved = !!profile?.approved && role !== 'guest';
   const allowed: Permission[] = isApproved ? permissions : [];
   return (
@@ -76,7 +77,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         isApproved,
         isGuest: role === 'guest',
         permissions: allowed,
-        can: (p) => isAdmin || allowed.includes(p),
+        can: (p) => allowed.includes(p) || (isAdmin && !MONEY.includes(p)),
       }}>
       {children}
     </SessionContext.Provider>

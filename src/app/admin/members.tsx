@@ -7,6 +7,7 @@ import { Avatar, Button, Card, Chip, Field, Row, Screen, Section, Segmented, Txt
 import { api, type Profile, type Role } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
 import { isWaiting } from '@/lib/pendingMembers';
+import { showsMoney } from '@/lib/permissions';
 import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
@@ -34,7 +35,7 @@ export default function Members() {
     // One tap would take away pastor or admin access, so ask first (above all for your own).
     if (m && m.role !== 'member' && role !== 'pastor' && role !== m.role) {
       const self = id === profile?.id;
-      const what = m.role === 'pastor' ? 'pastor' : 'admin';
+      const what = m.role;
       const title = self ? `Give up your ${what} access?` : `Remove ${m.full_name}’s ${what} access?`;
       const body = self && m.role === 'pastor' ? 'Only a pastor can make you pastor again.' : 'You can change it back later.';
       if (!(await confirm(title, body, 'Change', true))) return;
@@ -63,6 +64,10 @@ export default function Members() {
     });
     done(m.id);
   };
+
+  // Admins and deacons already have every job but the church's money, which only a pastor gives out.
+  const rolesFor = (m: Profile) =>
+    (roles.data ?? []).filter((r) => (m.role === 'member' || (showsMoney(r) && m.role !== 'pastor')) && (isPastor || !showsMoney(r) || (given.data ?? []).some((g) => g.user_id === m.id && g.role_id === r.id)));
 
   const toggleRole = async (userId: string, roleId: string, on: boolean) => {
     await attempt(() => api.setMemberCustomRole(userId, roleId, on));
@@ -110,13 +115,13 @@ export default function Members() {
                   style={{ marginTop: space.md }}
                   value={m.role}
                   onChange={(r) => setRole(m.id, r)}
-                  options={[{ value: 'member', label: 'Member' }, { value: 'admin', label: 'Admin' }, ...(isPastor || m.role === 'pastor' ? [{ value: 'pastor' as Role, label: 'Pastor' }] : [])]}
+                  options={[{ value: 'member', label: 'Member' }, { value: 'deacon', label: 'Deacon' }, { value: 'admin', label: 'Admin' }, ...(isPastor || m.role === 'pastor' ? [{ value: 'pastor' as Role, label: 'Pastor' }] : [])]}
                 />
-                {m.role === 'member' && roles.data?.length ? (
+                {rolesFor(m).length ? (
                   <View style={{ marginTop: space.sm }}>
-                    <Txt variant="small">Also allowed to do:</Txt>
+                    <Txt variant="small">{m.role === 'member' ? 'Also allowed to do:' : 'The church’s money (only if chosen):'}</Txt>
                     <Row wrap style={{ marginTop: 4 }}>
-                      {roles.data.map((r) => (
+                      {rolesFor(m).map((r) => (
                         <Chip key={r.id} label={r.name} icon={mine.has(r.id) ? 'checkmark' : undefined} selected={mine.has(r.id)} onPress={() => toggleRole(m.id, r.id, !mine.has(r.id))} />
                       ))}
                     </Row>

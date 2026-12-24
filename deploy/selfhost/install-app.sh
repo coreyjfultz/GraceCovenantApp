@@ -9,7 +9,7 @@
 #   2. copies the app's server functions into Supabase and enables the church override,
 #   3. applies any database migrations not applied before,
 #   4. (re)creates the notification hooks (prayer, messages, serving, tasks, new members) and the
-#      daily-verse and reminder schedules,
+#      daily-verse, reminder and finance schedules,
 #   5. restarts sign-in, so it picks up the church's email wording (docker-compose.church.yml),
 #   6. updates live streaming, if it has been turned on (install-live.sh).
 set -euo pipefail
@@ -37,6 +37,9 @@ fi
 # Settings added in later app versions, for servers set up before them.
 grep -q '^ANTHROPIC_API_KEY=' .env.functions || sed -n '/^# ── Sermon Workshop/,$p' "$HERE/env.functions.example" >> .env.functions
 grep -q '^YOUVERSION_APP_KEY=' .env.functions || printf '\n# The NASB 1995: the App Key from platform.youversion.com (docs/NASB.md).\nYOUVERSION_APP_KEY=\n' >> .env.functions
+grep -q '^FINANCE_KEY=' .env.functions || { echo; sed -n '/^# ── Finances/,/^FINANCE_KEY=/p' "$HERE/env.functions.example"; } >> .env.functions
+# Locks the bank links kept in the database. Made once, and never changed: a new one means linking again.
+[ -n "$(envget .env.functions FINANCE_KEY)" ] || sed -i "s/^FINANCE_KEY=.*/FINANCE_KEY=$(openssl rand -hex 32)/" .env.functions
 WEBHOOK_SECRET=$(envget .env.functions WEBHOOK_SECRET)
 CRON_SECRET=$(envget .env.functions CRON_SECRET)
 [ -n "$WEBHOOK_SECRET" ] && [ -n "$CRON_SECRET" ] || { echo "WEBHOOK_SECRET and CRON_SECRET must be set in .env.functions" >&2; exit 1; }
@@ -66,7 +69,7 @@ for f in "$REPO"/supabase/migrations/*.sql; do
   { echo "begin;"; cat "$f"; echo; echo "insert into church_admin.migrations (name) values ('$name');"; echo "commit;"; } | "${PSQL[@]}"
 done
 
-# ── 4. Notification hooks, and the daily-verse and reminder schedules ──────────────────────
+# ── 4. Notification hooks, and the daily-verse, reminder and finance schedules ──────────────────────
 # The database calls the functions service directly on the internal Docker network.
 FN=http://functions:9000
 "${PSQL[@]}" <<SQL
@@ -156,6 +159,11 @@ select cron.unschedule(jobid) from cron.job where jobname = 'reminders';
 select cron.schedule('reminders', '*/10 * * * *',
   \$\$ select net.http_post(url := '$FN/reminders', headers := '{"x-cron-secret":"$CRON_SECRET"}'::jsonb) \$\$);
 
+-- Finances: gifts, bank and card transactions, and the alerts about them, every ten minutes.
+select cron.unschedule(jobid) from cron.job where jobname = 'finance';
+select cron.schedule('finance', '5-59/10 * * * *',
+  \$\$ select net.http_post(url := '$FN/finance', headers := '{"x-cron-secret":"$CRON_SECRET"}'::jsonb, timeout_milliseconds := 120000) \$\$);
+
 -- 10:30 UTC is 6:30 AM Eastern in winter. Change the time here, then run this script again.
 select cron.unschedule(jobid) from cron.job where jobname = 'daily-verse';
 select cron.schedule('daily-verse', '30 10 * * *',
@@ -180,5 +188,7 @@ echo "Done. App server installed into $PROJECT."
 echo "Publishable key for the app (EXPO_PUBLIC_SUPABASE_ANON_KEY): $(envget .env SUPABASE_PUBLISHABLE_KEY)"
 echo "Server address for the app (EXPO_PUBLIC_SUPABASE_URL):        $(envget .env SUPABASE_PUBLIC_URL)"
 [ -n "$(envget .env.functions YOUVERSION_APP_KEY)" ] || echo "The NASB 1995 is off: run  bash $HERE/set-secret.sh $PROJECT YOUVERSION_APP_KEY"
+[ -n "$(envget .env.functions STRIPE_RESTRICTED_KEY)" ] || echo "Finances: online gifts aren't connected (docs/FINANCES.md): run  bash $HERE/set-secret.sh $PROJECT STRIPE_RESTRICTED_KEY"
+[ -n "$(envget .env.functions PLAID_SECRET)" ] || echo "Finances: the bank and cards aren't linked by themselves (docs/FINANCES.md): set PLAID_CLIENT_ID and PLAID_SECRET the same way"
 [ -n "$(envget .env.functions ANTHROPIC_API_KEY)" ] || echo "Claude (Sermon Workshop) is off: put an API key in ANTHROPIC_API_KEY in $PROJECT/.env.functions, then run this again."
 

@@ -55,9 +55,9 @@ export default function Profile() {
               if (role !== 'guest') await api.setMemberApproved(profile.id, true).catch(() => {});
               await refresh();
             })}
-            options={[{ value: 'guest', label: 'Guest' }, { value: 'member', label: 'Member' }, { value: 'admin', label: 'Admin' }, { value: 'pastor', label: 'Pastor' }]}
+            options={[{ value: 'guest', label: 'Guest' }, { value: 'member', label: 'Member' }, { value: 'deacon', label: 'Deacon' }, { value: 'admin', label: 'Admin' }, { value: 'pastor', label: 'Pastor' }]}
           />
-          <Note>In the live app, roles are assigned by church administrators. Admins manage events, groups and members; the pastor also receives every prayer request.</Note>
+          <Note>In the live app, roles are assigned by church administrators. Admins and deacons manage events, groups and members; the pastor also receives every prayer request.</Note>
         </Section>
       ) : null}
 

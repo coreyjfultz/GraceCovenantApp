@@ -14,7 +14,7 @@ import { space, useTheme } from '@/lib/theme';
 type Item = { title: string; subtitle?: string; icon: IconName; href: Href };
 
 /** Where each job a custom role allows is done (docs/ROLES.md). */
-const JOB_HREF: Record<Permission, Href> = { sermons: '/sermons', events: '/events', serving: '/volunteer', resources: '/resources', livestream: '/admin/live', directory: '/directory', attendance: '/attendance' };
+const JOB_HREF: Record<Permission, Href> = { sermons: '/sermons', events: '/events', serving: '/volunteer', resources: '/resources', livestream: '/admin/live', directory: '/directory', attendance: '/attendance', finance: '/finance', budget: '/finance' };
 
 const CHURCH: Item[] = [
   { title: 'Sermons', subtitle: 'Listen and watch', icon: 'headset-outline', href: '/sermons' },
@@ -25,7 +25,7 @@ const CHURCH: Item[] = [
   { title: 'Giving', icon: 'heart-outline', href: '/giving' },
 ];
 const WATCH: Item = { title: 'Watch live', subtitle: 'The service, while it’s being streamed', icon: 'videocam-outline', href: '/live' };
-const ROLE_NAME = { guest: 'Guest', member: 'Member', admin: 'Administrator', pastor: 'Pastor' } as const;
+const ROLE_NAME = { guest: 'Guest', member: 'Member', deacon: 'Deacon', admin: 'Administrator', pastor: 'Pastor' } as const;
 
 const STUDY: Item[] = [
   { title: 'Prayer closet', subtitle: 'Your own private prayer list, reminders and journal', icon: 'lock-closed-outline', href: '/closet' },
@@ -44,7 +44,7 @@ export default function More() {
   let churchItems = now?.shown || can('livestream') ? [CHURCH[0], WATCH, ...CHURCH.slice(1)] : CHURCH;
   const { todo, all: tasks } = useTasks();
   const toDo = todo.length ? `${todo.length} to do` : 'Nothing to do right now';
-  const jobs = PERMISSIONS.filter((p) => permissions.includes(p.id));
+  const jobs = PERMISSIONS.filter((p) => permissions.includes(p.id) && !(p.id === 'budget' && permissions.includes('finance')));
   const waiting = usePendingMembers();
   const reported = useOpenReports();
   // Members have a Tasks page only once they've been given something to do.
@@ -121,6 +121,7 @@ export default function More() {
             <ListItem title="Tasks" subtitle={todo.length ? toDo : 'Things to do for the church, sermons, home; give them to others'} icon="checkbox-outline" iconColor={colors.accent} onPress={() => router.push('/tasks')} />
             <ListItem title="Church directory" subtitle="Families: heads of households, wives, children, birthdays" icon="home-outline" iconColor={colors.accent} onPress={() => router.push('/directory')} />
             <ListItem title="Attendance" subtitle="Take attendance at services; who hasn’t been seen lately" icon="checkbox-outline" iconColor={colors.accent} onPress={() => router.push('/attendance')} />
+            {can('budget') ? <ListItem title="Finances" subtitle={can('finance') ? 'The budget, transactions, invoices and giving' : 'The church’s budget'} icon="wallet-outline" iconColor={colors.accent} onPress={() => router.push('/finance')} /> : null}
             <ListItem title="Live streaming" subtitle="OBS to YouTube, Facebook, the website and app at once" icon="radio-outline" iconColor={colors.accent} onPress={() => router.push('/admin/live')} />
             <ListItem title="Roles" subtitle="Let members do some admin jobs: sermons, live streaming…" icon="key-outline" iconColor={colors.accent} onPress={() => router.push('/admin/roles')} last={!isPastor} />
             {isPastor ? <ListItem title="Pastor’s Desk" subtitle="Today’s prayer list, the sermon week, reminders" icon="sunny-outline" iconColor={colors.accent} onPress={() => router.push('/pastor')} /> : null}

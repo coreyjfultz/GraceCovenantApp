@@ -421,6 +421,132 @@ ok('a phone belongs to who signed in last', (await q(`select user_id from push_t
 await expectFail('a visitor registering a phone', () => as(null, `select register_push_token('y', 'ios')`));
 }
 
+// finances: who sees money, sorting, matching, and alerts
+{
+const cat = async (n) => (await q(`select id from finance_categories where name = $1`, [n])).rows[0].id;
+ok('an admin isn’t shown the finances', !(await as('admin', `select my_permissions() p`)).rows[0].p.includes('finance') && (await as('admin', `select * from finance_categories`)).rows.length === 0);
+ok('the pastor is', (await as('pastor', `select my_permissions() p`)).rows[0].p.length === 9 && (await as('pastor', `select * from finance_categories`)).rows.length === 12);
+await as('admin', `update profiles set role = 'deacon' where id = $1`, [U.bob]);
+ok('a deacon has an admin’s jobs, but no money', (await as('bob', `select my_permissions() p`)).rows[0].p.length === 7 && (await as('bob', `select is_admin() a`)).rows[0].a === true);
+const treas = (await q(`select id from custom_roles where name = 'Treasurer'`)).rows[0].id;
+await expectFail('a deacon making themselves treasurer', () => as('bob', `insert into member_roles (user_id, role_id) values ($1, $2)`, [U.bob, treas]));
+await expectFail('an admin making a role that shows money', () => as('admin', `insert into custom_roles (name, permissions) values ('Sneaky', '{sermons,finance}')`));
+const plain = (await as('admin', `insert into custom_roles (name, permissions) values ('Plain', '{sermons}') returning id`)).rows[0].id;
+await as('admin', `insert into member_roles (user_id, role_id) values ($1, $2)`, [U.admin, plain]);
+await expectFail('an admin adding money to a role they have', () => as('admin', `update custom_roles set permissions = '{sermons,budget}' where id = $1`, [plain]));
+await expectFail('an admin swapping their role for the treasurer’s', () => as('admin', `update member_roles set role_id = $1 where user_id = $2`, [treas, U.admin]));
+await expectFail('an admin deleting the treasurer role', () => as('admin', `delete from custom_roles where id = $1`, [treas]));
+await as('admin', `delete from custom_roles where id = $1`, [plain]);
+await as('pastor', `insert into member_roles (user_id, role_id) values ($1, $2)`, [U.bob, treas]);
+ok('a deacon the pastor makes treasurer sees both', (await as('bob', `select my_permissions() p`)).rows[0].p.length === 9);
+const viewer = (await as('pastor', `insert into custom_roles (name, permissions) values ('Budget', '{budget}') returning id`)).rows[0].id;
+await as('pastor', `insert into member_roles (user_id, role_id) values ($1, $2)`, [U.alice, viewer]);
+
+const bank = (await as('bob', `insert into finance_accounts (name, kind) values ('Checking', 'bank') returning id`)).rows[0].id;
+const [util, office, tithes, tech] = await Promise.all(['Utilities', 'Office & supplies', 'Tithes & offerings', 'Technology & streaming'].map(cat));
+await expectFail('a whole account number kept', () => as('bob', `insert into finance_accounts (name, last4) values ('x', '123456789')`));
+const add = async (who, acct, date, amount, payee, extra = {}) => (await as(who, `insert into finance_transactions (account_id, date, amount, payee, category_id, external_id) values ($1, $2, $3, $4, $5, $6) returning *`, [acct, date, amount, payee, extra.cat ?? null, extra.ext ?? null])).rows[0];
+const one = async (id) => (await q(`select * from finance_transactions where id = $1`, [id])).rows[0];
+const duke1 = await add('bob', bank, '2026-11-05', -210.55, 'DUKE ENERGY 0093 WEB PMT');
+ok('nothing fits yet: waiting to be sorted', duke1.category_id === null && !duke1.transfer && duke1.sorted_by === null);
+await as('bob', `insert into finance_rules (match, category_id) values ('duke energy', $1)`, [util]);
+ok('a new rule sorts what was waiting', (await one(duke1.id)).category_id === util && (await one(duke1.id)).sorted_by === 'rule');
+ok('and what comes in later', (await add('bob', bank, '2026-12-05', -198.2, 'Duke Energy autopay')).category_id === util);
+await as('bob', `insert into finance_rules (match, category_id) values ('duke energy church camp', $1)`, [office]);
+ok('the longer rule wins', (await add('bob', bank, '2026-12-06', -20, 'DUKE ENERGY CHURCH CAMP')).category_id === office);
+await expectFail('a rule to two places', () => as('bob', `insert into finance_rules (match, category_id, transfer) values ('zzz', $1, true)`, [office]));
+const early = await add('bob', bank, '2026-12-12', -540.1, 'AMEX EPAYMENT ACH PMT');
+ok('with no card here, paying it is an expense to sort', !early.transfer);
+const card = (await as('bob', `insert into finance_accounts (name, kind, last4) values ('American Express', 'card', '1005') returning id`)).rows[0].id;
+const paid = await add('bob', card, '2026-12-13', 540.1, 'AUTOPAY PAYMENT - THANK YOU');
+ok('a payment arriving on the card isn’t income', (await one(paid.id)).transfer === true);
+ok('and is matched with the bank’s side, so it isn’t an expense', (await one(early.id)).transfer === true && (await one(early.id)).pair_id === paid.id && (await one(paid.id)).pair_id === early.id);
+const refund = await add('bob', card, '2026-12-14', 25, 'STAPLES REFUND');
+ok('a refund on the card isn’t a payment', refund.transfer === false);
+ok('the next payment to the card is known at the bank', (await add('bob', bank, '2027-01-12', -88, 'AMERICAN EXPRESS ACH PMT')).transfer === true);
+
+// invoices
+const inv = async (amount, date, category, extra = '') => (await as('bob', `insert into finance_receipts (payee, amount, date, category_id${extra ? ', transaction_id' : ''}) values ('Vendor', $1, $2, $3${extra ? `, '${extra}'` : ''}) returning id`, [amount, date, category])).rows[0].id;
+const rec = async (id) => (await q(`select * from finance_receipts where id = $1`, [id])).rows[0];
+const wait = await inv(312.4, '2026-12-01', tech);
+ok('an invoice not paid yet waits', (await rec(wait)).transaction_id === null);
+const cam = await add('bob', card, '2026-12-20', -312.4, 'B&H PHOTO');
+ok('the payment finds its invoice, and takes its category', (await rec(wait)).transaction_id === cam.id && (await one(cam.id)).category_id === tech);
+await add('bob', card, '2026-12-20', -50, 'A STORE'); await add('bob', card, '2026-12-21', -50, 'B STORE');
+const two = await inv(50, '2026-12-20', null);
+ok('two it could be: left for a person', (await rec(two)).transaction_id === null);
+await as('bob', `update finance_receipts set transaction_id = null, auto = false where id = $1`, [wait]);
+ok('taken off by hand stays off', (await rec(wait)).transaction_id === null);
+
+// the budget
+await as('bob', `insert into finance_transactions (account_id, date, amount, payee, category_id) values ($1, '2026-12-07', 4200, 'DEPOSIT', $2)`, [bank, tithes]);
+const sum = (await as('alice', `select * from finance_summary(2026)`)).rows;
+const tot = (c) => sum.filter((r) => r.category_id === c).reduce((n, r) => n + Number(r.total), 0);
+ok('a budget viewer sees totals, without the card payments', Math.abs(tot(util) + 408.75) < 0.001 && tot(tithes) === 4200 && !sum.some((r) => Math.abs(Number(r.total)) === 540.1));
+ok('but no transactions, gifts, invoices or accounts', (await Promise.all(['transactions', 'gifts', 'receipts', 'accounts', 'rules'].map((t) => as('alice', `select * from finance_${t}`)))).every((r) => r.rows.length === 0));
+ok('and can’t change the plan', (await as('alice', `update finance_categories set name = 'x' returning id`)).rows.length === 0);
+await expectFail('a budget viewer setting an amount', () => as('alice', `insert into finance_budgets (category_id, year, amount) values ($1, 2026, 1)`, [util]));
+await expectFail('an admin reading the budget', () => as('admin', `select * from finance_summary(2026)`));
+await expectFail('a visitor reading the budget', () => as(null, `select * from finance_summary(2026)`));
+
+// what the server brings in
+await expectFail('a treasurer writing the bank’s side', () => as('bob', `select finance_take_transactions('[]', '{}', false)`));
+ok('nor can anyone read the bank links', (await as('pastor', `select * from finance_links`)).rows.length === 0 && (await as('pastor', `select * from finance_link_sessions`)).rows.length === 0);
+await as('bob', `insert into finance_accounts (name, kind, external_id) values ('Linked card', 'card', 'plaid-1')`);
+const take = async (rows, gone = [], quiet = false) => { await db.exec(`select set_config('request.jwt.claim.sub', '', false)`); return (await q(`select finance_take_transactions($1, $2, $3) n`, [JSON.stringify(rows), gone, quiet])).rows[0].n; };
+const today = (await q(`select (now() at time zone 'America/Indiana/Indianapolis')::date::text d`)).rows[0].d;
+ok('a pending purchase comes in', (await take([{ account: 'plaid-1', id: 'p1', date: today, amount: -12.5, payee: 'KROGER', pending: true }])) === 1);
+const kid = (await q(`select id from finance_transactions where external_id = 'p1'`)).rows[0].id;
+await as('bob', `update finance_transactions set category_id = $1, sorted_by = 'person', amount = -1 where id = $2`, [office, kid]);
+ok('the bank’s amount can’t be changed by hand', Number((await one(kid)).amount) === -12.5 && (await one(kid)).category_id === office);
+ok('when it goes through it is the same one, still sorted', (await take([{ account: 'plaid-1', id: 'p2', was: 'p1', date: today, amount: -13.1, payee: 'Kroger', pending: false }], ['p1'])) === 0 && (await one(kid)).external_id === 'p2' && (await one(kid)).category_id === office && Number((await one(kid)).amount) === -13.1);
+ok('coming in twice changes nothing', (await take([{ account: 'plaid-1', id: 'p2', date: today, amount: -13.1, payee: 'Kroger', pending: false }])) === 0);
+await take([{ account: 'plaid-1', id: 'cp', date: '2026-10-01', amount: 77, payee: 'American Express', card_payment: true }]);
+ok('a card payment the bank names is one', (await q(`select transfer from finance_transactions where external_id = 'cp'`)).rows[0].transfer === true);
+await q(`update finance_accounts set from_date = '2026-09-01' where external_id = 'plaid-1'`);
+ok('nothing comes in from before a linked account’s start', (await take([{ account: 'plaid-1', id: 'early', date: '2026-08-31', amount: -5, payee: 'X' }])) === 0);
+await q(`update finance_accounts set from_date = null`);
+ok('the bank’s transactions can’t be deleted', (await as('bob', `delete from finance_transactions where id = $1 returning id`, [kid])).rows.length === 0);
+const gifts = async (rows, quiet = false) => (await q(`select finance_take_gifts($1, $2) n`, [JSON.stringify(rows), quiet])).rows[0].n;
+const g = (id, amount, x = {}) => ({ id, date: today, amount, fee: 1, refunded: 0, fund: '', name: 'Anne Reed', email: 'a@x.org', note: '', ...x });
+ok('gifts come in', (await gifts([g('ch_1', 100, { fund: 'Missions' }), g('ch_2', 50)])) === 2);
+await as('bob', `update finance_gifts set fund = 'Building' where external_id = 'ch_2'`);
+ok('a refund changes the gift and keeps the fund typed in', (await gifts([g('ch_2', 20, { refunded: 30, fund: 'General' })])) === 0 && (await q(`select fund, amount from finance_gifts where external_id = 'ch_2'`)).rows.every((r) => r.fund === 'Building' && Number(r.amount) === 20));
+
+// alerts
+const alerts = async (t) => (await db.exec(`select set_config('request.jwt.claim.sub', '', false)`), await q(`select * from take_finance_alerts('America/Indiana/Indianapolis', $1)`, [t ?? new Date()])).rows;
+const text = (rows, who) => rows.filter((r) => r.user_id === U[who]).map((r) => `${r.kind} ${r.n} ${Number(r.total)}`).sort().join(', ');
+await expectFail('a treasurer taking the alerts', () => as('bob', `select * from take_finance_alerts('UTC')`));
+await db.exec(`select set_config('request.jwt.claim.sub', '', false)`);
+await q(`update finance_transactions set alerted_at = now() where external_id is distinct from 'p2'`);
+await as('bob', `insert into finance_alert_prefs (gift) values (false)`);
+await as('bob', `insert into finance_gifts (date, amount, method) values ($1, 40, 'cash')`, [today]);
+await take([{ account: 'plaid-1', id: 'old', date: '2020-01-01', amount: -9, payee: 'OLD', pending: false }]);
+await take([{ account: 'plaid-1', id: 'q', date: today, amount: -7, payee: 'QUIET', pending: false }], [], true);
+const first = await alerts();
+ok('the pastor hears of the gifts (as one message) and the purchase', text(first, 'pastor') === 'expense 1 13.1, gift 3 160');
+ok('someone who turned gifts off hears only the purchase', text(first, 'bob') === 'expense 1 13.1');
+ok('no one else hears anything', first.every((r) => r.user_id === U.pastor || r.user_id === U.bob));
+ok('no giver’s name goes out', !JSON.stringify(first).includes('Anne'));
+ok('each goes out once', (await alerts()).length === 0);
+await as('bob', `update finance_alert_prefs set min_amount = 100`);
+await as('pastor', `insert into finance_gifts (date, amount) values ($1, 5)`, [today]);
+await take([{ account: 'plaid-1', id: 'r', date: today, amount: -99, payee: 'SMALL', pending: false }, { account: 'plaid-1', id: 's', date: today, amount: -300, payee: 'BIG', pending: false }]);
+const next = await alerts();
+ok('only purchases over the amount chosen', text(next, 'bob') === 'expense 1 300' && text(next, 'pastor') === 'expense 2 399');
+const y = Number(today.slice(0, 4));
+await as('bob', `insert into finance_budgets (category_id, year, amount, per) values ($1, $2, 10, 'month')`, [office, y]);
+ok('over the month’s budget: told once', text(await alerts(), 'bob') === 'over 1 10' && (await alerts()).length === 0);
+await expectFail('someone choosing alerts for another person', () => as('bob', `insert into finance_alert_prefs (user_id) values ($1)`, [U.alice]));
+
+ok('files: treasurers only', (await as('bob', `insert into storage.objects (bucket_id, name) values ('finance', 'x/inv.pdf') returning id`)).rows.length === 1 && (await as('admin', `select * from storage.objects where bucket_id = 'finance'`)).rows.length === 0 && (await as('alice', `select * from storage.objects where bucket_id = 'finance'`)).rows.length === 0);
+await expectFail('an admin putting a file there', () => as('admin', `insert into storage.objects (bucket_id, name) values ('finance', 'y')`));
+await as('admin', `delete from member_roles where user_id = $1 and role_id = $2`, [U.bob, treas]);
+ok('without the role it is all gone again', (await as('bob', `select * from finance_transactions`)).rows.length === 0 && (await as('bob', `select * from finance_alert_prefs`)).rows.length === 1);
+ok('and no more alerts', (await gifts([g('ch_9', 10)])) === 1 && (await alerts()).every((r) => r.user_id === U.pastor));
+await as('admin', `update profiles set role = 'member' where id = $1`, [U.bob]);
+}
+
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
 await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));
@@ -431,6 +557,8 @@ ok('deleted account removes the sign-in and profile', (await q(`select count(*):
 ok('deleted account removes their notes and prayer requests', (await q(`select count(*)::int n from notes where user_id = $1`, [U.bob])).rows[0].n === 0 && (await q(`select count(*)::int n from prayer_requests where user_id = $1`, [U.bob])).rows[0].n === 0);
 ok('deleted account removes their synced reading progress', (await q(`select count(*)::int n from member_state where user_id = $1`, [U.bob])).rows[0].n === 0);
 ok('other members are untouched', (await q(`select count(*)::int n from profiles`)).rows[0].n === 5);
+
+ok('what a treasurer entered stays, without their name', (await q(`select count(*)::int n from finance_accounts`)).rows[0].n === 3 && (await q(`select count(*)::int n from finance_transactions where created_by is not null`)).rows[0].n === 0);
 
 console.log(failures ? `\n${failures} check(s) FAILED` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

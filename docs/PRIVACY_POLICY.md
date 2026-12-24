@@ -15,7 +15,7 @@ dates when either changes.
 
 # Grace Covenant Church app: privacy policy
 
-*Effective December 23, 2026*
+*Effective December 24, 2026*
 
 The Grace Covenant Church app is made by Grace Covenant Church, 520 King St, Pershing, IN 47370,
 for our congregation. This page explains what the app keeps about you, why, and how to have it
@@ -41,6 +41,10 @@ whether or not they use the app.
 **Tasks:** the pastor and church administrators can keep to-do lists, and can give a task to a
 member. A task is seen only by the person who made it and the person it was given to.
 
+**Giving:** if you give to the church, its finance records include your name, email address, the
+amount, the date and what the gift was for. Online gifts are paid through Stripe, not through this app,
+and the app never receives your card or bank account number.
+
 **For notifications:** if you allow notifications, a device code from Apple or Google so the app
 can send you church announcements, messages and reminders of what you've signed up for or been given to do.
 
@@ -53,6 +57,8 @@ can send you church announcements, messages and reminders of what you've signed 
   approve new accounts and manage the church directory, events and sign-ups.
 - **The church directory and attendance records** are seen only by the pastor, church
   administrators and members the church gives that job. Other members and guests can't see them.
+- **What you give** is seen only by the pastor and those the pastor makes treasurer. Church
+administrators and deacons can't see it unless they are given that job.
 - **If you report a message**, the pastor and church administrators see a copy of it, who sent
   it, and that you reported it. The person who sent it isn't told.
 - **Whom you've blocked** is seen only by you.
@@ -66,6 +72,8 @@ fails. The church uses these services to run the app:
 - an email service, to send sign-in and account emails to your address;
 - Apple and Google, to deliver notifications;
 - Google and Microsoft, only if you choose to sign in with them;
+- Stripe, which handles online giving. The church's server reads the gifts from the church's own Stripe account;
+- Plaid, only to read the church's own bank and card accounts. It is told nothing about members;
 - YouVersion, for the NASB 1995 Bible. The church's server asks it for the chapter; it isn't told
   who is reading. If you listen to the NASB, your device plays the recording straight from
   YouVersion, which sees your internet address, as any website does. The church keeps a count of

@@ -1,7 +1,7 @@
 /** A guest uses the app without being a church member: the free features, nothing personal of others. */
-export type Role = 'guest' | 'member' | 'admin' | 'pastor';
+export type Role = 'guest' | 'member' | 'deacon' | 'admin' | 'pastor';
 /** An admin job a custom role can allow (docs/ROLES.md; src/lib/permissions.ts). */
-export type Permission = 'sermons' | 'events' | 'serving' | 'resources' | 'livestream' | 'directory' | 'attendance';
+export type Permission = 'sermons' | 'events' | 'serving' | 'resources' | 'livestream' | 'directory' | 'attendance' | 'finance' | 'budget';
 export type CustomRole = { id: string; name: string; permissions: Permission[] };
 export type MemberRole = { user_id: string; role_id: string };
 /** Sign-in with another account: 'azure' is Microsoft. */

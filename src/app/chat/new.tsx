@@ -25,7 +25,7 @@ export default function NewMessage() {
             <ListItem
               key={p.id}
               title={p.full_name}
-              subtitle={p.role === 'pastor' ? 'Pastor' : p.role === 'admin' ? 'Church staff' : undefined}
+              subtitle={p.role === 'pastor' ? 'Pastor' : p.role === 'deacon' ? 'Deacon' : p.role === 'admin' ? 'Church staff' : undefined}
               right={<Avatar name={p.full_name} size={34} />}
               onPress={async () => {
                 const id = await attempt(() => api.startDirectConversation(p.id));

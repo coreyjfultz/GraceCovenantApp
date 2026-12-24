@@ -6,7 +6,8 @@ import { AdminOnly } from '@/components/MemberGate';
 import { Button, Card, ErrorNote, Field, Group, IconButton, Loading, Note, Row, Screen, Section, ToggleRow, Txt } from '@/components/ui';
 import { api, type CustomRole, type Permission } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
-import { PERMISSIONS, permissionLabel } from '@/lib/permissions';
+import { MONEY, PERMISSIONS, permissionLabel, showsMoney } from '@/lib/permissions';
+import { useSession } from '@/lib/session';
 import { space } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
 
@@ -14,14 +15,16 @@ import { invalidate, useAsync } from '@/lib/useAsync';
 export default function Roles() {
   const roles = useAsync(() => api.listCustomRoles(), [], ['members']);
   const given = useAsync(() => api.listMemberRoles(), [], ['members']);
+  const { isPastor } = useSession();
   const [editing, setEditing] = useState<CustomRole | 'new' | null>(null);
+  const mayEdit = (r: CustomRole) => isPastor || !showsMoney(r);
   const count = (id: string) => (given.data ?? []).filter((g) => g.role_id === id).length;
   return (
     <Screen>
       <Stack.Screen options={{ title: 'Roles' }} />
       <AdminOnly>
         <Note icon="key-outline">
-          A role lets a member do some admin jobs, such as posting sermons or running the livestream, without being an admin. Make the role here, then give it to people on Members. Prayer requests always stay with the pastor.
+          A role lets a member do some admin jobs, such as posting sermons or running the livestream, without being an admin. Make the role here, then give it to people on Members. Prayer requests always stay with the pastor, and only a pastor can give access to the church’s money.
         </Note>
         {roles.error ? <ErrorNote message={roles.error} onRetry={roles.reload} /> : null}
         {editing ? (
@@ -32,7 +35,7 @@ export default function Roles() {
               <Loading />
             ) : roles.data?.length ? (
               roles.data.map((r) => (
-                <Card key={r.id} style={{ marginBottom: space.sm }} onPress={() => setEditing(r)}>
+                <Card key={r.id} style={{ marginBottom: space.sm }} onPress={mayEdit(r) ? () => setEditing(r) : undefined}>
                   <Row>
                     <View style={{ flex: 1 }}>
                       <Txt variant="h3">{r.name}</Txt>
@@ -40,7 +43,7 @@ export default function Roles() {
                         {r.permissions.length ? r.permissions.map(permissionLabel).join(', ') : 'Allows nothing yet'} · {count(r.id) === 1 ? '1 person' : `${count(r.id)} people`}
                       </Txt>
                     </View>
-                    <IconButton name="create-outline" label={`Change ${r.name}`} onPress={() => setEditing(r)} />
+                    {mayEdit(r) ? <IconButton name="create-outline" label={`Change ${r.name}`} onPress={() => setEditing(r)} /> : null}
                   </Row>
                 </Card>
               ))
@@ -55,6 +58,8 @@ export default function Roles() {
 }
 
 function Editor({ r, people, done }: { r?: CustomRole; people: number; done: () => void }) {
+  const { isPastor } = useSession();
+  const offered = PERMISSIONS.filter((p) => isPastor || !MONEY.includes(p.id));
   const [name, setName] = useState(r?.name ?? '');
   const [perms, setPerms] = useState<Permission[]>(r?.permissions ?? []);
   const [busy, setBusy] = useState(false);
@@ -72,8 +77,8 @@ function Editor({ r, people, done }: { r?: CustomRole; people: number; done: () 
       <Field label="Name" value={name} onChangeText={setName} placeholder="Livestream team" maxLength={60} />
       <Txt variant="label" style={{ marginBottom: 6 }}>Allows</Txt>
       <Group style={{ marginBottom: space.lg }}>
-        {PERMISSIONS.map((p, i) => (
-          <ToggleRow key={p.id} label={p.label} hint={p.detail} value={perms.includes(p.id)} onChange={(v) => toggle(p.id, v)} last={i === PERMISSIONS.length - 1} />
+        {offered.map((p, i) => (
+          <ToggleRow key={p.id} label={p.label} hint={p.detail} value={perms.includes(p.id)} onChange={(v) => toggle(p.id, v)} last={i === offered.length - 1} />
         ))}
       </Group>
       <Row wrap>

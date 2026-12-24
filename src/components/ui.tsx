@@ -100,8 +100,9 @@ export function ListItem({
   title, subtitle, icon, iconColor, right, onPress, last, badge,
 }: { title: string; subtitle?: string | null; icon?: IconName; iconColor?: string; right?: ReactNode; onPress?: () => void; last?: boolean; badge?: number }) {
   const { colors } = useTheme();
-  return (
-    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.listItem, { borderBottomColor: colors.border, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, backgroundColor: pressed ? colors.cardAlt : 'transparent' }]}>
+  const line = [styles.listItem, { borderBottomColor: colors.border, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth }];
+  const inside = (
+    <>
       {icon ? (
         <View style={[styles.listIcon, { backgroundColor: (iconColor ?? colors.primary) + '1A' }]}>
           <Ionicons name={icon} size={19} color={iconColor ?? colors.primary} />
@@ -118,8 +119,11 @@ export function ListItem({
       ) : null}
       {right}
       {onPress && !right ? <Ionicons name="chevron-forward" size={18} color={colors.textMuted} /> : null}
-    </Pressable>
+    </>
   );
+  // A row with nothing to open isn't a disabled button: any button inside it would seem disabled too.
+  if (!onPress) return <View style={line}>{inside}</View>;
+  return <Pressable onPress={onPress} style={({ pressed }) => [line, { backgroundColor: pressed ? colors.cardAlt : 'transparent' }]}>{inside}</Pressable>;
 }
 
 export function Section({ title, children, action, style }: { title?: string; children: ReactNode; action?: ReactNode; style?: StyleProp<ViewStyle> }) {

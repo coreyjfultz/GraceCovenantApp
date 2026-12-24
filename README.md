@@ -57,6 +57,9 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   `docs/SERVING.md`. Also **giving** and **resources**.
 - **Tasks** (pastor and admins): to-do lists (Church, Sermon, Home, your own) with dates,
   reminders and repeats, and tasks given to members, who check them off. See `docs/TASKS.md`.
+- **Finances** (pastor and treasurer): bank and card transactions sorted into a budget by dragging
+  or by rules, invoices matched to their payments, online gifts from Stripe, and alerts each person
+  chooses. Read-only: it can't move money. See `docs/FINANCES.md`.
 - **Prayer requests**: always sent to the pastor. The member chooses whether the church
   prayer list sees it too, optionally anonymously, or keeps it to themselves in their prayer
   closet. "I prayed" counts and answered-prayer reports. The member can edit a request after

@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
   // A member reported a message: tell the pastor and administrators (except whoever it's about).
   if (table === 'message_reports') {
     const [{ data: admins }, { data: who }] = await Promise.all([
-      sb.from('profiles').select('id').in('role', ['pastor', 'admin']).eq('approved', true),
+      sb.from('profiles').select('id').in('role', ['pastor', 'admin', 'deacon']).eq('approved', true),
       sb.from('profiles').select('full_name').eq('id', record.reported_user_id).maybeSingle(),
     ]);
     const tokens = await tokensFor((admins ?? []).map((a) => a.id).filter((id) => id !== record.reported_user_id));
@@ -100,7 +100,7 @@ Deno.serve(async (req) => {
     ]);
     if (!m || m.approved || m.role === 'guest') return Response.json({ ignored: 'no one waiting' });
     if (!auth?.user?.email_confirmed_at) return Response.json({ ignored: 'email not confirmed yet' });
-    const { data: approvers } = await sb.from('profiles').select('id').in('role', ['pastor', 'admin']).eq('approved', true);
+    const { data: approvers } = await sb.from('profiles').select('id').in('role', ['pastor', 'admin', 'deacon']).eq('approved', true);
     const who = (m.full_name ?? '').trim() || m.email || auth.user.email || 'Someone';
     const tokens = await tokensFor((approvers ?? []).map((a) => a.id));
     await sendPush(tokens.map((to) => ({ to, title: 'New member waiting for approval', body: `${who} made an account. Tap to approve.`, data: { url: '/admin/members' } })));
