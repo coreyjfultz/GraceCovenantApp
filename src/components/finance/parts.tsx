@@ -9,7 +9,7 @@ import { Allowed, MemberGate } from '@/components/MemberGate';
 import { Button, Icon, IconButton, Row, Screen, Txt, type IconName } from '@/components/ui';
 import type { Permission } from '@/lib/data';
 import { attempt } from '@/lib/dialogs';
-import { finance, offered, signedUsd, usd, type Category, type Invoice, type PickedFile, type Place, type Tx } from '@/lib/finance';
+import { finance, offered, PERS, perOf, signedUsd, usd, type Category, type Invoice, type Per, type PickedFile, type Place, type Tx } from '@/lib/finance';
 import { photographInvoice, pickInvoice } from '@/lib/finance/files';
 import { formatDate, formatLongDate, MONTHS, parseLocalDate } from '@/lib/format';
 import { radius, space, useTheme } from '@/lib/theme';
@@ -177,10 +177,49 @@ export function DropTile({ name, detail, icon, inside, onDrop, onPress }: { name
   );
 }
 
+/** Choices that come up from the bottom of the screen. */
+function Sheet({ visible, title, onClose, children }: { visible: boolean; title: string; onClose: () => void; children: ReactNode }) {
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} onPress={onClose} accessibilityLabel="Close" />
+      <View style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: insets.bottom + space.md }]}>
+        <Row>
+          <Txt variant="h3" style={{ flex: 1 }} numberOfLines={2}>{title}</Txt>
+          <IconButton name="close" label="Close" onPress={onClose} />
+        </Row>
+        <ScrollView>{children}</ScrollView>
+      </View>
+    </Modal>
+  );
+}
+
+/** How often a budgeted amount comes: monthly, annual… */
+export function PerPicker({ name, value, onChange }: { name: string; value: Per; onChange: (p: Per) => void }) {
+  const { colors } = useTheme();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${name}: ${perOf(value).label}. Change how often`} onPress={() => setOpen(true)} style={[styles.per, { borderColor: colors.border }]}>
+        <Txt variant="small" color={colors.text} style={{ flex: 1, fontWeight: '600' }}>{perOf(value).label}</Txt>
+        <Icon name="chevron-down" size={14} color={colors.textMuted} />
+      </Pressable>
+      <Sheet visible={open} title={`How often: ${name}`} onClose={() => setOpen(false)}>
+        {PERS.map((p) => (
+          <Pressable key={p.value} accessibilityRole="button" onPress={() => { setOpen(false); onChange(p.value); }} style={({ pressed }) => [styles.option, { borderTopColor: colors.border, backgroundColor: pressed ? colors.cardAlt : 'transparent' }]}>
+            <Icon name={p.value === value ? 'radio-button-on' : 'radio-button-off'} size={18} color={colors.primary} />
+            <Txt>{p.label}</Txt>
+          </Pressable>
+        ))}
+      </Sheet>
+    </>
+  );
+}
+
 /** Choose where a transaction goes. */
 export function PlacePicker({ visible, title, categories, moneyIn, transfer = true, onPick, onClose, canClear }: { visible: boolean; title: string; categories: Category[]; moneyIn: boolean; transfer?: boolean; onPick: (p: Place) => void; onClose: () => void; canClear?: boolean }) {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const groups: [string, Category[]][] = [['Money in', offered(categories, 'income')], ['Money out', offered(categories, 'expense')]];
   if (!moneyIn) groups.reverse();
   const pick = (p: Place) => {
@@ -194,27 +233,18 @@ export function PlacePicker({ visible, title, categories, moneyIn, transfer = tr
     </Pressable>
   );
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)' }} onPress={onClose} accessibilityLabel="Close" />
-      <View style={[styles.sheet, { backgroundColor: colors.card, paddingBottom: insets.bottom + space.md }]}>
-        <Row>
-          <Txt variant="h3" style={{ flex: 1 }} numberOfLines={2}>{title}</Txt>
-          <IconButton name="close" label="Close" onPress={onClose} />
-        </Row>
-        <ScrollView>
-          {groups.map(([label, cs]) => (
-            <View key={label} style={{ marginTop: space.md }}>
-              <Txt variant="label" style={{ marginBottom: 4 }}>{label}</Txt>
-              {cs.map((c) => line(c.id, c.name, c.parent_id ? 'return-down-forward-outline' : 'pricetag-outline', { category_id: c.id }, !!c.parent_id))}
-            </View>
-          ))}
-          <View style={{ marginTop: space.md }}>
-            {transfer ? line('transfer', 'Not counted: between our own accounts (paying the card)', 'swap-horizontal-outline', { transfer: true }) : null}
-            {canClear ? line('none', transfer ? 'Back to “to sort”' : 'No category', 'arrow-undo-outline', null) : null}
-          </View>
-        </ScrollView>
+    <Sheet visible={visible} title={title} onClose={onClose}>
+      {groups.map(([label, cs]) => (
+        <View key={label} style={{ marginTop: space.md }}>
+          <Txt variant="label" style={{ marginBottom: 4 }}>{label}</Txt>
+          {cs.map((c) => line(c.id, c.name, c.parent_id ? 'return-down-forward-outline' : 'pricetag-outline', { category_id: c.id }, !!c.parent_id))}
+        </View>
+      ))}
+      <View style={{ marginTop: space.md }}>
+        {transfer ? line('transfer', 'Not counted: between our own accounts (paying the card)', 'swap-horizontal-outline', { transfer: true }) : null}
+        {canClear ? line('none', transfer ? 'Back to “to sort”' : 'No category', 'arrow-undo-outline', null) : null}
       </View>
-    </Modal>
+    </Sheet>
   );
 }
 
@@ -263,6 +293,7 @@ const styles = StyleSheet.create({
   track: { height: 8, borderRadius: 4, overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: 10, paddingHorizontal: space.md },
   tag: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 9, paddingVertical: 3, maxWidth: '100%' },
+  per: { flexDirection: 'row', alignItems: 'center', gap: 4, width: 140, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 10 },
   tile: { borderWidth: 1.5, borderRadius: radius.sm, paddingVertical: 9, paddingHorizontal: space.md, marginBottom: 6 },
   sheet: { borderTopLeftRadius: 22, borderTopRightRadius: 22, paddingHorizontal: space.lg, paddingTop: space.lg, width: '100%', maxWidth: 560, maxHeight: '80%', alignSelf: 'center' },
   option: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth },

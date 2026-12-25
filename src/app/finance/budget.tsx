@@ -2,10 +2,10 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { FinanceScreen, Stepper } from '@/components/finance/parts';
-import { Button, Card, Chip, ErrorNote, Field, IconButton, Loading, Note, Row, Section, Segmented, Txt } from '@/components/ui';
+import { FinanceScreen, PerPicker, Stepper } from '@/components/finance/parts';
+import { Button, Card, Chip, ErrorNote, Field, IconButton, Loading, Note, Row, Section, Txt } from '@/components/ui';
 import { attempt, confirm } from '@/lib/dialogs';
-import { addUp, finance, fullName, offered, parseAmount, subsOf, usd, usePlan, type Budget, type Category, type Kind, type Per, type Plan } from '@/lib/finance';
+import { addUp, finance, fullName, inYear, offered, parseAmount, perOf, subsOf, usd, usePlan, type Budget, type Category, type Kind, type Per, type Plan } from '@/lib/finance';
 import { radius, space, useTheme } from '@/lib/theme';
 import { invalidate } from '@/lib/useAsync';
 
@@ -49,10 +49,9 @@ function Edit({ year, plan }: { year: number; plan: Plan }) {
   const own = (c: Category) => (value(c) === null || bad(c) ? undefined : { amount: value(c)!, per: row(c).per });
   /** What its subcategories add up to, as typed so far. */
   const parts = (c: Category) => addUp(subsOf(c, live[c.kind]).flatMap((s) => own(s) ?? []));
-  const inYear = (b?: { amount: number; per: Per }) => (b ? b.amount * (b.per === 'month' ? 12 : 1) : 0);
   // A category's own amount covers its subcategories.
   const yearly = (kind: Kind) => live[kind].filter((c) => !c.parent_id).reduce((n, c) => n + inYear(own(c) ?? parts(c)), 0);
-  const words = (b: { amount: number; per: Per }) => `${usd(b.amount, b.amount % 1 !== 0)} a ${b.per}`;
+  const words = (b: { amount: number; per: Per }) => `${usd(b.amount, b.amount % 1 !== 0)} ${perOf(b.per).each}`;
   const nextSort = (kind: Kind, parent_id: string | null) => Math.max(0, ...plan.categories.filter((c) => c.kind === kind && c.parent_id === parent_id).map((c) => c.sort)) + 1;
 
   const save = async () => {
@@ -141,7 +140,7 @@ function Edit({ year, plan }: { year: number; plan: Plan }) {
                       keyboardType="decimal-pad"
                       style={[styles.input, { width: 96, textAlign: 'right', color: colors.text, borderColor: bad(c) ? colors.danger : colors.border }]}
                     />
-                    <Segmented<Per> value={row(c).per} onChange={(per) => set(c, { per })} options={[{ value: 'month', label: 'a month' }, { value: 'year', label: 'a year' }]} style={{ width: 156 }} />
+                    <PerPicker name={c.name} value={row(c).per} onChange={(per) => set(c, { per })} />
                   </Row>
                 </View>
                 {ends && dividing === up ? <AddCategory key={up} kind={kind} sort={nextSort(kind, up)} up={live[kind].find((x) => x.id === up)} onClose={() => setDividing(null)} /> : null}
@@ -156,7 +155,7 @@ function Edit({ year, plan }: { year: number; plan: Plan }) {
         <Txt variant="small" style={{ marginBottom: space.sm }}>{yearly('income') >= yearly('expense') ? `${usd(yearly('income') - yearly('expense'), false)} left over` : `${usd(yearly('expense') - yearly('income'), false)} more out than in`}</Txt>
         <Button title={changed.length ? 'Save the budget' : 'Saved'} icon="checkmark" disabled={!changed.length || plan.categories.some(bad)} loading={busy} onPress={save} />
       </Card>
-      <Note>Leave an amount empty for no budget. “A year” suits things that come once or unevenly, such as insurance. A category with subcategories can have its own amount for all of them together, or be left empty to use what they add up to.</Note>
+      <Note>Leave an amount empty for no budget. Beside each, choose how often it comes: a quarterly or annual amount is measured over the whole quarter or year, not split by month. A category with subcategories can have its own amount for all of them together, or be left empty to use what they add up to.</Note>
       {plan.categories.some((c) => c.archived) ? (
         <Section title="Put away">
           <Row wrap>{plan.categories.filter((c) => c.archived).map((c) => <Chip key={c.id} label={`${fullName(c, plan.categories)}: bring back`} icon="arrow-undo-outline" onPress={() => change(() => finance.saveCategory({ id: c.id, name: c.name, kind: c.kind, archived: false }))} />)}</Row>

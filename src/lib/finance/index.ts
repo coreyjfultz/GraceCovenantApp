@@ -6,6 +6,7 @@ import { createSupabaseFinance } from './supabase';
 import type { FinanceApi } from './types';
 
 export * from './types';
+export * from './report';
 export * from './util';
 
 const sb = getSupabase();

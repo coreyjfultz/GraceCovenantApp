@@ -558,6 +558,21 @@ await as('bob', `insert into finance_transactions (account_id, date, amount, pay
 ok('over a category’s budget, counting its subcategories', text(await alerts(), 'bob').includes('over 1 100'));
 await as('bob', `update finance_budgets set amount = 10 where category_id = $1`, [gas]);
 ok('over a subcategory’s own, said with its category', (await alerts()).some((r) => r.kind === 'over' && r.label === 'Utilities: Gas'));
+// how often
+await as('bob', `update finance_budgets set per = 'once'`);
+await expectFail('an amount every so often', () => as('bob', `update finance_budgets set per = 'sometimes'`));
+await db.exec(`select set_config('request.jwt.claim.sub', '', false)`);
+const spent = async (per, amount, days) => {
+  await db.exec(`select set_config('request.jwt.claim.sub', '', false)`);
+  await q(`delete from finance_over_sends`); await q(`delete from finance_budgets`); await q(`delete from finance_transactions where category_id = $1 or category_id = $2`, [util, gas]);
+  for (const [d, a] of days) await q(`insert into finance_transactions (account_id, date, amount, payee, category_id, alerted_at) values ($1, $2, $3, 'X', $4, now())`, [bank, d, a, gas]);
+  await q(`insert into finance_budgets (category_id, year, amount, per) values ($1, 2031, $2, $3)`, [util, amount, per]);
+  return (await alerts(new Date('2031-08-20T12:00:00Z'))).filter((r) => r.kind === 'over' && r.user_id === U.bob).map((r) => `${Number(r.total)} ${r.account}`).join();
+};
+ok('weekly: a month’s worth of it', (await spent('week', 12, [['2031-08-02', -53]])) === '52 month' && (await spent('2weeks', 24, [['2031-08-02', -51]])) === '');
+ok('quarterly: over the quarter, not before it', (await spent('quarter', 100, [['2031-07-02', -60], ['2031-08-02', -60]])) === '100 quarter' && (await spent('quarter', 100, [['2031-06-30', -60], ['2031-08-02', -60]])) === '');
+ok('twice a year: over the half', (await spent('half', 100, [['2031-07-02', -60], ['2031-08-02', -60]])) === '100 half of the year' && (await spent('half', 100, [['2031-06-30', -60], ['2031-08-02', -60]])) === '');
+ok('one time: over the year', (await spent('once', 100, [['2031-01-02', -60], ['2031-08-02', -60]])) === '100 year');
 await expectFail('someone choosing alerts for another person', () => as('bob', `insert into finance_alert_prefs (user_id) values ($1)`, [U.alice]));
 
 ok('files: treasurers only', (await as('bob', `insert into storage.objects (bucket_id, name) values ('finance', 'x/inv.pdf') returning id`)).rows.length === 1 && (await as('admin', `select * from storage.objects where bucket_id = 'finance'`)).rows.length === 0 && (await as('alice', `select * from storage.objects where bucket_id = 'finance'`)).rows.length === 0);

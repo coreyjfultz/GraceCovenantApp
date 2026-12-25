@@ -10,6 +10,7 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
+import { saveFile } from '../saveFile';
 import { printInBrowser } from '../services/exportBulletin';
 import { manuscriptDocx, manuscriptFileName, parseManuscript, type PageLayout } from './manuscript';
 import { SHEETS } from './paginate';
@@ -21,24 +22,7 @@ const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 /** The manuscript as a Word document: downloaded on a computer, shared from a phone. */
 export async function saveWordFile(p: Prep, layout: PageLayout, html: string) {
   const bytes = manuscriptDocx(parseManuscript(html), { title: p.title || p.passage, layout });
-  const name = manuscriptFileName(p, 'docx');
-  if (web) {
-    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: DOCX }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return;
-  }
-  const file = new File(Paths.cache, name);
-  if (file.exists) file.delete();
-  file.create();
-  file.write(bytes);
-  if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing isn’t available on this device.');
-  await Sharing.shareAsync(file.uri, { mimeType: DOCX, UTI: 'org.openxmlformats.wordprocessingml.document', dialogTitle: name });
+  await saveFile(manuscriptFileName(p, 'docx'), bytes, DOCX, 'org.openxmlformats.wordprocessingml.document');
 }
 
 async function makePdf(p: Prep, doc: string, layout: PageLayout) {

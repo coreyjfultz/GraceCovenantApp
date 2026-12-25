@@ -33,8 +33,13 @@ themselves. The church server enforces all of this, not only the app.
 - **Invoices & receipts**: upload a PDF or picture (or photograph it on a phone), and put in the
   amount and category. When one payment of that amount comes through, the two are put together and
   the payment takes the invoice's category. If several could fit, you choose.
-- **Set the budget**: an amount a month or a year for each category; add, rename or put away
+- **Set the budget**: an amount for each category, and how often it comes: every week, every 2 weeks,
+  monthly, quarterly, twice a year, annual, or one time. Quarterly and longer amounts are measured
+  over their own quarter, half or year, not split by month. Also here: add, rename or put away
   categories; start a year from the one before.
+- **Export (CSV)**: at the bottom of the first page. For the year on the page, each category and
+  subcategory with how often, its budget, what was really spent, what is left for the rest of the
+  year, and totals. It opens in Excel or Google Sheets. Anyone who can see the budget can export it.
 - **Subcategories**: under **Set the budget**, **+ Subcategory** divides a category, such as
   Utilities into Electric, Gas and Water. Each part can have its own amount. The category shows the
   total of its parts, and its budget is what they add up to, unless you give it one amount for all

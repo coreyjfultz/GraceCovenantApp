@@ -20,7 +20,7 @@ function seed(): DB {
   const categories = [
     cat('tithes', 'Tithes & offerings', 'income', 1), cat('designated', 'Designated gifts', 'income', 2), cat('other-in', 'Other income', 'income', 3),
     cat('staff', 'Pastor & staff', 'expense', 1), cat('building', 'Building & property', 'expense', 2), cat('utilities', 'Utilities', 'expense', 3), cat('office', 'Office & supplies', 'expense', 4),
-    cat('ministry', 'Ministry & events', 'expense', 5), cat('missions', 'Missions & benevolence', 'expense', 6), cat('tech', 'Technology & streaming', 'expense', 7),
+    cat('ministry', 'Ministry & events', 'expense', 5), cat('missions', 'Missions & benevolence', 'expense', 6), cat('tech', 'Technology & streaming', 'expense', 7), cat('insurance', 'Insurance', 'expense', 8),
     cat('electric', 'Electric', 'expense', 1, 'utilities'), cat('gas', 'Gas', 'expense', 2, 'utilities'), cat('water', 'Water', 'expense', 3, 'utilities'),
   ];
   const year = new Date().getFullYear();
@@ -34,7 +34,7 @@ function seed(): DB {
   const camera = t('card', 6, -312.4, 'B&H PHOTO 800-606-6969', 'tech', { sorted_by: 'person' });
   return {
     categories,
-    budgets: [b('tithes', 9000, 'month'), b('designated', 6000, 'year'), b('staff', 5200, 'month'), b('building', 900, 'month'), b('electric', 260, 'month'), b('gas', 60, 'month'), b('water', 100, 'month'), b('office', 150, 'month'), b('ministry', 3600, 'year'), b('missions', 700, 'month'), b('tech', 250, 'month')],
+    budgets: [b('tithes', 9000, 'month'), b('designated', 6000, 'year'), b('staff', 5200, 'month'), b('building', 900, 'month'), b('electric', 260, 'month'), b('gas', 60, 'month'), b('water', 300, 'quarter'), b('office', 150, 'month'), b('ministry', 3600, 'year'), b('missions', 700, 'month'), b('insurance', 2900, 'year'), b('tech', 250, 'month')],
     accounts: [
       { id: 'bank', name: 'Church checking', kind: 'bank', institution: 'First Bank (sample)', last4: '4411', link_id: 'l1', balance: 18240.55, balance_at: new Date().toISOString() },
       { id: 'card', name: 'American Express', kind: 'card', institution: 'American Express (sample)', last4: '1005', link_id: 'l2', balance: 486.12, balance_at: new Date().toISOString() },

@@ -2,7 +2,8 @@
 export type Kind = 'income' | 'expense';
 /** parent_id: the category this one is a subcategory of. One level only. */
 export type Category = { id: string; name: string; kind: Kind; sort: number; archived: boolean; parent_id: string | null };
-export type Per = 'month' | 'year';
+/** How often a budgeted amount comes. */
+export type Per = 'week' | '2weeks' | 'month' | 'quarter' | 'half' | 'year' | 'once';
 export type Budget = { category_id: string; year: number; amount: number; per: Per };
 /** One category's money in or out in one month. category_id null: not sorted yet. */
 export type SummaryRow = { category_id: string | null; month: number; money_in: boolean; total: number; n: number };

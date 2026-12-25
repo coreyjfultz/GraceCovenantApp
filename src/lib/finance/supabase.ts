@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { Account, AlertPrefs, Budget, Category, FinanceApi, Gift, Invoice, Rule, SummaryRow, Tx } from './types';
-import { fileKeys, tidyName } from './util';
+import { fileKeys, perOf, tidyName } from './util';
 
 const BUCKET = 'finance';
 const TX = 'id, account_id, source, date, amount, payee, note, category_id, transfer, sorted_by, pending, invoices:finance_receipts(count)';
@@ -67,7 +67,12 @@ export function createSupabaseFinance(sb: SupabaseClient): FinanceApi {
     },
     async setBudget(category_id, year, amount, per) {
       if (amount === null) check(await sb.from('finance_budgets').delete().eq('category_id', category_id).eq('year', year));
-      else check(await sb.from('finance_budgets').upsert({ category_id, year, amount, per }));
+      else {
+        const res = await sb.from('finance_budgets').upsert({ category_id, year, amount, per });
+        // A server from before there was more than a month and a year.
+        if (res.error?.code === '23514') throw new Error(`The church server needs its update for “${perOf(per).label}”: run install-app.sh again (docs/FINANCES.md).`);
+        check(res);
+      }
     },
     async copyBudget(from, to) {
       const rows = check(await sb.from('finance_budgets').select('category_id, amount, per').eq('year', from)) as Budget[];

@@ -1,4 +1,4 @@
-import type { Budget, Category, ImportRow, Kind, Plan, SummaryRow } from './types';
+import type { Budget, Category, ImportRow, Kind, Per, Plan, SummaryRow } from './types';
 
 export const usd = (n: number, cents = true) => {
   const v = Math.abs(n) < 0.005 ? 0 : n;
@@ -84,11 +84,28 @@ export function used(c: Category, summary: SummaryRow[], from: number, to: numbe
 /** The same, with its subcategories. */
 export const usedInAll = (c: Category, plan: Plan, from: number, to: number) => [c, ...subsOf(c, plan.categories)].reduce((n, x) => n + used(x, plan.summary, from, to), 0);
 
-/** Several budgets as one: a month's if they all are, otherwise a year's. */
-export function addUp(bs: { amount: number; per: Budget['per'] }[]): { amount: number; per: Budget['per'] } | undefined {
+/** each: as in "$60 a month". */
+export const PERS: { value: Per; label: string; each: string; times: number }[] = [
+  { value: 'week', label: 'Every week', each: 'a week', times: 52 },
+  { value: '2weeks', label: 'Every 2 weeks', each: 'every 2 weeks', times: 26 },
+  { value: 'month', label: 'Monthly', each: 'a month', times: 12 },
+  { value: 'quarter', label: 'Quarterly', each: 'a quarter', times: 4 },
+  { value: 'half', label: 'Twice a year', each: 'twice a year', times: 2 },
+  { value: 'year', label: 'Annual', each: 'a year', times: 1 },
+  { value: 'once', label: 'One time', each: 'one time', times: 1 },
+];
+export const perOf = (p: Per) => PERS.find((x) => x.value === p) ?? PERS[2];
+
+type Amount = Pick<Budget, 'amount' | 'per'>;
+const cents = (n: number) => Math.round(n * 100) / 100;
+export const inYear = (b: Amount | undefined) => (b ? b.amount * perOf(b.per).times : 0);
+
+/** Several budgets as one: as often as they come if that is the same, a month's if all come at least monthly, otherwise a year's. */
+export function addUp(bs: Amount[]): Amount | undefined {
   if (!bs.length) return undefined;
-  const per = bs.every((b) => b.per === 'month') ? 'month' : 'year';
-  return { per, amount: Math.round(bs.reduce((n, b) => n + (b.per === 'month' && per === 'year' ? b.amount * 12 : b.amount), 0) * 100) / 100 };
+  const same = bs.every((b) => b.per === bs[0].per);
+  const per = same ? bs[0].per : bs.every((b) => perOf(b.per).times >= 12) ? 'month' : 'year';
+  return { per, amount: cents(same ? bs.reduce((n, b) => n + b.amount, 0) : bs.reduce((n, b) => n + inYear(b), 0) / perOf(per).times) };
 }
 
 /** A category's budget: its own amount, or what its subcategories add up to. */
@@ -97,8 +114,24 @@ export function budgetOf(c: Category, plan: Plan) {
   return own(c) ?? addUp(subsOf(c, plan.categories).flatMap((x) => (x.archived ? [] : own(x) ?? [])));
 }
 
-/** Its budget over the same months. A yearly amount is shown whole for the year, and a twelfth for a month. */
-export function planned(b: Pick<Budget, 'amount' | 'per'> | undefined, months: number) {
-  if (!b) return null;
-  return Math.round((b.per === 'month' ? b.amount * months : (b.amount * months) / 12) * 100) / 100;
+/**
+ * What to measure in a month. Something quarterly or annual isn't spent evenly, so it is measured
+ * over its own stretch of the year (from: its first month) instead of a twelfth of it.
+ */
+export function goalIn(b: Amount, month: number): { from: number; amount: number; words: string } {
+  if (b.per === 'quarter') return { from: month - ((month - 1) % 3), amount: b.amount, words: 'this quarter' };
+  if (b.per === 'half') return { from: month > 6 ? 7 : 1, amount: b.amount, words: 'this half of the year' };
+  if (b.per === 'year' || b.per === 'once') return { from: 1, amount: b.amount, words: 'this year' };
+  return { from: month, amount: cents(inYear(b) / 12), words: '' };
+}
+
+/** The budget's lines: each category, its subcategories, and (rest) what is in it but in none of them. */
+export function budgetLines(plan: Plan, kind: Kind, from: number, to: number): { c: Category; rest: boolean }[] {
+  const shown = (c: Category) => !c.archived || !!usedInAll(c, plan, from, to);
+  return plan.categories
+    .filter((c) => c.kind === kind && !c.parent_id && shown(c))
+    .flatMap((c) => {
+      const subs = subsOf(c, plan.categories).filter(shown);
+      return [{ c, rest: false }, ...subs.map((s) => ({ c: s, rest: false })), ...(subs.length && used(c, plan.summary, from, to) ? [{ c, rest: true }] : [])];
+    });
 }
