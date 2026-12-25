@@ -47,8 +47,8 @@ attendance tracker that marks people from it.
 **More → Attendance**.
 
 1. **Take attendance**: choose the service (**Lord's Day morning**, **Lord's Day evening**,
-   **Prayer meeting**, or **Other** with a name, like "Christmas Eve") and the day. It guesses
-   the service from the time (Sunday before 3 pm is the morning; Wednesday is the prayer meeting).
+   **Wednesday evening**, **Prayer meeting**, or **Other** with a name, like "Christmas Eve") and the day. It guesses
+   the service from the time (Sunday before 3 pm is the morning; Wednesday is Wednesday evening).
    Taking attendance again for the same service opens the same record.
 2. Tap each name to mark them present, or **All here** for a whole family. Each tap is saved at
    once; the count at the top shows present, visitors and the total.
@@ -70,7 +70,8 @@ eight Lord's Day mornings, and when they were last there.
 ## For whoever maintains it
 
 - `supabase/migrations/20261222000000_directory_and_attendance.sql`: `households`,
-  `household_members`, `attendance_services` (one per date, kind and title), `attendance_marks`
+  `household_members`, `attendance_services` (one per date, kind and title;
+  Wednesday evening is kind `other` with that title), `attendance_marks`
   (who was present), the `directory` and `attendance` permissions, and their security rules.
   Run `deploy/selfhost/install-app.sh` on the server to apply it.
 - App: `src/lib/directory.ts` (names, order, ages, the attendance figures), `src/app/directory/`,

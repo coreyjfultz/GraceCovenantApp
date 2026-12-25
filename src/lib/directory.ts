@@ -119,24 +119,28 @@ export function useDirectory(enabled = true) {
 }
 
 // ── Attendance ───────────────────────────────────────────────────────────────────────────────
-export const KINDS: { value: AttendanceKind; label: string; short: string }[] = [
+/** A choice when taking attendance. Wednesday evening is kept as an 'other' service with that name. */
+export type ServiceChoice = AttendanceKind | 'wednesday';
+export const WEDNESDAY = 'Wednesday evening';
+export const KINDS: { value: ServiceChoice; label: string; short: string }[] = [
   { value: 'lords-day-am', label: 'Lord’s Day morning', short: 'Morning' },
   { value: 'lords-day-pm', label: 'Lord’s Day evening', short: 'Evening' },
+  { value: 'wednesday', label: WEDNESDAY, short: 'Wednesday' },
   { value: 'prayer', label: 'Prayer meeting', short: 'Prayer meeting' },
   { value: 'other', label: 'Other', short: 'Other' },
 ];
 export const serviceLabel = (s: Pick<AttendanceService, 'kind' | 'title'>) => (s.kind === 'other' && s.title.trim() ? s.title.trim() : KINDS.find((k) => k.value === s.kind)?.label ?? 'Service');
 
-/** The service most likely being counted now: Sunday morning or evening, Wednesday's prayer meeting. */
-export function likelyKind(d = new Date()): AttendanceKind {
+/** The service most likely being counted now: Sunday morning or evening, or Wednesday evening. */
+export function likelyKind(d = new Date()): ServiceChoice {
   if (d.getDay() === 0) return d.getHours() < 15 ? 'lords-day-am' : 'lords-day-pm';
-  if (d.getDay() === 3) return 'prayer';
+  if (d.getDay() === 3) return 'wednesday';
   return 'lords-day-am';
 }
-/** Sunday on or before this day (YYYY-MM-DD). */
-export function lastSunday(d = new Date()) {
+/** The given weekday (0 = Sunday) on or before this day (YYYY-MM-DD). */
+export function lastWeekday(weekday: number, d = new Date()) {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  x.setDate(x.getDate() - x.getDay());
+  x.setDate(x.getDate() - ((x.getDay() - weekday + 7) % 7));
   return toYMD(x);
 }
 export function weeksAgo(n: number, d = new Date()) {

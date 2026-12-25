@@ -6,7 +6,7 @@ import { Allowed } from '@/components/MemberGate';
 import { Button, Card, Chip, ErrorNote, Field, Group, ListItem, Loading, Note, Row, Screen, Section, Txt } from '@/components/ui';
 import { api, type AttendanceKind, type AttendanceService } from '@/lib/data';
 import { attempt, notify } from '@/lib/dialogs';
-import { fullName, KINDS, lastSunday, likelyKind, notSeenLately, serviceLabel, shortDate, totalOf, useDirectory, weeksAgo } from '@/lib/directory';
+import { fullName, KINDS, lastWeekday, likelyKind, notSeenLately, serviceLabel, shortDate, totalOf, useDirectory, WEDNESDAY, weeksAgo, type ServiceChoice } from '@/lib/directory';
 import { parseLocalDate, toYMD } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import { space, useTheme } from '@/lib/theme';
@@ -32,26 +32,31 @@ function Overview() {
   const records = useAsync(() => api.listAttendance(weeksAgo(26), today), [today], ['attendance']);
   const dir = useDirectory();
   const [date, setDate] = useState(today);
-  const [kind, setKind] = useState<AttendanceKind>(likelyKind());
+  const [kind, setKind] = useState<ServiceChoice>(likelyKind());
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
   const [showAll, setShowAll] = useState(false);
 
-  const yesterdaySunday = lastSunday(new Date(parseLocalDate(today).getTime() - 86400000));
+  // Today, or the last day this kind of service was held.
+  const midweek = kind === 'wednesday' || kind === 'prayer';
+  const y = parseLocalDate(today);
+  y.setDate(y.getDate() - 1);
+  const lastDay = lastWeekday(midweek ? 3 : 0, y);
   const dates = [
     { value: today, label: `Today (${shortDate(today)})` },
-    ...(yesterdaySunday !== today ? [{ value: yesterdaySunday, label: `Last Lord’s Day (${shortDate(yesterdaySunday)})` }] : []),
+    { value: lastDay, label: `Last ${midweek ? 'Wednesday' : 'Lord’s Day'} (${shortDate(lastDay)})` },
   ];
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !isNaN(parseLocalDate(date).getTime());
 
   const start = async () => {
     if (!validDate) return notify('Date', 'Write the date as year-month-day, like 2026-12-20.');
     if (kind === 'other' && !title.trim()) return notify('Which service?', 'Give it a name, like “Christmas Eve”.');
-    const t = kind === 'other' ? title.trim() : '';
+    const t = kind === 'other' ? title.trim() : kind === 'wednesday' ? WEDNESDAY : '';
+    const stored: AttendanceKind = kind === 'wednesday' ? 'other' : kind;
     setBusy(true);
     const id = await attempt(async () => {
-      const found = (await api.listAttendance(date, date)).find((s) => s.kind === kind && s.title === t);
-      return found?.id ?? api.saveAttendanceService({ date, kind, title: t, visitors: 0, visitor_names: '', headcount: null, notes: '' });
+      const found = (await api.listAttendance(date, date)).find((s) => s.kind === stored && s.title === t);
+      return found?.id ?? api.saveAttendanceService({ date, kind: stored, title: t, visitors: 0, visitor_names: '', headcount: null, notes: '' });
     });
     setBusy(false);
     if (!id) return;
