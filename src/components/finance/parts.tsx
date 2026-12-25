@@ -9,7 +9,7 @@ import { Allowed, MemberGate } from '@/components/MemberGate';
 import { Button, Icon, IconButton, Row, Screen, Txt, type IconName } from '@/components/ui';
 import type { Permission } from '@/lib/data';
 import { attempt } from '@/lib/dialogs';
-import { finance, signedUsd, usd, type Category, type Invoice, type PickedFile, type Place, type Tx } from '@/lib/finance';
+import { finance, offered, signedUsd, usd, type Category, type Invoice, type PickedFile, type Place, type Tx } from '@/lib/finance';
 import { photographInvoice, pickInvoice } from '@/lib/finance/files';
 import { formatDate, formatLongDate, MONTHS, parseLocalDate } from '@/lib/format';
 import { radius, space, useTheme } from '@/lib/theme';
@@ -74,7 +74,7 @@ export function Meter({ value, of, over, label }: { value: number; of: number; o
 export const TX_DRAG = 'application/x-grace-transaction';
 
 /** One transaction. On a computer it can be dragged onto a category. */
-export function TxRow({ t, category, account, onSort, drag, last }: { t: Tx; category?: Category; account?: string; onSort?: () => void; drag?: boolean; last?: boolean }) {
+export function TxRow({ t, category, account, onSort, drag, last }: { t: Tx; category?: string; account?: string; onSort?: () => void; drag?: boolean; last?: boolean }) {
   const { colors } = useTheme();
   const ref = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
@@ -99,7 +99,7 @@ export function TxRow({ t, category, account, onSort, drag, last }: { t: Tx; cat
       el.style.opacity = '';
     };
   }, [drag, t.id, t.payee, t.amount]);
-  const where = t.transfer ? 'Transfer' : category?.name;
+  const where = t.transfer ? 'Transfer' : category;
   return (
     <View ref={ref} style={[styles.row, { borderBottomColor: colors.border, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth }]}>
       {drag ? <Icon name="reorder-two-outline" size={18} color={colors.textMuted} /> : null}
@@ -129,7 +129,7 @@ export function TxRow({ t, category, account, onSort, drag, last }: { t: Tx; cat
 }
 
 /** Somewhere a transaction can be dropped (on a computer), or clicked to see what's in it. */
-export function DropTile({ name, detail, icon, onDrop, onPress }: { name: string; detail?: string; icon?: IconName; onDrop: (id: string) => void; onPress?: () => void }) {
+export function DropTile({ name, detail, icon, inside, onDrop, onPress }: { name: string; detail?: string; icon?: IconName; /** A subcategory. */ inside?: boolean; onDrop: (id: string) => void; onPress?: () => void }) {
   const { colors } = useTheme();
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [over, setOver] = useState(false);
@@ -167,7 +167,7 @@ export function DropTile({ name, detail, icon, onDrop, onPress }: { name: string
     };
   }, []);
   return (
-    <View ref={ref} style={[styles.tile, { borderColor: over ? colors.primary : colors.border, backgroundColor: over ? colors.primary + '22' : colors.card, borderStyle: over ? 'solid' : 'dashed' }]}>
+    <View ref={ref} style={[styles.tile, inside && { marginLeft: space.lg, paddingVertical: 6 }, { borderColor: over ? colors.primary : colors.border, backgroundColor: over ? colors.primary + '22' : colors.card, borderStyle: over ? 'solid' : 'dashed' }]}>
       <Pressable onPress={onPress} disabled={!onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         {icon ? <Icon name={icon} size={16} color={colors.textMuted} /> : null}
         <Txt variant="small" color={colors.text} numberOfLines={1} style={{ flex: 1, fontWeight: '600' }}>{name}</Txt>
@@ -181,15 +181,14 @@ export function DropTile({ name, detail, icon, onDrop, onPress }: { name: string
 export function PlacePicker({ visible, title, categories, moneyIn, transfer = true, onPick, onClose, canClear }: { visible: boolean; title: string; categories: Category[]; moneyIn: boolean; transfer?: boolean; onPick: (p: Place) => void; onClose: () => void; canClear?: boolean }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const live = categories.filter((c) => !c.archived);
-  const groups: [string, Category[]][] = [['Money in', live.filter((c) => c.kind === 'income')], ['Money out', live.filter((c) => c.kind === 'expense')]];
+  const groups: [string, Category[]][] = [['Money in', offered(categories, 'income')], ['Money out', offered(categories, 'expense')]];
   if (!moneyIn) groups.reverse();
   const pick = (p: Place) => {
     onClose();
     onPick(p);
   };
-  const line = (key: string, label: string, icon: IconName, p: Place) => (
-    <Pressable key={key} accessibilityRole="button" onPress={() => pick(p)} style={({ pressed }) => [styles.option, { borderTopColor: colors.border, backgroundColor: pressed ? colors.cardAlt : 'transparent' }]}>
+  const line = (key: string, label: string, icon: IconName, p: Place, inside = false) => (
+    <Pressable key={key} accessibilityRole="button" onPress={() => pick(p)} style={({ pressed }) => [styles.option, inside && { paddingLeft: space.xl }, { borderTopColor: colors.border, backgroundColor: pressed ? colors.cardAlt : 'transparent' }]}>
       <Icon name={icon} size={18} color={colors.primary} />
       <Txt>{label}</Txt>
     </Pressable>
@@ -206,7 +205,7 @@ export function PlacePicker({ visible, title, categories, moneyIn, transfer = tr
           {groups.map(([label, cs]) => (
             <View key={label} style={{ marginTop: space.md }}>
               <Txt variant="label" style={{ marginBottom: 4 }}>{label}</Txt>
-              {cs.map((c) => line(c.id, c.name, 'pricetag-outline', { category_id: c.id }))}
+              {cs.map((c) => line(c.id, c.name, c.parent_id ? 'return-down-forward-outline' : 'pricetag-outline', { category_id: c.id }, !!c.parent_id))}
             </View>
           ))}
           <View style={{ marginTop: space.md }}>

@@ -35,6 +35,11 @@ themselves. The church server enforces all of this, not only the app.
   the payment takes the invoice's category. If several could fit, you choose.
 - **Set the budget**: an amount a month or a year for each category; add, rename or put away
   categories; start a year from the one before.
+- **Subcategories**: under **Set the budget**, **+ Subcategory** divides a category, such as
+  Utilities into Electric, Gas and Water. Each part can have its own amount. The category shows the
+  total of its parts, and its budget is what they add up to, unless you give it one amount for all
+  of them. To move a category you already have into another, tap its pencil and choose **Part of**;
+  its transactions and rules go with it. One level only.
 - **Giving**: each gift with who gave it, for what, and the card fee; by person, fund or month.
   Cash and checks can be added by hand. This is a record beside ChurchTrac, which is still where
   tax statements come from. The budget counts gifts when they reach the bank as deposits.

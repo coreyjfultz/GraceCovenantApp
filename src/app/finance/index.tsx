@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { FinanceScreen, Meter, monthLabel, Stat, Stepper } from '@/components/finance/parts';
 import { Card, ErrorNote, Group, Icon, ListItem, Loading, Note, Row, Section, Segmented, Txt, type IconName } from '@/components/ui';
-import { planned, usd, used, usePlan, type Category, type Plan } from '@/lib/finance';
+import { budgetOf, planned, subsOf, usd, used, usedInAll, usePlan, type Category, type Plan } from '@/lib/finance';
 import { useSession } from '@/lib/session';
 import { space, useTheme } from '@/lib/theme';
 
@@ -70,8 +70,15 @@ function Totals({ plan, span, month, year, full }: { plan: Plan; span: 'month' |
   const out = -sum('expense') || 0;
   const waiting = plan.summary.filter((s) => !s.category_id).reduce((n, s) => n + s.n, 0);
   const waitingHere = rows.filter((s) => !s.category_id).reduce((n, s) => n + s.n, 0);
-  const shown = (c: Category) => !c.archived || !!used(c, plan.summary, from, to);
-  const list = (kind: 'income' | 'expense') => plan.categories.filter((c) => c.kind === kind && shown(c));
+  const shown = (c: Category) => !c.archived || !!usedInAll(c, plan, from, to);
+  const list = (kind: 'income' | 'expense') => plan.categories
+      .filter((c) => c.kind === kind && !c.parent_id && shown(c))
+      .flatMap((c) => {
+        const subs = subsOf(c, plan.categories).filter(shown);
+        // What was put in the category itself, so its parts add up to it.
+        return [{ c, rest: false }, ...subs.map((s) => ({ c: s, rest: false })), ...(subs.length && used(c, plan.summary, from, to) ? [{ c, rest: true }] : [])];
+      });
+  const see = (c: Category, rest: boolean) => router.push({ pathname: '/finance/transactions', params: { category: c.id, year, ...(span === 'month' ? { month } : {}), ...(rest ? { only: '1' } : {}) } });
 
   return (
     <>
@@ -98,8 +105,8 @@ function Totals({ plan, span, month, year, full }: { plan: Plan; span: 'month' |
       {(['expense', 'income'] as const).map((kind) => (
         <Section key={kind} title={kind === 'expense' ? 'Spending' : 'Income'}>
           <Group>
-            {list(kind).map((c, i, a) => (
-              <CategoryRow key={c.id} c={c} plan={plan} from={from} to={to} last={i === a.length - 1} onPress={full ? () => router.push({ pathname: '/finance/transactions', params: { category: c.id, year, ...(span === 'month' ? { month } : {}) } }) : undefined} />
+            {list(kind).map(({ c, rest }, i, a) => (
+              <CategoryRow key={c.id + rest} c={c} rest={rest} plan={plan} from={from} to={to} last={i === a.length - 1} onPress={full ? () => see(c, rest) : undefined} />
             ))}
           </Group>
         </Section>
@@ -108,14 +115,16 @@ function Totals({ plan, span, month, year, full }: { plan: Plan; span: 'month' |
   );
 }
 
-function CategoryRow({ c, plan, from, to, last, onPress }: { c: Category; plan: Plan; from: number; to: number; last: boolean; onPress?: () => void }) {
+/** A category, one of its subcategories, or (rest) what is in it but in none of them. */
+function CategoryRow({ c, rest, plan, from, to, last, onPress }: { c: Category; rest: boolean; plan: Plan; from: number; to: number; last: boolean; onPress?: () => void }) {
   const { colors } = useTheme();
-  const v = used(c, plan.summary, from, to);
-  const b = plan.budgets.find((x) => x.category_id === c.id);
+  const inside = rest || !!c.parent_id;
+  const v = rest ? used(c, plan.summary, from, to) : usedInAll(c, plan, from, to);
+  const b = rest ? undefined : budgetOf(c, plan);
   const p = planned(b, to - from + 1);
   // A yearly amount isn't spent evenly: in a month, measure it against what is left of the year.
   const yearly = b?.per === 'year' && from === to;
-  const soFar = yearly ? used(c, plan.summary, 1, to) : v;
+  const soFar = yearly ? usedInAll(c, plan, 1, to) : v;
   const goal = yearly ? b.amount : p;
   const over = c.kind === 'expense' && goal !== null && soFar > goal + 0.004;
   const words =
@@ -124,10 +133,10 @@ function CategoryRow({ c, plan, from, to, last, onPress }: { c: Category; plan: 
     : c.kind === 'expense' ? `${usd(goal - soFar)} left${yearly ? ' this year' : ''}`
     : soFar >= goal ? 'Reached' : `${usd(goal - soFar)} to go${yearly ? ' this year' : ''}`;
   return (
-    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.cat, { borderBottomColor: colors.border, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, backgroundColor: pressed ? colors.cardAlt : 'transparent' }]}>
+    <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.cat, inside && styles.inside, { borderBottomColor: colors.border, borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth, backgroundColor: pressed ? colors.cardAlt : 'transparent' }]}>
       <Row style={{ alignItems: 'baseline' }}>
-        <Txt variant="h3" style={{ flex: 1 }} numberOfLines={1}>{c.name}</Txt>
-        <Txt variant="h3">{usd(v)}</Txt>
+        <Txt variant={inside ? 'body' : 'h3'} color={rest ? colors.textMuted : undefined} style={{ flex: 1 }} numberOfLines={1}>{rest ? 'Not in a subcategory' : c.name}</Txt>
+        <Txt variant={inside ? 'body' : 'h3'}>{usd(v)}</Txt>
         {p !== null && !yearly ? <Txt variant="small">of {usd(p, p % 1 !== 0)}</Txt> : null}
       </Row>
       {goal !== null ? (
@@ -144,4 +153,4 @@ function CategoryRow({ c, plan, from, to, last, onPress }: { c: Category; plan: 
   );
 }
 
-const styles = StyleSheet.create({ cat: { paddingVertical: 12, paddingHorizontal: space.lg, gap: 6 } });
+const styles = StyleSheet.create({ cat: { paddingVertical: 12, paddingHorizontal: space.lg, gap: 6 }, inside: { paddingLeft: space.lg + 22, paddingVertical: 9 } });

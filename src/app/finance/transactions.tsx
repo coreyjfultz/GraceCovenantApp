@@ -5,7 +5,7 @@ import { Platform, useWindowDimensions, View } from 'react-native';
 import { DropTile, FinanceScreen, monthLabel, monthRange, PlacePicker, Stepper, TxRow } from '@/components/finance/parts';
 import { Button, Card, Chip, Empty, ErrorNote, Field, Group, Loading, Row, Segmented, Txt } from '@/components/ui';
 import { attempt } from '@/lib/dialogs';
-import { finance, payeeKey, usd, used, useAccounts, usePlan, type Place, type Tx } from '@/lib/finance';
+import { finance, fullName, offered, payeeKey, subsOf, usd, useAccounts, usedInAll, usePlan, type Place, type Tx } from '@/lib/finance';
 import { space } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
 
@@ -19,7 +19,7 @@ export default function Transactions() {
 }
 
 function List() {
-  const params = useLocalSearchParams<{ category?: string; year?: string; month?: string; account?: string }>();
+  const params = useLocalSearchParams<{ category?: string; only?: string; year?: string; month?: string; account?: string }>();
   const now = new Date();
   const { width } = useWindowDimensions();
   const wide = Platform.OS === 'web' && width >= 900;
@@ -28,6 +28,8 @@ function List() {
   // From the budget's Year page: the whole year.
   const [whole, setWhole] = useState(!!params.year && !params.month);
   const [category, setCategory] = useState<string | undefined>(params.category);
+  // Only what isn't in one of its subcategories.
+  const [only, setOnly] = useState(!!params.only);
   const [account, setAccount] = useState<string | undefined>(params.account);
   const [q, setQ] = useState('');
   const [picking, setPicking] = useState<Tx | null>(null);
@@ -38,13 +40,15 @@ function List() {
   const accounts = useAccounts();
   const search = q.trim();
   const range = search ? {} : whole ? { from: `${at.year}-01-01`, to: `${at.year}-12-31` } : monthRange(at.year, at.month);
-  const txs = useAsync(
-    () => finance.transactions(tab === 'sort' ? { unsorted: true, account } : { ...range, account, category, search }),
-    [tab, at.year, at.month, whole, category, account, search],
-    ['finance'],
-  );
   const cats = plan.data?.categories ?? [];
   const catOf = (id: string | null) => cats.find((c) => c.id === id);
+  const chosen = catOf(category ?? null);
+  const within = category ? [category, ...(chosen && !only ? subsOf(chosen, cats).map((c) => c.id) : [])] : undefined;
+  const txs = useAsync(
+    () => finance.transactions(tab === 'sort' ? { unsorted: true, account } : { ...range, account, categories: within, search }),
+    [tab, at.year, at.month, whole, within?.join(), account, search],
+    ['finance'],
+  );
   const list = txs.data ?? [];
 
   const put = async (t: Tx, where: Place) => {
@@ -56,7 +60,7 @@ function List() {
     const key = payeeKey(t.payee);
     const rules = await finance.rules().catch(() => []);
     const known = rules.some((r) => t.payee.toLowerCase().includes(r.match.trim().toLowerCase()));
-    setAlways(key && !known ? { key, where, name: 'transfer' in where ? 'Not counted' : (catOf(where.category_id)?.name ?? '') } : null);
+    setAlways(key && !known ? { key, where, name: 'transfer' in where ? 'Not counted' : (fullName(catOf(where.category_id), cats) ?? '') } : null);
   };
   const drop = (where: Place) => (id: string) => {
     const t = list.find((x) => x.id === id);
@@ -76,7 +80,7 @@ function List() {
           ) : null}
           <Field value={q} onChangeText={setQ} placeholder="Find a payee, on any date" autoCapitalize="none" autoCorrect={false} />
           <Row wrap style={{ marginBottom: space.md }}>
-            {category ? <Chip label={catOf(category)?.name ?? 'One category'} selected icon="close" onPress={() => setCategory(undefined)} /> : null}
+            {category ? <Chip label={`${fullName(chosen, cats) ?? 'One category'}${only ? ', not in a subcategory' : ''}`} selected icon="close" onPress={() => setCategory(undefined)} /> : null}
             <Chip label="Whole year" selected={whole} onPress={() => setWhole(!whole)} />
           </Row>
         </>
@@ -104,7 +108,7 @@ function List() {
           {tab === 'sort' ? <Txt variant="small" style={{ marginBottom: space.sm }}>{list.length} to sort. {wide ? 'Drag each onto its category, or click Choose.' : 'Tap Choose to put each in its category.'}</Txt> : null}
           <Group>
             {list.slice(0, shown).map((t, i, a) => (
-              <TxRow key={t.id} t={t} category={catOf(t.category_id)} account={accounts.data?.find((x) => x.id === t.account_id)?.name} drag={wide} onSort={() => setPicking(t)} last={i === a.length - 1} />
+              <TxRow key={t.id} t={t} category={fullName(catOf(t.category_id), cats)} account={accounts.data?.find((x) => x.id === t.account_id)?.name} drag={wide} onSort={() => setPicking(t)} last={i === a.length - 1} />
             ))}
           </Group>
           {list.length > shown ? <Button variant="ghost" title={`Show more (${list.length - shown})`} onPress={() => setShown(shown + 200)} /> : null}
@@ -135,8 +139,8 @@ function List() {
             {(['expense', 'income'] as const).map((kind) => (
               <View key={kind} style={{ marginBottom: space.md }}>
                 <Txt variant="small" style={{ marginBottom: 4 }}>{kind === 'expense' ? 'Money out' : 'Money in'}</Txt>
-                {cats.filter((c) => c.kind === kind && !c.archived).map((c) => (
-                  <DropTile key={c.id} name={c.name} detail={usd(used(c, plan.data!.summary, whole ? 1 : month, whole ? 12 : month), false)} onDrop={drop({ category_id: c.id })} onPress={() => { setCategory(c.id); setTab('all'); }} />
+                {offered(cats, kind).map((c) => (
+                  <DropTile key={c.id} name={c.name} inside={!!c.parent_id} detail={usd(usedInAll(c, plan.data!, whole ? 1 : month, whole ? 12 : month), false)} onDrop={drop({ category_id: c.id })} onPress={() => { setCategory(c.id); setOnly(false); setTab('all'); }} />
                 ))}
               </View>
             ))}

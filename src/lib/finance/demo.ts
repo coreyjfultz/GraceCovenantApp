@@ -16,11 +16,12 @@ const day = (back: number) => {
 };
 
 function seed(): DB {
-  const cat = (cid: string, name: string, kind: Category['kind'], sort: number): Category => ({ id: cid, name, kind, sort, archived: false });
+  const cat = (cid: string, name: string, kind: Category['kind'], sort: number, parent_id: string | null = null): Category => ({ id: cid, name, kind, sort, archived: false, parent_id });
   const categories = [
     cat('tithes', 'Tithes & offerings', 'income', 1), cat('designated', 'Designated gifts', 'income', 2), cat('other-in', 'Other income', 'income', 3),
     cat('staff', 'Pastor & staff', 'expense', 1), cat('building', 'Building & property', 'expense', 2), cat('utilities', 'Utilities', 'expense', 3), cat('office', 'Office & supplies', 'expense', 4),
     cat('ministry', 'Ministry & events', 'expense', 5), cat('missions', 'Missions & benevolence', 'expense', 6), cat('tech', 'Technology & streaming', 'expense', 7),
+    cat('electric', 'Electric', 'expense', 1, 'utilities'), cat('gas', 'Gas', 'expense', 2, 'utilities'), cat('water', 'Water', 'expense', 3, 'utilities'),
   ];
   const year = new Date().getFullYear();
   const b = (category_id: string, amount: number, per: Budget['per']): Budget => ({ category_id, year, amount, per });
@@ -33,20 +34,20 @@ function seed(): DB {
   const camera = t('card', 6, -312.4, 'B&H PHOTO 800-606-6969', 'tech', { sorted_by: 'person' });
   return {
     categories,
-    budgets: [b('tithes', 9000, 'month'), b('designated', 6000, 'year'), b('staff', 5200, 'month'), b('building', 900, 'month'), b('utilities', 420, 'month'), b('office', 150, 'month'), b('ministry', 3600, 'year'), b('missions', 700, 'month'), b('tech', 250, 'month')],
+    budgets: [b('tithes', 9000, 'month'), b('designated', 6000, 'year'), b('staff', 5200, 'month'), b('building', 900, 'month'), b('electric', 260, 'month'), b('gas', 60, 'month'), b('water', 100, 'month'), b('office', 150, 'month'), b('ministry', 3600, 'year'), b('missions', 700, 'month'), b('tech', 250, 'month')],
     accounts: [
       { id: 'bank', name: 'Church checking', kind: 'bank', institution: 'First Bank (sample)', last4: '4411', link_id: 'l1', balance: 18240.55, balance_at: new Date().toISOString() },
       { id: 'card', name: 'American Express', kind: 'card', institution: 'American Express (sample)', last4: '1005', link_id: 'l2', balance: 486.12, balance_at: new Date().toISOString() },
     ],
     txs: [
       t('bank', 1, 2140, 'STRIPE TRANSFER', 'tithes'), t('bank', 3, 1875, 'COUNTER DEPOSIT', 'tithes', { sorted_by: 'person' }), t('bank', 8, 2315.5, 'STRIPE TRANSFER', 'tithes'), t('bank', 10, 1690, 'COUNTER DEPOSIT', 'tithes', { sorted_by: 'person' }),
-      t('bank', 4, -2600, 'PAYROLL', 'staff'), t('bank', 18, -2600, 'PAYROLL', 'staff'), t('bank', 5, -211.87, 'DUKE ENERGY 0093', 'utilities'), t('bank', 12, -96.4, 'CITY UTILITIES', 'utilities'), t('bank', 7, -500, 'MISSION SUPPORT', 'missions'),
+      t('bank', 4, -2600, 'PAYROLL', 'staff'), t('bank', 18, -2600, 'PAYROLL', 'staff'), t('bank', 5, -211.87, 'DUKE ENERGY 0093', 'electric'), t('bank', 12, -96.4, 'CITY UTILITIES', 'water'), t('bank', 7, -500, 'MISSION SUPPORT', 'missions'),
       t('bank', 9, -540.1, 'AMEX EPAYMENT ACH PMT', null, { transfer: true, sorted_by: 'auto' }), t('card', 10, 540.1, 'AUTOPAY PAYMENT - THANK YOU', null, { transfer: true, sorted_by: 'auto' }),
       camera, t('card', 2, -86.4, 'COSTCO WHSE #1201', null), t('card', 1, -61.2, 'STAPLES #0412', null), t('card', 0, -43.75, 'SAMS CLUB #6318', null, { pending: true }), t('card', 13, -29.99, 'ZOOM.US 888-799-9666', 'tech'),
-      t('card', 34, -148.2, 'STAPLES #0412', 'office', { sorted_by: 'person' }), t('bank', 36, 8420, 'STRIPE TRANSFER', 'tithes'), t('bank', 40, -5200, 'PAYROLL', 'staff'), t('bank', 41, -388.1, 'DUKE ENERGY 0093', 'utilities'), t('bank', 63, 8900, 'STRIPE TRANSFER', 'tithes'), t('bank', 66, -5200, 'PAYROLL', 'staff'),
+      t('card', 34, -148.2, 'STAPLES #0412', 'office', { sorted_by: 'person' }), t('bank', 36, 8420, 'STRIPE TRANSFER', 'tithes'), t('bank', 40, -5200, 'PAYROLL', 'staff'), t('bank', 41, -388.1, 'DUKE ENERGY 0093', 'electric'), t('bank', 63, 8900, 'STRIPE TRANSFER', 'tithes'), t('bank', 66, -5200, 'PAYROLL', 'staff'),
     ],
     rules: [
-      { id: 'r1', match: 'Duke Energy', category_id: 'utilities', transfer: false }, { id: 'r2', match: 'Payroll', category_id: 'staff', transfer: false }, { id: 'r3', match: 'Stripe transfer', category_id: 'tithes', transfer: false },
+      { id: 'r1', match: 'Duke Energy', category_id: 'electric', transfer: false }, { id: 'r2', match: 'Payroll', category_id: 'staff', transfer: false }, { id: 'r3', match: 'Stripe transfer', category_id: 'tithes', transfer: false },
     ],
     invoices: [
       { id: 'i1', transaction_id: camera.id, path: '', name: 'camera-cable.pdf', mime: '', payee: 'B&H Photo', amount: 312.4, date: day(7), category_id: 'tech', note: 'Cable for the back camera', created_at: new Date().toISOString() },
@@ -94,13 +95,13 @@ export function createDemoFinance(): FinanceApi {
         const s = sum.get(k) ?? { ...row, total: 0, n: 0 };
         sum.set(k, { ...s, total: s.total + t.amount, n: s.n + 1 });
       }
-      return { categories: d.categories.map((c) => ({ ...c })), budgets: d.budgets.filter((b) => b.year === year), summary: [...sum.values()] };
+      return { categories: [...d.categories].sort((a, b) => a.sort - b.sort).map((c) => ({ ...c, parent_id: c.parent_id ?? null })), budgets: d.budgets.filter((b) => b.year === year), summary: [...sum.values()] };
     },
     async saveCategory(c) {
       const d = await load();
       const old = d.categories.find((x) => x.id === c.id);
-      if (old) Object.assign(old, { name: c.name, archived: c.archived ?? false });
-      else d.categories.push({ id: id(), name: c.name, kind: c.kind, sort: c.sort ?? 100, archived: false });
+      if (old) Object.assign(old, { name: c.name, archived: c.archived ?? false, ...(c.parent_id === undefined ? {} : { parent_id: c.parent_id }) });
+      else d.categories.push({ id: id(), name: c.name, kind: c.kind, sort: c.sort ?? 100, archived: false, parent_id: c.parent_id ?? null });
       save();
     },
     async setBudget(category_id, year, amount, per) {
@@ -142,7 +143,7 @@ export function createDemoFinance(): FinanceApi {
     async transactions(f) {
       const d = await load();
       return newest(d.txs)
-        .filter((t) => (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to) && (!f.unsorted || (!t.category_id && !t.transfer)) && (!f.account || t.account_id === f.account) && (!f.category || t.category_id === f.category) && (!f.search || has(t.payee, f.search)))
+        .filter((t) => (!f.from || t.date >= f.from) && (!f.to || t.date <= f.to) && (!f.unsorted || (!t.category_id && !t.transfer)) && (!f.account || t.account_id === f.account) && (!f.categories || (!!t.category_id && f.categories.includes(t.category_id))) && (!f.search || has(t.payee, f.search)))
         .map(view);
     },
     async transaction(tid) {

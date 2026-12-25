@@ -5,7 +5,7 @@ import { View } from 'react-native';
 import { dayHint, FileButtons, FinanceScreen, InvoiceFile, PlacePicker } from '@/components/finance/parts';
 import { Button, Card, Chip, Empty, ErrorNote, Field, Group, ListItem, Loading, Note, Row, Section, Segmented, Txt } from '@/components/ui';
 import { attempt, confirm, notify } from '@/lib/dialogs';
-import { finance, isDate, parseAmount, payeeKey, signedUsd, usd, useAccounts, usePlan, type Account, type Category, type PickedFile, type Tx } from '@/lib/finance';
+import { finance, fullName, isDate, offered, parseAmount, payeeKey, signedUsd, usd, useAccounts, usePlan, type Account, type Category, type PickedFile, type Tx } from '@/lib/finance';
 import { formatDate, formatLongDate, parseLocalDate, toYMD } from '@/lib/format';
 import { space } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
@@ -39,7 +39,7 @@ function Detail({ t, accounts, categories }: { t: Tx; accounts: Account[]; categ
   const [match, setMatch] = useState(payeeKey(t.payee) || t.payee);
   const account = accounts.find((a) => a.id === t.account_id);
   const category = categories.find((c) => c.id === t.category_id);
-  const where = t.transfer ? 'Not counted: between our own accounts' : (category?.name ?? 'Not in a category yet');
+  const where = t.transfer ? 'Not counted: between our own accounts' : (fullName(category, categories) ?? 'Not in a category yet');
   const by = t.sorted_by === 'rule' ? 'Put there by a sorting rule' : t.sorted_by === 'auto' ? 'Put there by itself' : null;
   const rules = useAsync(() => finance.rules(), [], ['finance']);
   const rule = (rules.data ?? []).find((r) => t.payee.toLowerCase().includes(r.match.trim().toLowerCase()));
@@ -194,7 +194,7 @@ function Form({ t, accounts, categories, done }: { t?: Tx; accounts: Account[]; 
         <>
           <Txt variant="label" style={{ marginBottom: 6 }}>Category</Txt>
           <Row wrap style={{ marginBottom: space.lg }}>
-            {categories.filter((c) => !c.archived && c.kind === (out === 'out' ? 'expense' : 'income')).map((c) => <Chip key={c.id} label={c.name} selected={category === c.id} onPress={() => setCategory(category === c.id ? null : c.id)} />)}
+            {offered(categories, out === 'out' ? 'expense' : 'income').map((c) => <Chip key={c.id} label={fullName(c, categories)!} selected={category === c.id} onPress={() => setCategory(category === c.id ? null : c.id)} />)}
           </Row>
         </>
       ) : null}

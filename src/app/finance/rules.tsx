@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { FinanceScreen, PlacePicker } from '@/components/finance/parts';
 import { Button, Card, ErrorNote, Field, Group, IconButton, ListItem, Loading, Note, Section, Txt } from '@/components/ui';
 import { attempt } from '@/lib/dialogs';
-import { finance, usePlan } from '@/lib/finance';
+import { finance, fullName, usePlan } from '@/lib/finance';
 import { invalidate, useAsync } from '@/lib/useAsync';
 
 export default function Rules() {
@@ -37,7 +37,7 @@ function List() {
               <ListItem
                 key={r.id}
                 title={r.match}
-                subtitle={r.transfer ? 'Not counted: between our own accounts' : cats.find((c) => c.id === r.category_id)?.name}
+                subtitle={r.transfer ? 'Not counted: between our own accounts' : fullName(cats.find((c) => c.id === r.category_id), cats)}
                 right={<IconButton name="trash-outline" size={18} label={`Delete the rule for ${r.match}`} onPress={async () => { await attempt(() => finance.deleteRule(r.id)); invalidate('finance'); }} />}
                 last={i === a.length - 1}
               />

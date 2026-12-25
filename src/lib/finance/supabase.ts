@@ -13,7 +13,7 @@ type Res = { data: any; error: { message: string; code?: string } | null };
 /** On a church server that hasn't been updated, say that rather than a database error. */
 function check(res: Res): any {
   if (!res.error) return res.data;
-  if (['PGRST205', 'PGRST202', '42P01'].includes(res.error.code ?? '')) throw new Error('The church server needs its update for this: run install-app.sh again (docs/FINANCES.md).');
+  if (['PGRST205', 'PGRST202', 'PGRST204', '42P01'].includes(res.error.code ?? '')) throw new Error('The church server needs its update for this: run install-app.sh again (docs/FINANCES.md).');
   if (res.error.code === '23505') throw new Error('There is already one like that.');
   throw new Error(res.error.message);
 }
@@ -49,19 +49,21 @@ export function createSupabaseFinance(sb: SupabaseClient): FinanceApi {
   return {
     async plan(year) {
       const [c, b, s] = await Promise.all([
-        sb.from('finance_categories').select('id, name, kind, sort, archived').order('sort').order('name'),
+        sb.from('finance_categories').select('*') // (parent_id isn't there on a server not updated since 0.6.41)
+          .order('sort').order('name'),
         sb.from('finance_budgets').select('category_id, year, amount, per').eq('year', year),
         sb.rpc('finance_summary', { for_year: year }),
       ]);
       return {
-        categories: check(c) as Category[],
+        categories: (check(c) as Category[]).map((x) => ({ ...x, parent_id: x.parent_id ?? null })),
         budgets: (check(b) as Budget[]).map((x) => ({ ...x, amount: Number(x.amount) })),
         summary: (check(s) as SummaryRow[]).map((x) => ({ ...x, total: Number(x.total), n: Number(x.n) })),
       };
     },
     async saveCategory(c) {
-      if (c.id) one(await sb.from('finance_categories').update({ name: c.name.trim(), archived: c.archived ?? false }).eq('id', c.id).select('id'), 'That category');
-      else check(await sb.from('finance_categories').insert({ name: c.name.trim(), kind: c.kind, sort: c.sort ?? 100 }));
+      const up = c.parent_id === undefined ? {} : { parent_id: c.parent_id };
+      if (c.id) one(await sb.from('finance_categories').update({ name: c.name.trim(), archived: c.archived ?? false, ...up }).eq('id', c.id).select('id'), 'That category');
+      else check(await sb.from('finance_categories').insert({ name: c.name.trim(), kind: c.kind, sort: c.sort ?? 100, ...up }));
     },
     async setBudget(category_id, year, amount, per) {
       if (amount === null) check(await sb.from('finance_budgets').delete().eq('category_id', category_id).eq('year', year));
@@ -101,7 +103,7 @@ export function createSupabaseFinance(sb: SupabaseClient): FinanceApi {
         if (f.to) q = q.lte('date', f.to);
         if (f.unsorted) q = q.is('category_id', null).eq('transfer', false);
         if (f.account) q = q.eq('account_id', f.account);
-        if (f.category) q = q.eq('category_id', f.category);
+        if (f.categories) q = q.in('category_id', f.categories);
         if (f.search?.trim()) q = q.ilike('payee', `%${f.search.trim().replace(/[\\%_]/g, '\\$&')}%`);
         return q.range(from, to);
       }, 5000);

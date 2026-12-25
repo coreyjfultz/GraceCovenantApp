@@ -1,6 +1,7 @@
 /** The church's finances (docs/FINANCES.md). Amounts are dollars; on transactions, money out is below zero. */
 export type Kind = 'income' | 'expense';
-export type Category = { id: string; name: string; kind: Kind; sort: number; archived: boolean };
+/** parent_id: the category this one is a subcategory of. One level only. */
+export type Category = { id: string; name: string; kind: Kind; sort: number; archived: boolean; parent_id: string | null };
 export type Per = 'month' | 'year';
 export type Budget = { category_id: string; year: number; amount: number; per: Per };
 /** One category's money in or out in one month. category_id null: not sorted yet. */
@@ -36,7 +37,7 @@ export type Tx = {
   /** How many invoices are on it. */
   invoices: number;
 };
-export type TxFilter = { from?: string; to?: string; unsorted?: boolean; account?: string; category?: string; search?: string };
+export type TxFilter = { from?: string; to?: string; unsorted?: boolean; account?: string; categories?: string[]; search?: string };
 /** Where a transaction is put: a category, a transfer, or back to be sorted (null). */
 export type Place = { category_id: string } | { transfer: true } | null;
 
@@ -84,7 +85,8 @@ export type ImportRow = { date: string; amount: number; payee: string };
 
 export interface FinanceApi {
   plan(year: number): Promise<Plan>;
-  saveCategory(c: { id?: string; name: string; kind: Kind; archived?: boolean; sort?: number }): Promise<void>;
+  /** parent_id left out: unchanged. */
+  saveCategory(c: { id?: string; name: string; kind: Kind; archived?: boolean; sort?: number; parent_id?: string | null }): Promise<void>;
   /** amount null: no budget for it. */
   setBudget(category_id: string, year: number, amount: number | null, per: Per): Promise<void>;
   copyBudget(from: number, to: number): Promise<void>;

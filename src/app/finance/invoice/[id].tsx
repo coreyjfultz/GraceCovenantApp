@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { dayHint, FileButtons, FinanceScreen, InvoiceFile } from '@/components/finance/parts';
 import { Button, Card, Chip, Empty, ErrorNote, Field, Group, ListItem, Loading, Row, Section, Txt } from '@/components/ui';
 import { attempt, confirm } from '@/lib/dialogs';
-import { finance, isDate, parseAmount, usd, usePlan, type Category, type Invoice } from '@/lib/finance';
+import { finance, fullName, isDate, offered, parseAmount, usd, usePlan, type Category, type Invoice } from '@/lib/finance';
 import { formatDate, parseLocalDate, toYMD } from '@/lib/format';
 import { space } from '@/lib/theme';
 import { invalidate, useAsync } from '@/lib/useAsync';
@@ -36,6 +36,9 @@ function Edit({ i, categories }: { i: Invoice; categories: Category[] }) {
   const [category, setCategory] = useState(i.category_id);
   const [busy, setBusy] = useState(false);
   const n = parseAmount(amount);
+  // Its own is shown even if it has been put away since.
+  const open = offered(categories, 'expense');
+  const choices = [...open, ...categories.filter((c) => c.id === i.category_id && !open.includes(c))];
   const good = (!amount.trim() || (!!n && n > 0)) && (!date.trim() || isDate(date.trim()));
   const changed = payee.trim() !== i.payee || (n ?? null) !== i.amount || (date.trim() || null) !== i.date || note.trim() !== i.note || category !== i.category_id;
   const save = async () => {
@@ -54,7 +57,7 @@ function Edit({ i, categories }: { i: Invoice; categories: Category[] }) {
         <Field label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" hint={dayHint(date)} />
         <Txt variant="label" style={{ marginBottom: 6 }}>Category</Txt>
         <Row wrap style={{ marginBottom: space.lg }}>
-          {categories.filter((c) => c.kind === 'expense' && (!c.archived || c.id === category)).map((c) => <Chip key={c.id} label={c.name} selected={category === c.id} onPress={() => setCategory(category === c.id ? null : c.id)} />)}
+          {choices.map((c) => <Chip key={c.id} label={fullName(c, categories)!} selected={category === c.id} onPress={() => setCategory(category === c.id ? null : c.id)} />)}
         </Row>
         <Field label="Note" value={note} onChangeText={setNote} placeholder="What it was for" multiline maxLength={2000} style={{ minHeight: 70 }} />
         <Row wrap>

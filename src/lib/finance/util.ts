@@ -1,4 +1,4 @@
-import type { ImportRow, SummaryRow, Budget, Category } from './types';
+import type { Budget, Category, ImportRow, Kind, Plan, SummaryRow } from './types';
 
 export const usd = (n: number, cents = true) => {
   const v = Math.abs(n) < 0.005 ? 0 : n;
@@ -61,14 +61,44 @@ function hash(s: string) {
 
 export const tidyName = (n: string) => n.normalize('NFKD').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^[-.]+/, '').slice(-60) || 'file';
 
-/** What a category has had in (income) or out (expense) over some months. Refunds lower it. */
+export const subsOf = (c: Category, all: Category[]) => all.filter((x) => x.parent_id === c.id);
+
+/** "Utilities: Gas" */
+export function fullName(c: Category | undefined, all: Category[]) {
+  const up = c?.parent_id ? all.find((x) => x.id === c.parent_id) : undefined;
+  return up ? `${up.name}: ${c!.name}` : c?.name;
+}
+
+/** The categories a transaction can be put in, each followed by its subcategories. */
+export function offered(all: Category[], kind: Kind) {
+  const live = all.filter((c) => c.kind === kind && !c.archived);
+  return live.filter((c) => !c.parent_id).flatMap((c) => [c, ...subsOf(c, live)]);
+}
+
+/** What a category has had in (income) or out (expense) over some months, not counting its subcategories. Refunds lower it. */
 export function used(c: Category, summary: SummaryRow[], from: number, to: number) {
   const net = summary.filter((s) => s.category_id === c.id && s.month >= from && s.month <= to).reduce((n, s) => n + s.total, 0);
   return c.kind === 'income' ? net : -net || 0;
 }
 
+/** The same, with its subcategories. */
+export const usedInAll = (c: Category, plan: Plan, from: number, to: number) => [c, ...subsOf(c, plan.categories)].reduce((n, x) => n + used(x, plan.summary, from, to), 0);
+
+/** Several budgets as one: a month's if they all are, otherwise a year's. */
+export function addUp(bs: { amount: number; per: Budget['per'] }[]): { amount: number; per: Budget['per'] } | undefined {
+  if (!bs.length) return undefined;
+  const per = bs.every((b) => b.per === 'month') ? 'month' : 'year';
+  return { per, amount: Math.round(bs.reduce((n, b) => n + (b.per === 'month' && per === 'year' ? b.amount * 12 : b.amount), 0) * 100) / 100 };
+}
+
+/** A category's budget: its own amount, or what its subcategories add up to. */
+export function budgetOf(c: Category, plan: Plan) {
+  const own = (x: Category) => plan.budgets.find((b) => b.category_id === x.id);
+  return own(c) ?? addUp(subsOf(c, plan.categories).flatMap((x) => (x.archived ? [] : own(x) ?? [])));
+}
+
 /** Its budget over the same months. A yearly amount is shown whole for the year, and a twelfth for a month. */
-export function planned(b: Budget | undefined, months: number) {
+export function planned(b: Pick<Budget, 'amount' | 'per'> | undefined, months: number) {
   if (!b) return null;
   return Math.round((b.per === 'month' ? b.amount * months : (b.amount * months) / 12) * 100) / 100;
 }

@@ -537,6 +537,27 @@ ok('only purchases over the amount chosen', text(next, 'bob') === 'expense 1 300
 const y = Number(today.slice(0, 4));
 await as('bob', `insert into finance_budgets (category_id, year, amount, per) values ($1, $2, 10, 'month')`, [office, y]);
 ok('over the month’s budget: told once', text(await alerts(), 'bob') === 'over 1 10' && (await alerts()).length === 0);
+// subcategories
+const part = async (name, parent, kind = 'expense') => (await as('bob', `insert into finance_categories (name, kind, parent_id) values ($1, $2, $3) returning id`, [name, kind, parent])).rows[0].id;
+const gas = await part('Gas', util);
+const otherA = await part('Other', util), otherB = await part('Other', tech);
+ok('two categories may each have an “Other”', otherA !== otherB);
+await expectFail('the same subcategory twice', () => part('Gas', util));
+await expectFail('a subcategory in a subcategory', () => part('Pilot light', gas));
+await expectFail('an income subcategory of spending', () => part('Rebates', util, 'income'));
+await expectFail('a category with parts put into another', () => as('bob', `update finance_categories set parent_id = $1 where id = $2`, [office, util]));
+await expectFail('a category inside itself', () => as('bob', `update finance_categories set parent_id = id where id = $1`, [office]));
+ok('a budget viewer can’t move one', (await as('alice', `update finance_categories set parent_id = null where id = $1 returning id`, [gas])).rows.length === 0);
+await expectFail('or add one', () => as('alice', `insert into finance_categories (name, kind, parent_id) values ('x', 'expense', $1)`, [util]));
+await as('bob', `insert into finance_budgets (category_id, year, amount, per) values ($1, $2, 100, 'year'), ($3, $2, 1000, 'year')`, [util, y, gas]);
+await db.exec(`select set_config('request.jwt.claim.sub', '', false)`);
+await q(`delete from finance_transactions where category_id = $1`, [util]);
+await as('bob', `insert into finance_transactions (account_id, date, amount, payee, category_id) values ($1, $2, -60, 'CITY GAS', $3)`, [bank, today, gas]);
+ok('a subcategory within its category’s budget: no alert', !text(await alerts(), 'bob').includes('over'));
+await as('bob', `insert into finance_transactions (account_id, date, amount, payee, category_id) values ($1, $2, -55, 'WATER WORKS', $3)`, [bank, today, util]);
+ok('over a category’s budget, counting its subcategories', text(await alerts(), 'bob').includes('over 1 100'));
+await as('bob', `update finance_budgets set amount = 10 where category_id = $1`, [gas]);
+ok('over a subcategory’s own, said with its category', (await alerts()).some((r) => r.kind === 'over' && r.label === 'Utilities: Gas'));
 await expectFail('someone choosing alerts for another person', () => as('bob', `insert into finance_alert_prefs (user_id) values ($1)`, [U.alice]));
 
 ok('files: treasurers only', (await as('bob', `insert into storage.objects (bucket_id, name) values ('finance', 'x/inv.pdf') returning id`)).rows.length === 1 && (await as('admin', `select * from storage.objects where bucket_id = 'finance'`)).rows.length === 0 && (await as('alice', `select * from storage.objects where bucket_id = 'finance'`)).rows.length === 0);
