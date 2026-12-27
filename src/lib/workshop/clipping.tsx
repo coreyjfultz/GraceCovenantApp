@@ -18,6 +18,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { StudyPane } from '@/components/study/StudyPane';
+import { NotesButton } from '@/components/workshop/NotesButton';
 import { StepWorkPane } from '@/components/workshop/StepWork';
 import { WorkedExample } from '@/components/workshop/WorkedExample';
 import { Button, Icon, IconButton, Row, Txt } from '@/components/ui';
@@ -406,9 +407,7 @@ function ClipButton({ hidden, onNotes }: { hidden: boolean; onNotes: () => void 
         </View>
       ) : null}
       {notes ? (
-        <View style={[styles.notesButton, { bottom, backgroundColor: colors.primary }]}>
-          <IconButton name="create-outline" size={22} color={colors.primaryText} label={to.kind === 'step' ? `My notes for Step ${to.step.step}` : 'My study'} onPress={onNotes} />
-        </View>
+        <NotesButton label={to.kind === 'step' ? `My notes for Step ${to.step.step}` : 'My study'} onPress={onNotes} />
       ) : null}
     </>
   );
@@ -536,7 +535,6 @@ const styles = StyleSheet.create({
   pillWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   pill: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.pill, paddingLeft: 14, paddingRight: 6, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
   pillMain: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingRight: 8 },
-  notesButton: { position: 'absolute', right: space.lg, borderRadius: radius.pill, padding: 4, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 6 },
   question: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
   toast: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: radius.pill, paddingHorizontal: 14, paddingVertical: 10 },
 });

@@ -82,6 +82,8 @@ Workshop**, and only members with the **pastor** role can see it.
   - **On a phone or tablet**, highlight text anywhere and choose **Copy**. A **Clip what you
     copied to Step N** button appears at the bottom; tap it, or × to put it away. With the notes
     beside the page, the clip button at their top does the same.
+  - On a phone, a round ✎ button opens the step's notes over the page you're reading. If it
+    covers something, drag it anywhere on the screen; it stays where you leave it.
 - **Handwritten notes.** Attach photos of your pages to any step. **Turn the handwriting
   into text** has Claude transcribe a page and list the Scripture references on it.
 - **Compile** gathers every field, clip and transcription in the workbook's order. From

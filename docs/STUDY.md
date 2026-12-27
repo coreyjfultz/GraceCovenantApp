@@ -58,7 +58,8 @@ lets you choose another question, and keep just the words you want.
 
 Follow a link out of the study (a doctrine, a word, a book) and your study stays beside the page on
 a computer or tablet held sideways, so you can keep writing; **‹** folds it to a strip, **×** puts
-it away until you open a study again. On a phone, a ✎ button opens it over the page.
+it away until you open a study again. On a phone, a ✎ button opens it over the page. If the button
+covers something, drag it anywhere on the screen; it stays where you leave it.
 
 ### Keeping and sharing
 
