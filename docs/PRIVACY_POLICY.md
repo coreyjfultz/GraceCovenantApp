@@ -15,7 +15,7 @@ dates when either changes.
 
 # Grace Covenant Church app: privacy policy
 
-*Effective December 24, 2026*
+*Effective December 27, 2026*
 
 The Grace Covenant Church app is made by Grace Covenant Church, 520 King St, Pershing, IN 47370,
 for our congregation. This page explains what the app keeps about you, why, and how to have it
@@ -27,8 +27,8 @@ deleted.
 If you sign in with Google or Microsoft, the app receives only your name and email address from
 that account. It never sees your Google or Microsoft password.
 
-**What you write in the app:** prayer requests, chat messages, notes and pictures you attach to them, highlights, Bible studies,
-reading-plan progress, sign-ups for events and volunteering, and (for the pastor) sermon preparations
+**What you write in the app:** prayer requests, chat messages, notes and pictures you attach to
+them, highlights, Bible studies, reading-plan progress, sign-ups for events and volunteering, and (for the pastor) sermon preparations
 with photos of handwritten notes. If you write these while signed
 in, they are saved to your church account so they appear on all your devices. If you use the app
 without an account, they stay only on your device.
@@ -50,7 +50,7 @@ can send you church announcements, messages and reminders of what you've signed 
 
 ## Who can see it
 
-- **Only you** can see your notes, highlights, Bible studies and reading progress.
+- **Only you** can see your notes and their pictures, highlights, Bible studies and reading progress.
 - **Prayer requests and chat messages** are seen by the church members you share them with, as
   shown in the app when you post them.
 - **The pastor and church administrators** can see members' names and contact details. They
@@ -79,9 +79,12 @@ fails. The church uses these services to run the app:
   YouVersion, which sees your internet address, as any website does. The church keeps a count of
   how many NASB chapters each person opens or listens to in a day (not which ones), because of the
   publisher's license;
-- Anthropic's Claude, only for the pastor's sermon-preparation assistant. The pastor's questions,
-  the Bible passages being studied and photos of handwritten notes the pastor asks it to read
-  are sent to it. Members' information is not.
+- Anthropic's Claude, for two things. For the pastor's sermon-preparation assistant, the pastor's
+  questions, the Bible passages being studied and photos of handwritten notes the pastor asks it to
+  read are sent to it. And if you tap **Turn into text** on a picture of your own handwritten notes,
+  that picture, with the title, passage and outline of the sermon or note it belongs to, is sent to it
+  to be read. Nothing of yours is sent unless you tap that, and your name and email address are not
+  sent with it.
 
 ## What we don't do
 
@@ -96,7 +99,7 @@ under 13.
 ## Deleting your account
 
 **In the app:** tap **Profile**, then **Delete my account**. This permanently deletes your
-account, profile, notes, highlights, studies, prayer requests, chat messages and sign-ups. It
+account, profile, notes and their pictures, highlights, studies, prayer requests, chat messages and sign-ups. It
 can't be undone. Events or sermons you posted as an administrator stay, without your name. They
 are deleted from the backups as those expire, within 60 days.
 

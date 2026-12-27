@@ -236,6 +236,9 @@ export function useNotes() {
     [uid],
   );
 
+  /** A note as it is saved now, for work that finishes after its screen has closed. */
+  const saved = useCallback(async (id: string) => (await readStored<Store>(storeKey(uid), {}))[id] as Note | undefined, [uid]);
+
   const remove = useCallback(
     async (id: string) => {
       const key = storeKey(uid);
@@ -248,7 +251,7 @@ export function useNotes() {
     [uid],
   );
 
-  return { notes, byId: store, save, remove, ready, uid };
+  return { notes, byId: store, save, saved, remove, ready, uid };
 }
 
 export type VerseNote = { note: Note; link: NoteLink };

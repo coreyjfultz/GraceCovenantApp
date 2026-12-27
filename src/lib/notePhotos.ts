@@ -13,7 +13,8 @@ import { api } from './data';
 import { shrink } from './shrink';
 import { readStored, writeStored } from './storage';
 
-export type NotePhoto = { id: string; w?: number; h?: number; added_at: string };
+/** `read_at`: when its words were put in the note. */
+export type NotePhoto = { id: string; w?: number; h?: number; added_at: string; read_at?: string };
 
 const web = Platform.OS === 'web';
 const MAX_SIDE = 2200; // small handwriting still reads clearly
@@ -112,6 +113,16 @@ export async function pickPhotos(camera: boolean, newId: () => string): Promise<
     out.push({ id, w: width || undefined, h: height || undefined, added_at: new Date().toISOString() });
   }
   return out;
+}
+
+/** The words in a picture, read by Claude on the church's server. */
+export async function readPhoto(id: string, about: string): Promise<string> {
+  await photoUri(id); // here, if it was added on another device
+  const blob = web ? await readLocal(id) : null;
+  const bytes = blob ? new Uint8Array(await blob.arrayBuffer()) : await fileOf(id).bytes();
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return (await api.readNotePhoto(btoa(s), typeOf(bytes), about)).trim();
 }
 
 // ─────────────────────────── to the account ───────────────────────────

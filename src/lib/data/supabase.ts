@@ -7,7 +7,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
 import { toYMD } from '../format';
-import type { Backend, ChurchEvent, CustomRole, MemberRole, Permission, LiveDestination, LiveNow, LiveSettings, LiveStatus, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, Task, VolunteerOpportunity } from './types';
+import type { AssistRequest, Backend, ChurchEvent, CustomRole, MemberRole, Permission, LiveDestination, LiveNow, LiveSettings, LiveStatus, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, Task, VolunteerOpportunity } from './types';
 
 const PREP_BUCKET = 'sermon-prep';
 const NOTE_BUCKET = 'note-photos';
@@ -59,6 +59,18 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
   };
 
   /** Finish a Google/Microsoft/Apple sign-in from the link it came back with. */
+  /** Ask Claude, through the church's server. */
+  async function ask<T = any>(req: AssistRequest): Promise<T> {
+    const { data, error } = await sb.functions.invoke('sermon-assist', { body: req });
+    if (error) {
+      // The function's own message ("daily limit", "not set up") is in the response body.
+      const ctx = (error as { context?: Response }).context;
+      const msg = ctx && typeof ctx.json === 'function' ? await ctx.json().then((b: { error?: string }) => b?.error, () => null) : null;
+      throw new Error(msg || error.message);
+    }
+    return data;
+  }
+
   async function completeOAuth(link: string) {
     // The tokens come back after "#" (or "?"), e.g. gracecovenant://auth-callback#access_token=…&refresh_token=…
     const params: Record<string, string> = {};
@@ -631,6 +643,15 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       const me = await requireUid();
       if (ids.length) check(await sb.storage.from(NOTE_BUCKET).remove(ids.map((id) => `${me}/${id}`)));
     },
+    async readNotePhoto(image, mime, about) {
+      try {
+        return (await ask<{ text: string }>({ action: 'note', image, mediaType: mime, about })).text;
+      } catch (e) {
+        // What a church server answers from before members could do this.
+        if (e instanceof Error && /Workshop is for pastors|Unknown action/.test(e.message)) throw new Error('The church server needs its update for this: run install-app.sh again (docs/SELF_HOSTING.md).');
+        throw e;
+      }
+    },
 
     async pullStudies(since) {
       const me = await uid();
@@ -742,16 +763,7 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async removePrepPhotos(paths) {
       if (paths.length) check(await sb.storage.from(PREP_BUCKET).remove(paths));
     },
-    async assist(req) {
-      const { data, error } = await sb.functions.invoke('sermon-assist', { body: req });
-      if (error) {
-        // The function's own message ("daily limit", "not set up") is in the response body.
-        const ctx = (error as { context?: Response }).context;
-        const msg = ctx && typeof ctx.json === 'function' ? await ctx.json().then((b: { error?: string }) => b?.error, () => null) : null;
-        throw new Error(msg || error.message);
-      }
-      return data;
-    },
+    assist: ask,
 
     async registerPushToken(token, platform) {
       const me = await uid();

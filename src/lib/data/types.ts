@@ -240,7 +240,7 @@ export type NoteRecord = {
   /** Where in a library book or devotional the note was made. */
   location: unknown | null;
   /** Pictures of handwritten notes (src/lib/notePhotos.ts). */
-  photos?: { id: string; w?: number; h?: number; added_at: string }[] | null;
+  photos?: { id: string; w?: number; h?: number; added_at: string; read_at?: string }[] | null;
   deleted: boolean;
   created_at: string;
   updated_at: string;
@@ -321,6 +321,7 @@ export type AssistRequest =
   | { action: 'passage'; ref: string; reference: string; text: string; unit?: string; refresh?: boolean }
   | { action: 'step'; step: number; stepTitle: string; reference: string; text: string; work: Record<string, string>; request?: string }
   | { action: 'transcribe'; image: string; mediaType: string }
+  | { action: 'note'; image: string; mediaType: string; about: string }
   | { action: 'devotional'; reference: string; text: string; theme?: string; request?: string };
 
 export type Resource = { id: string; title: string; description?: string | null; url: string; category: string; sort?: number };
@@ -488,6 +489,8 @@ export interface Backend {
   uploadNotePhoto(id: string, body: ArrayBuffer | Uint8Array, mime: string): Promise<void>;
   notePhotoUrl(id: string): Promise<string>;
   removeNotePhotos(ids: string[]): Promise<void>;
+  /** The words in a picture of the member's handwritten notes, read by Claude. `about`: the sermon or passage, to make out names. */
+  readNotePhoto(image: string, mime: string, about: string): Promise<string>;
 
   // Bible studies (anyone's own; synced like notes, private to their author)
   pullStudies(sinceISO: string | null): Promise<StudyRecord[]>;

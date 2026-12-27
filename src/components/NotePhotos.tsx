@@ -5,8 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { api } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
-import { photoUri, pickPhotos, queueKey, queuePhotos, type NotePhoto, type Queue } from '@/lib/notePhotos';
+import { photoUri, pickPhotos, queueKey, queuePhotos, readPhoto, type NotePhoto, type Queue } from '@/lib/notePhotos';
 import { newId } from '@/lib/notes';
+import { useSession } from '@/lib/session';
 import { useStoredState } from '@/lib/storage';
 import { radius, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
@@ -16,12 +17,24 @@ import { Button, Icon, IconButton, Row, Section, Txt } from './ui';
 const SIZES = [1, 1.6, 2.4, 3.6];
 
 /** Pictures of handwritten notes, kept with a note. */
-export function NotePhotos({ uid, photos, onChange, sermon }: { uid: string | null; photos: NotePhoto[]; onChange: (next: (list: NotePhoto[]) => NotePhoto[]) => void; sermon?: boolean }) {
+export function NotePhotos({ uid, photos, onChange, onText, about, sermon }: {
+  uid: string | null; photos: NotePhoto[]; onChange: (next: (list: NotePhoto[]) => NotePhoto[]) => void;
+  /** The words read from a picture, to put in the note. */
+  onText: (text: string, id: string) => Promise<void>;
+  /** The sermon or passage, which helps make out names. */
+  about: () => string;
+  sermon?: boolean;
+}) {
   const { colors } = useTheme();
+  const { isApproved } = useSession();
   const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState<string | null>(null);
+  const [said, setSaid] = useState('');
+  const [agreed, setAgreed] = useStoredState(`note-text-ok:${uid ?? 'guest'}`, false);
   const [viewing, setViewing] = useState<string | null>(null);
   const [queue] = useStoredState<Queue>(queueKey(uid), {});
   const web = Platform.OS === 'web';
+  const unread = photos.filter((p) => !p.read_at);
   const waiting = api.mode === 'supabase' && uid ? photos.filter((p) => queue[p.id] === 'up').length : 0;
 
   const add = async (camera: boolean) => {
@@ -33,6 +46,27 @@ export function NotePhotos({ uid, photos, onChange, sermon }: { uid: string | nu
       await queuePhotos(uid, added.map((p) => p.id), 'up');
     });
     setBusy(false);
+  };
+  const read = async () => {
+    if (!agreed) {
+      const body = 'The picture is sent to Claude, an AI service made by Anthropic, which sends back the words. No one at church sees it.\n\nThe words are added to this note. Check them against the picture: some handwriting is misread.';
+      if (!(await confirm('Turn your handwriting into text?', body, 'Send and read'))) return;
+      setAgreed(true);
+    }
+    setSaid('');
+    let none = 0;
+    let done = 0;
+    await attempt(async () => {
+      for (const [i, p] of unread.entries()) {
+        setReading(unread.length > 1 ? `Reading page ${i + 1} of ${unread.length}…` : 'Reading…');
+        const text = await readPhoto(p.id, about());
+        if (text) done++;
+        else none++;
+        await onText(text, p.id);
+      }
+    });
+    setReading(null);
+    setSaid([done ? `Added ${sermon ? 'under Other notes, below the outline' : 'to your note, above'}. Check it against the picture: [?] marks a word that couldn’t be read.` : '', none ? (none === 1 ? 'No writing was found in one picture.' : `No writing was found in ${none} pictures.`) : ''].filter(Boolean).join(' '));
   };
   const remove = async (id: string) => {
     if (!(await confirm('Remove this picture?', 'It is taken off this note for good.', 'Remove', true))) return;
@@ -57,7 +91,11 @@ export function NotePhotos({ uid, photos, onChange, sermon }: { uid: string | nu
       <Row wrap gap={space.sm}>
         {!web ? <Button small variant="secondary" icon="camera-outline" title="Take a picture" disabled={busy} onPress={() => add(true)} /> : null}
         <Button small variant="secondary" icon="image-outline" title={busy && web ? 'Adding…' : web ? 'Add a picture' : 'From my photos'} disabled={busy} onPress={() => add(false)} />
+        {unread.length && isApproved && api.mode === 'supabase' ? (
+          <Button small variant="secondary" icon="text-outline" title={reading ?? (unread.length > 1 ? `Turn ${unread.length} pages into text` : photos.length > 1 ? 'Turn the new page into text' : 'Turn into text')} disabled={!!reading || busy} onPress={read} />
+        ) : null}
       </Row>
+      {said ? <View accessibilityLiveRegion="polite" style={{ marginTop: space.sm }}><Txt variant="small">{said}</Txt></View> : null}
       {waiting ? (
         <Row gap={6} style={{ marginTop: space.sm }}>
           <Icon name="cloud-upload-outline" size={14} color={colors.textMuted} />

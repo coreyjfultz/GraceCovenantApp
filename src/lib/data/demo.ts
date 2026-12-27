@@ -956,6 +956,9 @@ export function createDemoBackend(): Backend {
       throw new Error('Not here');
     },
     async removeNotePhotos() {},
+    async readNotePhoto() {
+      throw new Error('This works in the live app.');
+    },
 
     // Bible studies stay on this device in the demo.
     async pullStudies() {

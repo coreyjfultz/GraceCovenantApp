@@ -93,7 +93,17 @@ remove it. Bible, book and other notes have the same buttons under the note.
 The note shows how many pictures it has in the Notes tab and beside the passage in the Bible.
 A picture is kept on your device first, so it isn't lost on weak Wi-Fi, and then copied to your
 account so your other devices have it. While an account waits for approval, its pictures stay on
-that device. The words in a picture can't be searched.
+that device.
+
+**Turn into text** (for approved members, when signed in) reads the handwriting and adds the words
+to the note: under *Other notes* on a sermon. There they can be corrected and searched, and passages
+mentioned in them are linked. `[?]` marks a word that couldn't be read. Always check it against the
+picture. The picture is sent to Claude, made by Anthropic, only when the button is tapped; the app
+asks the first time.
+
+*For the church:* this uses the same Claude API key as the Sermon Workshop, and its cost goes on the
+church's Claude account. Each person can have 40 pages read in 30 days. To change that, set
+`NOTE_TEXT_MONTHLY_LIMIT` in `/opt/supabase-project/.env.functions` and run `install-app.sh` again.
 
 ### Notes on sermons and the Bible
 

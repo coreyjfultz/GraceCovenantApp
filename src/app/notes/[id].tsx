@@ -19,7 +19,7 @@ import { useAsync } from '@/lib/useAsync';
 
 export default function NoteScreen() {
   const params = useLocalSearchParams<{ id: string; sermon?: string; ref?: string; location?: string }>();
-  const { byId, ready, save, remove, notes, uid } = useNotes();
+  const { byId, ready, save, saved, remove, notes, uid } = useNotes();
   const { loading: signingIn } = useSession();
   const { colors } = useTheme();
 
@@ -111,7 +111,28 @@ export default function NoteScreen() {
     update({ photos: next(latest.current?.photos ?? draft.photos ?? []) });
     void flush();
   };
-  const pictures = <NotePhotos uid={uid} sermon={isSermon} photos={draft.photos ?? []} onChange={setPhotos} />;
+  // The words read from a picture go under what is already written.
+  const addText = async (text: string, photoId: string) => {
+    const add = (n: Note): Note => ({
+      ...n,
+      body: [n.body.trimEnd(), text].filter(Boolean).join('\n\n'),
+      photos: n.photos?.map((p) => (p.id === photoId ? { ...p, read_at: new Date().toISOString() } : p)),
+    });
+    if (mounted.current) {
+      const { body, photos } = add(latest.current ?? draft);
+      update({ body, photos });
+      return flush();
+    }
+    // The person went elsewhere meanwhile: add to the note as it is now, unless it was deleted.
+    const now = await saved(draft.id);
+    if (now && !now.deleted) await save(add(now), sermonRef.current);
+  };
+  const about = () => {
+    const s = sermon.data;
+    if (s) return [`Sermon: ${s.title}, ${s.preacher}`, s.scripture ? `Text: ${s.scripture}` : '', s.outline ?? ''].filter(Boolean).join('\n');
+    return [draft.title, draft.refs.map(formatReference).join('; '), draft.location ? describeLocation(draft.location).sub : ''].filter(Boolean).join('\n');
+  };
+  const pictures = <NotePhotos uid={uid} sermon={isSermon} photos={draft.photos ?? []} onChange={setPhotos} onText={addText} about={about} />;
 
   return (
     <Screen>
