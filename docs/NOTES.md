@@ -83,6 +83,18 @@ last (or **The whole paragraph**). Then:
 Highlights in books, devotionals and commentaries follow you to your other devices
 (docs/SYNC.md).
 
+### Pictures of handwritten notes
+
+If you write on paper during the sermon, open the sermon's notes and tap **Take a picture** (on the
+web app, **Add a picture**) under **Pictures of my notes**, above the outline. Add as many pages as
+you like. Tap one to see it on the whole screen, with + and − to read small writing, or the bin to
+remove it. Bible, book and other notes have the same buttons under the note.
+
+The note shows how many pictures it has in the Notes tab and beside the passage in the Bible.
+A picture is kept on your device first, so it isn't lost on weak Wi-Fi, and then copied to your
+account so your other devices have it. While an account waits for approval, its pictures stay on
+that device. The words in a picture can't be searched.
+
 ### Notes on sermons and the Bible
 
 - **During a sermon**: the top of the **Notes** tab shows this Sunday's outline once the pastor
@@ -100,6 +112,6 @@ see any sermon preached from it, and notes on the passage as a whole.
 
 ### Privacy
 
-Notes are private. Only you can read them, not the pastor or church administrators. They're
+Notes and their pictures are private. Only you can read them, not the pastor or church administrators. They're
 kept on your phone and backed up to your church account, so they appear on any device you
 sign in on. Use the share button on a note to send it to someone.

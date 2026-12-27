@@ -47,7 +47,9 @@ const memory = new Map<string, unknown>();
  */
 export function useStoredState<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => (memory.has(key) ? (memory.get(key) as T) : initial));
-  const [loaded, setLoaded] = useState(memory.has(key));
+  // Loaded means this key: when it changes (someone signs in), the old key's value doesn't count.
+  const [loadedKey, setLoadedKey] = useState(memory.has(key) ? key : null);
+  const loaded = loadedKey === key;
   const initialRef = useRef(initial);
 
   useEffect(() => {
@@ -58,14 +60,13 @@ export function useStoredState<T>(key: string, initial: T) {
     listeners.set(key, set);
     if (memory.has(key)) {
       setValue(memory.get(key) as T);
-      setLoaded(true);
+      setLoadedKey(key);
     } else {
-      setLoaded(false);
       getJSON<T>(key, initialRef.current).then((v) => {
         if (!alive) return;
         if (!memory.has(key)) memory.set(key, v);
         setValue(memory.get(key) as T);
-        setLoaded(true);
+        setLoadedKey(key);
       });
     }
     return () => {

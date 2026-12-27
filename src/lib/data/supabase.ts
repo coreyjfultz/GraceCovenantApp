@@ -10,6 +10,7 @@ import { toYMD } from '../format';
 import type { Backend, ChurchEvent, CustomRole, MemberRole, Permission, LiveDestination, LiveNow, LiveSettings, LiveStatus, OAuthProvider, Conversation, Message, MessageReport, PrayerRequest, Profile, SupplyNeed, SupplyPledge, Task, VolunteerOpportunity } from './types';
 
 const PREP_BUCKET = 'sermon-prep';
+const NOTE_BUCKET = 'note-photos';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
@@ -197,7 +198,14 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     },
     completeOAuth,
     async deleteMyAccount() {
+      const me = await requireUid();
       check(await sb.rpc('delete_my_account'));
+      // The pictures of their notes are files, which the server doesn't delete with the account.
+      const files = sb.storage.from(NOTE_BUCKET);
+      for (let i = 0; i < 60; i++) {
+        const { data } = await files.list(me, { limit: 100 });
+        if (!data?.length || (await files.remove(data.map((f) => `${me}/${f.name}`))).error) break;
+      }
       // The account no longer exists on the server, so only the copy on this device is cleared.
       await sb.auth.signOut({ scope: 'local' });
     },
@@ -604,8 +612,24 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       return check(await q);
     },
     async pushNotes(notes) {
-      if (!notes.length) return;
-      check(await sb.from('notes').upsert(notes, { onConflict: 'id' }));
+      if (!notes.length) return true;
+      const res = await sb.from('notes').upsert(notes, { onConflict: 'id' });
+      if (res.error?.code !== 'PGRST204') {
+        check(res);
+        return true;
+      }
+      check(await sb.from('notes').upsert(notes.map(({ photos: _p, ...n }) => n), { onConflict: 'id' }));
+      return false;
+    },
+    async uploadNotePhoto(id, body, mime) {
+      check(await sb.storage.from(NOTE_BUCKET).upload(`${await requireUid()}/${id}`, body as ArrayBuffer, { contentType: mime, upsert: true }));
+    },
+    async notePhotoUrl(id) {
+      return check(await sb.storage.from(NOTE_BUCKET).createSignedUrl(`${await requireUid()}/${id}`, 3600)).signedUrl;
+    },
+    async removeNotePhotos(ids) {
+      const me = await requireUid();
+      if (ids.length) check(await sb.storage.from(NOTE_BUCKET).remove(ids.map((id) => `${me}/${id}`)));
     },
 
     async pullStudies(since) {

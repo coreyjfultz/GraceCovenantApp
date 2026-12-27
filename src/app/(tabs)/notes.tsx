@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { PhotoCount } from '@/components/NotePhotos';
 import { Button, Card, Chip, Empty, Field, Group, Icon, ListItem, Row, Screen, Section, Txt } from '@/components/ui';
 import { formatReference } from '@/lib/bible/books';
 import { api, type Sermon } from '@/lib/data';
@@ -50,6 +51,7 @@ function NoteCard({ n, sermon }: { n: Note; sermon?: Sermon | null }) {
       ) : null}
       {preview(n) ? <Txt variant="muted" numberOfLines={3} style={{ marginTop: 4 }}>{preview(n)}</Txt> : null}
       {kind === 'sermon' && points ? <Txt variant="small" style={{ marginTop: 4 }}>Notes on {points} outline point{points > 1 ? 's' : ''}</Txt> : null}
+      <PhotoCount photos={n.photos} />
       {n.location ? (
         <Button
           small

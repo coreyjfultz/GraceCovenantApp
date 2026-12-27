@@ -948,7 +948,14 @@ export function createDemoBackend(): Backend {
     async pullNotes() {
       return [];
     },
-    async pushNotes() {},
+    async pushNotes() {
+      return true;
+    },
+    async uploadNotePhoto() {},
+    async notePhotoUrl() {
+      throw new Error('Not here');
+    },
+    async removeNotePhotos() {},
 
     // Bible studies stay on this device in the demo.
     async pullStudies() {

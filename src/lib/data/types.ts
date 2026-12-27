@@ -239,6 +239,8 @@ export type NoteRecord = {
   links: unknown[];
   /** Where in a library book or devotional the note was made. */
   location: unknown | null;
+  /** Pictures of handwritten notes (src/lib/notePhotos.ts). */
+  photos?: { id: string; w?: number; h?: number; added_at: string }[] | null;
   deleted: boolean;
   created_at: string;
   updated_at: string;
@@ -481,7 +483,11 @@ export interface Backend {
 
   // personal notes (synced; the app keeps its own copy on the device)
   pullNotes(sinceISO: string | null): Promise<NoteRecord[]>;
-  pushNotes(notes: NoteRecord[]): Promise<void>;
+  /** False when the church server isn't updated yet to keep notes' pictures (the rest was saved). */
+  pushNotes(notes: NoteRecord[]): Promise<boolean>;
+  uploadNotePhoto(id: string, body: ArrayBuffer | Uint8Array, mime: string): Promise<void>;
+  notePhotoUrl(id: string): Promise<string>;
+  removeNotePhotos(ids: string[]): Promise<void>;
 
   // Bible studies (anyone's own; synced like notes, private to their author)
   pullStudies(sinceISO: string | null): Promise<StudyRecord[]>;

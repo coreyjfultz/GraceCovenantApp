@@ -27,7 +27,7 @@ deleted.
 If you sign in with Google or Microsoft, the app receives only your name and email address from
 that account. It never sees your Google or Microsoft password.
 
-**What you write in the app:** prayer requests, chat messages, notes, highlights, Bible studies,
+**What you write in the app:** prayer requests, chat messages, notes and pictures you attach to them, highlights, Bible studies,
 reading-plan progress, sign-ups for events and volunteering, and (for the pastor) sermon preparations
 with photos of handwritten notes. If you write these while signed
 in, they are saved to your church account so they appear on all your devices. If you use the app

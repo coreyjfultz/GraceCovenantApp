@@ -74,8 +74,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Attach photos of your handwritten sermon notes to a preparation.",
-          "cameraPermission": "Photograph your handwritten sermon notes to attach them to a preparation."
+          "photosPermission": "Attach pictures of your handwritten notes to your sermon and Bible notes.",
+          "cameraPermission": "Photograph your handwritten notes to keep them with your sermon and Bible notes."
         }
       ]
     ],

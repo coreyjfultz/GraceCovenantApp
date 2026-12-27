@@ -11,6 +11,7 @@ import { Platform } from 'react-native';
 
 import { api } from '../data';
 import type { Bulletin, Cover } from '../pastoral/types';
+import { shrink } from '../shrink';
 
 /** The space on the cover, in inches: the logo's own place. */
 export const COVER_SHAPE = 5.47 / 3.89;
@@ -38,32 +39,13 @@ export const carryCover = (last: HasCover): HasCover =>
 
 const MAX_SIDE = 2000; // over 300 dots to the inch at the size it prints
 
-/** In a browser: made small enough to print from, as a JPEG on white. */
-async function shrink(uri: string) {
-  const img = document.createElement('img');
-  await new Promise<void>((done, fail) => {
-    img.onload = () => done();
-    img.onerror = () => fail(new Error('That picture can’t be read. Use a JPG or PNG.'));
-    img.src = uri;
-  });
-  const k = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(img.naturalWidth * k);
-  canvas.height = Math.round(img.naturalHeight * k);
-  const g = canvas.getContext('2d')!;
-  g.fillStyle = '#fff';
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  g.drawImage(img, 0, 0, canvas.width, canvas.height);
-  return { uri: canvas.toDataURL('image/jpeg', 0.9), width: canvas.width, height: canvas.height };
-}
-
 /** Pick a picture from the device and save it. Null when nothing was chosen. */
 export async function addCover(): Promise<Cover | null> {
   const web = Platform.OS === 'web';
   const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: web ? 1 : 0.7, base64: !web });
   if (r.canceled || !r.assets?.length) return null;
   const a = r.assets[0];
-  const p = web ? await shrink(a.uri) : a;
+  const p = web ? await shrink(a.uri, MAX_SIDE) : a;
   const base64 = web ? p.uri.split(',')[1] : a.base64;
   if (base64 && base64.length > 16_000_000) throw new Error('That picture is too large. Choose one under 12 MB.');
   const path = await api.uploadPrepPhoto('bulletin-covers', { uri: p.uri, base64, mimeType: web ? 'image/jpeg' : a.mimeType });

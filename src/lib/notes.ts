@@ -12,6 +12,7 @@ import { AppState } from 'react-native';
 import { parseReference, type BibleRef } from './bible/books';
 import { cleanRef, coversVerse, findReferences, isWholeChapter, refKey } from './bible/refs';
 import { api, type NoteRecord, type Sermon } from './data';
+import { dropLocal, queueKey, queuePhotos, syncPhotos } from './notePhotos';
 import { parseOutline, sectionRefs } from './outline';
 import { useSession } from './session';
 import { readStored, useStoredState, writeStored } from './storage';
@@ -77,8 +78,8 @@ export function blankNote(init: Partial<Note> = {}): Note {
   return { id: newId(), title: '', body: '', sermon_id: null, refs: [], point_notes: {}, links: [], location: null, deleted: false, created_at: now, updated_at: now, ...init };
 }
 
-export const hasContent = (n: Pick<Note, 'title' | 'body' | 'point_notes'>) =>
-  !!(n.title.trim() || n.body.trim() || Object.values(n.point_notes).some((v) => v?.trim()));
+export const hasContent = (n: Pick<Note, 'title' | 'body' | 'point_notes' | 'photos'>) =>
+  !!(n.photos?.length || n.title.trim() || n.body.trim() || Object.values(n.point_notes).some((v) => v?.trim()));
 
 const snippet = (t: string) => t.trim().replace(/\s+/g, ' ').slice(0, 280);
 
@@ -100,7 +101,7 @@ export function computeLinks(note: Note, sermon?: Sermon | null): NoteLink[] {
   if (sermon) {
     const outline = parseOutline(sermon.outline, main);
     const pointText = outline.sections.map((_, i) => note.point_notes[String(i)]?.trim()).find(Boolean) ?? '';
-    if (main && (body || pointText)) {
+    if (main && (body || pointText || note.photos?.length)) {
       for (const r of findReferences(sermon.scripture ?? '')) links.push({ ref: cleanRef(r), label: `Sermon: ${sermon.title}`, text: body || snippet(pointText), scope: 'passage' });
     }
     outline.sections.forEach((sec, i) => {
@@ -151,10 +152,10 @@ export function syncNotes(uid: string): Promise<void> {
     const local = await readStored<Store>(key, {});
     const outgoing = Object.values(local).filter((n) => n.dirty);
     if (outgoing.length) {
-      await api.pushNotes(outgoing.map(toRecord));
+      const photosKept = await api.pushNotes(outgoing.map(toRecord));
       const now = await readStored<Store>(key, {});
       const next = { ...now };
-      for (const n of outgoing) if (next[n.id]?.updated_at === n.updated_at) next[n.id] = { ...next[n.id], dirty: false };
+      for (const n of outgoing) if (next[n.id]?.updated_at === n.updated_at && (photosKept || !n.photos)) next[n.id] = { ...next[n.id], dirty: false };
       writeStored(key, next);
     }
 
@@ -168,7 +169,8 @@ export function syncNotes(uid: string): Promise<void> {
         const mine = next[r.id];
         // Newest edit wins, whichever device it came from.
         if (!mine || r.updated_at > mine.updated_at) {
-          next[r.id] = { ...(r as Note), dirty: false };
+          next[r.id] = { ...(r as Note), photos: r.photos ?? mine?.photos, dirty: false };
+          if (r.deleted && r.photos?.length) void dropLocal(r.photos.map((p) => p.id));
         }
       }
       writeStored(key, next);
@@ -180,12 +182,16 @@ export function syncNotes(uid: string): Promise<void> {
     })
     .finally(() => {
       syncing = null;
+      void syncPhotos(uid); // on its own, so a slow picture never holds up the words
     });
   return syncing;
 }
 
 /** Remove a deleted account's notes from this device (their server copies are already gone). */
-export function forgetNotesOnDevice(uid: string) {
+export async function forgetNotesOnDevice(uid: string) {
+  const mine = await readStored<Store>(storeKey(uid), {});
+  void dropLocal(Object.values(mine).flatMap((n) => n.photos?.map((p) => p.id) ?? []));
+  writeStored(queueKey(uid), {});
   writeStored(storeKey(uid), {});
   writeStored(pulledKey(uid), null);
 }
@@ -236,6 +242,7 @@ export function useNotes() {
       const cur = await readStored<Store>(key, {});
       if (!cur[id]) return;
       writeStored(key, { ...cur, [id]: { ...cur[id], deleted: true, links: [], updated_at: new Date().toISOString(), dirty: true } });
+      void queuePhotos(uid, cur[id].photos?.map((p) => p.id) ?? [], 'del');
       scheduleSync(uid, 300);
     },
     [uid],

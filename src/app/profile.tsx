@@ -117,7 +117,7 @@ async function deleteAccount(uid: string, refresh: () => Promise<void>) {
     return true;
   });
   if (!done) return;
-  forgetNotesOnDevice(uid);
+  await forgetNotesOnDevice(uid);
   forgetStudiesOnDevice(uid);
   forgetClosetOnDevice(uid);
   await refresh();

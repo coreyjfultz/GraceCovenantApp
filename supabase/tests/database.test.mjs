@@ -15,7 +15,7 @@ create role anon nologin; create role authenticated nologin; create role service
 create schema auth; create schema storage;
 create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-create table storage.buckets (id text primary key, name text, public boolean);
+create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects (id serial primary key, bucket_id text, name text);
 alter table storage.objects enable row level security;
 create publication supabase_realtime;
@@ -581,6 +581,40 @@ await as('admin', `delete from member_roles where user_id = $1 and role_id = $2`
 ok('without the role it is all gone again', (await as('bob', `select * from finance_transactions`)).rows.length === 0 && (await as('bob', `select * from finance_alert_prefs`)).rows.length === 1);
 ok('and no more alerts', (await gifts([g('ch_9', 10)])) === 1 && (await alerts()).every((r) => r.user_id === U.pastor));
 await as('admin', `update profiles set role = 'member' where id = $1`, [U.bob]);
+}
+
+// pictures of handwritten notes
+{
+const eve = (await q(`select role, approved from profiles where id = $1`, [U.eve])).rows[0];
+const put = (who, folder, f) => as(who, `insert into storage.objects (bucket_id, name) values ('note-photos', $1) returning id`, [`${U[folder]}/${f}`]);
+const see = async (who) => (await as(who, `select * from storage.objects where bucket_id = 'note-photos'`)).rows.length;
+await put('alice', 'alice', 'p1');
+ok('a member keeps a picture of their notes', (await see('alice')) === 1);
+ok('nobody else sees it, not even the pastor', (await see('pastor')) === 0 && (await see('admin')) === 0 && (await see('bob')) === 0);
+await expectFail('putting a picture in someone else’s folder', () => put('bob', 'alice', 'p2'));
+await as('bob', `delete from storage.objects where bucket_id = 'note-photos'`);
+await expectFail('moving a picture into someone else’s folder', () => as('alice', `update storage.objects set name = $1 where bucket_id = 'note-photos'`, [`${U.bob}/p1`]));
+ok('or deletes it', (await see('alice')) === 1);
+await expectFail('a visitor adding one', () => put(null, 'alice', 'p3'));
+await as('pastor', `update profiles set role = 'member', approved = false where id = $1`, [U.eve]);
+await expectFail('someone waiting for approval adding one', () => put('eve', 'eve', 'p1'));
+await as('pastor', `update profiles set role = 'guest' where id = $1`, [U.eve]);
+await put('eve', 'eve', 'p1');
+await q(`insert into storage.objects (bucket_id, name) select 'note-photos', $1 || '/x' || g from generate_series(1, 199) g`, [U.eve]);
+await expectFail('a guest going past 200', () => put('eve', 'eve', 'p2'));
+await as('alice', `delete from storage.objects where bucket_id = 'note-photos'`);
+await q(`delete from storage.objects where bucket_id = 'note-photos'`);
+await as('pastor', `update profiles set role = $2, approved = $3 where id = $1`, [U.eve, eve.role, eve.approved]);
+const id = '55555555-5555-4555-8555-555555555555';
+const save = (photos) => as('alice', `insert into notes (id, title${photos === undefined ? '' : ', photos'}) values ($1, 'Sunday'${photos === undefined ? '' : ', $2'}) on conflict (id) do update set title = excluded.title${photos === undefined ? '' : ', photos = excluded.photos'}`, photos === undefined ? [id] : [id, photos]);
+const has = async () => (await q(`select photos from notes where id = $1`, [id])).rows[0].photos?.length ?? null;
+await save('[{"id":"p1"}]');
+await save();
+await save(null);
+ok('an older app saving the note keeps its pictures', (await has()) === 1);
+await save('[]');
+ok('and taking the last one off works', (await has()) === 0);
+await q(`delete from notes where id = $1`, [id]);
 }
 
 // deleting an account that is waiting for approval

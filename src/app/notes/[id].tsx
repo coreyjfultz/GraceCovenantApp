@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { NotePhotos } from '@/components/NotePhotos';
 import { OutlineView, PassageChips } from '@/components/Outline';
 import { Button, Card, Field, Icon, IconButton, Loading, Note as Hint, Row, Screen, Section, Txt } from '@/components/ui';
 import { formatReference, parseReference, type BibleRef } from '@/lib/bible/books';
@@ -10,20 +11,24 @@ import { api } from '@/lib/data';
 import { confirm, notify } from '@/lib/dialogs';
 import { formatLongDate, parseLocalDate, timeAgo } from '@/lib/format';
 import { blankNote, describeLocation, hasContent, locationHref, sermonPassage, useNotes, type Note, type NoteLocation } from '@/lib/notes';
+import type { NotePhoto } from '@/lib/notePhotos';
 import { parseOutline } from '@/lib/outline';
+import { useSession } from '@/lib/session';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 import { useAsync } from '@/lib/useAsync';
 
 export default function NoteScreen() {
   const params = useLocalSearchParams<{ id: string; sermon?: string; ref?: string; location?: string }>();
-  const { byId, ready, save, remove, notes } = useNotes();
+  const { byId, ready, save, remove, notes, uid } = useNotes();
+  const { loading: signingIn } = useSession();
   const { colors } = useTheme();
 
   // A sermon has one notes page per person: reopen it if it exists.
   const existing = params.id && params.id !== 'new' ? byId[params.id] : params.sermon ? notes.find((n) => n.sermon_id === params.sermon) : undefined;
   const [draft, setDraft] = useState<Note | null>(null);
   useEffect(() => {
-    if (!ready || draft) return;
+    // (after a reload, wait to know whose notes these are, or a saved note looks like a blank one)
+    if (!ready || signingIn || draft) return;
     if (existing) setDraft(existing);
     else {
       let refs: BibleRef[] = [];
@@ -37,7 +42,7 @@ export default function NoteScreen() {
         : refs[0] ? formatReference(refs[0]) : '';
       setDraft(blankNote({ sermon_id: params.sermon ?? null, refs, location, title }));
     }
-  }, [ready, existing, draft, params.ref, params.sermon, params.location]);
+  }, [ready, signingIn, existing, draft, params.ref, params.sermon, params.location]);
 
   const sermonId = draft?.sermon_id ?? null;
   const sermon = useAsync(() => (sermonId ? api.getSermon(sermonId) : Promise.resolve(null)), [sermonId], ['sermons']);
@@ -47,6 +52,7 @@ export default function NoteScreen() {
   // Autosave shortly after typing stops, and when leaving the screen.
   const [status, setStatus] = useState<'idle' | 'pending' | 'saved'>('idle');
   const pending = useRef<Note | null>(null);
+  const latest = useRef<Note | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sermonRef = useRef(sermon.data);
   useEffect(() => {
@@ -57,7 +63,7 @@ export default function NoteScreen() {
     if (timer.current) clearTimeout(timer.current);
     const n = pending.current;
     pending.current = null;
-    if (!n || !hasContent(n)) return;
+    if (!n || (!hasContent(n) && !n.photos)) return;
     await save(n, sermonRef.current);
     setStatus('saved');
     if (mounted.current && params.id === 'new') router.setParams({ id: n.id, sermon: undefined, ref: undefined, location: undefined });
@@ -72,7 +78,9 @@ export default function NoteScreen() {
 
   const update = (patch: Partial<Note>) => {
     if (!draft) return;
-    const n = { ...draft, ...patch };
+    // (from the newest draft: a picture can take a moment to add, while the person goes on writing)
+    const n = { ...(latest.current ?? draft), ...patch };
+    latest.current = n;
     setDraft(n);
     pending.current = n;
     setStatus('pending');
@@ -97,6 +105,13 @@ export default function NoteScreen() {
     if (draft.body.trim()) parts.push(draft.body.trim());
     return parts.join('\n\n');
   };
+
+  // Saved at once, so a picture is never kept without the note it belongs to.
+  const setPhotos = (next: (list: NotePhoto[]) => NotePhoto[]) => {
+    update({ photos: next(latest.current?.photos ?? draft.photos ?? []) });
+    void flush();
+  };
+  const pictures = <NotePhotos uid={uid} sermon={isSermon} photos={draft.photos ?? []} onChange={setPhotos} />;
 
   return (
     <Screen>
@@ -165,6 +180,8 @@ export default function NoteScreen() {
         </Card>
       ) : null}
 
+      {isSermon ? pictures : null}
+
       {isSermon && outline.sections.length ? (
         <Section title="Outline & my notes" style={{ marginTop: 0 }}>
           <OutlineView outline={outline} notes={draft.point_notes} onChangeNote={(i, t) => update({ point_notes: { ...draft.point_notes, [i]: t } })} />
@@ -184,6 +201,8 @@ export default function NoteScreen() {
           style={[styles.body, { color: colors.text, backgroundColor: colors.card, borderColor: colors.border }]}
         />
       </Section>
+
+      {isSermon ? null : pictures}
 
       <Section title="Linked passages">
         <Txt variant="small" style={{ marginBottom: space.sm }}>This note appears beside these verses when you read the Bible.</Txt>
@@ -213,7 +232,7 @@ export default function NoteScreen() {
       <Row style={{ justifyContent: 'center', marginTop: space.lg }} gap={6}>
         <Icon name={status === 'pending' ? 'ellipsis-horizontal' : 'checkmark-circle-outline'} size={14} color={colors.textMuted} />
         <Txt variant="small">
-          {status === 'pending' ? 'Saving…' : status === 'saved' || existing ? `Saved ${timeAgo(byId[draft.id]?.updated_at ?? draft.updated_at)}` : 'Start typing — your note saves automatically'}
+          {status === 'pending' ? 'Saving…' : status === 'saved' || existing ? `Saved ${timeAgo(byId[draft.id]?.updated_at ?? draft.updated_at)}` : 'Start writing: your note saves automatically'}
         </Txt>
       </Row>
       <Text style={{ color: colors.textMuted, fontSize: 12, textAlign: 'center', marginTop: 4 }}>Only you can see your notes.</Text>

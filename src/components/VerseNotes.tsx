@@ -8,6 +8,7 @@ import { timeAgo } from '@/lib/format';
 import { uniqueNotes, type Note, type VerseNote } from '@/lib/notes';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 
+import { PhotoCount } from './NotePhotos';
 import { Button, Icon, IconButton, Txt, type IconName } from './ui';
 
 export type SheetItem = { key: string; note: Note; label: string; sub?: string; text: string; icon?: IconName };
@@ -22,6 +23,7 @@ function NoteCard({ item, onOpen }: { item: SheetItem; onOpen: () => void }) {
         {item.sub ? <Txt variant="small">{item.sub}</Txt> : null}
       </View>
       {item.text ? <Txt variant="serif" style={{ fontSize: 16, lineHeight: 24 }} numberOfLines={6}>{item.text}</Txt> : null}
+      <PhotoCount photos={item.note.photos} />
       <Txt variant="small" style={{ marginTop: 4 }}>Edited {timeAgo(item.note.updated_at)} · tap to open</Txt>
     </Pressable>
   );
