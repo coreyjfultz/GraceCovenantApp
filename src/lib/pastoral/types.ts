@@ -142,6 +142,8 @@ export type Bulletin = {
    * read in the service ('reading', the default when there is one), or lines for sermon notes.
    */
   beside?: 'reading' | 'notes';
+  /** Lines for sermon notes under a reading short enough to leave room. Left out: none. */
+  notes_under?: boolean;
 };
 
 /** How the service went when the pastor led it from the app. */

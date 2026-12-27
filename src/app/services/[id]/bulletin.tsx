@@ -14,7 +14,7 @@ import { usePastoral, usePastoralSync } from '@/lib/pastoral/store';
 import type { Bulletin, Service, ServicePart } from '@/lib/pastoral/types';
 import { formatReference } from '@/lib/bible/books';
 import { getPassageText } from '@/lib/bible/source';
-import { bulletinHtml, lastCatechism, lastReading, memoryRef, newBulletin, orderFromPlan, readingsOf, withSpotlight } from '@/lib/services/bulletin';
+import { bulletinHtml, lastCatechism, lastReading, memoryRef, newBulletin, orderFromPlan, readingsOf, roomForNotes, withSpotlight } from '@/lib/services/bulletin';
 import { coverData } from '@/lib/services/cover';
 import { printBulletin, shareBulletinPdf } from '@/lib/services/exportBulletin';
 import { space, useTheme } from '@/lib/theme';
@@ -232,6 +232,9 @@ function Editor() {
           )}
           {readings.length && b.beside !== 'notes' && !readingParts.every((p) => (p.kind === 'confession' ? p.reading : p.catechism)) ? (
             <Txt variant="small">Only the chosen ones are printed.</Txt>
+          ) : null}
+          {b.beside !== 'notes' && roomForNotes(readings) ? (
+            <ToggleRow label="Sermon notes lines under it" hint="This reading is short enough to leave room" value={!!b.notes_under} onChange={(v) => set({ notes_under: v })} last />
           ) : null}
         </Card>
       </Section>

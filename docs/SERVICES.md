@@ -167,9 +167,9 @@ two landscape letter pages, printed on both sides and folded in half.
   *Connect with us* and *Online giving* with their QR codes; the
   cover with the logo, the date and the welcome; the phone, address and website along the bottom.
 - **Inside:** the service order, and beside it the Confession paragraph with its Scripture proofs,
-  or the catechism question and answer (both, one under the other, when the service has both;
-  a short catechism answer leaves room for a few sermon-note lines under it). When there is no
-  reading, or you choose **Sermon notes lines** under *Beside the order*, that half has lines for
+  or the catechism question and answer (both, one under the other, when the service has both).
+  Under a short reading there is room for a few lines for sermon notes: turn on **Sermon notes
+  lines under it** if you want them. When there is no reading, or you choose **Sermon notes lines** under *Beside the order*, that half has lines for
   sermon notes.
 
 The service order comes from the plan, and the bulletin screen has the plan's order to build in

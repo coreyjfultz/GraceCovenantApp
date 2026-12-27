@@ -316,6 +316,10 @@ function spotlight(b: Bulletin) {
 
 const besideChars = (r: BesideReading) => (r.kind === 'confession' ? r.reading.text.length : r.question.question.length + r.question.answer.length + 20);
 
+const allChars = (rs: BesideReading[]) => rs.reduce((n, r) => n + besideChars(r), 0) + (rs.length - 1) * 120;
+/** Whether what is read leaves room under it for sermon notes. */
+export const roomForNotes = (rs: BesideReading[]) => rs.length > 0 && allChars(rs) < 300;
+
 /** A confession paragraph ("Paragraph 4", as on the church's bulletin) or a catechism question, with its proofs. */
 function besideHtml(r: BesideReading, size: number, several: boolean) {
   const proofSize = Math.max(12, size * 0.82);
@@ -343,8 +347,7 @@ export function bulletinHtml(s: Service, bulletin: Bulletin, picture: string | n
   const readings = readingsOf(s, b);
   const announcements = b.announcements.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
   const phone = church.phone.replace(/\) ?(\d{3})-(\d{4})$/, ') $1 - $2');
-  const chars = readings.reduce((n, r) => n + besideChars(r), 0) + (readings.length - 1) * 120;
-  const size = readingSize(chars);
+  const size = readingSize(allChars(readings));
 
   return `<!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Bulletin ${esc(s.date)}</title>
@@ -440,8 +443,7 @@ export function bulletinHtml(s: Service, bulletin: Bulletin, picture: string | n
     ${
       readings.length
         ? readings.map((r) => besideHtml(r, size, readings.length > 1)).join('\n    ') +
-          // A short catechism answer leaves most of the half empty: the rest takes sermon notes.
-          (chars < 300 ? `\n    <h1 class="more">Sermon Notes</h1>\n    <div class="notes">${'<div class="line"></div>'.repeat(8)}</div>` : '')
+          (b.notes_under && roomForNotes(readings) ? `\n    <h1 class="more">Sermon Notes</h1>\n    <div class="notes">${'<div class="line"></div>'.repeat(8)}</div>` : '')
         : `<h1>Sermon Notes</h1>
     <div class="notes">${'<div class="line"></div>'.repeat(18)}</div>`
     }
