@@ -34,7 +34,12 @@ export default function Members() {
     const m = list.find((x) => x.id === id);
     if (role === 'pastor' && !(await confirm('Give pastor access?', 'Pastors can read every prayer request, including private ones.'))) return;
     // One tap would take away pastor or admin access, so ask first (above all for your own).
-    if (m && m.role !== 'member' && role !== 'pastor' && role !== m.role) {
+    const SAME: Role[] = ['admin', 'deacon'];
+    if (m && role !== m.role && SAME.includes(m.role) && SAME.includes(role)) {
+      // Two names for the same access: say so, instead of warning that something is lost.
+      const title = m.id === profile?.id ? `Change yourself to ${role}?` : `Change ${m.full_name} to ${role}?`;
+      if (!(await confirm(title, 'Deacons and admins can do the same things in the app, so nothing is lost. Any roles they were given stay too.', 'Change'))) return;
+    } else if (m && m.role !== 'member' && role !== 'pastor' && role !== m.role) {
       const self = id === profile?.id;
       const what = m.role;
       const title = self ? `Give up your ${what} access?` : `Remove ${m.full_name}’s ${what} access?`;
