@@ -583,6 +583,25 @@ ok('and no more alerts', (await gifts([g('ch_9', 10)])) === 1 && (await alerts()
 await as('admin', `update profiles set role = 'member' where id = $1`, [U.bob]);
 }
 
+// deleting an account that is waiting for approval
+{
+const id = '00000000-0000-0000-0000-0000000000d1';
+await q(`insert into auth.users values ($1, 'twice@x.org', '{"full_name":"Twice"}')`, [id]);
+const there = async (x) => (await q(`select (select count(*) from auth.users where id = $1)::int + (select count(*) from profiles where id = $1)::int n`, [x])).rows[0].n;
+await expectFail('a visitor deleting a waiting account', () => as(null, `select delete_waiting_account($1)`, [id]));
+await expectFail('a member deleting a waiting account', () => as('alice', `select delete_waiting_account($1)`, [id]));
+await expectFail('an admin deleting a member', () => as('admin', `select delete_waiting_account($1)`, [U.alice]));
+await expectFail('an admin deleting the pastor', () => as('admin', `select delete_waiting_account($1)`, [U.pastor]));
+await expectFail('an admin deleting themselves here', () => as('admin', `select delete_waiting_account($1)`, [U.admin]));
+await q(`update profiles set role = 'guest' where id = $1`, [id]);
+await expectFail('an admin deleting a guest', () => as('admin', `select delete_waiting_account($1)`, [id]));
+await q(`update profiles set role = 'member' where id = $1`, [id]);
+ok('until then it is all there', (await there(id)) === 2 && (await there(U.alice)) === 2);
+await as('admin', `select delete_waiting_account($1)`, [id]);
+ok('an admin deletes a waiting account, sign-in and all', (await there(id)) === 0);
+await expectFail('deleting it twice', () => as('admin', `select delete_waiting_account($1)`, [id]));
+}
+
 // deleting an account
 await expectFail('anonymous visitor deleting an account', () => as(null, `select delete_my_account()`));
 await expectFail('the only pastor deleting their account', () => as('pastor', `select delete_my_account()`));

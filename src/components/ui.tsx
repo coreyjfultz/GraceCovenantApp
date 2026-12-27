@@ -140,6 +140,27 @@ export function Section({ title, children, action, style }: { title?: string; ch
   );
 }
 
+/** A section whose heading opens and closes it. `always` stays in view when it is closed. */
+export function FoldSection({ title, open, onToggle, always, children }: { title: string; open: boolean; onToggle: () => void; always?: ReactNode; children: ReactNode }) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ marginTop: open ? space.lg : space.sm }}>
+      <Pressable
+        onPress={onToggle}
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        style={({ pressed }) => [styles.fold, { backgroundColor: open ? 'transparent' : colors.card, borderColor: open ? 'transparent' : colors.border, opacity: pressed ? 0.6 : 1 }]}>
+        <Txt variant="label" style={{ flex: 1 }}>{title}</Txt>
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={18} color={colors.textMuted} />
+      </Pressable>
+      {always}
+      {open ? children : null}
+    </View>
+  );
+}
+
 export function Group({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme();
   return <View style={[styles.group, { backgroundColor: colors.card, borderColor: colors.border }, style]}>{children}</View>;
@@ -267,6 +288,7 @@ const styles = StyleSheet.create({
   listItem: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 13, paddingHorizontal: space.lg },
   listIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   badge: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center' },
+  fold: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: space.lg, borderWidth: StyleSheet.hairlineWidth, borderRadius: radius.lg },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: space.sm, paddingHorizontal: 4 },
   group: { borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },

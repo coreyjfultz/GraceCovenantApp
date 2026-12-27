@@ -6,6 +6,7 @@ import { AdminOnly } from '@/components/MemberGate';
 import { Avatar, Button, Card, Chip, Field, Row, Screen, Section, Segmented, Txt } from '@/components/ui';
 import { api, type Profile, type Role } from '@/lib/data';
 import { attempt, confirm } from '@/lib/dialogs';
+import { formatDate } from '@/lib/format';
 import { isWaiting } from '@/lib/pendingMembers';
 import { showsMoney } from '@/lib/permissions';
 import { useSession } from '@/lib/session';
@@ -56,6 +57,13 @@ export default function Members() {
     done(m.id);
   };
 
+  const deleteWaiting = async (m: Profile) => {
+    const who = [m.full_name || '(no name)', m.email].filter(Boolean).join(', ');
+    if (!(await confirm('Delete this account?', `${who}\n\nThe account and anything saved in it are gone for good. They can sign up again later.`, 'Delete', true))) return;
+    await attempt(() => api.deleteWaitingAccount(m.id));
+    done(m.id);
+  };
+
   const makeMember = async (m: Profile) => {
     if (!(await confirm(`Make ${m.full_name || 'them'} a member?`, 'They’ll see the directory, messages and the prayer list.', 'Make a member'))) return;
     await attempt(async () => {
@@ -89,11 +97,13 @@ export default function Members() {
                   <View style={{ flex: 1 }}>
                     <Txt variant="h3">{m.full_name || '(no name)'}</Txt>
                     {m.email ? <Txt variant="small">{m.email}</Txt> : null}
+                    {m.created_at ? <Txt variant="small">Signed up {formatDate(new Date(m.created_at), { year: true })}</Txt> : null}
                   </View>
                 </Row>
                 <Row wrap style={{ marginTop: space.sm }}>
                   <Button small title="Approve as a member" onPress={async () => { await attempt(() => api.setMemberApproved(m.id, true)); done(m.id); }} />
                   <Button small variant="secondary" title="Not a member: guest" onPress={() => makeGuest(m)} />
+                  {m.id !== profile?.id ? <Button small variant="ghost" icon="trash-outline" title="Delete" onPress={() => deleteWaiting(m)} /> : null}
                 </Row>
               </Card>
             ))}

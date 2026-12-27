@@ -357,6 +357,8 @@ export interface Backend {
   nasbReport(year: number): Promise<{ readers: number; chapters: number }>;
   setMemberRole(userId: string, role: Role): Promise<void>;
   setMemberApproved(userId: string, approved: boolean): Promise<void>;
+  /** Delete an account that is waiting for approval (a duplicate, or a stranger). */
+  deleteWaitingAccount(userId: string): Promise<void>;
   /** Someone waiting for approval uses the app as a guest instead (true), or a guest asks to become a member (false). */
   setMyGuest(guest: boolean): Promise<void>;
   // Custom roles (docs/ROLES.md): what the signed-in person may do, and the roles admins give out

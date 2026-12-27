@@ -1,13 +1,14 @@
 import { router, type Href } from 'expo-router';
 import { Linking } from 'react-native';
 
-import { Avatar, Group, ListItem, Note, Row, Screen, Section, Txt, type IconName } from '@/components/ui';
+import { Avatar, FoldSection, Group, ListItem, Note, Row, Screen, Txt, type IconName } from '@/components/ui';
 import { church } from '@/church.config';
 import { api, type Permission } from '@/lib/data';
 import { useLiveNow } from '@/lib/live';
 import { PERMISSIONS } from '@/lib/permissions';
 import { useOpenReports, usePendingMembers } from '@/lib/pendingMembers';
 import { useSession } from '@/lib/session';
+import { useStoredState } from '@/lib/storage';
 import { useTasks } from '@/lib/tasks';
 import { space, useTheme } from '@/lib/theme';
 
@@ -49,6 +50,9 @@ export default function More() {
   const reported = useOpenReports();
   // Members have a Tasks page only once they've been given something to do.
   if (!isAdmin && tasks.length) churchItems = [...churchItems, { title: 'Tasks', subtitle: toDo, icon: 'checkbox-outline', href: '/tasks' }];
+  // Which sections are closed is kept on this device.
+  const [closed, setClosed] = useStoredState<string[]>('more-closed', []);
+  const fold = (id: string, title: string) => ({ title, open: !closed.includes(id), onToggle: () => setClosed((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id])) });
   const list = (items: Item[]) => (
     <Group>
       {items.map((it, i) => (
@@ -76,23 +80,24 @@ export default function More() {
         )}
       </Group>
 
-      <Section title="Church life">{list(churchItems)}</Section>
-      <Section title="Study & worship">{list(STUDY)}</Section>
+      <FoldSection {...fold('church', 'Church life')}>{list(churchItems)}</FoldSection>
+      <FoldSection {...fold('study', 'Study & worship')}>{list(STUDY)}</FoldSection>
 
       {!isAdmin && jobs.length ? (
-        <Section title="Your jobs">
+        <FoldSection {...fold('jobs', 'Your jobs')}>
           <Group>
             {jobs.map((j, i) => (
               <ListItem key={j.id} title={j.label} subtitle={j.detail} icon={j.icon} iconColor={colors.accent} onPress={() => router.push(JOB_HREF[j.id])} last={i === jobs.length - 1} />
             ))}
           </Group>
-        </Section>
+        </FoldSection>
       ) : null}
 
       {isAdmin ? (
-        <Section title="Administration">
-          {waiting || reported ? (
-            <Group style={{ marginBottom: space.md }}>
+        <FoldSection
+          {...fold('admin', 'Administration')}
+          always={waiting || reported ? (
+            <Group style={{ marginTop: closed.includes('admin') ? space.sm : 0, marginBottom: closed.includes('admin') ? 0 : space.md }}>
               {waiting ? (
                 <ListItem
                   title={`${waiting} new member${waiting > 1 ? 's' : ''} waiting for approval`}
@@ -115,7 +120,7 @@ export default function More() {
                 />
               ) : null}
             </Group>
-          ) : null}
+          ) : null}>
           <Group>
             <ListItem title="Admin dashboard" subtitle="Sermons, events, volunteers, groups, members" icon="shield-checkmark-outline" iconColor={colors.accent} onPress={() => router.push('/admin')} />
             <ListItem title="Tasks" subtitle={todo.length ? toDo : 'Things to do for the church, sermons, home; give them to others'} icon="checkbox-outline" iconColor={colors.accent} onPress={() => router.push('/tasks')} />
@@ -123,22 +128,29 @@ export default function More() {
             <ListItem title="Attendance" subtitle="Take attendance at services; who hasn’t been seen lately" icon="checkbox-outline" iconColor={colors.accent} onPress={() => router.push('/attendance')} />
             {can('budget') ? <ListItem title="Finances" subtitle={can('finance') ? 'The budget, transactions, invoices and giving' : 'The church’s budget'} icon="wallet-outline" iconColor={colors.accent} onPress={() => router.push('/finance')} /> : null}
             <ListItem title="Live streaming" subtitle="OBS to YouTube, Facebook, the website and app at once" icon="radio-outline" iconColor={colors.accent} onPress={() => router.push('/admin/live')} />
-            <ListItem title="Roles" subtitle="Let members do some admin jobs: sermons, live streaming…" icon="key-outline" iconColor={colors.accent} onPress={() => router.push('/admin/roles')} last={!isPastor} />
-            {isPastor ? <ListItem title="Pastor’s Desk" subtitle="Today’s prayer list, the sermon week, reminders" icon="sunny-outline" iconColor={colors.accent} onPress={() => router.push('/pastor')} /> : null}
-            {isPastor ? <ListItem title="Services" subtitle="Plan and lead the prayer meeting and the Lord’s Day" icon="calendar-number-outline" iconColor={colors.accent} onPress={() => router.push('/services')} /> : null}
-            {isPastor ? <ListItem title="Pastor’s prayer inbox" subtitle="Every prayer request, including private ones" icon="mail-unread-outline" iconColor={colors.accent} onPress={() => router.push('/admin/prayer')} /> : null}
-            {isPastor ? <ListItem title="Sermon Workshop" subtitle="Prepare sermons step by step, with the library and Claude" icon="create-outline" iconColor={colors.accent} onPress={() => router.push('/workshop')} last /> : null}
+            <ListItem title="Roles" subtitle="Let members do some admin jobs: sermons, live streaming…" icon="key-outline" iconColor={colors.accent} onPress={() => router.push('/admin/roles')} last />
           </Group>
-        </Section>
+        </FoldSection>
       ) : null}
 
-      <Section title="App">
+      {isPastor ? (
+        <FoldSection {...fold('pastor', 'Pastor')}>
+          <Group>
+            <ListItem title="Pastor’s Desk" subtitle="Today’s prayer list, the sermon week, reminders" icon="sunny-outline" iconColor={colors.accent} onPress={() => router.push('/pastor')} />
+            <ListItem title="Services" subtitle="Plan and lead the prayer meeting and the Lord’s Day" icon="calendar-number-outline" iconColor={colors.accent} onPress={() => router.push('/services')} />
+            <ListItem title="Pastor’s prayer inbox" subtitle="Every prayer request, including private ones" icon="mail-unread-outline" iconColor={colors.accent} onPress={() => router.push('/admin/prayer')} />
+            <ListItem title="Sermon Workshop" subtitle="Prepare sermons step by step, with the library and Claude" icon="create-outline" iconColor={colors.accent} onPress={() => router.push('/workshop')} last />
+          </Group>
+        </FoldSection>
+      ) : null}
+
+      <FoldSection {...fold('app', 'App')}>
         <Group>
           <ListItem title="Settings" subtitle="Appearance, Bible translation, daily verse reminder" icon="settings-outline" onPress={() => router.push('/settings')} />
           <ListItem title={`Call ${church.shortName}`} subtitle={church.phone} icon="call-outline" onPress={() => Linking.openURL(`tel:${church.phone.replace(/[^\d+]/g, '')}`)} />
           <ListItem title={`Email ${church.shortName}`} subtitle={church.email} icon="mail-outline" onPress={() => Linking.openURL(`mailto:${church.email}`)} last />
         </Group>
-      </Section>
+      </FoldSection>
 
       <Row style={{ justifyContent: 'center', marginTop: space.xl }}>
         <Txt variant="small" style={{ textAlign: 'center' }}>{church.name}{'\n'}{church.address}</Txt>

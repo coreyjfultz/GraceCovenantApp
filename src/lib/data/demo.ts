@@ -345,6 +345,12 @@ export function createDemoBackend(): Backend {
       if (p) p.approved = approved && p.role !== 'guest';
       save();
     },
+    async deleteWaitingAccount(id) {
+      await load();
+      requireAdmin();
+      db!.profiles = db!.profiles.filter((x) => x.id === ME || x.id !== id || x.approved || x.role !== 'member');
+      save();
+    },
     async setMyGuest(guest) {
       await load();
       Object.assign(me(), { role: guest ? 'guest' : 'member', approved: false });

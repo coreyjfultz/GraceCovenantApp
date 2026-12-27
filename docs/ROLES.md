@@ -27,6 +27,9 @@ and anyone a pastor gives the **Treasurer** role (or another role that shows the
 - **Admins** see guests in their own list on **Members**, with **Make a member**. A new account
   waiting for approval can be made a guest (**Not a member: guest**), and a member can be made a
   guest (they lose their custom roles).
+- **A duplicate or mistaken account** that is waiting for approval has **Delete** beside it on
+  **Members**. Check the email and sign-up date first. Only a waiting account can be deleted this
+  way; anyone can delete their own in My Profile.
 
 Guests never appear in the directory, can't be messaged, and can't see anyone's prayer requests.
 This is enforced by the server's security rules, not only by the app: a guest is never counted as

@@ -223,6 +223,11 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async setMemberApproved(userId, approved) {
       check(await sb.from('profiles').update({ approved }).eq('id', userId));
     },
+    async deleteWaitingAccount(userId) {
+      const res = await sb.rpc('delete_waiting_account', { account: userId });
+      if (res.error?.code === 'PGRST202') throw new Error('The church server needs its update for this: run install-app.sh again (docs/SELF_HOSTING.md).');
+      check(res);
+    },
     async setMyGuest(guest) {
       const id = await requireUid();
       check(await sb.from('profiles').update({ role: guest ? 'guest' : 'member' }).eq('id', id));
