@@ -116,6 +116,7 @@ async function upload(rel) {
   const data = fs.readFileSync(path.join(OUT, rel));
   const url = `${UPLOAD}/${FOLDER}/${rel}?override=true`;
   const make = await fetch(url, { method: 'POST', headers: { ...headers, 'Upload-Length': String(data.length), 'Upload-Offset': '0' } });
+  if (make.status === 403 || make.status === 429) throw Object.assign(new Error(`${rel}: the host refused it (${make.status})`), { refused: true });
   if (make.status !== 201) throw new Error(`${rel}: create failed (${make.status} ${await make.text()})`);
   const put = await fetch(url, { method: 'PATCH', headers: { ...headers, 'Content-Type': 'application/offset+octet-stream', 'Upload-Offset': '0' }, body: data });
   if (put.status !== 204) throw new Error(`${rel}: upload failed (${put.status} ${await put.text()})`);
@@ -123,7 +124,7 @@ async function upload(rel) {
 
 // Several at a time: with the audio Bible there are nearly two thousand files, and each request
 // to the website takes about a second.
-async function eachAtOnce(list, fn, at = 8) {
+async function eachAtOnce(list, fn, at = 4) {
   let next = 0;
   await Promise.all(Array.from({ length: at }, async () => { while (next < list.length) await fn(list[next++]); }));
 }
@@ -143,6 +144,13 @@ await eachAtOnce(todo, async (rel) => {
       await upload(rel);
       break;
     } catch (e) {
+      // The host refuses for a while when asked too much too fast (and for good once the link has expired).
+      if (e.refused && tries < 6) {
+        console.log(`  the host refused ${rel}: waiting ${tries} min`);
+        await new Promise((r) => setTimeout(r, 60000 * tries));
+        continue;
+      }
+      if (e.refused) throw new Error(`${e.message}. Get a new upload link, then run this again: it carries on from here.`);
       if (tries >= 3) throw e;
       await new Promise((r) => setTimeout(r, 2000 * tries));
     }
