@@ -9,7 +9,7 @@ import { Pill } from '@/components/pastoral/parts';
 import { Button, Card, Chip, Field, Icon, IconButton, Loading, Row, Txt } from '@/components/ui';
 import { parseReference } from '@/lib/bible/books';
 import { openBible } from '@/lib/bible/state';
-import { isTranslationAvailable, NASB_QUOTE_NOTICE } from '@/lib/bible/source';
+import { isTranslationAvailable, quoteNotice } from '@/lib/bible/source';
 import { api, type Profile } from '@/lib/data';
 import { attempt, notify } from '@/lib/dialogs';
 import { formatDate, parseLocalDate } from '@/lib/format';
@@ -149,12 +149,12 @@ export function PassagePicker({ visible, mode, week, value, onPick, onClose }: {
   );
 }
 
-/** The passage's text, in the reader's translation (the KJV when the NASB isn't set up). */
+/** The passage's text, in the reader's translation (the KJV when that isn't set up). */
 export function PassageText({ passage, large, collapsed: startCollapsed = true }: { passage: string; large?: boolean; collapsed?: boolean }) {
   const { colors } = useTheme();
   const { prefs } = usePrefs();
   const [collapsed, setCollapsed] = useState(startCollapsed);
-  const translation = prefs.translation === 'nasb1995' && isTranslationAvailable('nasb1995') ? 'nasb1995' : 'kjv';
+  const translation = isTranslationAvailable(prefs.translation) ? prefs.translation : 'kjv';
   const { data, error, loading } = useAsync(() => (passage ? passageVerses(translation, passage) : Promise.resolve(null)), [passage, translation]);
   if (!passage) return null;
   if (loading && !data) return <Loading />;
@@ -178,7 +178,7 @@ export function PassageText({ passage, large, collapsed: startCollapsed = true }
         {data.verses.length > 4 ? <Button small variant="ghost" title={clip ? `Read all ${data.verses.length} verses` : 'Show less'} onPress={() => setCollapsed(!collapsed)} /> : null}
         {ref ? <Button small variant="ghost" icon="book-outline" title="Open in the Bible" onPress={() => openBible(ref)} /> : null}
       </Row>
-      <BibleNotice text={data.copyright ? NASB_QUOTE_NOTICE : undefined} />
+      <BibleNotice text={data.copyright ? quoteNotice(translation) : undefined} />
     </View>
   );
 }

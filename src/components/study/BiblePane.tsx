@@ -9,7 +9,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BibleNotice } from '@/components/BibleNotice';
 import { Button, IconButton, Txt } from '@/components/ui';
 import { adjacentChapter, formatReference, type BibleRef } from '@/lib/bible/books';
-import { getNamedChapter, isTranslationAvailable, TRANSLATIONS, type TranslationId } from '@/lib/bible/source';
+import { getNamedChapter, isTranslationAvailable, nextTranslation, TRANSLATIONS, type TranslationId } from '@/lib/bible/source';
 import { openBible } from '@/lib/bible/state';
 import { usePrefs } from '@/lib/prefs';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
@@ -66,7 +66,7 @@ export function BiblePane({ passage, onClip }: { passage: BibleRef; onClip: OnCl
         <IconButton name="chevron-back" label="Previous chapter" onPress={() => prev && setAt(prev)} />
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text style={[styles.title, { color: colors.text }]}>{formatReference(at)}</Text>
-          <Pressable onPress={() => setPref('translation', prefs.translation === 'kjv' ? 'nasb1995' : 'kjv')} accessibilityLabel="Switch translation">
+          <Pressable onPress={() => setPref('translation', nextTranslation(prefs.translation))} accessibilityLabel="Switch translation">
             <Txt variant="small" color={app.primary} style={{ fontWeight: '600' }}>{abbrev} ⇄</Txt>
           </Pressable>
         </View>
@@ -97,7 +97,7 @@ export function BiblePane({ passage, onClip }: { passage: BibleRef; onClip: OnCl
         <Text selectable={Platform.OS === 'web'} style={{ fontFamily: fonts.serif, fontSize, lineHeight, color: colors.text }}>
           {data.verses.map((t, i) => {
             const v = i + 1;
-            if (v <= fold) return null;
+            if (v <= fold || !t) return null; // a verse the ESV leaves to a footnote
             const on = picked.includes(v);
             return (
               <Text

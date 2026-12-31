@@ -48,13 +48,15 @@ export const church = {
   },
 
   bible: {
-    /** Translation used when someone opens the app the first time: 'kjv' or 'nasb1995' */
-    defaultTranslation: 'kjv' as 'kjv' | 'nasb1995',
+    /** Translation used when someone opens the app the first time: 'kjv', 'nasb1995' or 'esv' */
+    defaultTranslation: 'kjv' as 'kjv' | 'nasb1995' | 'esv',
     /**
      * The NASB 1995, by license from The Lockman Foundation through YouVersion (docs/NASB.md).
      * Needs the church's server with YouVersion's App Key on it; false hides it.
      */
     nasb1995: true as boolean,
+    /** The ESV, from Crossway's ESV API (docs/ESV.md): needs the church's server with its key. */
+    esv: true as boolean,
   },
 
   social: [

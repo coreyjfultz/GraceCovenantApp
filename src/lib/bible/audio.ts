@@ -42,7 +42,7 @@ function entry(book: string, chapter: number) {
 /** Whether this chapter can be listened to in this translation. */
 export function hasBibleAudio(translation: TranslationId, book: string, chapter: number) {
   if (translation === 'nasb1995') return isTranslationAvailable('nasb1995');
-  return !!entry(book, chapter) && !!contentUrl('x');
+  return translation === 'kjv' && !!entry(book, chapter) && !!contentUrl('x');
 }
 
 type Recording = { url: string; starts: number[]; credit: string; until: number };

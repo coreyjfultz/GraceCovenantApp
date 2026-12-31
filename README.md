@@ -8,7 +8,7 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
 **Word & worship**
 - **Bible**: the King James Version built in and readable offline, with book/chapter navigation,
   search, highlights, bookmarks, copy/share, and e-reader settings (text size, spacing,
-  paper/sepia/night). The **NASB 1995** online, by license (see `docs/NASB.md`).
+  paper/sepia/night). The **NASB 1995** online, by license (see `docs/NASB.md`), and the **ESV** online, from Crossway (see `docs/ESV.md`).
 - **Audio Bible**: the whole KJV read aloud by a natural computer voice, and the NASB 1995 by a person, highlighting each verse as
   it is read, carrying on chapter to chapter, with speed and a sleep timer. See `docs/AUDIO_BIBLE.md`.
 - **Devotionals and books read aloud**: all the daily devotionals and 24 of the Library's books, with

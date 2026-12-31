@@ -25,7 +25,7 @@ const FIXED = new Set(['bible-highlights', 'reader-highlights', 'bible-bookmarks
 export const isSynced = (key: string) => FIXED.has(key) || /^plan-progress:[A-Za-z0-9._-]+:\d{4}$/.test(key);
 
 /** The settings that follow the person. */
-const PERSONAL_PREFS = ['translation', 'homeDevotional', 'hymnVoice', 'showVerseNumbers', 'paragraphMode'];
+const PERSONAL_PREFS = ['translation', 'esv', 'homeDevotional', 'hymnVoice', 'showVerseNumbers', 'paragraphMode'];
 const pick = (v: unknown) => {
   const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
   return Object.fromEntries(PERSONAL_PREFS.filter((k) => k in o).map((k) => [k, o[k]]));

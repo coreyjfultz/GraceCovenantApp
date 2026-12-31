@@ -37,6 +37,7 @@ fi
 # Settings added in later app versions, for servers set up before them.
 grep -q '^ANTHROPIC_API_KEY=' .env.functions || sed -n '/^# ── Sermon Workshop/,$p' "$HERE/env.functions.example" >> .env.functions
 grep -q '^YOUVERSION_APP_KEY=' .env.functions || printf '\n# The NASB 1995: the App Key from platform.youversion.com (docs/NASB.md).\nYOUVERSION_APP_KEY=\n' >> .env.functions
+grep -q '^ESV_API_KEY=' .env.functions || printf '\n# The ESV: the key from api.esv.org (docs/ESV.md).\nESV_API_KEY=\n' >> .env.functions
 grep -q '^FINANCE_KEY=' .env.functions || { echo; sed -n '/^# ── Finances/,/^FINANCE_KEY=/p' "$HERE/env.functions.example"; } >> .env.functions
 # Locks the bank links kept in the database. Made once, and never changed: a new one means linking again.
 [ -n "$(envget .env.functions FINANCE_KEY)" ] || sed -i "s/^FINANCE_KEY=.*/FINANCE_KEY=$(openssl rand -hex 32)/" .env.functions
@@ -188,6 +189,7 @@ echo "Done. App server installed into $PROJECT."
 echo "Publishable key for the app (EXPO_PUBLIC_SUPABASE_ANON_KEY): $(envget .env SUPABASE_PUBLISHABLE_KEY)"
 echo "Server address for the app (EXPO_PUBLIC_SUPABASE_URL):        $(envget .env SUPABASE_PUBLIC_URL)"
 [ -n "$(envget .env.functions YOUVERSION_APP_KEY)" ] || echo "The NASB 1995 is off: run  bash $HERE/set-secret.sh $PROJECT YOUVERSION_APP_KEY"
+[ -n "$(envget .env.functions ESV_API_KEY)" ] || echo "The ESV is off: run  bash $HERE/set-secret.sh $PROJECT ESV_API_KEY"
 [ -n "$(envget .env.functions STRIPE_RESTRICTED_KEY)" ] || echo "Finances: online gifts aren't connected (docs/FINANCES.md): run  bash $HERE/set-secret.sh $PROJECT STRIPE_RESTRICTED_KEY"
 [ -n "$(envget .env.functions PLAID_SECRET)" ] || echo "Finances: the bank and cards aren't linked by themselves (docs/FINANCES.md): set PLAID_CLIENT_ID and PLAID_SECRET the same way"
 [ -n "$(envget .env.functions ANTHROPIC_API_KEY)" ] || echo "Claude (Sermon Workshop) is off: put an API key in ANTHROPIC_API_KEY in $PROJECT/.env.functions, then run this again."

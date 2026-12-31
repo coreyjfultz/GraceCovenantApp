@@ -12,7 +12,7 @@ import { ChapterBanner, NotesSheet, verseSheetItems } from '@/components/VerseNo
 import { Button, Icon, IconButton, Loading, Note } from '@/components/ui';
 import { bibleAudio, hasBibleAudio, setBibleAudioAdvance, useBibleAudio } from '@/lib/bible/audio';
 import { adjacentChapter, formatReference, getBook } from '@/lib/bible/books';
-import { getChapter, isTranslationAvailable, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
+import { getChapter, isTranslationAvailable, nextTranslation, quoteAddress, TRANSLATIONS, type Chapter, type TranslationId } from '@/lib/bible/source';
 import { HIGHLIGHT_COLORS, registerBibleNavigator, useBiblePosition, useBookmarks, useHighlights, type HighlightColor } from '@/lib/bible/state';
 import { touchesChapter, findReferences } from '@/lib/bible/refs';
 import { commentariesFor } from '@/lib/commentaries';
@@ -140,8 +140,8 @@ export default function BibleScreen() {
     }
     const ref = `${book?.name === 'Psalms' ? 'Psalm' : book?.name} ${pos.chapter}:${ranges.join(', ')}`;
     const body = selected.map((v) => (selected.length > 1 ? `${v} ` : '') + chapter.verses[v - 1]).join(' ');
-    // Lockman's license: verses passed on carry the NASB 1995 tag and its address.
-    return `“${body}”\n— ${ref} (${abbrev}${translation === 'nasb1995' ? ', www.Lockman.org' : ''})`;
+    // Lockman and Crossway ask that verses passed on carry their tag and address.
+    return `“${body}”\n— ${ref} (${abbrev}${quoteAddress(translation)})`;
   }, [selected, chapter, book, pos.chapter, abbrev, translation]);
 
   const highlight = (c: HighlightColor | null) => {
@@ -227,10 +227,10 @@ export default function BibleScreen() {
           <Icon name="chevron-down" size={16} color={colors.muted} />
         </Pressable>
         <Pressable
-          onPress={() => setPref('translation', prefs.translation === 'kjv' ? 'nasb1995' : 'kjv')}
+          onPress={() => setPref('translation', nextTranslation(prefs.translation))}
           style={[styles.transChip, { borderColor: app.border }]}
           accessibilityLabel="Switch translation">
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{wanted === 'kjv' ? 'KJV' : 'NASB 1995'}</Text>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 13 }}>{TRANSLATIONS.find((t) => t.id === wanted)?.abbreviation}</Text>
         </Pressable>
         <View style={{ flex: 1 }} />
         {canListen ? (
@@ -255,7 +255,7 @@ export default function BibleScreen() {
         scrollEventThrottle={200}>
         <View style={styles.column}>
           {wanted !== translation ? (
-            <Note>The NASB 1995 isn’t available in this copy of the app. Showing the KJV.</Note>
+            <Note>The {TRANSLATIONS.find((t) => t.id === wanted)?.abbreviation} isn’t available in this copy of the app. Showing the KJV.</Note>
           ) : null}
           <Text style={[styles.bookName, { color: colors.muted }]}>{book?.name}</Text>
           <Text style={[styles.chapterNum, { color: colors.text }]}>{pos.chapter}</Text>
@@ -278,7 +278,8 @@ export default function BibleScreen() {
 
           {chapter && prefs.paragraphMode ? (
             <Text style={{ fontFamily: fonts.serif, fontSize, lineHeight, color: colors.text }}>
-              {chapter.verses.map((t, i) => (
+              {/* An empty verse is one the ESV leaves to a footnote (Matthew 17:21). */}
+              {chapter.verses.map((t, i) => !t ? null : (
                 <Text key={i} onPress={() => toggle(i + 1)} style={verseStyle(i + 1)}>
                   {verseNum(i + 1)}
                   {t}
@@ -289,7 +290,7 @@ export default function BibleScreen() {
           ) : null}
 
           {chapter && !prefs.paragraphMode
-            ? chapter.verses.map((t, i) => (
+            ? chapter.verses.map((t, i) => !t ? null : (
                 <Pressable key={i} onPress={() => toggle(i + 1)} onLayout={(e) => (verseY.current[i + 1] = e.nativeEvent.layout.y)}>
                   <Text style={[{ fontFamily: fonts.serif, fontSize, lineHeight, color: colors.text, marginBottom: fontSize * 0.35, borderRadius: 4 }, verseStyle(i + 1)]}>
                     {verseNum(i + 1)}

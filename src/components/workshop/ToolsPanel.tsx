@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance, type TextInstance, type ViewInstance } from 'react-native';
 
 import { formatReference, parseReference, type BibleRef } from '@/lib/bible/books';
-import { getChapter, getNamedChapter, isTranslationAvailable, TRANSLATIONS, withoutNasb, type TranslationId } from '@/lib/bible/source';
+import { getChapter, getNamedChapter, isLicensed, isTranslationAvailable, nextTranslation, TRANSLATIONS, withoutLicensed, type TranslationId } from '@/lib/bible/source';
 import { openBible } from '@/lib/bible/state';
 import { bestEntryFor, commentariesFor, devotionalsFor, loadCommentaryBook, type DevotionalRef } from '@/lib/commentaries';
 import { api } from '@/lib/data';
@@ -171,7 +171,7 @@ function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRe
   const { colors } = useTheme();
   // The version chosen for the Bible, everywhere in the app.
   const { prefs, setPref } = usePrefs();
-  const canSwitch = isTranslationAvailable('nasb1995');
+  const canSwitch = nextTranslation('kjv') !== 'kjv';
   const translation: TranslationId = isTranslationAvailable(prefs.translation) ? prefs.translation : 'kjv';
   const abbrev = TRANSLATIONS.find((t) => t.id === translation)!.abbreviation;
   const { data: loaded, error } = useAsync(() => getNamedChapter(translation, passage.book, passage.chapter), [translation, passage.book, passage.chapter]);
@@ -195,7 +195,7 @@ function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRe
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
       <Txt variant="small" style={{ flex: 1 }}>{focus ? `${formatReference({ book: passage.book, chapter: passage.chapter })}, the whole chapter. Your text is highlighted${unit?.verse ? '; the preaching unit is marked' : ''}.` : label}</Txt>
       {canSwitch ? (
-        <Pressable onPress={() => setPref('translation', translation === 'kjv' ? 'nasb1995' : 'kjv')} accessibilityRole="button" accessibilityLabel="Switch translation" hitSlop={6} style={[styles.tab, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <Pressable onPress={() => setPref('translation', nextTranslation(translation))} accessibilityRole="button" accessibilityLabel="Switch translation" hitSlop={6} style={[styles.tab, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={{ color: colors.text, fontSize: 13, fontWeight: '700' }}>{abbrev}</Text>
           <Icon name="swap-horizontal" size={14} color={colors.primary} />
         </Pressable>
@@ -218,7 +218,7 @@ function PassageText({ passage, focus, unit, label, onClip }: { passage: BibleRe
   const last = passage.verse ? (passage.endVerse ?? passage.verse) : data.verses.length;
   const inFocus = (v: number) => !!focus?.verse && v >= focus.verse && v <= (focus.endVerse ?? focus.verse);
   const inUnit = (v: number) => !!unit?.verse && unit.chapter === passage.chapter && v >= unit.verse && v <= (unit.endVerse ?? unit.verse);
-  const verses = data.verses.slice(first - 1, last).map((t, i) => ({ n: first + i, t }));
+  const verses = data.verses.slice(first - 1, last).map((t, i) => ({ n: first + i, t })).filter((v) => v.t); // the ESV leaves a few to its footnotes
   return (
     <View style={{ gap: space.sm }}>
       {head}
@@ -540,13 +540,13 @@ function Claude({ passage, unit, label, step, work, insights, onInsights, onSugg
     setBusy('step');
     setErr(null);
     try {
-      const fields = Object.fromEntries(Object.entries(work?.fields ?? {}).filter(([, v]) => v?.trim()).map(([id, v]) => [labelFor(step, id), withoutNasb(v)]));
-      const clips = (work?.clips ?? []).map((c) => (c.source.includes('(NASB 1995') ? `[verse not copied] (${c.source})` : `“${c.text}” (${c.source})`)).join('\n');
+      const fields = Object.fromEntries(Object.entries(work?.fields ?? {}).filter(([, v]) => v?.trim()).map(([id, v]) => [labelFor(step, id), withoutLicensed(v)]));
+      const clips = (work?.clips ?? []).map((c) => (isLicensed(c.source) ? `[verse not copied] (${c.source})` : `“${c.text}” (${c.source})`)).join('\n');
       if (clips) fields['Quotations he has gathered'] = clips;
       const transcripts = (work?.photos ?? []).map((p) => p.transcript).filter(Boolean).join('\n\n');
       if (transcripts) fields['His handwritten notes'] = transcripts;
       const r = await api.assist<{ suggestions: { suggestions: { title: string; body: string }[]; questions: string[]; cautions: string[] } }>({
-        action: 'step', step: step.n, stepTitle: step.title, reference: label, text: await passageText(), work: fields, request: withoutNasb(ask.trim()) || undefined,
+        action: 'step', step: step.n, stepTitle: step.title, reference: label, text: await passageText(), work: fields, request: withoutLicensed(ask.trim()) || undefined,
       });
       onSuggestions?.({ ...r.suggestions, asked: ask.trim() || undefined, at: new Date().toISOString() });
       setAsk('');
@@ -569,7 +569,7 @@ function Claude({ passage, unit, label, step, work, insights, onInsights, onSugg
       {step ? (
         <View style={[styles.box, { borderColor: colors.border, backgroundColor: colors.card }]}>
           <Txt variant="h3">Help with Step {step.n}</Txt>
-          <Txt variant="small">Sends this step’s notes (and transcribed photos) with the passage, and asks for suggestions that build on your own work. Claude works from the KJV; NASB verses you have clipped are sent as the reference only.</Txt>
+          <Txt variant="small">Sends this step’s notes (and transcribed photos) with the passage, and asks for suggestions that build on your own work. Claude works from the KJV; NASB and ESV verses you have clipped are sent as the reference only.</Txt>
           <TextInput value={ask} onChangeText={setAsk} multiline placeholder="Ask something specific (optional)" placeholderTextColor={colors.textMuted} style={[styles.search, { minHeight: 60, color: colors.text, borderColor: colors.border }]} />
           <Button small icon="sparkles-outline" title={s ? 'Ask again' : `Suggest for Step ${step.n}`} disabled={!live} loading={busy === 'step'} onPress={helpWithStep} />
           {s ? (

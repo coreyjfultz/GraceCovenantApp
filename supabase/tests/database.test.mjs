@@ -354,6 +354,15 @@ await q(`update nasb_use set listened = 149 where user_id = $1`, [U.alice]);
 ok('listening has a limit of its own', (await as('alice', `select count_nasb_audio() ok`)).rows[0].ok === true && (await as('alice', `select count_nasb_audio() ok`)).rows[0].ok === false);
 ok('listening isn’t counted as chapters read', Number((await as('admin', `select * from nasb_report(extract(year from current_date)::int)`)).rows[0].chapters) === 152);
 
+// the ESV's daily limits: 150 chapters a person, 4,500 for the whole church
+await expectFail('a visitor counting ESV chapters', () => as(null, `select count_esv_chapter()`));
+ok('an ESV chapter within the day’s limit', (await as('alice', `select count_esv_chapter() ok`)).rows[0].ok === true);
+await q(`update esv_use set chapters = 149 where user_id = $1`, [U.alice]);
+ok('the 150th ESV chapter is allowed', (await as('alice', `select count_esv_chapter() ok`)).rows[0].ok === true);
+ok('the 151st ESV chapter is not', (await as('alice', `select count_esv_chapter() ok`)).rows[0].ok === false);
+ok('others still read when one has reached the ESV limit', (await as('bob', `select count_esv_chapter() ok`)).rows[0].ok === true);
+ok('members cannot see or reset the ESV counts', (await as('alice', `select * from esv_use`)).rows.length === 0 && (await as('alice', `update esv_use set chapters = 0 returning day`)).rows.length === 0);
+
 // tasks: the pastor's and admins' own, and ones given to someone
 {
 await expectFail('a member making a task', () => as('alice', `insert into tasks (title) values ('Mine')`));

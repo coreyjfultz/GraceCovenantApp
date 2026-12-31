@@ -12,6 +12,7 @@ website. We don't ask publishers for special permission. Other modern authors ar
 | Joel Beeke | Sermons, articles and lectures | Linked only (SermonAudio, Monergism) — his books are copyrighted by Reformation Heritage Books |
 | MLJ Trust | Martyn Lloyd-Jones's recorded sermons | Linked only — the Trust holds the audio rights; his books are copyrighted by their publishers |
 | The Lockman Foundation | NASB 1995 | Licensed: Lockman's Free Distribution Permission Agreement, accepted through the YouVersion Platform and active since December 22, 2026. Terms and yearly report: `NASB.md`. |
+| Crossway | ESV | The ESV API's published conditions of use (free, non-commercial, church use; apps allowed without formal permission), read December 31, 2026. How they are kept: `ESV.md`. |
 
 Not copied into the app, because they need a publisher's permission: Ligonier (Sproul),
 Reformation Heritage Books (Beeke), Chapel Library, the Encyclopedia Puritannica, Grace Gems and

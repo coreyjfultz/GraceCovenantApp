@@ -1,10 +1,12 @@
 // The NASB 1995, a chapter at a time, to read or to hear, from the YouVersion Platform (docs/NASB.md).
 // The Lockman Foundation's license is for text read through YouVersion's SDK, and the App Key must
 // stay secret, so the SDK runs here and the app asks this function.
-// Secret:   YOUVERSION_APP_KEY
+// And the ESV, from Crossway (docs/ESV.md).
+// Secrets:  YOUVERSION_APP_KEY, ESV_API_KEY
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { ApiClient, AudioBiblesClient, BibleClient, getHttpStatus } from 'npm:@youversion/platform-core@3.6.0';
 
+import { EsvError, readEsv } from './esv.ts';
 import { chapterVerses, verseStarts } from './verses.ts';
 
 /** New American Standard Bible 1995, in YouVersion's list of Bibles. */
@@ -47,10 +49,11 @@ Deno.serve(async (req) => {
     const auth = req.headers.get('Authorization') ?? '';
     const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } } });
     const { data: user } = await sb.auth.getUser(auth.replace(/^Bearer\s+/i, ''));
-    if (!user?.user) return json({ code: 'sign_in', error: 'Sign in to read the NASB 1995.' }, 401);
-
-    const { book, chapter, audio } = await req.json();
+    const { book, chapter, audio, translation } = await req.json();
+    if (!user?.user) return json({ code: 'sign_in', error: `Sign in to read the ${translation === 'esv' ? 'ESV' : 'NASB 1995'}.` }, 401);
     if (!/^[1-3A-Z][A-Z]{2}$/.test(book ?? '') || !Number.isInteger(chapter) || chapter < 1 || chapter > 150) return json({ code: 'bad_request', error: 'Bad request' }, 400);
+
+    if (translation === 'esv') return await esv(sb, book, chapter);
 
     const appKey = Deno.env.get('YOUVERSION_APP_KEY');
     if (!appKey) return json({ code: 'not_set_up', error: 'The NASB 1995 isn’t set up on the church’s server yet.' }, 503);
@@ -80,6 +83,27 @@ Deno.serve(async (req) => {
     return json({ code: 'unavailable', error: 'The NASB 1995 can’t be reached right now. Please try again in a minute.' }, 502);
   }
 });
+
+/**
+ * A chapter of the ESV. Only the last few chapters are kept, for others opening the same one (readEsv).
+ * Its words are never logged.
+ */
+async function esv(sb: { rpc: (fn: string) => PromiseLike<{ data: unknown; error: { message: string } | null }> }, book: string, chapter: number) {
+  const key = Deno.env.get('ESV_API_KEY');
+  if (!key) return json({ code: 'not_set_up', error: 'The ESV isn’t set up on the church’s server yet.' }, 503);
+  const { data: allowed, error } = await sb.rpc('count_esv_chapter');
+  if (error) throw new Error(error.message);
+  if (!allowed) return json({ code: 'limit', error: 'Today’s limit for the ESV has been reached. It opens again tomorrow; the KJV has no limit.' }, 429);
+  try {
+    return json({ translation: 'esv', verses: await readEsv(key, book, chapter) });
+  } catch (e) {
+    console.error('bible: esv', String(e instanceof Error ? e.message : e).slice(0, 200));
+    const status = e instanceof EsvError ? e.status : 0;
+    if (status === 401 || status === 403) return json({ code: 'not_set_up', error: 'Crossway didn’t accept the church’s key for the ESV.' }, 503);
+    if (status === 429) return json({ code: 'limit', error: 'The ESV is busy just now. Please try again in a few minutes.' }, 429);
+    return json({ code: 'unavailable', error: 'The ESV can’t be reached right now. Please try again in a minute.' }, 502);
+  }
+}
 
 /** The chapter read aloud: where to play it from, when each verse starts, and whose recording it is. */
 async function recording(appKey: string, book: string, chapter: number) {

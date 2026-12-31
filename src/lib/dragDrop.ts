@@ -22,11 +22,11 @@ const web = Platform.OS === 'web';
 
 /**
  * How a dragged clip reads where it's dropped: "Hebrews 2:6 — But one…", or "“…” (Spurgeon, …)".
- * The NASB keeps its tag after the words, as its license asks.
+ * The NASB and the ESV keep their tags after the words, as their owners ask.
  */
 export function dropText({ text, source, from }: DragClip): string {
   const t = text.replace(/\s+/g, ' ').trim();
-  if (from?.type === 'bible') return `${formatReference(from.ref)} — ${t}${source.includes('(NASB 1995)') ? ' (NASB 1995)' : ''}`;
+  if (from?.type === 'bible') return `${formatReference(from.ref)} — ${t}${/ \((?:NASB 1995|ESV)\)/.exec(source)?.[0] ?? ''}`;
   return source ? `“${t}” (${source})` : t;
 }
 

@@ -9,6 +9,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { Platform } from 'react-native';
 
+import { withoutLicensed } from './bible/source';
 import { api } from './data';
 import { shrink } from './shrink';
 import { readStored, writeStored } from './storage';
@@ -122,7 +123,7 @@ export async function readPhoto(id: string, about: string): Promise<string> {
   const bytes = blob ? new Uint8Array(await blob.arrayBuffer()) : await fileOf(id).bytes();
   let s = '';
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return (await api.readNotePhoto(btoa(s), typeOf(bytes), about)).trim();
+  return (await api.readNotePhoto(btoa(s), typeOf(bytes), withoutLicensed(about))).trim();
 }
 
 // ─────────────────────────── to the account ───────────────────────────

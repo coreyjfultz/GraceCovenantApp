@@ -7,7 +7,7 @@ set -euo pipefail
 
 PROJECT=${1:?usage: set-secret.sh <supabase-project-folder> <NAME>}
 NAME=${2:?usage: set-secret.sh <supabase-project-folder> <NAME>}
-KNOWN="YOUVERSION_APP_KEY ANTHROPIC_API_KEY STRIPE_RESTRICTED_KEY PLAID_CLIENT_ID PLAID_SECRET PLAID_ENV"
+KNOWN="YOUVERSION_APP_KEY ESV_API_KEY ANTHROPIC_API_KEY STRIPE_RESTRICTED_KEY PLAID_CLIENT_ID PLAID_SECRET PLAID_ENV"
 case " $KNOWN " in *" $NAME "*) ;; *) echo "This sets only: $KNOWN" >&2; exit 1;; esac
 cd "$PROJECT"
 [ -f .env.functions ] || { echo "No .env.functions in $PROJECT: run install-app.sh first." >&2; exit 1; }

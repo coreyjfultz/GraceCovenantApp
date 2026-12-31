@@ -15,7 +15,7 @@ dates when either changes.
 
 # Grace Covenant Church app: privacy policy
 
-*Effective December 27, 2026*
+*Effective December 31, 2026*
 
 The Grace Covenant Church app is made by Grace Covenant Church, 520 King St, Pershing, IN 47370,
 for our congregation. This page explains what the app keeps about you, why, and how to have it
@@ -79,6 +79,8 @@ fails. The church uses these services to run the app:
   YouVersion, which sees your internet address, as any website does. The church keeps a count of
   how many NASB chapters each person opens or listens to in a day (not which ones), because of the
   publisher's license;
+- Crossway, for the ESV Bible. The church's server asks it for the chapter; it isn't told who is reading.
+  The church keeps the same kind of count of how many chapters each person opens in a day;
 - Anthropic's Claude, for two things. For the pastor's sermon-preparation assistant, the pastor's
   questions, the Bible passages being studied and photos of handwritten notes the pastor asks it to
   read are sent to it. And if you tap **Turn into text** on a picture of your own handwritten notes,

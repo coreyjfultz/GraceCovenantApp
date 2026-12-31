@@ -48,7 +48,7 @@ export async function passageVerses(translation: TranslationId, input: string): 
       copyright ??= ch.copyright;
       const from = c === r.chapter ? (r.verse ?? 1) : 1;
       const to = c === lastChapter ? (r.endVerse ?? (r.endChapter ? ch.verses.length : r.verse ?? ch.verses.length)) : ch.verses.length;
-      for (let v = from; v <= Math.min(to, ch.verses.length); v++) verses.push({ chapter: c, verse: v, text: ch.verses[v - 1] });
+      for (let v = from; v <= Math.min(to, ch.verses.length); v++) if (ch.verses[v - 1]) verses.push({ chapter: c, verse: v, text: ch.verses[v - 1] });
     }
   }
   return { verses, copyright };

@@ -7,6 +7,7 @@ import { DeskScreen, Pill } from '@/components/pastoral/parts';
 import { AskSheet, CatechismPicker, ConfessionPicker, LeaderPicker, LiveField, PassagePicker, PassageText } from '@/components/services/parts';
 import { whenLabel } from '@/components/services/summary';
 import { Button, Card, Chip, Empty, ErrorNote, Field, Icon, IconButton, Loading, Note, Row, Section, Segmented, Txt } from '@/components/ui';
+import { withoutLicensed } from '@/lib/bible/source';
 import { api, type PrayerRequest } from '@/lib/data';
 import { attempt, confirm, notify } from '@/lib/dialogs';
 import { formatDate, formatTime, parseLocalDate, timeAgo } from '@/lib/format';
@@ -483,7 +484,7 @@ function Devotional({ s, p, onChange }: { s: Service; p: ServicePart; onChange: 
     setErr(null);
     try {
       const text = await passagePlainText('kjv', p.passage);
-      const r = await api.assist<{ devotional: Draft }>({ action: 'devotional', reference: p.passage, text, theme: s.theme || undefined, request: ask.trim() || undefined });
+      const r = await api.assist<{ devotional: Draft }>({ action: 'devotional', reference: p.passage, text, theme: s.theme || undefined, request: withoutLicensed(ask.trim()) || undefined });
       setDraft(r.devotional);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
