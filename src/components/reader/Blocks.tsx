@@ -26,9 +26,11 @@ type Props = {
   marks?: Map<number, number>;
   onPressMark?: (index: number) => void;
   /** Reports each paragraph's position so a reader can scroll to it. */
-  onBlockLayout?: (index: number, y: number) => void;
+  onBlockLayout?: (index: number, y: number, height: number) => void;
   /** A paragraph to highlight briefly (e.g. arriving from a note). */
   flash?: number | null;
+  /** The paragraph being read aloud. */
+  reading?: number | null;
   /** Words marked in each paragraph: highlights (a colour) and words with a note (underlined). */
   spans?: Map<number, Span[]>;
   /** Make Scripture references in the text tappable (default on). */
@@ -103,7 +105,7 @@ function linkify(text: string, context?: { book: string; chapter: number } | nul
 }
 
 /** Renders book/devotional text blocks in the reader's font, size and colours. */
-export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onBlockLayout, flash, spans, linkScripture = true, context }: Props) {
+export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onBlockLayout, flash, reading, spans, linkScripture = true, context }: Props) {
   const { colors, fontSize, lineHeight } = useReaderTheme();
   const ctxBook = context?.book;
   const ctxChapter = context?.chapter;
@@ -141,9 +143,9 @@ export function Blocks({ blocks, onPressBlock, selected, marks, onPressMark, onB
     <View>
       {blocks.map((b, i) => {
         const count = marks?.get(i) ?? 0;
-        const on = selected === i || flash === i;
+        const on = selected === i || flash === i || reading === i;
         return (
-          <View key={i} onLayout={onBlockLayout ? (e) => onBlockLayout(i, e.nativeEvent.layout.y) : undefined}>
+          <View key={i} onLayout={onBlockLayout ? (e) => onBlockLayout(i, e.nativeEvent.layout.y, e.nativeEvent.layout.height) : undefined}>
             <Text
               // On a computer the text can always be highlighted; a click that ends a highlight
               // doesn't open the paragraph's menu.

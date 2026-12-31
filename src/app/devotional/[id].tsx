@@ -1,9 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { Blocks } from '@/components/reader/Blocks';
 import { useParagraphNotes } from '@/components/reader/ParagraphNotes';
+import { BAR_ROOM, useListening } from '@/components/reader/ReadAloud';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
 import { Button, Empty, IconButton, Loading, Row, Segmented } from '@/components/ui';
 import { parseReference } from '@/lib/bible/books';
@@ -11,6 +12,7 @@ import { openBible } from '@/lib/bible/state';
 import { currentPeriod, getDevotionalMeta, useDevotionalEntry } from '@/lib/devotionals';
 import { formatLongDate, parseLocalDate, sameDay } from '@/lib/format';
 import type { NoteLocation } from '@/lib/notes';
+import type { Reading } from '@/lib/readAloud';
 import { fonts, space, useReaderTheme, useTheme } from '@/lib/theme';
 
 export default function DevotionalScreen() {
@@ -26,6 +28,11 @@ export default function DevotionalScreen() {
   const scrollRef = useRef<ScrollViewInstance>(null);
   const month = date.getMonth() + 1;
   const day = date.getDate();
+  // February 29 shows the 28th's reading, so the recording goes by the entry.
+  const entryDay = entry?.day;
+  const reading = useMemo<Reading | null>(() => (entryDay ? { kind: 'devotional', id: params.id, month, day: entryDay, period } : null), [entryDay, params.id, month, period]);
+  const listening = useListening(reading, scrollRef);
+  const { play } = listening;
   const notes = useParagraphNotes({
     blocks: entry?.blocks,
     match: useCallback(
@@ -36,6 +43,8 @@ export default function DevotionalScreen() {
     citation: `— ${meta?.author ?? ''}, ${meta?.title ?? ''} (${formatLongDate(date)}, ${period})`,
     scrollRef,
     initialBlock: params.block != null ? Number(params.block) : null,
+    onListen: play ? (block) => play({ block }) : null,
+    lift: listening.open ? 84 : 0,
   });
   if (!meta) return <Empty title="Devotional not found" />;
   const shift = (n: number) => setDate((d) => {
@@ -52,6 +61,7 @@ export default function DevotionalScreen() {
           title: meta.author,
           headerRight: () => (
             <Row gap={0}>
+              {listening.button}
               {entry ? (
                 <IconButton
                   name="share-outline"
@@ -66,7 +76,7 @@ export default function DevotionalScreen() {
           ),
         }}
       />
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.page}>
+      <ScrollView ref={scrollRef} onLayout={listening.onLayout} onScroll={listening.onScroll} scrollEventThrottle={200} contentContainerStyle={[styles.page, listening.open ? { paddingBottom: BAR_ROOM } : null]}>
         <View style={styles.column}>
           <Row style={{ justifyContent: 'space-between' }}>
             <IconButton name="chevron-back" label="Previous day" color={colors.text} onPress={() => shift(-1)} />
@@ -96,8 +106,8 @@ export default function DevotionalScreen() {
                 </Pressable>
               ) : null}
               <View style={[styles.rule, { backgroundColor: colors.verseNum }]} />
-              <View onLayout={notes.onContainerLayout}>
-                <Blocks blocks={entry.blocks} {...notes.blockProps} />
+              <View onLayout={(e) => { notes.onContainerLayout(e); listening.onContainerLayout(e); }}>
+                <Blocks blocks={entry.blocks} {...notes.blockProps} reading={listening.block} onBlockLayout={(i, y, h) => { notes.blockProps.onBlockLayout(i, y); listening.onBlockLayout(i, y, h); }} />
               </View>
             </>
           ) : entry === undefined ? (
@@ -107,6 +117,7 @@ export default function DevotionalScreen() {
           )}
         </View>
       </ScrollView>
+      {listening.bar()}
       {notes.overlay}
       <ReaderSettings visible={settings} onClose={() => setSettings(false)} />
     </View>

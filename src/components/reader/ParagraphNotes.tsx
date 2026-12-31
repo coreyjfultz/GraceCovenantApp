@@ -27,6 +27,10 @@ type Options = {
   scrollRef: RefObject<ScrollViewInstance | null>;
   /** Paragraph to bring into view on arrival (from a note). */
   initialBlock?: number | null;
+  /** Start reading aloud from a paragraph, where there is a recording. */
+  onListen?: ((block: number) => void) | null;
+  /** Extra room under the paragraph's menu (for the audio player). */
+  lift?: number;
 };
 
 /**
@@ -35,7 +39,7 @@ type Options = {
  * with notes show ✎ (and the words a note is on are underlined); arriving from a note scrolls
  * to and highlights its paragraph.
  */
-export function useParagraphNotes({ blocks, textOf, match, locate, citation, scrollRef, initialBlock }: Options) {
+export function useParagraphNotes({ blocks, textOf, match, locate, citation, scrollRef, initialBlock, onListen, lift = 0 }: Options) {
   const { colors } = useTheme();
   const reader = useReaderTheme();
   const { notes } = useNotes();
@@ -160,7 +164,7 @@ export function useParagraphNotes({ blocks, textOf, match, locate, citation, scr
   const overlay = (
     <>
       {selected != null ? (
-        <View style={[styles.bar, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <View style={[styles.bar, { bottom: 64 + lift, backgroundColor: colors.card, borderColor: colors.border }]}>
           <View style={{ flex: 1, alignItems: 'flex-start' }}>
             <Pressable
               onPress={() => { setChoosing(selected); setSelected(null); }}
@@ -170,6 +174,7 @@ export function useParagraphNotes({ blocks, textOf, match, locate, citation, scr
               <Text numberOfLines={1} style={{ color: colors.primary, fontWeight: '700' }}>Choose words</Text>
             </Pressable>
           </View>
+          {onListen ? <IconButton name="headset-outline" label="Listen from here" onPress={() => { onListen(selected); setSelected(null); }} /> : null}
           <IconButton name="create-outline" label="Write a note on this paragraph" onPress={() => { write(selected); setSelected(null); }} />
           {clipLabel ? <IconButton name="document-attach-outline" label={clipLabel} onPress={() => { clip(selected); setSelected(null); }} /> : null}
           <IconButton name="copy-outline" label="Copy" onPress={async () => { await Clipboard.setStringAsync(`“${quoteOf(selected)}”\n${citation}`); setSelected(null); }} />
@@ -205,7 +210,7 @@ export function useParagraphNotes({ blocks, textOf, match, locate, citation, scr
 const styles = StyleSheet.create({
   choose: { paddingVertical: 6, paddingHorizontal: 10, borderRadius: radius.pill, borderWidth: 1.5 },
   bar: {
-    position: 'absolute', left: space.md, right: space.md, bottom: 64, flexDirection: 'row', alignItems: 'center', gap: 4,
+    position: 'absolute', left: space.md, right: space.md, flexDirection: 'row', alignItems: 'center', gap: 4,
     padding: space.sm, paddingLeft: space.lg, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth,
     shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6, maxWidth: 680, alignSelf: 'center',
   },

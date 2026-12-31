@@ -36,7 +36,10 @@ if (run) {
   }
 }
 
+// What the list already names stays, if its recording isn't here (it is on the church website).
+const before = fs.existsSync(LIST) ? JSON.parse(fs.readFileSync(LIST, 'utf8')).readings : {};
 const readings = {};
+let kept = 0;
 let missing = 0;
 let seconds = 0;
 let bytes = 0;
@@ -46,7 +49,10 @@ for (const line of fs.readFileSync(path.join(OUT, 'say.jsonl'), 'utf8').trim().s
   const t = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
   const file = t && path.join(OUT, 'audio', t.file);
   if (!t || !fs.existsSync(file) || t.starts.length !== parts.length) {
-    missing++;
+    if (before[key]?.[2].length === parts.length) {
+      readings[key] = before[key];
+      kept++;
+    } else missing++;
     continue;
   }
   // [the hash in the file's name, length in seconds, when the title, the verse and each paragraph
@@ -58,4 +64,4 @@ for (const line of fs.readFileSync(path.join(OUT, 'say.jsonl'), 'utf8').trim().s
 }
 fs.mkdirSync(path.dirname(LIST), { recursive: true });
 fs.writeFileSync(LIST, JSON.stringify({ voice: 'Lewis', folder: 'readaloud', readings }) + '\n');
-console.log(`${Object.keys(readings).length} readings (${(seconds / 3600).toFixed(1)} hours, ${(bytes / 1e9).toFixed(2)} GB) in ${path.relative(ROOT, LIST)}${missing ? `; ${missing} not made yet` : ''}.`);
+console.log(`${Object.keys(readings).length} readings (${kept ? `${kept} as they were; the rest ` : ''}${(seconds / 3600).toFixed(1)} hours, ${(bytes / 1e9).toFixed(2)} GB) in ${path.relative(ROOT, LIST)}${missing ? `; ${missing} not made yet` : ''}.`);

@@ -11,6 +11,8 @@ An iPhone, Android and web app for the congregation of Grace Covenant Church, bu
   paper/sepia/night). The **NASB 1995** online, by license (see `docs/NASB.md`).
 - **Audio Bible**: the whole KJV read aloud by a natural computer voice, and the NASB 1995 by a person, highlighting each verse as
   it is read, carrying on chapter to chapter, with speed and a sleep timer. See `docs/AUDIO_BIBLE.md`.
+- **Devotionals and books read aloud**: all the daily devotionals and 24 of the Library's books, with
+  the paragraph being read lit up. See `docs/READ_ALOUD.md`.
 - **M'Cheyne reading plan**: all 365 days with Family and Secret readings, check-offs, progress
   and catch-up. Each reading opens straight into the Bible.
 - **The same on every device**: reading-plan check marks, highlights, bookmarks, the place in the

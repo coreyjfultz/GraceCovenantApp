@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Publish the library books and commentaries that the app downloads on demand, and the recordings
- * it streams: the hymnal's accompaniment (organ and piano) and the audio Bible.
+ * it streams: the hymnal's accompaniment (organ and piano), the audio Bible, and the devotionals and
+ * books read aloud.
  *
  *   npm run content:index          # first: decides what is built in vs downloaded (content/bundled.txt)
  *   npm run content:publish        # prepares .content-publish/app-content/ and uploads what's new
@@ -15,7 +16,8 @@
  * ("Generate upload URL" for the website) and pass it in the environment:
  *   HOSTINGER_UPLOAD_URL=… HOSTINGER_AUTH_KEY=… HOSTINGER_REST_AUTH_KEY=… npm run content:publish
  * Without those, the script only prepares the folder (upload it with FTP or the File Manager).
- * Options: --dry-run (list what would upload), --all (upload everything, not only missing files).
+ * Options: --only readaloud/ (just the files whose names start so; quicker than looking for them all),
+ *          --dry-run (list what would upload), --all (upload everything, not only missing files).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +28,7 @@ const OUT = path.join(ROOT, '.content-publish', 'app-content');
 const args = process.argv.slice(2);
 const DRY = args.includes('--dry-run');
 const ALL = args.includes('--all');
+const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1] : '';
 
 const config = fs.readFileSync(path.join(ROOT, 'src/church.config.ts'), 'utf8');
 const BASE = (config.match(/content:\s*\{[^}]*baseUrl:\s*'([^']+)'/) || [])[1]?.replace(/\/+$/, '');
@@ -75,6 +78,20 @@ for (const f of readings) {
   fs.copyFileSync(path.join(READ, f), path.join(OUT, to));
   files.push({ from: null, to });
 }
+// The devotionals and books read aloud, made by the "Read aloud" workflow and gathered by
+// scripts/readaloud/collect.mjs; content/readaloud/lewis.json names the ones the app plays.
+const ALOUD = path.join(ROOT, '.content-publish', 'readaloud', 'audio');
+const aloud = JSON.parse(fs.readFileSync(path.join(C, 'readaloud', 'lewis.json'), 'utf8'));
+const spoken = Object.entries(aloud.readings).map(([key, [hash]]) => `${key}.${hash}.m4a`);
+const unspoken = spoken.filter((f) => !fs.existsSync(path.join(ALOUD, f)));
+if (unspoken.length) console.log(`${unspoken.length} readings aloud aren't here (e.g. ${unspoken[0]}): run node scripts/readaloud/collect.mjs <run id>. Skipping those.`);
+for (const f of spoken) {
+  if (unspoken.includes(f)) continue;
+  const to = `${aloud.folder}/${f}`;
+  fs.mkdirSync(path.dirname(path.join(OUT, to)), { recursive: true });
+  fs.linkSync(path.join(ALOUD, f), path.join(OUT, to)); // the same file under another name: no second copy
+  files.push({ from: null, to });
+}
 const bytes = files.reduce((n, f) => n + fs.statSync(path.join(OUT, f.to)).size, 0);
 console.log(`Prepared ${files.length} files (${(bytes / 1e6).toFixed(0)} MB) in ${path.relative(ROOT, OUT)}/`);
 
@@ -111,7 +128,7 @@ async function eachAtOnce(list, fn, at = 8) {
   await Promise.all(Array.from({ length: at }, async () => { while (next < list.length) await fn(list[next++]); }));
 }
 
-const all = ['.htaccess', ...files.map((f) => f.to)];
+const all = ['.htaccess', ...files.map((f) => f.to)].filter((f) => f.startsWith(ONLY));
 const todo = [];
 await eachAtOnce(all, async (rel) => { if (ALL || rel === '.htaccess' || !(await published(rel))) todo.push(rel); });
 console.log(`${todo.length} file(s) to upload${DRY ? ' (dry run)' : ''}.`);

@@ -1,3 +1,4 @@
+// @ts-nocheck: run with Node through esbuild, outside the app
 /**
  * Writes what the voice is to say, one reading a line, for render.py: each devotional's readings and
  * each chapter of the books in books.txt.

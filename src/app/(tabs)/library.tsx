@@ -8,6 +8,7 @@ import { commentaries } from '@/lib/commentaries';
 import { hasTopical } from '@/lib/topical';
 import { availableDevotionals } from '@/lib/devotionals';
 import { CATEGORY_LABELS, catalog, readingMinutes, useBookProgress } from '@/lib/library';
+import { isAudioBook } from '@/lib/readAloud';
 import { availablePlans } from '@/lib/plans';
 import { fonts, radius, space, useTheme } from '@/lib/theme';
 
@@ -25,6 +26,7 @@ export default function LibraryScreen() {
   const [progress] = useBookProgress();
   const [category, setCategory] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  const [audioOnly, setAudioOnly] = useState(false);
   const devotionals = availableDevotionals();
   const plans = availablePlans();
 
@@ -38,13 +40,13 @@ export default function LibraryScreen() {
   // grouped by author, authors in surname order, each author's books by title
   const groups = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const found = catalog.filter((b) => (!category || b.category === category) && (!s || `${b.title} ${b.author}`.toLowerCase().includes(s)));
+    const found = catalog.filter((b) => (!audioOnly || isAudioBook(b.id)) && (!category || b.category === category) && (!s || `${b.title} ${b.author}`.toLowerCase().includes(s)));
     const byAuthor = new Map<string, typeof found>();
     for (const b of found) byAuthor.set(b.author, [...(byAuthor.get(b.author) ?? []), b]);
     return [...byAuthor.entries()]
       .sort(([a], [b]) => authorSortKey(a).localeCompare(authorSortKey(b)))
       .map(([author, list]) => ({ author, books: list.sort((x, y) => titleKey(x.title).localeCompare(titleKey(y.title))) }));
-  }, [category, q]);
+  }, [category, q, audioOnly]);
   const books = groups.flatMap((g) => g.books);
 
   return (
@@ -122,7 +124,8 @@ export default function LibraryScreen() {
       <Section title={`Books (${catalog.length})`}>
         <Field value={q} onChangeText={setQ} placeholder="Search titles and authors" autoCorrect={false} />
         <Row wrap style={{ marginBottom: space.md }}>
-          <Chip label="All" selected={!category} onPress={() => setCategory(null)} />
+          <Chip label="All" selected={!category && !audioOnly} onPress={() => { setCategory(null); setAudioOnly(false); }} />
+          {catalog.some((b) => isAudioBook(b.id)) ? <Chip label="With audio" selected={audioOnly} onPress={() => setAudioOnly(!audioOnly)} /> : null}
           {categories.map((c) => (
             <Chip key={c} label={CATEGORY_LABELS[c] ?? c} selected={category === c} onPress={() => setCategory(category === c ? null : c)} />
           ))}
@@ -145,7 +148,7 @@ export default function LibraryScreen() {
                   <Txt variant="small">{b.author}{b.year ? ` · ${b.year}` : ''}</Txt>
                   <Txt variant="muted" numberOfLines={2} style={{ marginTop: 4, fontSize: 14 }}>{b.description}</Txt>
                   <Txt variant="small" style={{ marginTop: 4 }}>
-                    {b.chapters.length} {b.category === 'sermons' ? 'sermons' : 'chapters'} · about {Math.round(readingMinutes(b.words) / 60) || '<1'} hr
+                    {b.chapters.length} {b.category === 'sermons' ? 'sermons' : 'chapters'} · about {Math.round(readingMinutes(b.words) / 60) || '<1'} hr{isAudioBook(b.id) ? ' · read aloud' : ''}
                   </Txt>
                 </View>
               </Card>

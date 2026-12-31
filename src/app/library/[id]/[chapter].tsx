@@ -1,14 +1,16 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { router, Stack, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 
 import { Blocks } from '@/components/reader/Blocks';
 import { useParagraphNotes } from '@/components/reader/ParagraphNotes';
+import { BAR_ROOM, useListening } from '@/components/reader/ReadAloud';
 import { ReaderSettings } from '@/components/reader/ReaderSettings';
-import { Empty, Icon } from '@/components/ui';
+import { Empty, Icon, Row } from '@/components/ui';
 import { RemoteGate } from '@/components/RemoteGate';
 import { bookSource, getCatalogEntry, useBook, useBookProgress } from '@/lib/library';
 import type { NoteLocation } from '@/lib/notes';
+import { setReadAloudAdvance, type Reading } from '@/lib/readAloud';
 import { fonts, radius, space, useReaderTheme, useTheme } from '@/lib/theme';
 
 export default function ChapterReader() {
@@ -33,6 +35,19 @@ function Reader({ retry }: { retry: () => void }) {
 
   const ch = book?.chapters[chapter];
 
+  const reading = useMemo<Reading>(() => ({ kind: 'book', id, chapter }), [id, chapter]);
+  const listening = useListening(reading, scrollRef);
+  const { play } = listening;
+  // When the reading moves on to the next chapter, the page turns with it (if it was showing it).
+  useFocusEffect(
+    useCallback(() => {
+      setReadAloudAdvance((from, to) => {
+        if (from.kind === 'book' && to.kind === 'book' && from.id === id && from.chapter === chapter) router.replace({ pathname: '/library/[id]/[chapter]', params: { id, chapter: String(to.chapter) } });
+      });
+      return () => setReadAloudAdvance(null);
+    }, [id, chapter]),
+  );
+
   const notes = useParagraphNotes({
     blocks: ch?.blocks,
     match: useCallback((loc: NoteLocation) => loc.type === 'book' && loc.bookId === id && loc.chapter === chapter, [id, chapter]),
@@ -40,6 +55,8 @@ function Reader({ retry }: { retry: () => void }) {
     citation: `— ${book?.author ?? ''}, ${book?.title ?? ''}`,
     scrollRef,
     initialBlock,
+    onListen: play ? (block) => play({ block }) : null,
+    lift: listening.open ? 116 : 0,
   });
 
   // Restore where the reader left off in this chapter.
@@ -71,16 +88,21 @@ function Reader({ retry }: { retry: () => void }) {
         options={{
           title: book.title,
           headerRight: () => (
-            <Pressable onPress={() => setSettings(true)} style={{ padding: 6 }} accessibilityLabel="Reading settings">
-              <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: app.primary }}>Aa</Text>
-            </Pressable>
+            <Row gap={0}>
+              {listening.button}
+              <Pressable onPress={() => setSettings(true)} style={{ padding: 6 }} accessibilityLabel="Reading settings">
+                <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: app.primary }}>Aa</Text>
+              </Pressable>
+            </Row>
           ),
         }}
       />
       <ScrollView
         ref={scrollRef}
         scrollEventThrottle={250}
+        onLayout={listening.onLayout}
         onScroll={(e) => {
+          listening.onScroll(e);
           const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
           const max = Math.max(1, contentSize.height - layoutMeasurement.height);
           setPct(Math.min(1, contentOffset.y / max));
@@ -90,13 +112,13 @@ function Reader({ retry }: { retry: () => void }) {
             setProgress((all) => ({ ...all, [id]: { chapter, offset: contentOffset.y, updatedAt: new Date().toISOString() } }));
           }
         }}
-        contentContainerStyle={styles.page}>
+        contentContainerStyle={[styles.page, listening.open ? { paddingBottom: BAR_ROOM } : null]}>
         <View style={styles.column}>
           <Text style={[styles.kicker, { color: colors.muted }]}>{book.author}</Text>
           <Text style={[styles.title, { color: colors.text, fontSize: fontSize * 1.45, lineHeight: fontSize * 1.9 }]}>{ch.title}</Text>
           <View style={[styles.rule, { backgroundColor: colors.verseNum }]} />
-          <View onLayout={notes.onContainerLayout}>
-            <Blocks blocks={ch.blocks} {...notes.blockProps} />
+          <View onLayout={(e) => { notes.onContainerLayout(e); listening.onContainerLayout(e); }}>
+            <Blocks blocks={ch.blocks} {...notes.blockProps} reading={listening.block} onBlockLayout={(i, y, h) => { notes.blockProps.onBlockLayout(i, y); listening.onBlockLayout(i, y, h); }} />
           </View>
           <View style={styles.nav}>
             {chapter > 0 ? (
@@ -124,6 +146,7 @@ function Reader({ retry }: { retry: () => void }) {
           {chapter + 1} of {total} · {Math.round(((chapter + pct) / total) * 100)}%
         </Text>
       </Pressable>
+      {listening.bar(58)}
       {notes.overlay}
       <ReaderSettings visible={settings} onClose={() => setSettings(false)} />
     </View>

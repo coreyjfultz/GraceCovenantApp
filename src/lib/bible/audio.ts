@@ -1,6 +1,7 @@
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer, type AudioStatus } from 'expo-audio';
 import { useSyncExternalStore } from 'react';
 
+import { listenAlone, type SleepTimer } from '../listening';
 import { contentUrl } from '../remote';
 import { adjacentChapter, getBook } from './books';
 import { getNasbRecording, isTranslationAvailable, type TranslationId } from './source';
@@ -14,10 +15,6 @@ import { getNasbRecording, isTranslationAvailable, type TranslationId } from './
 const list: { voice: string; folder: string; chapters: Record<string, [file: string, seconds: number, starts: number[]]> } = require('../../../content/bible/audio/kjv-lewis.json');
 
 export const BIBLE_VOICE = list.voice;
-export const AUDIO_SPEEDS = [0.8, 0.9, 1, 1.1, 1.25, 1.5];
-/** Minutes, or 'chapter' to stop at the end of the chapter. */
-export type SleepTimer = null | 15 | 30 | 60 | 'chapter';
-export const SLEEP_CHOICES: SleepTimer[] = [null, 15, 30, 60, 'chapter'];
 
 export type BibleAudioState = {
   /** The chapter the player has (null when it is closed). */
@@ -181,6 +178,7 @@ function finished() {
 
 /** Load a chapter, at a verse or (coming back to it) at a time in seconds. */
 async function load(translation: TranslationId, book: string, chapter: number, verse: number, play: boolean, time?: number) {
+  listenAlone('bible', bibleAudio.close);
   const n = ++loads;
   let r = ready(translation, book, chapter);
   if (!r) {
