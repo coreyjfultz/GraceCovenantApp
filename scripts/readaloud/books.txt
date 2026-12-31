@@ -1,0 +1,28 @@
+# Library books read aloud by "Lewis" (docs/READ_ALOUD.md). One id per line. To add a book, add its
+# id, run the "Read aloud" workflow, and collect and publish the recordings.
+# Not books used by permission (their permission is for the text), nor ones full of Greek or
+# 17th-century spelling, which the voice reads badly.
+all-of-grace
+all-things-for-good
+art-of-divine-contentment
+belgic-confession
+body-of-divinity
+bounds-power-through-prayer
+bunyan-come-and-welcome
+call-to-the-unconverted
+canons-of-dort
+first-london-baptist-confession-1644
+grace-abounding
+heidelberg-catechism
+keachs-catechism
+london-baptist-confession-1689
+mortification-of-sin
+pilgrims-progress
+precious-remedies
+ryle-holiness
+sibbes-bruised-reed
+spurgeon-around-the-wicket-gate
+spurgeon-puritan-catechism
+watson-heaven-taken-by-storm
+westminster-confession
+westminster-shorter-catechism
