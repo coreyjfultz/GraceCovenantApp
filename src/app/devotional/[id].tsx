@@ -81,8 +81,8 @@ export default function DevotionalScreen() {
           <Row style={{ justifyContent: 'space-between' }}>
             <IconButton name="chevron-back" label="Previous day" color={colors.text} onPress={() => shift(-1)} />
             <View style={{ alignItems: 'center', flex: 1 }}>
-              <Text style={{ fontFamily: fonts.serif, color: colors.muted, letterSpacing: 1.5, fontSize: 12, textTransform: 'uppercase' }}>{meta.title}</Text>
-              <Text style={{ fontFamily: fonts.serif, color: colors.text, fontSize: 22, fontWeight: '600', marginTop: 2 }}>{formatLongDate(date)}</Text>
+              <Text style={{ fontFamily: fonts.serif, color: colors.muted, letterSpacing: 1.5, fontSize: 12, textTransform: 'uppercase', textAlign: 'center' }}>{meta.title}</Text>
+              <Text style={{ fontFamily: fonts.serif, color: colors.text, fontSize: 22, fontWeight: '600', marginTop: 2, textAlign: 'center' }}>{formatLongDate(date)}</Text>
             </View>
             <IconButton name="chevron-forward" label="Next day" color={colors.text} onPress={() => shift(1)} />
           </Row>

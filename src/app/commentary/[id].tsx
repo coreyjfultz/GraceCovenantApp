@@ -238,7 +238,7 @@ function ChapterView({
             <Pressable onPress={() => setPicker((p) => !p)} style={{ alignItems: 'center', flex: 1 }} accessibilityLabel="Choose chapter">
               <Text style={[styles.kicker, { color: colors.muted }]}>{getCommentary(id)?.author}</Text>
               <Row gap={4}>
-                <Text style={[styles.title, { color: colors.text }]}>{name}</Text>
+                <Text style={[styles.title, { color: colors.text, flexShrink: 1, textAlign: 'center' }]}>{name}</Text>
                 <Icon name={picker ? 'chevron-up' : 'chevron-down'} size={16} color={colors.muted} />
               </Row>
             </Pressable>

@@ -32,7 +32,7 @@ export function Stepper({ label, onStep, canNext = true }: { label: string; onSt
   return (
     <Row style={{ justifyContent: 'center' }}>
       <IconButton name="chevron-back" label="Earlier" onPress={() => onStep(-1)} />
-      <Txt variant="h2" style={{ minWidth: 170, textAlign: 'center' }}>{label}</Txt>
+      <Txt variant="h2" style={{ minWidth: 170, flexShrink: 1, textAlign: 'center' }}>{label}</Txt>
       <IconButton name="chevron-forward" label="Later" color={canNext ? colors.text : colors.border} onPress={canNext ? () => onStep(1) : undefined} />
     </Row>
   );

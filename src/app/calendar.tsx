@@ -43,7 +43,7 @@ export default function CalendarScreen() {
       <Card style={{ padding: space.md }}>
         <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
           <IconButton name="chevron-back" label="Previous month" onPress={() => shift(-1)} />
-          <Txt variant="h2">{MONTHS[month.getMonth()]} {month.getFullYear()}</Txt>
+          <Txt variant="h2" style={{ flex: 1, textAlign: 'center' }}>{MONTHS[month.getMonth()]} {month.getFullYear()}</Txt>
           <IconButton name="chevron-forward" label="Next month" onPress={() => shift(1)} />
         </Row>
         <View style={styles.week}>

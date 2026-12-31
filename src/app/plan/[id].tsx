@@ -55,9 +55,10 @@ export default function PlanScreen() {
       <Stack.Screen options={{ title: plan.title.replace(' Bible Reading Calendar', '') }} />
       <Row style={{ justifyContent: 'space-between' }}>
         <IconButton name="chevron-back" label="Previous day" onPress={() => shift(-1)} />
-        <View style={{ alignItems: 'center' }}>
+        {/* Between the arrows, never pushing them off: a long date ("Wednesday, September 30") goes onto a second line. */}
+        <View style={{ flex: 1, minWidth: 0, alignItems: 'center' }}>
           <Txt variant="label">{isToday ? 'Today' : `Day ${day.day}`}</Txt>
-          <Txt variant="title">{formatLongDate(date)}</Txt>
+          <Txt variant="title" style={{ textAlign: 'center' }}>{formatLongDate(date)}</Txt>
         </View>
         <IconButton name="chevron-forward" label="Next day" onPress={() => shift(1)} />
       </Row>
