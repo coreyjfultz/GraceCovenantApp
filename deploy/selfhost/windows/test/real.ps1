@@ -24,7 +24,7 @@ function Invoke-AsOwner([string]$code) {
 Invoke-AsOwner "& '$vbox' --version; & '$vbox' createvm --name 'Church App Server' --ostype Ubuntu_64 --basefolder C:\VMs --register; & '$vbox' modifyvm 'Church App Server' --memory 256 --vram 16 --nic1 none; & '$vbox' startvm 'Church App Server' --type headless; & '$vbox' list runningvms"
 
 Write-Host '--- Install, with an app address that never answers'
-& $watch -Install -Credential $who -Url http://127.0.0.1:9/ -Address 127.0.0.1
+& $watch -Install -Credential $who -Url http://127.0.0.1:9/ -Address 192.0.2.1
 if (-not (Get-Process VBoxHeadless -ErrorAction SilentlyContinue)) {
   # GitHub's Windows machines may not be able to run a VM inside themselves. real-linux.sh tries the restart.
   Get-ChildItem 'C:\VMs\Church App Server\Logs\VBox.log' | Select-String 'NEM|HM:|WHv' | Select-Object -Last 25 | ForEach-Object Line
@@ -39,7 +39,7 @@ Write-Host "VM process before: $before"
 
 Write-Host '--- As if it had been down for 11 minutes'
 $now = [int64]((Get-Date).ToUniversalTime() - [datetime]'1970-01-01').TotalSeconds
-@{ failing = $now - 700; fails = 5; checked = $now; address = '127.0.0.1'; looked = $now; restarts = @(); told = '' } | ConvertTo-Json | Set-Content C:\VMs\watch\state.json
+@{ failing = $now - 700; fails = 5; checked = $now; address = '192.0.2.1'; looked = $now; restarts = @(); told = '' } | ConvertTo-Json | Set-Content C:\VMs\watch\state.json
 Start-ScheduledTask 'Church app server watch'
 for ($i = 0; $i -lt 100 -and -not ((Get-Content C:\VMs\watch\log.txt -ErrorAction SilentlyContinue) -match 'started again|would NOT'); $i++) { Start-Sleep 3 }
 Start-Sleep 20
