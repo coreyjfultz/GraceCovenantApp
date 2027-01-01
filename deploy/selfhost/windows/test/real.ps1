@@ -41,7 +41,7 @@ Write-Host '--- As if it had been down for 11 minutes'
 $now = [int64]((Get-Date).ToUniversalTime() - [datetime]'1970-01-01').TotalSeconds
 @{ failing = $now - 700; fails = 5; checked = $now; address = '127.0.0.1'; looked = $now; restarts = @(); told = '' } | ConvertTo-Json | Set-Content C:\VMs\watch\state.json
 Start-ScheduledTask 'Church app server watch'
-for ($i = 0; $i -lt 100 -and -not (Select-String 'started again|would NOT' C:\VMs\watch\log.txt -Quiet); $i++) { Start-Sleep 3 }
+for ($i = 0; $i -lt 100 -and -not ((Get-Content C:\VMs\watch\log.txt -ErrorAction SilentlyContinue) -match 'started again|would NOT'); $i++) { Start-Sleep 3 }
 Start-Sleep 20
 Get-Content C:\VMs\watch\log.txt, C:\VMs\watch\status.txt
 Get-ChildItem C:\VMs\watch -Recurse -File | Format-Table Length, FullName -AutoSize | Out-String -Width 200

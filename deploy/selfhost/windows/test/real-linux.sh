@@ -13,10 +13,14 @@ VBoxManage --version
 iso=$(curl -fsS https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/latest-releases.yaml | grep -o 'alpine-virt-[0-9.]*-x86_64.iso' | head -1)
 curl -fsSo /tmp/alpine.iso "https://dl-cdn.alpinelinux.org/alpine/latest-stable/releases/x86_64/$iso"
 
-try() { # name, word expected in the log, seconds to let it boot
+try() { # name, word expected in the log, seconds to let it boot, something to type there
   local vm=$1 want=$2 folder="/tmp/watch $1" now before after
   VBoxManage startvm "$vm" --type headless
   sleep "$3"
+  if [ -n "${4:-}" ]; then # sign in to Alpine and have it listen for the power button
+    VBoxManage controlvm "$vm" keyboardputstring root; VBoxManage controlvm "$vm" keyboardputscancode 1c 9c; sleep 4
+    VBoxManage controlvm "$vm" keyboardputstring "$4"; VBoxManage controlvm "$vm" keyboardputscancode 1c 9c; sleep 4
+  fi
   before=$(VBoxManage showvminfo "$vm" --machinereadable | grep VMStateChangeTime)
   mkdir -p "$folder"; now=$(date +%s)
   echo "{\"failing\":$((now - 700)),\"fails\":5,\"checked\":$now,\"address\":\"127.0.0.1\",\"looked\":$now,\"restarts\":[],\"told\":\"\"}" > "$folder/state.json"
@@ -36,5 +40,5 @@ done
 VBoxManage storagectl 'Healthy server' --name IDE --add ide
 VBoxManage storageattach 'Healthy server' --storagectl IDE --port 0 --device 0 --type dvddrive --medium /tmp/alpine.iso
 try 'Frozen server' FROZEN 10
-try 'Healthy server' ALIVE 75
+try 'Healthy server' ALIVE 60 'modprobe button; modprobe evdev; rc-service acpid restart || acpid'
 echo 'All good.'
