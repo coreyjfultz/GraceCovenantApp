@@ -121,7 +121,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: grace-covenant-android${{ inputs.demo && '-demo' || '' }}${{ inputs.full_library && '-offline' || '' }}${{ inputs.store && '-play' || '' }}
-          path: out/*.a?b
+          path: |
+            out/*.apk
+            out/*.aab
           if-no-files-found: error
 
       - name: Attach to the release
