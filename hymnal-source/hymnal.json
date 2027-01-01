@@ -8403,11 +8403,11 @@
   "scripture_ref": "John 1:14",
   "meter": "Irregular",
   "words": "W. Vernon Higham (1926–2016)",
-  "midi": null,
-  "tune": null,
-  "music": null,
-  "music_status": "no tune yet",
-  "permission_pending": true,
+  "midi": "midi/H117.mid",
+  "tune": "CRUGYBAR",
+  "music": "Moliant Seion, 1883",
+  "music_status": "engraved for the Music Edition",
+  "permission_pending": false,
   "notes": [],
   "stanzas": [
    {
@@ -12340,7 +12340,7 @@
   "meter": "8.7.8.7 D",
   "words": "William Rees; tr. William Edwards",
   "midi": "midi/H195.mid",
-  "tune": null,
+  "tune": "DIM OND IESU",
   "music": "Robert Lowry",
   "music_status": "engraved for the Music Edition",
   "permission_pending": false,
@@ -18472,7 +18472,7 @@
   "tune": null,
   "music": "Morris Eddie Evans",
   "music_status": "engraved for the Music Edition",
-  "permission_pending": true,
+  "permission_pending": false,
   "notes": [],
   "stanzas": [
    {
@@ -19673,10 +19673,10 @@
   "scripture_ref": "John 19:30",
   "meter": "7 7 7 7 and refrain",
   "words": "James Proctor (1822–after 1900)",
-  "midi": null,
-  "tune": null,
-  "music": null,
-  "music_status": "no tune yet",
+  "midi": "midi/H317.mid",
+  "tune": "FISHERMAN’S WHARF",
+  "music": "Ira D. Sankey (1840–1908)",
+  "music_status": "engraved for the Music Edition",
   "permission_pending": false,
   "notes": [],
   "stanzas": [
@@ -20543,10 +20543,10 @@
   "scripture_ref": "Titus 2:11",
   "meter": "Irregular and refrain",
   "words": "Richard Burdsall (1735–1824); text adapted in early hymnals",
-  "midi": null,
-  "tune": null,
-  "music": null,
-  "music_status": "no tune yet",
+  "midi": "midi/H344.mid",
+  "tune": "THE VOICE OF FREE GRACE",
+  "music": "William McDonald (1820–1901)",
+  "music_status": "engraved for the Music Edition",
   "permission_pending": false,
   "notes": [],
   "stanzas": [
@@ -20584,6 +20584,13 @@
      "With our harps in our hands we’ll praise Him evermore;",
      "We’ll range the blest fields on the bank of the river,",
      "And sing Hallelujah for ever and ever."
+    ]
+   },
+   {
+    "label": "Refrain",
+    "lines": [
+     "Hallelujah to the Lamb, who has purchased our pardon!",
+     "We will praise Him again when we pass over Jordan."
     ]
    }
   ]
@@ -21397,11 +21404,11 @@
   "scripture_ref": "Hebrews 3:7",
   "meter": "Irregular",
   "words": "W. Vernon Higham (1926–2016)",
-  "midi": null,
-  "tune": null,
-  "music": null,
-  "music_status": "no tune yet",
-  "permission_pending": true,
+  "midi": "midi/H347.mid",
+  "tune": "DIM OND IESU",
+  "music": "Robert Lowry (1826–1899)",
+  "music_status": "engraved for the Music Edition",
+  "permission_pending": false,
   "notes": [],
   "stanzas": [
    {
@@ -21519,7 +21526,7 @@
     "label": "4",
     "lines": [
      "O all-embracing Mercy,",
-     "O everopen Door,",
+     "O ever-open Door,",
      "What should we do without Thee",
      "When heart and eye run o’er?",
      "When all things seem against us,",
@@ -22364,7 +22371,7 @@
   "tune": "Missionary Hymn",
   "music": "Lowell Mason",
   "music_status": "engraved for the Music Edition",
-  "permission_pending": true,
+  "permission_pending": false,
   "notes": [],
   "stanzas": [
    {
@@ -22389,7 +22396,7 @@
      "O do not pass me by.",
      "I now confess my failure,",
      "From birth unto the grave,",
-     "My plaintive cry is ‘Failure”.",
+     "My plaintive cry is ‘Failure’.",
      "No peace for this poor slave."
     ]
    },
@@ -22983,7 +22990,7 @@
   "tune": null,
   "music": "Matthew William Davies",
   "music_status": "engraved for the Music Edition",
-  "permission_pending": true,
+  "permission_pending": false,
   "notes": [],
   "stanzas": [
    {
@@ -31251,7 +31258,7 @@
     "label": "3",
     "lines": [
      "E’en today I hear sweet music,",
-     "Praises of a bloodfreed throng;",
+     "Praises of a blood-freed throng;",
      "Full deliv’rance, glorious freedom,",
      "Are their themes for endless song;",
      "Whiter than the snow their raiment,",
@@ -33063,10 +33070,10 @@
   "scripture_ref": "Psalm 141:3",
   "meter": "Irregular",
   "words": "Sarum Primer (1514); traditional",
-  "midi": null,
-  "tune": null,
-  "music": null,
-  "music_status": "no tune yet",
+  "midi": "midi/H535.mid",
+  "tune": "God Be in My Head",
+  "music": "H. Walford Davies, 1910",
+  "music_status": "engraved for the Music Edition",
   "permission_pending": false,
   "notes": [],
   "stanzas": [

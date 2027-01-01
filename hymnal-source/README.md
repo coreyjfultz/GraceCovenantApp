@@ -1,12 +1,12 @@
 # GCC Hymnal source for the app
 
-Exported 2026-12-22 from the hymnal build (`Build/music/app_export.py` in the hymnal project). The words are the
+Exported 2027-01-01 from the hymnal build (`Build/music/app_export.py` in the hymnal project). The words are the
 text edition's (with every editorial fix applied). The music is what the Music Edition prints.
 
 | File | What it is |
 |---|---|
 | `hymnal.json` | All 539 hymns and 184 psalm entries, in book order, with the words and the details for each. Start here. |
-| `midi/H<no>.mid`, `midi/P<key>.mid` | One pass through each tune (703 files). |
+| `midi/H<no>.mid`, `midi/P<key>.mid` | One pass through each tune (708 files). |
 | `timing.json` | For each MIDI: its tempo and passes, and the beat where each sung line starts. |
 | `hymns_master.json`, `psalter.json` | Copies of the text edition's own data files, for reference. `hymnal.json` already contains everything in them. |
 
@@ -98,16 +98,17 @@ This is an object keyed by `id`:
   - `"as stanza 1"`: the line isn't under the music itself, so it is timed the same as stanza 1's line in that place. This covers psalm verses printed below the music, and a refrain printed once.
   - `"notes left without words"` and `"... (approximate)"`: the music has no words for these notes, so the line was placed on those notes by its syllable count. "Approximate" means the count didn't match exactly.
 
-## Hymns without MIDI (20)
+## Hymns without MIDI (15)
 
 These hymns have `midi: null` and no timing. All their words are still in `hymnal.json`.
 
-- **No tune yet (7):** 117, 301, 317, 325, 344, 347, 535.
+- **No tune yet (2):** 301, 325.
 - **Printed in the Music Edition, but no MIDI made yet (13):** 44, 141, 149, 161, 168, 233, 267, 364, 391, 419, 424, 462, 484.
 
 ## Other things to know
 
-- **Permission pending (10):** 39, 40, 117, 157, 301, 303, 347, 356, 371, 500. These have `permission_pending: true`, and permission from the copyright holders is still needed. Corey decided to include them in the app.
+- **Permission pending (5):** 39, 40, 157, 301, 500. These have `permission_pending: true`, and permission from the copyright holders is still needed. Corey decided to include them in the app.
+- **Higham hymns (5):** 117, 303, 347, 356, 371 are used by permission of the W. V. Higham Trust (2026-12-28), so `permission_pending` is false.
 - **Provisional tunes:** many tunes are picked by metre and are waiting for the music director's review. This includes every Psalter tune. A tune or MIDI may change after that review.
 - **Refrains:** every refrain is now timed from its words under the music. These were fixed on 2026-12-07: #104, #121, #143, #159, #164, #171, #214, #313, #318, #366, #372, #417, #482 and #498.
 - **#482 refrain** (2026-12-07): it now has its usual six lines in both printed editions and in `hymnal.json` (four lines were added).
