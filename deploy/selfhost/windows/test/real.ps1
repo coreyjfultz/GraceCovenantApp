@@ -25,6 +25,15 @@ Invoke-AsOwner "& '$vbox' --version; & '$vbox' createvm --name 'Church App Serve
 
 Write-Host '--- Install, with an app address that never answers'
 & $watch -Install -Credential $who -Url http://127.0.0.1:9/ -Address 127.0.0.1
+if (-not (Get-Process VBoxHeadless -ErrorAction SilentlyContinue)) {
+  # GitHub's Windows machines may not be able to run a VM inside themselves. real-linux.sh tries the restart.
+  Get-ChildItem 'C:\VMs\Church App Server\Logs\VBox.log' | Select-String 'NEM|HM:|WHv' | Select-Object -Last 25 | ForEach-Object Line
+  $seen = Get-Content C:\VMs\watch\status.txt -Raw
+  & $watch -Remove
+  if ($seen -notmatch 'The VM is off') { throw "It couldn't see the VM: $seen" }
+  Write-Host '::warning::VirtualBox could not run a VM here. Checked only: setting it up, its background task, and seeing the VM from the other account.'
+  exit 0
+}
 $before = Get-Process VBoxHeadless | Select-Object -First 1 -ExpandProperty Id
 Write-Host "VM process before: $before"
 

@@ -20,7 +20,7 @@ async function scene(name, set, check) {
   await new Promise((r) => web.listen(0, '127.0.0.1', r)); await new Promise((r) => ssh.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${web.address().port}`, port = ssh.address().port;
   if (!o.ssh) await new Promise((r) => ssh.close(r));
-  if (o.state) fs.writeFileSync(path.join(folder, 'state.json'), JSON.stringify({ failing: 0, fails: 0, checked: now() - 120, address: '127.0.0.1', looked: now() - 120, restarts: [], told: '', ...o.state }));
+  if (o.state) fs.writeFileSync(path.join(folder, 'state.json'), JSON.stringify({ failing: 0, fails: 0, checked: -120, address: '127.0.0.1', looked: -120, restarts: [], told: '', ...o.state }, (k, v) => (typeof v === 'number' && v < 0 ? now() + v : v)));
   let out = '';
   for (let i = 0; i < o.runs; i++) await new Promise((done) => {
     const p = spawn(shell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', script, '-Url', base + '/app', '-Internet', base + '/net', '-Address', '127.0.0.1', '-Port', port, '-Folder', folder, '-VBoxManage', vbox, '-ShutdownSeconds', '4'], { env: { ...process.env, VBOX_FAKE: file } });
@@ -36,7 +36,7 @@ async function scene(name, set, check) {
   if (wrong.length) { bad++; console.log('     ', wrong.join('; '), '\n', JSON.stringify(r, null, 1)); }
   fs.rmSync(dir, { recursive: true, force: true });
 }
-const down = { app: 530, ssh: false }, tenMinutes = { failing: now() - 700, fails: 5 };
+const down = { app: 530, ssh: false }, tenMinutes = { failing: -700, fails: 5 }; // times: seconds from when the scene starts
 const untouched = { 'the VM was touched': (r) => r.did.length === 0 && !r.saved.length };
 const off = (r) => r.did.includes('controlvm poweroff'), started = (r) => r.did.includes('startvm --type') && r.vm.state === 'running';
 
@@ -55,13 +55,13 @@ const scenes = [
   ['paused', { ...down, state: tenMinutes, vm: { state: 'paused' } }, { resumed: (r) => r.vm.state === 'running' && !off(r) && /paused/.test(r.log) }],
   ['shut down by someone', { ...down, state: tenMinutes, vm: { state: 'poweroff' } }, { ...untouched, said: (r) => /left off/.test(r.log) }],
   ['no internet', { ...down, internet: 0, state: tenMinutes }, { ...untouched, reset: (r) => r.state.fails === 0 }],
-  ['app down but the server answers (a backup, say)', { app: 503, state: { failing: now() - 7200, fails: 60 } }, { ...untouched, said: (r) => /Ubuntu is alive/.test(r.log) }],
+  ['app down but the server answers (a backup, say)', { app: 503, state: { failing: -7200, fails: 60 } }, { ...untouched, said: (r) => /Ubuntu is alive/.test(r.log) }],
   ['never seen on the church network: waits', { ...down, state: { ...tenMinutes, address: '' } }, untouched],
-  ['never seen on the church network: an hour', { ...down, state: { fails: 31, failing: now() - 3700, address: '' } }, { started }],
-  ['restarted 20 minutes ago', { ...down, state: { ...tenMinutes, restarts: [now() - 1200] } }, untouched],
-  ['restarted 3 times today', { ...down, state: { ...tenMinutes, restarts: [now() - 20000, now() - 10000, now() - 5000] } }, { ...untouched, said: (r) => /Someone needs to look/.test(r.log) }],
-  ['restarted 3 times, one of them yesterday', { ...down, state: { ...tenMinutes, restarts: [now() - 90000, now() - 10000, now() - 5000] } }, { started, kept: (r) => r.state.restarts.length === 3 }],
-  ['the computer has been asleep', { ...down, state: { ...tenMinutes, checked: now() - 5000 } }, { ...untouched, again: (r) => r.state.fails === 1 }],
+  ['never seen on the church network: an hour', { ...down, state: { fails: 31, failing: -3700, address: '' } }, { started }],
+  ['restarted 20 minutes ago', { ...down, state: { ...tenMinutes, restarts: [-1200] } }, untouched],
+  ['restarted 3 times today', { ...down, state: { ...tenMinutes, restarts: [-20000, -10000, -5000] } }, { ...untouched, said: (r) => /Someone needs to look/.test(r.log) }],
+  ['restarted 3 times, one of them yesterday', { ...down, state: { ...tenMinutes, restarts: [-90000, -10000, -5000] } }, { started, kept: (r) => r.state.restarts.length === 3 }],
+  ['the computer has been asleep', { ...down, state: { ...tenMinutes, checked: -5000 } }, { ...untouched, again: (r) => r.state.fails === 1 }],
   ['back again', { state: tenMinutes }, { ...untouched, said: (r) => /answers again, 1[12] minutes/.test(r.log) && r.state.fails === 0 }],
 ];
 (async () => {
