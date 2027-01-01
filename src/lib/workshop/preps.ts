@@ -232,6 +232,8 @@ const pulledKey = (uid: string) => `preps-pulled:${uid}`;
 const toRecord = ({ dirty: _d, ...p }: Prep): PrepRecord => p as PrepRecord;
 
 let syncing: Promise<void> | null = null;
+/** Asked for while one was running, perhaps after it had looked for changes: go round once more. */
+let again = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 export function scheduleSync(uid: string | null | undefined, delay = 2000) {
@@ -242,7 +244,10 @@ export function scheduleSync(uid: string | null | undefined, delay = 2000) {
 
 export function syncPreps(uid: string): Promise<void> {
   if (api.mode !== 'supabase') return Promise.resolve();
-  if (syncing) return syncing;
+  if (syncing) {
+    again = true;
+    return syncing;
+  }
   syncing = (async () => {
     const key = storeKey(uid);
     const local = await readStored<Store>(key, {});
@@ -273,20 +278,24 @@ export function syncPreps(uid: string): Promise<void> {
     })
     .finally(() => {
       syncing = null;
+      if (again) {
+        again = false;
+        void syncPreps(uid);
+      }
     });
   return syncing;
 }
 
 /** Keeps preparations in sync while the Workshop is open. */
 export function usePrepSync() {
-  const { profile, isPastor } = useSession();
+  const { profile, isPastor, online } = useSession();
   const uid = isPastor ? profile?.id : undefined;
   useEffect(() => {
     if (!uid) return;
-    syncPreps(uid);
+    if (online) syncPreps(uid);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && syncPreps(uid));
     return () => sub.remove();
-  }, [uid]);
+  }, [uid, online]);
 }
 
 export function usePreps() {

@@ -8,6 +8,11 @@ export function invalidate(...topics: Topic[]) {
   topics.forEach((t) => subs.get(t)?.forEach((f) => f()));
 }
 
+/** Tell every screen to reload: the server is answering again after a while without it. */
+export function invalidateAll() {
+  new Set([...subs.values()].flatMap((s) => [...s])).forEach((f) => f());
+}
+
 /** Load data with loading/error state; reloads when `deps` change or a topic is invalidated. */
 export function useAsync<T>(fn: () => Promise<T>, deps: unknown[], topics: Topic[] = []) {
   const [data, setData] = useState<T | undefined>(undefined);

@@ -106,10 +106,15 @@ onLocalWrite((key) => {
 });
 
 let syncing: Promise<void> | null = null;
+/** Asked for while one was running, perhaps after it had looked for changes: go round once more. */
+let again = false;
 
 export function syncMemberState(uid: string): Promise<void> {
   if (api.mode !== 'supabase') return Promise.resolve();
-  if (syncing) return syncing;
+  if (syncing) {
+    again = true;
+    return syncing;
+  }
   syncing = (async () => {
     await loadDirty();
     const joinedKey = `member-sync:joined:${uid}`;
@@ -162,18 +167,22 @@ export function syncMemberState(uid: string): Promise<void> {
     })
     .finally(() => {
       syncing = null;
+      if (again) {
+        again = false;
+        void syncMemberState(uid);
+      }
     });
   return syncing;
 }
 
 /** Keeps reading progress and settings in step while the app is open (mounted once at the root). */
 export function MemberSync() {
-  const { profile } = useSession();
+  const { profile, online } = useSession();
   const uid = profile?.id ?? null;
   useEffect(() => {
     current = uid;
     if (!uid) return;
-    syncMemberState(uid);
+    if (online) syncMemberState(uid);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && syncMemberState(uid));
     // A computer's browser or the Windows app: when the window comes back to the front.
     const onFocus = () => syncMemberState(uid);
@@ -185,6 +194,6 @@ export function MemberSync() {
       if (Platform.OS === 'web') window.removeEventListener('focus', onFocus);
       clearInterval(every);
     };
-  }, [uid]);
+  }, [uid, online]);
   return null;
 }

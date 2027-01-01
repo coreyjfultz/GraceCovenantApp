@@ -26,6 +26,8 @@ function fromRecord(r: PastoralRecord): PastoralItem {
 }
 
 let syncing: Promise<void> | null = null;
+/** Asked for while one was running, perhaps after it had looked for changes: go round once more. */
+let again = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function scheduleSync(uid: string | null | undefined, delay = 1500) {
@@ -36,7 +38,10 @@ function scheduleSync(uid: string | null | undefined, delay = 1500) {
 
 export function syncPastoral(uid: string): Promise<void> {
   if (api.mode !== 'supabase') return Promise.resolve();
-  if (syncing) return syncing;
+  if (syncing) {
+    again = true;
+    return syncing;
+  }
   syncing = (async () => {
     const key = storeKey(uid);
     const local = await readStored<Store>(key, {});
@@ -67,20 +72,24 @@ export function syncPastoral(uid: string): Promise<void> {
     })
     .finally(() => {
       syncing = null;
+      if (again) {
+        again = false;
+        void syncPastoral(uid);
+      }
     });
   return syncing;
 }
 
 /** Keeps the Pastor's Desk in sync while the app is open. */
 export function usePastoralSync() {
-  const { profile, isPastor } = useSession();
+  const { profile, isPastor, online } = useSession();
   const uid = isPastor ? profile?.id : undefined;
   useEffect(() => {
     if (!uid) return;
-    syncPastoral(uid);
+    if (online) syncPastoral(uid);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && syncPastoral(uid));
     return () => sub.remove();
-  }, [uid]);
+  }, [uid, online]);
 }
 
 const byName = (a: Person, b: Person) => sortKey(a.name).localeCompare(sortKey(b.name));

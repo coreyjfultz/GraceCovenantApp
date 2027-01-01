@@ -267,6 +267,7 @@ export function createDemoBackend(): Backend {
       await load();
       return signedIn ? { ...me() } : null;
     },
+    rememberedUser: async () => null,
     async signIn() {
       await load();
       signedIn = true;

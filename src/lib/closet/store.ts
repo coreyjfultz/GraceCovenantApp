@@ -27,6 +27,8 @@ function fromRecord(r: PrayerItemRecord): ClosetItem {
 }
 
 let syncing: Promise<void> | null = null;
+/** Asked for while one was running, perhaps after it had looked for changes: go round once more. */
+let again = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function scheduleSync(uid: string | null | undefined, delay = 1500) {
@@ -37,7 +39,10 @@ function scheduleSync(uid: string | null | undefined, delay = 1500) {
 
 export function syncCloset(uid: string): Promise<void> {
   if (api.mode !== 'supabase') return Promise.resolve();
-  if (syncing) return syncing;
+  if (syncing) {
+    again = true;
+    return syncing;
+  }
   syncing = (async () => {
     const key = storeKey(uid);
     // What was written before signing in joins this account. The settings take the account's id.
@@ -82,6 +87,10 @@ export function syncCloset(uid: string): Promise<void> {
     })
     .finally(() => {
       syncing = null;
+      if (again) {
+        again = false;
+        void syncCloset(uid);
+      }
     });
   return syncing;
 }
@@ -94,14 +103,14 @@ export function forgetClosetOnDevice(uid: string) {
 
 /** Keeps the prayer closet in sync while the app is open (mounted once at the root). */
 export function useClosetSync() {
-  const { profile } = useSession();
+  const { profile, online } = useSession();
   const uid = profile?.id;
   useEffect(() => {
     if (!uid) return;
-    syncCloset(uid);
+    if (online) syncCloset(uid);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && syncCloset(uid));
     return () => sub.remove();
-  }, [uid]);
+  }, [uid, online]);
 }
 
 export function useCloset() {

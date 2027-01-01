@@ -67,6 +67,8 @@ const pulledKey = (uid: string) => `studies-pulled:${uid}`;
 const toRecord = ({ dirty: _d, ...s }: Study): StudyRecord => s as StudyRecord;
 
 let syncing: Promise<void> | null = null;
+/** Asked for while one was running, perhaps after it had looked for changes: go round once more. */
+let again = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function scheduleSync(uid: string | null | undefined, delay = 1500) {
@@ -77,7 +79,10 @@ function scheduleSync(uid: string | null | undefined, delay = 1500) {
 
 export function syncStudies(uid: string): Promise<void> {
   if (api.mode !== 'supabase') return Promise.resolve();
-  if (syncing) return syncing;
+  if (syncing) {
+    again = true;
+    return syncing;
+  }
   syncing = (async () => {
     const key = storeKey(uid);
     // Studies begun before signing in join this account.
@@ -119,6 +124,10 @@ export function syncStudies(uid: string): Promise<void> {
     })
     .finally(() => {
       syncing = null;
+      if (again) {
+        again = false;
+        void syncStudies(uid);
+      }
     });
   return syncing;
 }
@@ -131,14 +140,14 @@ export function forgetStudiesOnDevice(uid: string) {
 
 /** Keeps studies in sync while the app is open (mounted once at the root). */
 export function StudiesSync() {
-  const { profile } = useSession();
+  const { profile, online } = useSession();
   const uid = profile?.id;
   useEffect(() => {
     if (!uid) return;
-    syncStudies(uid);
+    if (online) syncStudies(uid);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && syncStudies(uid));
     return () => sub.remove();
-  }, [uid]);
+  }, [uid, online]);
   return null;
 }
 

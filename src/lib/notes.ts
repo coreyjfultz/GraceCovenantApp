@@ -125,6 +125,8 @@ export function computeLinks(note: Note, sermon?: Sermon | null): NoteLink[] {
 
 const toRecord = ({ dirty: _d, ...n }: Note): NoteRecord => n as NoteRecord;
 let syncing: Promise<void> | null = null;
+/** Asked for while one was running, perhaps after it had looked for changes: go round once more. */
+let again = false;
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 export function scheduleSync(uid: string | null | undefined, delay = 1500) {
@@ -135,7 +137,10 @@ export function scheduleSync(uid: string | null | undefined, delay = 1500) {
 
 export function syncNotes(uid: string): Promise<void> {
   if (api.mode !== 'supabase') return Promise.resolve();
-  if (syncing) return syncing;
+  if (syncing) {
+    again = true;
+    return syncing;
+  }
   syncing = (async () => {
     const key = storeKey(uid);
     // Notes written before signing in join this account.
@@ -182,6 +187,10 @@ export function syncNotes(uid: string): Promise<void> {
     })
     .finally(() => {
       syncing = null;
+      if (again) {
+        again = false;
+        void syncNotes(uid);
+      }
       void syncPhotos(uid); // on its own, so a slow picture never holds up the words
     });
   return syncing;
@@ -198,14 +207,14 @@ export async function forgetNotesOnDevice(uid: string) {
 
 /** Keeps notes in sync while the app is open (mounted once at the root). */
 export function NotesSync() {
-  const { profile, loading } = useSession();
+  const { profile, loading, online } = useSession();
   const uid = profile?.id;
   useEffect(() => {
     if (!uid) return;
-    syncNotes(uid);
+    if (online) syncNotes(uid);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && syncNotes(uid));
     return () => sub.remove();
-  }, [uid]);
+  }, [uid, online]);
   useEffect(() => {
     if (api.mode === 'demo' && !loading) seedDemoNotes(storeKey(uid));
   }, [uid, loading]);

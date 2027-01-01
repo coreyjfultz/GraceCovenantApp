@@ -334,7 +334,10 @@ export interface Backend {
   readonly mode: 'demo' | 'supabase';
 
   // auth
+  /** Null when nobody is signed in; throws when the server doesn't answer. */
   currentProfile(): Promise<Profile | null>;
+  /** The id of whoever is signed in on this device, without asking the server. */
+  rememberedUser(): Promise<string | null>;
   signIn(email: string, password: string): Promise<void>;
   /** `guest`: signs up as a guest rather than a member waiting for approval. */
   signUp(email: string, password: string, fullName: string, guest?: boolean): Promise<{ needsConfirmation: boolean }>;

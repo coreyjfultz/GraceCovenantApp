@@ -16,10 +16,52 @@ const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 let client: SupabaseClient | null = null;
+
+/** Who is signed in on this device, from the sign-in saved here: known even while the server can't be reached. */
+async function rememberedUser(): Promise<string | null> {
+  try {
+    const saved = await AsyncStorage.getItem((client!.auth as unknown as { storageKey: string }).storageKey);
+    return (saved && JSON.parse(saved)?.user?.id) || null;
+  } catch {
+    return null;
+  }
+}
+
+const NO_ANSWER = 'The church’s server isn’t answering right now. Please try again in a moment.';
+
+/**
+ * Keeps people signed in while the server is down or starting up:
+ *  - Renewing a sign-in: only the sign-in service itself can end one. An error page from something in
+ *    front of it, or a "too many requests", counts as no answer, and the sign-in is kept.
+ *  - Everything else: when a sign-in can't be renewed, requests would go out as though nobody were signed
+ *    in, and get empty answers. They fail instead, so nothing on the device is mistaken for deleted.
+ */
+const churchFetch: typeof fetch = async (input, init) => {
+  const address = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  if (address.startsWith(`${url}/auth/v1/token`) && address.includes('grant_type=refresh_token')) {
+    const res = await fetch(input, init);
+    if (res.ok ? /json/.test(res.headers.get('content-type') ?? '') : await isRefusal(res)) return res;
+    throw new TypeError(NO_ANSWER);
+  }
+  if (/\/(rest|storage|functions)\/v1\//.test(address) && address.startsWith(url!)) {
+    const sent = new Headers(init?.headers).get('Authorization');
+    if ((!sent || sent === `Bearer ${anonKey}`) && (await rememberedUser())) throw new TypeError(NO_ANSWER);
+  }
+  return fetch(input, init);
+};
+
+/** The sign-in service's own "no", which always names its reason. */
+async function isRefusal(res: Response) {
+  if (res.status >= 500 || res.status === 429) return false;
+  const b = await res.clone().json().catch(() => null);
+  return typeof b?.error_code === 'string' || (typeof b?.code === 'string' && !!b.code) || b?.error === 'invalid_grant';
+}
+
 export function getSupabase() {
   if (!url || !anonKey) return null;
   if (!client) {
     client = createClient(url, anonKey, {
+      global: { fetch: churchFetch },
       auth: {
         storage: Platform.OS === 'web' && typeof window === 'undefined' ? undefined : AsyncStorage,
         autoRefreshToken: true,
@@ -51,7 +93,7 @@ async function withReminders(rows: any, save: (rows: any) => PromiseLike<{ data:
 export function createSupabaseBackend(sb: SupabaseClient): Backend {
   /** This device's push token, once registered. */
   let device: string | null = null;
-  const uid = async () => (await sb.auth.getSession()).data.session?.user.id ?? null;
+  const uid = async () => (await sb.auth.getSession()).data.session?.user.id ?? (await rememberedUser());
   const requireUid = async () => {
     const id = await uid();
     if (!id) throw new Error('Please sign in first.');
@@ -141,9 +183,10 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
     async currentProfile() {
       const id = await uid();
       if (!id) return null;
-      const { data } = await sb.from('profiles').select('*').eq('id', id).maybeSingle();
-      return (data as Profile) ?? null;
+      // Without an answer this throws: not hearing from the server isn't the same as being signed out.
+      return (check(await sb.from('profiles').select('*').eq('id', id).maybeSingle()) as Profile) ?? null;
     },
+    rememberedUser,
     async signIn(email, password) {
       check(await sb.auth.signInWithPassword({ email, password }));
     },
@@ -155,7 +198,8 @@ export function createSupabaseBackend(sb: SupabaseClient): Backend {
       // This phone's notifications were theirs (tasks, private messages): stop them.
       if (device) await sb.from('push_tokens').delete().eq('token', device).then(() => {}, () => {});
       device = null;
-      await sb.auth.signOut();
+      // With the server down, this device is still signed out.
+      if ((await sb.auth.signOut()).error) await sb.auth.signOut({ scope: 'local' });
     },
     async sendPasswordCode(email) {
       check(await sb.auth.resetPasswordForEmail(email));
