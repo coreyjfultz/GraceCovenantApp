@@ -21,14 +21,14 @@ export default function CalendarScreen() {
   const end = new Date(month.getFullYear(), month.getMonth() + 1, 0, 23, 59, 59);
   const { data } = useAsync(() => api.listEvents(start.toISOString(), end.toISOString()), [month.getTime()], ['events']);
 
-  const cells = useMemo(() => {
+  // Six weeks of seven days, each week a row of its own: seven cells of a seventh of the width each can
+  // round to more than the width on a phone, and Saturday then falls to the next line.
+  const weeks = useMemo(() => {
     const first = new Date(month);
     first.setDate(1 - first.getDay());
-    return Array.from({ length: 42 }, (_, i) => {
-      const d = new Date(first);
-      d.setDate(first.getDate() + i);
-      return d;
-    });
+    return Array.from({ length: 6 }, (_, w) =>
+      Array.from({ length: 7 }, (_, i) => new Date(first.getFullYear(), first.getMonth(), first.getDate() + w * 7 + i)),
+    );
   }, [month]);
 
   const eventsOn = (d: Date) => (data ?? []).filter((e) => sameDay(new Date(e.starts_at), d));
@@ -51,25 +51,27 @@ export default function CalendarScreen() {
             <Text key={i} style={[styles.dow, { color: colors.textMuted }]}>{d}</Text>
           ))}
         </View>
-        <View style={styles.grid}>
-          {cells.map((d) => {
-            const inMonth = d.getMonth() === month.getMonth();
-            const isSel = sameDay(d, selected);
-            const isToday = sameDay(d, new Date());
-            const n = eventsOn(d).length;
-            return (
-              <Pressable key={d.toISOString()} onPress={() => setSelected(d)} style={styles.cell} accessibilityLabel={formatLongDate(d)}>
-                <View style={[styles.day, isSel && { backgroundColor: colors.primary }, !isSel && isToday && { borderWidth: 1.5, borderColor: colors.primary }]}>
-                  <Text style={{ color: isSel ? colors.primaryText : inMonth ? colors.text : colors.textMuted + '88', fontWeight: isToday ? '700' : '400' }}>{d.getDate()}</Text>
-                </View>
-                <View style={styles.dots}>
-                  {servicesOn(d).length && inMonth ? <View style={[styles.dot, { backgroundColor: colors.textMuted + '77' }]} /> : null}
-                  {n ? <View style={[styles.dot, { backgroundColor: colors.accent }]} /> : null}
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
+        {weeks.map((week) => (
+          <View key={week[0].toISOString()} style={styles.week}>
+            {week.map((d) => {
+              const inMonth = d.getMonth() === month.getMonth();
+              const isSel = sameDay(d, selected);
+              const isToday = sameDay(d, new Date());
+              const n = eventsOn(d).length;
+              return (
+                <Pressable key={d.toISOString()} onPress={() => setSelected(d)} style={styles.cell} accessibilityLabel={formatLongDate(d)}>
+                  <View style={[styles.day, isSel && { backgroundColor: colors.primary }, !isSel && isToday && { borderWidth: 1.5, borderColor: colors.primary }]}>
+                    <Text style={{ color: isSel ? colors.primaryText : inMonth ? colors.text : colors.textMuted + '88', fontWeight: isToday ? '700' : '400' }}>{d.getDate()}</Text>
+                  </View>
+                  <View style={styles.dots}>
+                    {servicesOn(d).length && inMonth ? <View style={[styles.dot, { backgroundColor: colors.textMuted + '77' }]} /> : null}
+                    {n ? <View style={[styles.dot, { backgroundColor: colors.accent }]} /> : null}
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
         <Row style={{ justifyContent: 'center', marginTop: space.sm }} gap={space.lg}>
           <Row gap={4}><View style={[styles.dot, { backgroundColor: colors.textMuted + '77' }]} /><Txt variant="small">Weekly services</Txt></Row>
           <Row gap={4}><View style={[styles.dot, { backgroundColor: colors.accent }]} /><Txt variant="small">Events</Txt></Row>
@@ -102,8 +104,7 @@ export default function CalendarScreen() {
 const styles = StyleSheet.create({
   week: { flexDirection: 'row' },
   dow: { flex: 1, textAlign: 'center', fontSize: 12, fontWeight: '700', paddingVertical: 4 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 3 },
+  cell: { flex: 1, alignItems: 'center', paddingVertical: 3 },
   day: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   dots: { flexDirection: 'row', gap: 3, height: 6, marginTop: 2 },
   dot: { width: 6, height: 6, borderRadius: 3 },
