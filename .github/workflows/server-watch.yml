@@ -1,0 +1,24 @@
+# Tests deploy/selfhost/windows/server-watch.ps1, which restarts the church server's VM when it freezes.
+name: Server watch
+on:
+  push:
+    paths: ['deploy/selfhost/windows/**', '.github/workflows/server-watch.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node deploy/selfhost/windows/test/server-watch.test.cjs powershell
+  virtualbox:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - shell: powershell
+        run: choco install virtualbox -y --no-progress
+      - shell: powershell
+        run: deploy\selfhost\windows\test\real.ps1
