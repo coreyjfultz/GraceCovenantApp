@@ -330,8 +330,30 @@ sudo systemctl is-enabled cloudflared            # the tunnel (step 6) — shoul
    cloudflared` inside the VM.
 
 **Know when it's down:** a free monitor such as [UptimeRobot](https://uptimerobot.com) can check
-`https://app.example.org/auth/v1/health` every 5 minutes and email you if it stops answering
-(set it to treat any answer, even "No API key", as up — or check for the word "API").
+the server every 5 minutes and alert you by email or on your phone. Use a **keyword** monitor on
+`https://app.example.org/functions/v1/email-templates/confirmation` (the welcome email's wording,
+which isn't private), with the church's name as the keyword, alerting when it does **not** exist.
+
+**If the VM freezes (VirtualBox):** `deploy/selfhost/windows/server-watch.ps1` checks the server from
+the Windows computer every 2 minutes. When the VM has stopped answering for 10 minutes, it saves a
+picture of the VM's screen, VirtualBox's log and Windows' recent events in `C:\VMs\watch`, then
+restarts the VM. In PowerShell **as administrator** on the church computer:
+
+```powershell
+$f = "$env:TEMP\server-watch.ps1"
+Invoke-WebRequest https://raw.githubusercontent.com/coreyjfultz/GraceCovenantApp/main/deploy/selfhost/windows/server-watch.ps1 -OutFile $f -UseBasicParsing
+powershell -ExecutionPolicy Bypass -File $f -Install
+```
+
+It asks for the password of the Windows account that owns the VM, then shows its first check.
+Run it again after changing that password, or with `-Address` if the server's address changes.
+`-Remove` takes it off.
+
+- It leaves the VM alone when someone has shut it down, when the internet is out, and when Ubuntu
+  still answers on the church network (during the weekly backup, for example).
+- It restarts the VM at most 3 times in 24 hours, 30 minutes apart.
+- `C:\VMs\watch\log.txt` says what it saw: **FROZEN** means Ubuntu itself had stopped, and **ALIVE**
+  means only its network had failed.
 
 **VirtualBox instead of Hyper-V.** Do items 1, 2, 4 and 5 above. Instead of item 3, use
 VirtualBox's autostart service, which starts the VM when Windows boots, before anyone signs in:
