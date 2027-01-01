@@ -6745,9 +6745,7 @@
     ]
    }
   ],
-  "notes": [
-   "[Permission pending]"
-  ],
+  "notes": [],
   "page": 56,
   "draft": false,
   "draft_no": 139
@@ -17158,9 +17156,7 @@
     ]
    }
   ],
-  "notes": [
-   "[Permission pending]"
-  ],
+  "notes": [],
   "page": 128,
   "draft": false,
   "draft_no": 321
@@ -19548,6 +19544,13 @@
      "We’ll range the blest fields on the bank of the river,",
      "And sing Hallelujah for ever and ever."
     ]
+   },
+   {
+    "label": "Refrain",
+    "lines": [
+     "Hallelujah to the Lamb, who has purchased our pardon!",
+     "We will praise Him again when we pass over Jordan."
+    ]
    }
   ],
   "notes": [],
@@ -19730,9 +19733,7 @@
     ]
    }
   ],
-  "notes": [
-   "[Permission pending]"
-  ],
+  "notes": [],
   "page": 147,
   "draft": false,
   "draft_no": 373
@@ -19789,7 +19790,7 @@
     "label": "4",
     "lines": [
      "O all-embracing Mercy,",
-     "O everopen Door,",
+     "O ever-open Door,",
      "What should we do without Thee",
      "When heart and eye run o’er?",
      "When all things seem against us,",
@@ -20264,7 +20265,7 @@
      "O do not pass me by.",
      "I now confess my failure,",
      "From birth unto the grave,",
-     "My plaintive cry is ‘Failure”.",
+     "My plaintive cry is ‘Failure’.",
      "No peace for this poor slave."
     ]
    },
@@ -20282,9 +20283,7 @@
     ]
    }
   ],
-  "notes": [
-   "[Permission pending]"
-  ],
+  "notes": [],
   "page": 153,
   "draft": false,
   "draft_no": 388
@@ -21126,9 +21125,7 @@
     ]
    }
   ],
-  "notes": [
-   "[Permission pending]"
-  ],
+  "notes": [],
   "page": 158,
   "draft": false,
   "draft_no": 400
@@ -28665,7 +28662,7 @@
     "label": "3",
     "lines": [
      "E’en today I hear sweet music,",
-     "Praises of a bloodfreed throng;",
+     "Praises of a blood-freed throng;",
      "Full deliv’rance, glorious freedom,",
      "Are their themes for endless song;",
      "Whiter than the snow their raiment,",

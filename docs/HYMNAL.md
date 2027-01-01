@@ -42,8 +42,8 @@ npm run content:publish                        # puts new recordings on the chur
 The recordings need `fluidsynth`, the `fluid-soundfont-gm` SoundFont, `ffmpeg` and the Python
 package `mido`.
 
-20 hymns have no music yet: 7 still need a tune, and 13 are printed in the Music Edition but have no
-MIDI yet. They show their words with a note saying the music is being prepared. Ten texts are marked
+15 hymns have no music yet: 2 still need a tune, and 13 are printed in the Music Edition but have no
+MIDI yet. They show their words with a note saying the music is being prepared. Five texts are marked
 as awaiting the copyright holders' permission. They are included by the church's decision.
 
 ## Your own recordings
