@@ -66,10 +66,12 @@ are fine; nothing is added twice.
 
 ChurchTrac's online giving is paid through the church's own Stripe account, so the app reads it there.
 
-1. Sign in at dashboard.stripe.com. Open **Developers → API keys → Create restricted key**.
-2. Name it "Church app". Set **Charges**, **Customers** and **Balance** (balance transactions) to
+1. Sign in at dashboard.stripe.com, out of test mode. Open **Developers → API keys** and press
+   **Create secret key** (in some accounts, **Create restricted key**).
+2. Name it "Church app" and choose **custom permissions**, never full access. Set **Charges**,
+   **Customers** and **Balance transactions** (also shown as "Balance transaction sources") to
    **Read**. Leave everything else at **None**.
-3. The key starts with `rk_live_`. On the server:
+3. The key starts with `rk_live_`, and Stripe shows it only once. On the server:
 
    ```bash
    cd /opt/GraceCovenantApp && sudo bash deploy/selfhost/set-secret.sh /opt/supabase-project STRIPE_RESTRICTED_KEY
@@ -86,9 +88,10 @@ probably managed by ChurchTrac: ask them, or put gifts in by hand.
 [Plaid](https://plaid.com) is the service most budgeting apps use to connect to banks and American
 Express. You sign in on Plaid's or the bank's own page; the app never sees the password.
 
-1. Make an account at dashboard.plaid.com for the church. Ask for **Production** access to the
-   **Transactions** product, and for **Hosted Link**. They review it, and there is a charge for each
-   linked account; the dashboard shows the price before you agree.
+1. Make an account at dashboard.plaid.com for the church. Teams made since April 15, 2026 can use the
+   free **Trial plan**: real banks, **Transactions** included, up to 10 linked sign-ins ever
+   (unlinking doesn't give one back). Beyond that it needs paid Production access, with a monthly
+   charge for each linked sign-in; the dashboard shows the price before you agree.
 2. Copy the client ID and the secret. On the server, run the same command three times, ending in
    `PLAID_CLIENT_ID`, then `PLAID_SECRET`, then `PLAID_ENV` (type `production`).
 3. In the app: **Accounts & connections → Link a bank or card → Open the sign-in page**. When the
