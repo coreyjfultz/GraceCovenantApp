@@ -11,13 +11,16 @@ export default function BiblePicker() {
   const { colors } = useTheme();
   const [pos, setPos] = useBiblePosition();
   const current = BOOKS.find((b) => b.id === pos.book);
-  const [testament, setTestament] = useState<'OT' | 'NT'>(current?.testament ?? 'OT');
-  const [book, setBook] = useState<BookInfo | null>(null);
+  const [chosen, setTestament] = useState<'OT' | 'NT' | null>(null);
+  const testament = chosen ?? current?.testament ?? 'OT';
+  // Opens on the chapters of the book being read; "All books" leaves it for the others.
+  const [picked, setBook] = useState<BookInfo | 'all' | null>(null);
+  const book = picked === 'all' ? null : (picked ?? current ?? null);
 
   if (book) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <Pressable onPress={() => setBook(null)} style={styles.back}>
+        <Pressable onPress={() => setBook('all')} style={styles.back} accessibilityRole="button" accessibilityLabel="All books">
           <Txt variant="h3" color={colors.primary}>‹ All books</Txt>
         </Pressable>
         <Txt variant="title" style={{ paddingHorizontal: space.lg, marginBottom: space.md }}>{book.name}</Txt>

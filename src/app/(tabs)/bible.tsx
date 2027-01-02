@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BibleNotice } from '@/components/BibleNotice';
@@ -115,10 +115,17 @@ export default function BibleScreen() {
   };
   const canListen = hasBibleAudio(translation, pos.book, pos.chapter);
 
-  const go = (dir: 1 | -1) => {
-    const next = adjacentChapter(pos.book, pos.chapter, dir);
-    if (next) setPos(next);
+  const before = adjacentChapter(pos.book, pos.chapter, -1);
+  const after = adjacentChapter(pos.book, pos.chapter, 1);
+  // On a narrow phone (or with large text) long names are shortened, so the chapter and the buttons beside it fit.
+  const win = useWindowDimensions();
+  const room = win.width / win.fontScale;
+  const shortName = (id: string) => {
+    const b = getBook(id);
+    return b && (room < 350 || (room < 410 && b.name.length > 8)) ? b.short : b?.name;
   };
+  const nameOf = (c: { book: string; chapter: number }) => `${c.book === 'PSA' ? 'Psalm' : getBook(c.book)?.name} ${c.chapter}`;
+  const shortOf = (c: { book: string; chapter: number }) => `${c.book === 'PSA' ? 'Psalm' : shortName(c.book)} ${c.chapter}`;
 
   const key = (v: number) => `${pos.book}.${pos.chapter}.${v}`;
   const toggle = (v: number) => setSelected((s) => (s.includes(v) ? s.filter((x) => x !== v) : [...s, v].sort((a, b) => a - b)));
@@ -223,7 +230,7 @@ export default function BibleScreen() {
       {/* Top bar */}
       <View style={[styles.topBar, { borderBottomColor: app.border, backgroundColor: colors.background }]}>
         <Pressable onPress={() => router.push('/bible/picker')} style={styles.refButton} accessibilityLabel="Choose book and chapter">
-          <Text style={[styles.refText, { color: colors.text }]}>{book?.name} {pos.chapter}</Text>
+          <Text numberOfLines={1} style={[styles.refText, { color: colors.text }, room < 350 ? { fontSize: 16 } : null]}>{shortName(pos.book)} {pos.chapter}</Text>
           <Icon name="chevron-down" size={16} color={colors.muted} />
         </Pressable>
         <Pressable
@@ -246,6 +253,24 @@ export default function BibleScreen() {
         <Pressable onPress={() => setSettingsOpen(true)} style={{ padding: 6 }} accessibilityLabel="Reading settings">
           <Text style={{ fontFamily: fonts.serif, fontSize: 20, color: colors.text }}>Aa</Text>
         </Pressable>
+      </View>
+
+      {/* The chapters on either side, always in reach. */}
+      <View style={[styles.turnBar, { borderBottomColor: app.border }]}>
+        <View style={styles.turnRow}>
+          {before ? (
+            <Pressable onPress={() => setPos(before)} style={styles.turnBtn} accessibilityRole="button" accessibilityLabel={`Previous chapter, ${nameOf(before)}`}>
+              <Icon name="chevron-back" size={18} color={app.primary} />
+              <Text numberOfLines={1} style={[styles.turnText, { color: app.primary }]}>{shortOf(before)}</Text>
+            </Pressable>
+          ) : <View />}
+          {after ? (
+            <Pressable onPress={() => setPos(after)} style={styles.turnBtn} accessibilityRole="button" accessibilityLabel={`Next chapter, ${nameOf(after)}`}>
+              <Text numberOfLines={1} style={[styles.turnText, { color: app.primary }]}>{shortOf(after)}</Text>
+              <Icon name="chevron-forward" size={18} color={app.primary} />
+            </Pressable>
+          ) : <View />}
+        </View>
       </View>
 
       <ScrollView
@@ -304,14 +329,18 @@ export default function BibleScreen() {
           <BibleNotice text={chapter?.copyright} style={[styles.copyright, { color: colors.muted }]} />
           {chapter ? (
             <View style={styles.chapterNav}>
-              <Pressable onPress={() => go(-1)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Previous chapter">
-                <Icon name="chevron-back" size={18} color={colors.text} />
-                <Text style={{ color: colors.text }}>Previous</Text>
-              </Pressable>
-              <Pressable onPress={() => go(1)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Next chapter">
-                <Text style={{ color: colors.text }}>Next</Text>
-                <Icon name="chevron-forward" size={18} color={colors.text} />
-              </Pressable>
+              {before ? (
+                <Pressable onPress={() => setPos(before)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Previous chapter">
+                  <Icon name="chevron-back" size={18} color={colors.text} />
+                  <Text style={{ color: colors.text }}>Previous</Text>
+                </Pressable>
+              ) : <View />}
+              {after ? (
+                <Pressable onPress={() => setPos(after)} style={[styles.navBtn, { borderColor: app.border }]} accessibilityLabel="Next chapter">
+                  <Text style={{ color: colors.text }}>Next</Text>
+                  <Icon name="chevron-forward" size={18} color={colors.text} />
+                </Pressable>
+              ) : <View />}
             </View>
           ) : null}
         </View>
@@ -417,8 +446,12 @@ export default function BibleScreen() {
 
 const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.md, paddingVertical: 6, borderBottomWidth: StyleSheet.hairlineWidth, gap: 4 },
-  refButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingRight: 6 },
-  refText: { fontFamily: fonts.serif, fontSize: 19, fontWeight: '600' },
+  turnBar: { borderBottomWidth: StyleSheet.hairlineWidth, paddingHorizontal: space.sm },
+  turnRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md, width: '100%', maxWidth: 680, alignSelf: 'center' },
+  turnBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40, paddingHorizontal: space.sm, flexShrink: 1 },
+  turnText: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
+  refButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingRight: 6, flexShrink: 1 },
+  refText: { flexShrink: 1, fontFamily: fonts.serif, fontSize: 19, fontWeight: '600' },
   transChip: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 8, paddingVertical: 3 },
   page: { paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: 140 },
   column: { width: '100%', maxWidth: 680, alignSelf: 'center' },
